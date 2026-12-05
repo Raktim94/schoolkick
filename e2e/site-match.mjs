@@ -26,6 +26,7 @@ try {
     await page.goto('http://127.0.0.1:4187/', {waitUntil:'networkidle0'});
     await page.evaluate(() => document.fonts.ready);
     await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+    await page.screenshot({path:`/tmp/site-match/initial-${width}.png`,fullPage:true});
     assert.equal(await page.$eval('html', e=>e.scrollWidth<=innerWidth),true,`overflow at ${width}`);
     assert.equal(await page.$$eval('h1',e=>e.length),1);
     await page.$$eval('img',items=>Promise.all(items.map(i=>{i.loading='eager';return i.complete?Promise.resolve():new Promise(r=>{i.onload=r;i.onerror=r;});})));
@@ -36,7 +37,8 @@ try {
     assert.equal(await page.$eval('#or-tour-t-import',e=>e.getAttribute('aria-selected')),'true');
     await page.click('#or-wf-t-2');
     assert.equal(await page.$eval('#or-wf-p-2',e=>!e.hidden),true);
-    await page.$$eval('.sk-install-tabs button',buttons=>buttons.find(b=>b.textContent==='Docker').click());
+    await page.click('.sk-install-tabs button:nth-child(2)');
+    await page.waitForFunction(()=>document.querySelector('.sk-install [data-state=active][role=tabpanel]')?.textContent.includes('git clone'));
     assert.equal(await page.$eval('.sk-install [data-state="active"][role="tabpanel"]',e=>e.textContent.includes('git clone')),true);
     if(width<960){await page.click('.family-mobile-menu summary');assert.equal(await page.$eval('.family-mobile-menu',e=>e.open),true);await page.click('.family-mobile-menu summary');}
     await page.addScriptTag({content:axe});
