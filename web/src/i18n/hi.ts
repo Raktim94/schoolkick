@@ -9,7 +9,7 @@ export const hi: Record<string, string> = {
   // nav + page titles
   'Overview': 'सारांश', 'Classes': 'कक्षाएँ', 'Learners': 'विद्यार्थी', 'Fees': 'शुल्क', 'Exams': 'परीक्षाएँ', 'Years': 'वर्ष', 'Timetable': 'समय-सारणी', 'Admissions': 'प्रवेश',
   'Fee plans': 'शुल्क योजनाएँ', 'Households': 'परिवार', 'Household': 'परिवार', 'Messages': 'संदेश', 'Homework': 'गृहकार्य', 'Notices': 'सूचनाएँ', 'Gate': 'गेट', 'Exam schedule': 'परीक्षा कार्यक्रम',
-  'Reports': 'रिपोर्ट', 'College': 'महाविद्यालय', 'Transcripts': 'अंक-पत्र', 'Staff': 'कर्मचारी', 'Leave': 'अवकाश', 'Marks': 'अंक', 'Report cards': 'प्रगति पत्र', 'Reconcile': 'मिलान',
+  'Events': 'कार्यक्रम', 'Conversations': 'बातचीत', 'Reports': 'रिपोर्ट', 'College': 'महाविद्यालय', 'Transcripts': 'अंक-पत्र', 'Staff': 'कर्मचारी', 'Leave': 'अवकाश', 'Marks': 'अंक', 'Report cards': 'प्रगति पत्र', 'Reconcile': 'मिलान',
   'Reconciliation': 'मिलान', 'Refunds': 'वापसी', 'Audit log': 'ऑडिट लॉग', 'Data safety': 'डेटा सुरक्षा', 'Home': 'मुख्य पृष्ठ', 'Academic years': 'शैक्षणिक वर्ष', 'School gate': 'विद्यालय गेट', 'Payment': 'भुगतान',
   // overview
   '7 days': '7 दिन', '14 days': '14 दिन', '30 days': '30 दिन', 'Refresh': 'ताज़ा करें', 'Go to': 'जाएँ', 'Date range': 'तारीख़ सीमा', 'Needs attention': 'ध्यान चाहिए',

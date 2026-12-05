@@ -27,7 +27,7 @@ for (const [i, n] of ['Asha Demo', 'Ben Demo', 'Chitra Demo'].entries()) { const
 const subj = await api('POST', '/subjects', { name: 'Maths' });
 const sch = await api('POST', '/grading-schemes', { name: 'Standard', bands: [{ grade: 'A', min: 80 }, { grade: 'B', min: 50 }, { grade: 'C', min: 0 }] });
 const asm = await api('POST', '/assessments', { classId: cls.id, subjectId: subj.id, schemeId: sch.id, name: 'Unit test 1', maxMarks: 50, weight: 100 });
-const SCREENS = (process.env.SCREENS ?? `/years,/reports,/college,/transcripts,/exam-schedule,/gate,/homework,/notices,/learners/${firstLearner},/staff,/leave,/timetable,/admissions,/fee-plans,/household,/messages,/data-safety,/marks,/marks/${asm.id},/report-cards,/classes,/learners,/fees,/exams,/people`).split(',');
+const SCREENS = (process.env.SCREENS ?? `/years,/reports,/college,/transcripts,/exam-schedule,/gate,/homework,/notices,/learners/${firstLearner},/staff,/leave,/timetable,/admissions,/fee-plans,/household,/messages,/data-safety,/marks,/marks/${asm.id},/report-cards,/classes,/learners,/fees,/exams,/people,/events,/talk`).split(',');
 const axe = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 const problems = [];
