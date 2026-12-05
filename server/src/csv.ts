@@ -20,3 +20,7 @@ export function parseCsv(text: string): string[][] {
   if (row.some((c) => c.trim() !== '')) rows.push(row);
   return rows;
 }
+
+const cell = (v: unknown) => { const s = String(v ?? ''); return /^[=+\-@]/.test(s) ? `'${s}` : s; }; // spreadsheet formula injection guard
+/** Quote every cell, neutralise formulas, CRLF line ends. */
+export const toCsv = (rows: unknown[][]) => rows.map((r) => r.map((v) => `"${cell(v).replace(/"/g, '""')}"`).join(',')).join('\r\n') + '\r\n';

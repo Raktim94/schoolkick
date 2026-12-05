@@ -157,3 +157,4 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
 /* Header actions wrap instead of widening the page on a phone. */
 .page-head { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-end; justify-content: space-between; }
 .page-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; max-width: 100%; }
+.scroll { overflow-x: auto; max-width: 100%; }
