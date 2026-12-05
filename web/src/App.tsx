@@ -4,6 +4,8 @@ import { api } from './api';
 import type { Me, Role } from './api';
 import { Audit, Classes, Learners, People } from './Admin';
 import { AcademicYears } from './Academic';
+import { LeaveScreen, StaffScreen } from './Staff';
+import { Learner360 } from './Learner';
 import { TimetableScreen } from './Timetable';
 import { AdmissionsScreen } from './Admissions';
 import { FeePlansScreen } from './FeePlans';
@@ -59,12 +61,12 @@ type Item = { to: string; label: string; icon: string };
 function navFor(role: Role): Item[] {
   if (role === 'owner' || role === 'registrar') return [
     { to: '/', label: 'Overview', icon: 'overview' }, { to: '/classes', label: 'Classes', icon: 'classes' }, { to: '/learners', label: 'Learners', icon: 'learners' },
-    { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/people', label: 'People', icon: 'people' }, { to: '/years', label: 'Years', icon: 'years' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/admissions', label: 'Admissions', icon: 'people' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/household', label: 'Households', icon: 'people' }, { to: '/messages', label: 'Messages', icon: 'today' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/report-cards', label: 'Report cards', icon: 'exams' },
+    { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/people', label: 'People', icon: 'people' }, { to: '/years', label: 'Years', icon: 'years' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/admissions', label: 'Admissions', icon: 'people' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/household', label: 'Households', icon: 'people' }, { to: '/messages', label: 'Messages', icon: 'today' }, { to: '/staff', label: 'Staff', icon: 'people' }, { to: '/leave', label: 'Leave', icon: 'today' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/report-cards', label: 'Report cards', icon: 'exams' },
     ...(role === 'owner' ? [{ to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/audit', label: 'Audit log', icon: 'audit' }, { to: '/data-safety', label: 'Data safety', icon: 'audit' }] : []),
   ];
-  if (role === 'finance') return [{ to: '/', label: 'Fees', icon: 'fees' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/messages', label: 'Messages', icon: 'today' }];
+  if (role === 'finance') return [{ to: '/', label: 'Fees', icon: 'fees' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/messages', label: 'Messages', icon: 'today' }, { to: '/leave', label: 'Leave', icon: 'today' }];
   if (role === 'guardian') return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }];
-  return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/marks', label: 'Marks', icon: 'marks' }];
+  return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/leave', label: 'Leave', icon: 'today' }];
 }
 
 function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refresh: () => void }) {
@@ -81,6 +83,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const payId = /^\/pay\/([0-9a-f-]{36})$/.exec(path)?.[1];
   const receiptId = /^\/receipts\/([0-9a-f-]{36})$/.exec(path)?.[1];
   const asmId = /^\/marks\/([0-9a-f-]{36})$/.exec(path)?.[1];
+  const learnerId = /^\/learners\/([0-9a-f-]{36})$/.exec(path)?.[1];
   const classId = /^\/classes\/([0-9a-f-]{36})$/.exec(path)?.[1];
 
   const onSignOutOrRefresh = () => { refresh(); };
@@ -100,6 +103,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (payId && active === 'guardian') { page = <Checkout key={payId} id={payId} />; title = 'Payment'; }
   else if (receiptId && active !== 'teacher') { page = <Receipt key={receiptId} id={receiptId} />; title = 'Receipt'; }
   else if (classId && (staff || active === 'teacher')) { page = <Attendance key={classId} classId={classId} back={staff ? '/classes' : '/'} />; title = 'Attendance'; }
+  else if (learnerId && (staff || active === 'teacher')) { page = <Learner360 key={learnerId} id={learnerId} staff={staff} />; title = 'Learner'; }
   else if (staff && path === '/classes') { page = <Classes />; title = 'Classes'; }
   else if (staff && path === '/learners') { page = <Learners />; title = 'Learners'; }
   else if (staff && path === '/people') { page = <People canAdd={active === 'owner'} />; title = 'People'; }
@@ -112,6 +116,8 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (staff && path === '/household') { page = <HouseholdScreen />; title = 'Households'; }
   else if (path === '/messages' && (staff || active === 'finance')) { page = <NotificationsScreen />; title = 'Messages'; }
   else if (active === 'owner' && path === '/data-safety') { page = <DataSafety />; title = 'Data safety'; }
+  else if (staff && path === '/staff') { page = <StaffScreen />; title = 'Staff'; }
+  else if (path === '/leave' && active !== 'guardian') { page = <LeaveScreen hr={staff} />; title = 'Leave'; }
   else if (staff && path === '/years') { page = <AcademicYears canDecide={active === 'owner'} />; title = 'Academic years'; }
   else if (active === 'owner' && path === '/audit') { page = <Audit />; title = 'Audit log'; }
   else page = <Empty title="This page does not exist" hint="Use the menu to find what you need."><p><Link className="btn" to="/">Go to the start</Link></p></Empty>;

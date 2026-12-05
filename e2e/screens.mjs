@@ -22,11 +22,12 @@ await api('POST', `/academic/years/${yr.id}/terms`, { name: 'Term 1', startsOn: 
 await api('POST', `/academic/years/${yr.id}/status`, { status: 'active' });
 const cls = await api('POST', '/classes', { name: 'Class 6A' });
 await api('POST', `/classes/${cls.id}/year`, { yearId: yr.id });
-for (const [i, n] of ['Asha Demo', 'Ben Demo', 'Chitra Demo'].entries()) { const l = await api('POST', '/learners', { name: n, externalId: `S-${run}-${i}` }); await api('POST', `/classes/${cls.id}/enrollments`, { learnerId: l.id }); }
+let firstLearner;
+for (const [i, n] of ['Asha Demo', 'Ben Demo', 'Chitra Demo'].entries()) { const l = await api('POST', '/learners', { name: n, externalId: `S-${run}-${i}` }); await api('POST', `/classes/${cls.id}/enrollments`, { learnerId: l.id }); firstLearner ??= l.id; }
 const subj = await api('POST', '/subjects', { name: 'Maths' });
 const sch = await api('POST', '/grading-schemes', { name: 'Standard', bands: [{ grade: 'A', min: 80 }, { grade: 'B', min: 50 }, { grade: 'C', min: 0 }] });
 const asm = await api('POST', '/assessments', { classId: cls.id, subjectId: subj.id, schemeId: sch.id, name: 'Unit test 1', maxMarks: 50, weight: 100 });
-const SCREENS = (process.env.SCREENS ?? `/years,/marks,/marks/${asm.id},/report-cards,/classes,/learners,/fees,/exams,/people`).split(',');
+const SCREENS = (process.env.SCREENS ?? `/years,/learners/${firstLearner},/staff,/leave,/timetable,/admissions,/fee-plans,/household,/messages,/data-safety,/marks,/marks/${asm.id},/report-cards,/classes,/learners,/fees,/exams,/people`).split(',');
 const axe = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 const problems = [];

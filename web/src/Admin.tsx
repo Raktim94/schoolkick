@@ -81,7 +81,7 @@ export function Learners() {
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {loading ? <Loading /> : !data?.learners.length ? <Empty title="No learners yet" hint="Add one above or import a CSV." /> : (
         <table className="table"><thead><tr><th>Name</th><th>Student ID</th><th>Guardians</th></tr></thead>
-          <tbody>{data.learners.map((l) => <tr key={l.id}><td>{l.name}</td><td>{l.external_id ?? '—'}</td><td>{l.guardians.join(', ') || '—'}</td></tr>)}</tbody></table>
+          <tbody>{data.learners.map((l) => <tr key={l.id}><td><Link className="link" to={`/learners/${l.id}`}>{l.name}</Link></td><td>{l.external_id ?? '—'}</td><td>{l.guardians.join(', ') || '—'}</td></tr>)}</tbody></table>
       )}
     </>
   );
