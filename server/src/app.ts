@@ -10,6 +10,7 @@ import type { PaymentsConfig } from './modules/fees.ts';
 import { academicModule } from './modules/academic.ts';
 import { notificationsModule } from './modules/notifications.ts';
 import { marksModule } from './modules/marks.ts';
+import { householdModule } from './modules/household.ts';
 import { exportModule } from './modules/export.ts';
 import { examsModule } from './modules/exams.ts';
 import { insightsModule } from './modules/insights.ts';
@@ -29,6 +30,7 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   exportModule(k);
   academicModule(k);
   marksModule(k);
+  householdModule(k);
   notificationsModule(k, opts.siteUrl ?? 'http://localhost:3847');
   k.app.get('/healthz', (c) => c.json({ ok: true }));
   k.app.get('/readyz', async (c) => {
