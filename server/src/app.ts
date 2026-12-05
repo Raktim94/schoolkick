@@ -12,6 +12,7 @@ import { notificationsModule } from './modules/notifications.ts';
 import { marksModule } from './modules/marks.ts';
 import { householdModule } from './modules/household.ts';
 import { feePlansModule } from './modules/feeplans.ts';
+import { timetableModule } from './modules/timetable.ts';
 import { exportModule } from './modules/export.ts';
 import { examsModule } from './modules/exams.ts';
 import { insightsModule } from './modules/insights.ts';
@@ -33,6 +34,7 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   marksModule(k);
   householdModule(k);
   feePlansModule(k);
+  timetableModule(k);
   notificationsModule(k, opts.siteUrl ?? 'http://localhost:3847');
   k.app.get('/healthz', (c) => c.json({ ok: true }));
   k.app.get('/readyz', async (c) => {

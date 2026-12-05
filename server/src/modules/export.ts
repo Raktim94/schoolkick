@@ -8,7 +8,7 @@ export const EXPORT_SCHEMA_VERSION = 1;
 export const EXPORT_TABLES = [
   'learners', 'classes', 'class_teachers', 'enrollments', 'guardianship_grants', 'guardianship_history', 'emergency_contacts', 'attendance_events',
   'invoices', 'invoice_voids', 'payments', 'payment_events', 'receipts', 'refund_requests', 'refund_decisions', 'refunds',
-  'exams', 'exam_registrations', 'exam_decisions', 'audit_events',
+  'periods', 'rooms', 'timetable_slots', 'substitutions', 'session_attendance', 'exams', 'exam_registrations', 'exam_decisions', 'audit_events',
 ] as const;
 
 export function exportModule(k: Kernel) {
