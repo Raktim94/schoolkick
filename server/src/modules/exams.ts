@@ -149,12 +149,18 @@ export function examsModule(k: Kernel) {
 
   k.secure('get', '/guardian/exams/registrations/:id/hall-ticket', ['guardian'], 'Hall ticket, available only once the registration is approved', async (x) => {
     const r = (await x.q.query(
-      `select r.subjects, l.name as learner, l.external_id as "studentId", e.name as exam, e.exam_date as "examDate", t.name as institution, d.hall_ticket as "hallTicket", ${STATUS_SQL} as status
+      `select r.subjects, r.learner_id as "learnerId", l.name as learner, l.external_id as "studentId", e.name as exam, e.exam_date as "examDate", t.name as institution, d.hall_ticket as "hallTicket", ${STATUS_SQL} as status
          from exam_registrations r join exams e on e.id = r.exam_id join learners l on l.id = r.learner_id join tenants t on t.id = r.tenant_id join invoices i on i.id = r.invoice_id
          join guardianships g on g.learner_id = r.learner_id and g.user_id = $3 left join exam_decisions d on d.registration_id = r.id where r.id = $1 and r.tenant_id = $2`,
       [uuid(x.param('id'), 'id'), x.p.tenantId, x.p.userId])).rows[0];
     if (!r) throw new ApiError(404, 'not_found', 'Registration not found');
     if (r.status !== 'approved') throw new ApiError(409, 'not_approved', 'The hall ticket is issued once the fee is paid and the school approves the registration');
-    return r;
+    // Seat and room for each scheduled paper the learner has been seated for (exam timetable, #38).
+    const seats = (await x.q.query(
+      `select s.name as paper, to_char(s.day, 'YYYY-MM-DD') as day, to_char(s.starts_at, 'HH24:MI') as "startsAt", to_char(s.ends_at, 'HH24:MI') as "endsAt", rm.name as room, es.seat_no as "seatNo"
+         from exam_seats es join exam_sessions s on s.id = es.session_id left join rooms rm on rm.id = s.room_id
+        where es.learner_id = $1 and es.tenant_id = $2 order by s.day, s.starts_at`, [r.learnerId, x.p.tenantId])).rows;
+    const { learnerId: _l, ...ticket } = r;
+    return { ...ticket, seats };
   });
 }

@@ -67,7 +67,7 @@ function ExamCard({ i, onDone }: { i: Item; onDone: () => void }) {
 }
 
 export function HallTicket({ id }: { id: string }) {
-  const { data, error } = useApi<{ subjects: string[]; learner: string; studentId: string | null; exam: string; examDate: string | null; institution: string; hallTicket: string }>(`/guardian/exams/registrations/${id}/hall-ticket`);
+  const { data, error } = useApi<{ subjects: string[]; learner: string; studentId: string | null; exam: string; examDate: string | null; institution: string; hallTicket: string; seats: { paper: string; day: string; startsAt: string; endsAt: string; room: string | null; seatNo: number }[] }>(`/guardian/exams/registrations/${id}/hall-ticket`);
   if (error && !data) return <Status kind="error">{error}</Status>;
   if (!data) return <Loading />;
   return (
@@ -81,6 +81,9 @@ export function HallTicket({ id }: { id: string }) {
           {data.examDate && <div><dt>Exam date</dt><dd>{day(data.examDate)}</dd></div>}
           <div><dt>Subjects</dt><dd>{data.subjects.join(', ')}</dd></div>
         </dl>
+        {data.seats.length > 0 && (<><h3>Seat for each paper</h3>
+          <table className="table"><thead><tr><th>Paper</th><th>Date</th><th>Time</th><th>Room</th><th>Seat</th></tr></thead>
+            <tbody>{data.seats.map((q, i) => <tr key={i}><td>{q.paper}</td><td>{day(q.day)}</td><td>{q.startsAt} to {q.endsAt}</td><td>{q.room ?? '—'}</td><td>{q.seatNo}</td></tr>)}</tbody></table></>)}
         <p className="muted small-print">Bring this ticket and a school ID. The school may ask for identity proof.</p>
       </article>
     </>

@@ -70,6 +70,7 @@ describe('exam registration and payment', () => {
     assert.equal(ht.status, 200);
     assert.equal(ht.data.learner, 'Asha Rao');
     assert.deepEqual(ht.data.subjects, ['Maths', 'Science']);
+    assert.deepEqual(ht.data.seats, [], 'no seating allocated yet');
     assert.equal((await other.get(`/api/v1/guardian/exams/registrations/${rid}/hall-ticket`)).status, 404);
 
     // Ravi is below the attendance rule: the parent is refused with the reason; staff can override with a recorded reason.
