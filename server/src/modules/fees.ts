@@ -158,7 +158,7 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
     if (vpa && !UPI_RE.test(vpa)) throw bad('Enter a valid UPI id like school@bank');
     const name = b.upiName ? str(b.upiName, 'upiName', 2, 60) : null;
     if (vpa && !name) throw bad('Enter the name that should appear on the UPI payment screen');
-    await x.db.query('update tenants set upi_id = $2, upi_name = $3 where id = $1', [x.p.tenantId, vpa, name]); // tenants has no row security; scoped by the signed-in principal
+    await x.q.query('update tenants set upi_id = $2, upi_name = $3 where id = $1', [x.p.tenantId, vpa, name]); // tenants has no row security; scoped by the signed-in principal
     await x.audit('settings.upi', 'tenant', x.p.tenantId, { upiId: vpa });
     return { upiId: vpa, upiName: name };
   });

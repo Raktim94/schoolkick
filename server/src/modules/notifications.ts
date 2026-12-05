@@ -16,8 +16,8 @@ export function notificationsModule(k: Kernel, siteUrl: string) {
     const counts = (await q.query('select status, count(*)::int as n from notifications where tenant_id = $1 group by status', [p.tenantId])).rows;
     return { counts: Object.fromEntries(counts.map((r) => [r.status, r.n])), notifications: rows };
   });
-  k.secure('post', '/notifications/:id/retry', ['owner', 'registrar', 'finance'], 'Retry a notification that failed permanently', async ({ db, p, param, audit }) => {
-    const r = await db.query(`update notifications set status = 'pending', attempts = 0, next_attempt_at = now() where id::text = $1 and tenant_id = $2 and status = 'dead' returning id`, [param('id'), p.tenantId]);
+  k.secure('post', '/notifications/:id/retry', ['owner', 'registrar', 'finance'], 'Retry a notification that failed permanently', async ({ q, p, param, audit }) => {
+    const r = await q.query(`update notifications set status = 'pending', attempts = 0, next_attempt_at = now() where id::text = $1 and tenant_id = $2 and status = 'dead' returning id`, [param('id'), p.tenantId]);
     if (!r.rowCount) throw new ApiError(404, 'not_found', 'No failed notification with that id');
     await audit('notification.retry', 'notification', param('id'));
     return { ok: true };

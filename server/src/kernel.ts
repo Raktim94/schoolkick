@@ -23,7 +23,8 @@ export class ApiError extends Error {
 export const SESSION_COOKIE = 'schoolkick_session';
 type Rec = Record<string, unknown>;
 export type PublicCtx = { c: Context; db: Db; ip: string; body: () => Promise<Rec> };
-export type Ctx = PublicCtx & {
+/** Context for signed-in routes. It deliberately has no `db`: handlers get only the tenant-scoped transaction `q`, so row-level security always applies. */
+export type Ctx = Omit<PublicCtx, 'db'> & {
   p: Principal;
   /** Transaction pinned to the caller's tenant (row-level security applies). */
   q: Tx;
@@ -114,7 +115,7 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
         const staff = p.roles.includes('owner') || p.roles.includes('registrar');
         const audit: Ctx['audit'] = (action, entity, id, meta = {}) =>
           q.query('insert into audit_events (tenant_id, actor_id, action, entity, entity_id, meta) values ($1,$2,$3,$4,$5,$6)', [p.tenantId, p.userId, action, entity ?? null, id ?? null, meta]);
-        return reply(c, await h({ c, db, ip: ip(c), body: body(c), p, q, staff, audit, param: (n) => c.req.param(n) ?? '', qs: (n) => c.req.query(n) }));
+        return reply(c, await h({ c, ip: ip(c), body: body(c), p, q, staff, audit, param: (n) => c.req.param(n) ?? '', qs: (n) => c.req.query(n) }));
       });
     });
   };
