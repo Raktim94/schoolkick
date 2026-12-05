@@ -1,3 +1,4 @@
+import { nextNumber } from '../numbering.ts';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { limiter } from '../auth.ts';
 import { scoped } from '../db.ts';
@@ -39,11 +40,7 @@ const sign = (secret: string, raw: string) => createHmac('sha256', secret).updat
 const safeEq = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const num = (v: unknown) => Number(v);
 
-export async function nextNumber(q: Tx, tenantId: string, name: string, prefix: string) {
-  const r = await q.query(
-    `insert into counters (tenant_id, name, value) values ($1,$2,1) on conflict (tenant_id, name) do update set value = counters.value + 1 returning value`, [tenantId, name]);
-  return `${prefix}-${String(r.rows[0].value).padStart(6, '0')}`;
-}
+export { nextNumber } from '../numbering.ts';
 
 const audit = (q: Tx, tenantId: string, actor: string | null, action: string, entity: string, id: string, meta: object = {}) =>
   q.query('insert into audit_events (tenant_id, actor_id, action, entity, entity_id, meta) values ($1,$2,$3,$4,$5,$6)', [tenantId, actor, action, entity, id, meta]);

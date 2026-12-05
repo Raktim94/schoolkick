@@ -1,7 +1,7 @@
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, currency, isoDay, minor, str, todayIn, uuid } from '../validate.ts';
-import { nextNumber } from './fees.ts';
+import { nextNumber } from '../numbering.ts';
 
 type Exam = { id: string; name: string; currency: string; subjects: string[]; fee_base_minor: string; fee_per_subject_minor: string; late_fee_minor: string; opens_on: string; closes_on: string; late_closes_on: string | null; exam_date: string | null; min_attendance_pct: number | null };
 const num = (v: unknown) => Number(v);
