@@ -1,0 +1,135 @@
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { ApiError } from '../kernel.ts';
+import type { Ctx, Kernel } from '../kernel.ts';
+import { bad, isoDay, str, todayIn, uuid } from '../validate.ts';
+
+const STAFF = ['owner', 'registrar'] as const;
+const QR_SECONDS = 120;
+const b64 = (b: Buffer | string) => Buffer.from(b).toString('base64url');
+
+export function gateModule(k: Kernel) {
+  const key = async (x: Ctx) => {
+    await x.q.query('insert into qr_keys (tenant_id, secret) values ($1,$2) on conflict do nothing', [x.p.tenantId, randomBytes(32)]);
+    return (await x.q.query('select secret from qr_keys where tenant_id = $1', [x.p.tenantId])).rows[0].secret as Buffer;
+  };
+  const learnerOk = async (x: Ctx, id: string) => {
+    const l = (await x.q.query('select id, name from learners where id = $1 and tenant_id = $2 and not archived', [id, x.p.tenantId])).rows[0];
+    if (!l) throw new ApiError(404, 'not_found', 'Learner not found');
+    return l as { id: string; name: string };
+  };
+
+  // ---- visitors ----
+  k.secure('post', '/gate/visitors', [...STAFF], 'Sign a visitor in (host and badge optional)', async (x) => {
+    const b = await x.body();
+    const r = await x.q.query('insert into visitors (tenant_id, name, phone, purpose, host_user_id, badge_no, created_by) values ($1,$2,$3,$4,$5,$6,$7) returning id',
+      [x.p.tenantId, str(b.name, 'name', 2, 120), b.phone ? str(b.phone, 'phone', 5, 30) : null, str(b.purpose, 'purpose', 2, 200), b.hostUserId ? uuid(b.hostUserId, 'hostUserId') : null, b.badgeNo ? str(b.badgeNo, 'badgeNo', 1, 20) : null, x.p.userId]);
+    await x.audit('visitor.in', 'visitor', r.rows[0].id);
+    return x.c.json({ id: r.rows[0].id }, 201);
+  });
+  k.secure('post', '/gate/visitors/:id/out', [...STAFF], 'Sign a visitor out', async (x) => {
+    const r = await x.q.query('update visitors set out_at = now() where id::text = $1 and tenant_id = $2 and out_at is null returning id', [x.param('id'), x.p.tenantId]);
+    if (!r.rowCount) throw new ApiError(404, 'not_found', 'No visitor currently signed in with that id');
+    return { ok: true };
+  });
+  k.secure('get', '/gate/visitors', [...STAFF], 'Visitors (inside now, or a day’s log)', async (x) => ({
+    visitors: (await x.q.query(
+      `select v.id, v.name, v.phone, v.purpose, v.badge_no as "badgeNo", v.in_at as "inAt", v.out_at as "outAt", h.name as host from visitors v left join users h on h.id = v.host_user_id
+        where v.tenant_id = $1 and (($2::text = '1' and v.out_at is null) or ($2::text is distinct from '1' and (v.in_at at time zone $3)::date = $4)) order by v.in_at desc limit 300`,
+      [x.p.tenantId, x.qs('open') ?? null, x.p.timezone, isoDay(x.qs('day') ?? todayIn(x.p.timezone), 'day')])).rows,
+  }));
+
+  // ---- authorised pickup ----
+  k.secure('post', '/learners/:id/pickup', [...STAFF], 'Authorise a person to collect a learner. A person restricted for this learner can never be authorised', async (x) => {
+    const l = await learnerOk(x, uuid(x.param('id'), 'id')), b = await x.body(), name = str(b.personName, 'personName', 2, 120);
+    const userId = b.userId ? uuid(b.userId, 'userId') : null;
+    // Restricted people are blocked by account and by name, so typing the same person in as a "visitor" does not get round it.
+    const blocked = (await x.q.query(
+      `select u.name from guardianship_grants g join users u on u.id = g.user_id where g.learner_id = $1 and g.kind = 'restricted' and ($2::uuid = g.user_id or lower(u.name) = lower($3))`, [l.id, userId, name])).rows[0];
+    if (blocked) throw new ApiError(409, 'restricted', 'This person is restricted for this learner and cannot be authorised for pickup.');
+    const validTo = b.validTo ? isoDay(b.validTo, 'validTo') : null;
+    const r = await x.q.query('insert into pickup_authorisations (tenant_id, learner_id, person_name, relationship, phone, user_id, valid_to, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id',
+      [x.p.tenantId, l.id, name, str(b.relationship, 'relationship', 2, 60), b.phone ? str(b.phone, 'phone', 5, 30) : null, userId, validTo, x.p.userId]);
+    await x.audit('pickup.authorise', 'learner', l.id, { authorisation: r.rows[0].id });
+    return x.c.json({ id: r.rows[0].id }, 201);
+  });
+  k.secure('post', '/pickup/:id/revoke', [...STAFF], 'Withdraw a pickup authorisation', async (x) => {
+    const r = await x.q.query('update pickup_authorisations set revoked_at = now(), revoked_reason = $3 where id::text = $1 and tenant_id = $2 and revoked_at is null returning learner_id', [x.param('id'), x.p.tenantId, str((await x.body()).reason, 'reason', 3, 200)]);
+    if (!r.rowCount) throw new ApiError(404, 'not_found', 'No active authorisation with that id');
+    await x.audit('pickup.revoke', 'learner', r.rows[0].learner_id);
+    return { ok: true };
+  });
+  const activePickup = (x: Ctx, learnerId: string) => x.q.query(
+    `select id, person_name as "personName", relationship, phone, valid_to::text as "validTo" from pickup_authorisations
+      where learner_id = $1 and tenant_id = $2 and revoked_at is null and valid_from <= $3 and (valid_to is null or valid_to >= $3) order by person_name`, [learnerId, x.p.tenantId, todayIn(x.p.timezone)]);
+  k.secure('get', '/learners/:id/pickup', [...STAFF], 'Who may collect this learner today', async (x) => ({ authorised: (await activePickup(x, (await learnerOk(x, uuid(x.param('id'), 'id'))).id)).rows }));
+  k.secure('post', '/gate/pickups', [...STAFF], 'Record a pickup at the gate (only authorised people)', async (x) => {
+    const b = await x.body(), l = await learnerOk(x, uuid(b.learnerId, 'learnerId'));
+    const a = (await activePickup(x, l.id)).rows.find((r: any) => r.id === b.authorisationId);
+    if (!a) throw new ApiError(409, 'not_authorised', 'That person is not authorised to collect this learner today. Call a guardian.');
+    await x.q.query('insert into pickup_log (tenant_id, learner_id, authorisation_id, actor_id) values ($1,$2,$3,$4)', [x.p.tenantId, l.id, a.id, x.p.userId]);
+    await x.audit('pickup.release', 'learner', l.id, { to: a.personName });
+    return { released: true, to: a.personName };
+  });
+
+  // ---- early leave: guardians ask, staff decide ----
+  k.secure('post', '/guardian/early-leave', ['guardian'], 'Ask for a child to leave early', async ({ q, p, body, c }) => {
+    const b = await body(), lid = uuid(b.learnerId, 'learnerId');
+    if (!(await q.query('select 1 from guardianships where user_id = $1 and learner_id = $2', [p.userId, lid])).rowCount) throw new ApiError(404, 'not_found', 'Not found');
+    const on = isoDay(b.leaveOn, 'leaveOn'); if (on < todayIn(p.timezone)) throw bad('leaveOn cannot be in the past');
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(b.leaveAt))) throw bad('leaveAt must be HH:MM');
+    const r = await q.query('insert into early_leave_requests (tenant_id, learner_id, requested_by, reason, leave_on, leave_at) values ($1,$2,$3,$4,$5,$6) returning id', [p.tenantId, lid, p.userId, str(b.reason, 'reason', 3, 200), on, b.leaveAt]);
+    return c.json({ id: r.rows[0].id }, 201);
+  });
+  k.secure('get', '/gate/early-leave', [...STAFF], 'Early-leave requests', async (x) => ({
+    requests: (await x.q.query(`select e.id, l.name as learner, u.name as "requestedBy", e.reason, e.leave_on::text as "leaveOn", to_char(e.leave_at, 'HH24:MI') as "leaveAt", e.state from early_leave_requests e join learners l on l.id = e.learner_id join users u on u.id = e.requested_by where e.tenant_id = $1 order by e.leave_on desc, e.created_at desc limit 200`, [x.p.tenantId])).rows,
+  }));
+  k.secure('post', '/gate/early-leave/:id/decide', [...STAFF], 'Approve or reject an early-leave request', async (x) => {
+    const to = String((await x.body()).decision);
+    if (to !== 'approved' && to !== 'rejected') throw bad('decision must be approved or rejected');
+    const r = await x.q.query(`update early_leave_requests set state = $3, decided_by = $4, decided_at = now() where id::text = $1 and tenant_id = $2 and state = 'requested' returning id`, [x.param('id'), x.p.tenantId, to, x.p.userId]);
+    if (!r.rowCount) throw new ApiError(409, 'bad_state', 'Already decided, or not found');
+    await x.audit(`earlyleave.${to}`, 'early_leave', x.param('id'));
+    return { state: to };
+  });
+
+  // ---- QR check-in: signed, short-lived, single use ----
+  k.secure('get', '/guardian/qr/:learnerId', ['guardian'], 'A short-lived check-in code for my child', async (x) => {
+    const lid = uuid(x.param('learnerId'), 'learnerId');
+    if (!(await x.q.query('select 1 from guardianships where user_id = $1 and learner_id = $2', [x.p.userId, lid])).rowCount) throw new ApiError(404, 'not_found', 'Not found');
+    const payload = b64(JSON.stringify({ l: lid, n: randomBytes(9).toString('base64url'), e: Math.floor(Date.now() / 1000) + QR_SECONDS }));
+    const sig = b64(createHmac('sha256', await key(x)).update(payload).digest());
+    return { token: `${payload}.${sig}`, expiresInSeconds: QR_SECONDS };
+  });
+  k.secure('post', '/gate/scan', [...STAFF, 'teacher'], 'Check a learner in from a QR code: marks present if not yet marked today', async (x) => {
+    const [payload, sig] = String((await x.body()).token ?? '').split('.');
+    if (!payload || !sig) throw bad('That is not a check-in code');
+    const want = createHmac('sha256', await key(x)).update(payload).digest(), got = Buffer.from(sig, 'base64url');
+    if (got.length !== want.length || !timingSafeEqual(got, want)) throw new ApiError(400, 'invalid_code', 'This code was not issued by this school');
+    let d: { l: string; n: string; e: number };
+    try { d = JSON.parse(Buffer.from(payload, 'base64url').toString()); } catch { throw bad('That is not a check-in code'); }
+    if (d.e < Date.now() / 1000) throw new ApiError(400, 'expired', 'This code has expired. Ask the family to refresh it.');
+    const l = await learnerOk(x, d.l);
+    const used = await x.q.query('insert into qr_nonces (nonce, tenant_id, learner_id) values ($1,$2,$3) on conflict do nothing returning nonce', [d.n, x.p.tenantId, l.id]);
+    if (!used.rowCount) throw new ApiError(409, 'replayed', 'This code was already used.');
+    const cls = (await x.q.query('select e.class_id from enrollments e join classes c on c.id = e.class_id where e.learner_id = $1 order by c.name limit 1', [l.id])).rows[0];
+    const day = todayIn(x.p.timezone);
+    let marked = false;
+    if (cls && !(await x.q.query('select 1 from attendance_events where learner_id = $1 and day = $2', [l.id, day])).rowCount) {
+      await x.q.query(`insert into attendance_events (tenant_id, class_id, learner_id, day, status, actor_id) values ($1,$2,$3,$4,'present',$5)`, [x.p.tenantId, cls.class_id, l.id, day, x.p.userId]);
+      marked = true;
+    }
+    await x.audit('gate.scan', 'learner', l.id, { marked });
+    return { learner: l.name, markedPresent: marked };
+  });
+
+  k.secure('get', '/gate/report', [...STAFF], 'A day at the gate: visitors, pickups, early leave, scans', async (x) => {
+    const day = isoDay(x.qs('day') ?? todayIn(x.p.timezone), 'day');
+    const n = async (sql: string) => (await x.q.query(sql, sql.includes('$3') ? [x.p.tenantId, day, x.p.timezone] : [x.p.tenantId, day])).rows[0].n as number;
+    return { day,
+      visitors: await n(`select count(*)::int n from visitors where tenant_id = $1 and (in_at at time zone $3)::date = $2`),
+      stillInside: await n(`select count(*)::int n from visitors where tenant_id = $1 and out_at is null and (in_at at time zone $3)::date <= $2`),
+      pickups: await n(`select count(*)::int n from pickup_log where tenant_id = $1 and (at at time zone $3)::date = $2`),
+      earlyLeaveApproved: await n(`select count(*)::int n from early_leave_requests where tenant_id = $1 and leave_on = $2 and state = 'approved'`),
+      scans: await n(`select count(*)::int n from qr_nonces where tenant_id = $1 and (used_at at time zone $3)::date = $2`) };
+  });
+}
