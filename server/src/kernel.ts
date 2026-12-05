@@ -38,7 +38,7 @@ export type RouteMeta = { method: string; path: string; summary: string; access:
  * allowed (empty list = any signed-in user). Authentication, role check, tenant scoping and audit
  * plumbing are done here once, so handlers cannot forget them. The OpenAPI document comes from the same list.
  */
-export function createKernel(db: Db, opts: { log?: boolean } = {}) {
+export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number } = {}) {
   const app = new Hono();
   const routes: RouteMeta[] = [];
   const ip = (c: Context) => c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
@@ -55,6 +55,9 @@ export function createKernel(db: Db, opts: { log?: boolean } = {}) {
     await next();
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('X-Frame-Options', 'DENY');
+    // Opt-in HSTS (HSTS_MAX_AGE seconds). Host-only: never includeSubDomains/preload, because this app may share a parent domain with other sites.
+    // Sent only on requests that arrived over HTTPS (directly or via a proxy), so plain-HTTP LAN installs are unaffected.
+    if (opts.hstsMaxAge && opts.hstsMaxAge > 0 && (c.req.header('x-forwarded-proto')?.split(',')[0].trim() === 'https' || new URL(c.req.url).protocol === 'https:')) c.header('Strict-Transport-Security', `max-age=${Math.floor(opts.hstsMaxAge)}`);
     c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
     c.header('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
     // style-src allows one hashed stylesheet: React Aria injects a single `touch-action` rule at runtime. If a React Aria upgrade changes

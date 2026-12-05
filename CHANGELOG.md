@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fixed attendance edits being lost: edits made while a save is in flight are now kept (only acknowledged entries are removed from the draft), and out-of-order API responses can no longer replace the selected date's roster. Refresh failures now show a banner next to the existing roster, and saving is blocked while a reload is running. Browser regression test: `e2e/attendance-race.mjs`.
+- Updated Next.js (16.5.0), `@hono/node-server`, `puppeteer-core` 26 and transitive packages; the production build works again. The remaining `@hono/node-server` advisory (GHSA-rmxm-3fg6-px4f) affects only `serveStatic`, which SchoolKick does not use; the fix needs a 2.x major and is deferred.
+- Added opt-in `HSTS_MAX_AGE` (seconds): sends host-only `Strict-Transport-Security` (no includeSubDomains or preload) on HTTPS requests.
+- CI now also runs `npm audit` for runtime dependencies and the attendance browser check; container publishing requires the full CI to pass on the same commit and labels the image with its source revision.
 - Added animated hero and install-terminal SVGs (README, home page), Ubuntu/Debian one-command and CasaOS routes on the install page, corrected the deb installer port (3847), and a CasaOS manifest with healthcheck, screenshots and setup tips.
 
 - Added five recorded workflow clips (`docs/gifs/`, re-recordable with `e2e/gifs.mjs`) and a second animated README component; replaced the stale demo GIF. Hero attendance figure now counts up (not under reduced motion); loading states use skeletons; theme choice is a segmented control; CSV import textarea is full width.

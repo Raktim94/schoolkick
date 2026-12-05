@@ -10,8 +10,8 @@ import { insightsModule } from './modules/insights.ts';
 import { peopleModule } from './modules/people.ts';
 
 /** Compose the API. Each module registers its own routes on the kernel. */
-export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; payments?: PaymentsConfig } = {}) {
-  const k = createKernel(db, { log: opts.log });
+export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; hstsMaxAge?: number; payments?: PaymentsConfig } = {}) {
+  const k = createKernel(db, { log: opts.log, hstsMaxAge: opts.hstsMaxAge });
   authModule(k, db, { allowSignup: opts.allowSignup !== false });
   peopleModule(k);
   classesModule(k);

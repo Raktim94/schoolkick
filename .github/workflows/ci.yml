@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_call:
   pull_request:
   push:
     branches: [main]
@@ -39,3 +40,13 @@ jobs:
       - run: npm test
         env:
           TEST_ADMIN_URL: postgres://postgres:schoolkick-ci@127.0.0.1:5432/postgres
+      # Shipped code only: fails on high/critical advisories in runtime dependencies. Test-only tooling is reviewed separately.
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Browser regression checks (attendance races)
+        env:
+          DATABASE_URL: postgres://postgres:schoolkick-ci@127.0.0.1:5432/skrace
+        run: |
+          PGPASSWORD=schoolkick-ci psql -h 127.0.0.1 -U postgres -c 'create database skrace'
+          (cd server && node src/main.ts > /tmp/server.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://localhost:3847/api/v1/openapi.json >/dev/null && break; sleep 1; done
+          node e2e/attendance-race.mjs || { cat /tmp/server.log; exit 1; }

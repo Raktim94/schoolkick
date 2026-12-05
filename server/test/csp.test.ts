@@ -23,3 +23,19 @@ describe('content security policy', () => {
     }
   });
 });
+
+describe('HSTS', () => {
+  it('is off by default', async () => {
+    const r = await client(env.app).raw('GET', '/app/', undefined, { 'x-forwarded-proto': 'https' });
+    assert.equal(r.headers.get('strict-transport-security'), null);
+  });
+  it('is host-scoped and only sent over HTTPS when enabled', async () => {
+    const { buildApp } = await import('../src/app.ts');
+    const app = buildApp(env.db, { hstsMaxAge: 300 });
+    for (const path of ['/', '/app/', '/api/v1/session', '/api/v1/nope']) {
+      const r = await client(app).raw('GET', path, undefined, { 'x-forwarded-proto': 'https' });
+      assert.equal(r.headers.get('strict-transport-security'), 'max-age=300', path);
+    }
+    assert.equal((await client(app).get('/app/')).headers.get('strict-transport-security'), null);
+  });
+});

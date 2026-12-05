@@ -16,10 +16,16 @@ permissions:
   packages: write
 
 jobs:
+  # Nothing is published unless the full CI suite passes on this exact commit.
+  verify:
+    uses: ./.github/workflows/ci.yml
   image:
+    needs: verify
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
       - name: Work out the version
         id: v
         run: |
@@ -41,5 +47,6 @@ jobs:
             org.opencontainers.image.description=SchoolKick: open-source school attendance
             org.opencontainers.image.licenses=AGPL-3.0-only
             org.opencontainers.image.version=${{ steps.v.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

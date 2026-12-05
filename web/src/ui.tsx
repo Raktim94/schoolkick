@@ -1,18 +1,30 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { api } from './api';
 import { Skeleton } from '@/components/base/skeleton/skeleton';
 
-/** Load JSON from the API. While a new request runs the previous data stays on screen (no layout jump). */
+/**
+ * Load JSON from the API. State is tied to the path it was requested for: a response for a superseded path
+ * (or after unmount) is ignored, and data for a different path is never returned. A reload of the same path
+ * keeps the previous data on screen (no layout jump) and surfaces a failed refresh as `error` next to it.
+ */
 export function useApi<T>(path: string | null) {
-  const [state, set] = useState<{ data?: T; error?: string; loading: boolean }>({ loading: !!path });
+  type S = { path: string | null; data?: T; error?: string; loading: boolean };
+  const [state, set] = useState<S>({ path, loading: !!path });
+  const gen = useRef(0);
   const load = useCallback(() => {
-    if (!path) return;
-    set((s) => ({ ...s, loading: true }));
-    api<T>('GET', path).then((data) => set({ data, loading: false }), (e) => set((s) => ({ data: s.data, error: e.message, loading: false })));
+    const my = ++gen.current;
+    if (!path) { set({ path, loading: false }); return; }
+    set((s) => ({ path, data: s.path === path ? s.data : undefined, loading: true }));
+    api<T>('GET', path).then(
+      (data) => { if (gen.current === my) set({ path, data, loading: false }); },
+      (e) => { if (gen.current === my) set((s) => ({ path, data: s.path === path ? s.data : undefined, error: e.message, loading: false })); },
+    );
   }, [path]);
-  useEffect(load, [load]);
-  return { ...state, reload: load };
+  useEffect(() => { load(); return () => { gen.current++; }; }, [load]);
+  // Until the effect has run for a new path, never expose the previous path's state.
+  const cur = state.path === path ? state : { path, loading: !!path } as S;
+  return { data: cur.data, error: cur.error, loading: cur.loading, reload: load };
 }
 
 export const Status = ({ kind, children }: { kind: 'ok' | 'error' | 'info'; children: ReactNode }) => (

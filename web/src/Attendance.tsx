@@ -32,30 +32,52 @@ export function Attendance({ classId, back }: { classId: string; back: string })
   const needReason = changes.filter((r) => r.status && !(marks[r.learnerId].reason.trim().length >= 3));
   const set = (id: string, status: St) => setMarks((m) => ({ ...m, [id]: { status, reason: m[id]?.reason ?? '' } }));
 
+  const keyRef = useRef(key);
+  keyRef.current = key;
   const save = () => act.run(async () => {
+    // Snapshot exactly what is being sent. Edits made while the request is pending are not in it and must survive.
+    const sent = changes.map((r) => ({ id: r.learnerId, status: marks[r.learnerId].status, reason: marks[r.learnerId].reason }));
+    const sentKey = key;
     const res = await api<{ created: number; corrected: number }>('PUT', `/classes/${classId}/attendance`, {
       day: data!.day,
       marks: changes.map((r) => ({ learnerId: r.learnerId, status: marks[r.learnerId].status, reason: r.status ? marks[r.learnerId].reason.trim() : undefined })),
     });
-    setMarks({});
-    writeDraft(key, {});
-    reload();
-    return `Attendance saved for ${res.created + res.corrected} learner${res.created + res.corrected === 1 ? '' : 's'}${res.corrected ? ` (${res.corrected} correction${res.corrected === 1 ? '' : 's'} recorded)` : ''}.`;
+    // Remove only acknowledged entries, and only if the teacher has not changed them since.
+    const unsent = (m: Record<string, Mark>) => {
+      const n = { ...m };
+      for (const s of sent) if (n[s.id] && n[s.id].status === s.status && n[s.id].reason === s.reason) delete n[s.id];
+      return n;
+    };
+    if (keyRef.current === sentKey) setMarks(unsent);
+    else writeDraft(sentKey, unsent(readDraft(sentKey)));
+    if (keyRef.current === sentKey) reload();
+    const n = res.created + res.corrected;
+    return `Attendance saved for ${n} learner${n === 1 ? '' : 's'}${res.corrected ? ` (${res.corrected} correction${res.corrected === 1 ? '' : 's'} recorded)` : ''}.`;
   });
 
-  if (loading && !data) return <Loading />;
-  if (error && !data) return <Status kind="error">{error}</Status>;
-  if (!data) return null;
+  const dateInput = (value: string) => (
+    <label className="inline">Date
+      <input type="date" value={value} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDay(e.target.value)} />
+    </label>
+  );
+  if (!data) {
+    return (
+      <section aria-labelledby="att-h">
+        <Link className="link" to={back}>Back to classes</Link>
+        {day && <div className="page-actions">{dateInput(day)}</div>}
+        {error ? <Status kind="error">{error}</Status> : <Loading />}
+      </section>
+    );
+  }
   const unmarked = rows.filter((r) => !r.status && !marks[r.learnerId]).length;
 
   return (
     <section aria-labelledby="att-h">
       <Link className="link" to={back}>Back to classes</Link>
       <PageHead title={data.class} sub={`${rows.length - unmarked} of ${rows.length} marked`}>
-        <label className="inline">Date
-          <input type="date" value={data.day} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDay(e.target.value)} />
-        </label>
+        {dateInput(data.day)}
       </PageHead>
+      {error && <Status kind="error">{`Could not refresh this class: ${error}. The roster below may be out of date.`}</Status>}
       {rows.length === 0 ? <Empty title="No learners in this class yet" hint="Ask an administrator to enrol learners." /> : (
         <>
           <div className="toolbar">
@@ -94,7 +116,7 @@ export function Attendance({ classId, back }: { classId: string; back: string })
             })}
           </ul>
           <div className="sticky-bar">
-            <button className="btn" disabled={!changes.length || needReason.length > 0 || act.busy} onClick={save}>
+            <button className="btn" disabled={!changes.length || needReason.length > 0 || act.busy || loading} onClick={save}>
               {act.busy ? 'Saving…' : changes.length ? `Save ${changes.length} change${changes.length === 1 ? '' : 's'}` : 'No changes to save'}
             </button>
             {needReason.length > 0 && <span className="muted">Add a reason for {needReason.length} correction{needReason.length === 1 ? '' : 's'}.</span>}
