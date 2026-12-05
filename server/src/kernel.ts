@@ -11,10 +11,12 @@ import type { Db, Tx } from './db.ts';
 export class ApiError extends Error {
   status: 400 | 401 | 403 | 404 | 409 | 413 | 429 | 503;
   code: string;
-  constructor(status: ApiError['status'], code: string, message: string) {
+  extra?: object;
+  constructor(status: ApiError['status'], code: string, message: string, extra?: object) {
     super(message);
     this.status = status;
     this.code = code;
+    this.extra = extra;
   }
 }
 
@@ -86,7 +88,7 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
     await next();
   });
   app.onError((e, c) => {
-    if (e instanceof ApiError) return c.json({ error: { code: e.code, message: e.message } }, e.status);
+    if (e instanceof ApiError) return c.json({ error: { code: e.code, message: e.message, ...e.extra } }, e.status);
     if ((e as { code?: string }).code === '23505') return c.json({ error: { code: 'duplicate', message: 'That already exists. Refresh and check.' } }, 409); // lost a race on a unique rule
     console.error(JSON.stringify({ level: 'error', path: c.req.path, msg: e.message }));
     return c.json({ error: { code: 'internal', message: 'Something went wrong on our side. Try again.' } }, 500);

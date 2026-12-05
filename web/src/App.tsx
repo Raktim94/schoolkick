@@ -162,6 +162,7 @@ function Auth({ onAuthed }: { onAuthed: () => void }) {
   const resetToken = new URLSearchParams(location.search).get('reset') ?? '';
   const [mode, setMode] = useState<'signin' | 'create' | 'forgot' | 'reset'>(resetToken ? 'reset' : 'signin');
   const [needCode, setNeedCode] = useState(false);
+  const [choices, setChoices] = useState<{ id: string; name: string }[] | null>(null);
   const act = useAction();
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -174,8 +175,8 @@ function Auth({ onAuthed }: { onAuthed: () => void }) {
         return 'Password changed. Sign in with the new password.';
       }
       if (mode === 'signin') {
-        try { await api('POST', '/auth/login', { email: g('email'), password: g('password'), ...(needCode && { code: g('code') }) }); }
-        catch (err: any) { if (err.code === 'mfa_required') { setNeedCode(true); return 'Enter the 6-digit code from your authenticator app, or a recovery code.'; } throw err; }
+        try { await api('POST', '/auth/login', { email: g('email'), password: g('password'), ...(needCode && { code: g('code') }), ...(choices && { institutionId: g('institutionId') }) }); }
+        catch (err: any) { if (err.code === 'choose_institution') { setChoices(err.details.institutions); return 'Choose which institution to open.'; } if (err.code === 'mfa_required') { setNeedCode(true); return 'Enter the 6-digit code from your authenticator app, or a recovery code.'; } throw err; }
       } else await api('POST', '/tenants', { institution: g('institution'), name: g('name'), email: g('email'), password: g('password'), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
       onAuthed();
     });
@@ -193,6 +194,7 @@ function Auth({ onAuthed }: { onAuthed: () => void }) {
         {mode === 'create' && <><label>Institution name<input name="institution" required minLength={2} maxLength={120} autoComplete="organization" /></label><label>Your name<input name="name" required minLength={2} autoComplete="name" /></label></>}
         {mode !== 'reset' && <label>Email<input name="email" type="email" required autoComplete="email" /></label>}
         {mode !== 'forgot' && <label>{mode === 'reset' ? 'New password' : 'Password'}{mode !== 'signin' && ' (at least 10 characters)'}<input name="password" type="password" required minLength={mode === 'signin' ? 1 : 10} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} /></label>}
+        {mode === 'signin' && choices && <label>Institution<select name="institutionId" required>{choices.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
         {mode === 'signin' && needCode && <label>Code<input name="code" required inputMode="numeric" autoComplete="one-time-code" autoFocus /></label>}
         {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
         <button className="btn" disabled={act.busy}>{act.busy ? 'Please wait…' : { signin: 'Sign in', create: 'Create institution', forgot: 'Email me a reset link', reset: 'Change password' }[mode]}</button>

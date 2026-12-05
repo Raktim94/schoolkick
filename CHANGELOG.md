@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Sign-in now asks which institution to open when the same email and password exist in more than one (only after the password matches, so nothing is revealed otherwise); roles and sessions stay per institution. Switching = sign in again and pick the other.
 - Added marks and report cards: versioned grading schemes, subjects, weighted assessments (scored/absent/exempt/missing), assigned-teacher entry with CSV validation preview, submit then approve then release with notices to linked families, audited corrections after release, and immutable versioned report cards (reissue or withdraw with a reason; families see only the current issued card). API only for now (`/api/v1/assessments`, `/report-cards`). Local board formats are not validated and nothing here is certified.
 - Added a notification outbox with an email worker: absence and correction notices and overdue-fee reminders are queued with the change, delivered with retry/backoff and dead-lettering, skipped if the recipient is no longer linked or turned email off, and held during quiet hours. Emails never contain learner names or details. Staff see delivery status at `/api/v1/notifications`; people set preferences under Security.
 - Added academic years, terms and holidays, one active year at a time, classes linked to a year, and a rollover (preview, then atomic and idempotent commit) with class mapping, promotion, retention and graduation. Archived years are read-only; their attendance and invoices stay as they were. API only for now (`/api/v1/academic/*`); no screen yet.

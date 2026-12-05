@@ -1,10 +1,12 @@
 export class ApiError extends Error {
   status: number;
   code: string;
-  constructor(status: number, code: string, message: string) {
+  details?: any;
+  constructor(status: number, code: string, message: string, details?: any) {
     super(message);
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -22,7 +24,7 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
     throw new ApiError(0, 'offline', 'No connection. Your changes are kept on this device; try again when you are back online.');
   }
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'error', data?.error?.message ?? `Request failed (${res.status})`);
+  if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'error', data?.error?.message ?? `Request failed (${res.status})`, data?.error);
   return data as T;
 }
 

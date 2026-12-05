@@ -44,9 +44,15 @@ export function authModule(k: Kernel, db: Db, opts: { allowSignup: boolean; mail
     const b = await body();
     const mail = email(b.email), pw = str(b.password, 'password', 1, 200);
     if (!loginLimit(`${ip}|${mail}`)) throw new ApiError(429, 'rate_limited', 'Too many attempts. Wait 15 minutes.');
-    const { rows } = await db.query('select id, tenant_id, pw_hash, mfa_enabled, totp_secret, totp_last_step, mfa_recovery from users where email = $1 and active', [mail]); // an email can exist in several institutions
-    for (const u of rows) {
-      if (!(await verifyPassword(pw, u.pw_hash))) continue;
+    const { rows } = await db.query('select u.id, u.tenant_id, u.pw_hash, u.mfa_enabled, u.totp_secret, u.totp_last_step, u.mfa_recovery, t.name as institution from users u join tenants t on t.id = u.tenant_id where u.email = $1 and u.active', [mail]); // an email can exist in several institutions
+    // Only accounts whose password matches are candidates, so nothing about other institutions is revealed without the password.
+    const matches = [];
+    for (const u of rows) if (await verifyPassword(pw, u.pw_hash)) matches.push(u);
+    const wanted = typeof b.institutionId === 'string' ? b.institutionId : '';
+    let u = matches[0];
+    if (wanted) { u = matches.find((m) => m.tenant_id === wanted); if (!u && matches.length) throw new ApiError(401, 'bad_credentials', 'Email or password is incorrect'); }
+    else if (matches.length > 1) throw new ApiError(409, 'choose_institution', 'This sign-in belongs to more than one institution. Choose one.', { institutions: matches.map((m) => ({ id: m.tenant_id, name: m.institution })) });
+    if (u) {
       if (u.mfa_enabled) {
         const code = typeof b.code === 'string' ? b.code.replace(/\s/g, '') : '';
         if (!code) throw new ApiError(401, 'mfa_required', 'Enter the 6-digit code from your authenticator app');

@@ -115,3 +115,34 @@ describe('sessions and two-step sign-in', () => {
     assert.equal((await c.get('/api/v1/session')).data.me.mfaSetupRequired, true);
   });
 });
+
+describe('institution selection at sign-in', () => {
+  it('asks which institution when the same email and password exist in two, never mixes roles, and ignores inactive memberships', async () => {
+    const a = client(app), b = client(app);
+    await a.post('/api/v1/tenants', { institution: 'North School', name: 'Owner North', email: 'multi@x.test', password: PW });
+    await b.post('/api/v1/tenants', { institution: 'South School', name: 'Owner South', email: 'multi@x.test', password: PW });
+    const ids = (await env.db.query(`select id, name from tenants where name in ('North School','South School')`)).rows;
+    const north = ids.find((t: any) => t.name === 'North School').id, south = ids.find((t: any) => t.name === 'South School').id;
+    const first = await login('multi@x.test');
+    assert.equal(first.r.status, 409); assert.equal(first.r.data.error.code, 'choose_institution');
+    assert.deepEqual(first.r.data.error.institutions.map((i: any) => i.name).sort(), ['North School', 'South School']);
+    for (const [id, name] of [[north, 'North School'], [south, 'South School']]) {
+      const c = client(app);
+      assert.equal((await c.post('/api/v1/auth/login', { email: 'multi@x.test', password: PW, institutionId: id })).status, 200);
+      assert.equal((await c.get('/api/v1/session')).data.me.institution, name);
+    }
+    // wrong password reveals nothing about institutions
+    const wrong = await login('multi@x.test', 'wrong wrong wrong');
+    assert.equal(wrong.r.status, 401); assert.equal(wrong.r.data.error.institutions, undefined);
+    // an institution id the account does not belong to behaves like a bad password
+    assert.equal((await client(app).post('/api/v1/auth/login', { email: 'multi@x.test', password: PW, institutionId: '00000000-0000-0000-0000-000000000000' })).status, 401);
+    // different passwords: each password opens only its own institution, no chooser
+    await a.post('/api/v1/auth/password/change', { current: PW, next: 'a different passphrase' });
+    const solo = await login('multi@x.test', 'a different passphrase');
+    assert.equal(solo.r.status, 200); assert.equal((await solo.c.get('/api/v1/session')).data.me.institution, 'North School');
+    // an inactive membership is not offered
+    await env.db.query(`update users set active = false where email = 'multi@x.test' and tenant_id = $1`, [north]);
+    const only = await login('multi@x.test');
+    assert.equal(only.r.status, 200); assert.equal((await only.c.get('/api/v1/session')).data.me.institution, 'South School');
+  });
+});
