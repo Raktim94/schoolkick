@@ -1,3 +1,4 @@
+import { enqueueForGuardians } from '../notify.ts';
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, dayOrToday, str, uuid } from '../validate.ts';
@@ -45,7 +46,8 @@ export function attendanceModule(k: Kernel) {
       const reason = cur ? str(m.reason, 'reason', 3, 300) : null;
       const ev = (await x.q.query('insert into attendance_events (tenant_id, class_id, learner_id, day, status, reason, actor_id) values ($1,$2,$3,$4,$5,$6,$7) returning id',
         [x.p.tenantId, cls.id, learnerId, day, status, reason, x.p.userId])).rows[0];
-      if (cur) { corrected++; await x.audit('attendance.correct', 'attendance_event', String(ev.id), { from: cur.status, to: status, reason }); } else created++;
+      if (cur) { corrected++; await x.audit('attendance.correct', 'attendance_event', String(ev.id), { from: cur.status, to: status, reason }); await enqueueForGuardians(x.q, x.p.tenantId, learnerId, 'attendance_corrected', `cor:${ev.id}`); }
+      else { created++; if (status === 'absent') await enqueueForGuardians(x.q, x.p.tenantId, learnerId, 'attendance_absent', `abs:${learnerId}:${day}`); }
     }
     return { created, corrected, unchanged };
   });

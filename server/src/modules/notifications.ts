@@ -1,0 +1,54 @@
+import { ApiError } from '../kernel.ts';
+import type { Kernel } from '../kernel.ts';
+import { enqueueForGuardians, render, TEMPLATES } from '../notify.ts';
+import type { Template } from '../notify.ts';
+import { bad, str, todayIn } from '../validate.ts';
+
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function notificationsModule(k: Kernel, siteUrl: string) {
+  k.secure('get', '/notifications', ['owner', 'registrar', 'finance'], 'Delivery status of notifications (no message bodies)', async ({ q, p, qs }) => {
+    const st = qs('status');
+    const rows = (await q.query(
+      `select n.id, n.template, n.status, n.attempts, n.last_error as "lastError", n.skipped_reason as "skippedReason", n.created_at as "createdAt", n.sent_at as "sentAt", u.name as recipient, l.name as learner
+         from notifications n join users u on u.id = n.recipient_user_id left join learners l on l.id = n.learner_id
+        where n.tenant_id = $1 and ($2::text is null or n.status = $2) order by n.created_at desc limit 200`, [p.tenantId, st ?? null])).rows;
+    const counts = (await q.query('select status, count(*)::int as n from notifications where tenant_id = $1 group by status', [p.tenantId])).rows;
+    return { counts: Object.fromEntries(counts.map((r) => [r.status, r.n])), notifications: rows };
+  });
+  k.secure('post', '/notifications/:id/retry', ['owner', 'registrar', 'finance'], 'Retry a notification that failed permanently', async ({ db, p, param, audit }) => {
+    const r = await db.query(`update notifications set status = 'pending', attempts = 0, next_attempt_at = now() where id::text = $1 and tenant_id = $2 and status = 'dead' returning id`, [param('id'), p.tenantId]);
+    if (!r.rowCount) throw new ApiError(404, 'not_found', 'No failed notification with that id');
+    await audit('notification.retry', 'notification', param('id'));
+    return { ok: true };
+  });
+  k.secure('get', '/notifications/templates', ['owner', 'registrar', 'finance'], 'Preview exactly what each email says', async ({ p, q }) => {
+    const inst = (await q.query('select name from tenants where id = $1', [p.tenantId])).rows[0].name;
+    return { templates: (Object.keys(TEMPLATES) as Template[]).map((t) => ({ template: t, ...render(t, inst, siteUrl) })) };
+  });
+  k.secure('get', '/me/notification-preferences', [], 'My notification preferences', async ({ q, p }) => {
+    const r = (await q.query('select email_enabled as "emailEnabled", quiet_start::text as "quietStart", quiet_end::text as "quietEnd" from notification_prefs where user_id = $1', [p.userId])).rows[0];
+    return { emailEnabled: r?.emailEnabled ?? true, quietStart: r?.quietStart?.slice(0, 5) ?? null, quietEnd: r?.quietEnd?.slice(0, 5) ?? null };
+  });
+  k.secure('put', '/me/notification-preferences', [], 'Set my notification preferences and quiet hours (school time)', async ({ q, p, body, audit }) => {
+    const b = await body(), qsv = b.quietStart ? String(b.quietStart) : null, qev = b.quietEnd ? String(b.quietEnd) : null;
+    if ((qsv && !HHMM.test(qsv)) || (qev && !HHMM.test(qev)) || (!!qsv !== !!qev)) throw bad('quietStart and quietEnd must both be HH:MM, or both empty');
+    await q.query(`insert into notification_prefs (user_id, tenant_id, email_enabled, quiet_start, quiet_end) values ($1,$2,$3,$4,$5)
+                   on conflict (user_id) do update set email_enabled = $3, quiet_start = $4, quiet_end = $5`, [p.userId, p.tenantId, b.emailEnabled !== false, qsv, qev]);
+    await audit('notification.prefs', 'user', p.userId);
+    return { ok: true };
+  });
+  // Fee reminders: only for unpaid, past-due invoices; one reminder per invoice per day however often this is pressed.
+  k.secure('post', '/notifications/fee-reminders', ['owner', 'finance'], 'Queue reminders for overdue invoices to linked guardians', async ({ q, p, audit }) => {
+    const today = todayIn(p.timezone);
+    const inv = (await q.query(
+      `select i.id, i.learner_id from invoices i where i.tenant_id = $1 and i.due_date < $2
+          and not exists (select 1 from invoice_voids v where v.invoice_id = i.id)
+          and i.amount_minor > coalesce((select sum(pay.amount_minor) from payments pay where pay.invoice_id = i.id and pay.status = 'settled'), 0)`, [p.tenantId, today])).rows;
+    let queued = 0;
+    for (const i of inv) queued += (await enqueueForGuardians(q, p.tenantId, i.learner_id, 'fee_reminder', `fee:${i.id}:${today}`)).rowCount ?? 0;
+    await audit('notification.fee_reminders', 'tenant', p.tenantId, { invoices: inv.length, queued });
+    return { invoices: inv.length, queued };
+  });
+  void str;
+}

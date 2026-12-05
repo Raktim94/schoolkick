@@ -8,6 +8,7 @@ import { classesModule } from './modules/classes.ts';
 import { feesModule } from './modules/fees.ts';
 import type { PaymentsConfig } from './modules/fees.ts';
 import { academicModule } from './modules/academic.ts';
+import { notificationsModule } from './modules/notifications.ts';
 import { exportModule } from './modules/export.ts';
 import { examsModule } from './modules/exams.ts';
 import { insightsModule } from './modules/insights.ts';
@@ -15,8 +16,9 @@ import { peopleModule } from './modules/people.ts';
 
 /** Compose the API. Each module registers its own routes on the kernel. */
 export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; hstsMaxAge?: number; trustProxy?: boolean; requireStaffMfa?: boolean; mailer?: Mailer; siteUrl?: string; payments?: PaymentsConfig } = {}) {
+  const mailer = opts.mailer ?? mailerFromEnv();
   const k = createKernel(db, { log: opts.log, hstsMaxAge: opts.hstsMaxAge, trustProxy: opts.trustProxy, requireStaffMfa: opts.requireStaffMfa });
-  authModule(k, db, { allowSignup: opts.allowSignup !== false, mailer: opts.mailer ?? mailerFromEnv(), siteUrl: opts.siteUrl ?? 'http://localhost:3847', requireStaffMfa: !!opts.requireStaffMfa });
+  authModule(k, db, { allowSignup: opts.allowSignup !== false, mailer, siteUrl: opts.siteUrl ?? 'http://localhost:3847', requireStaffMfa: !!opts.requireStaffMfa });
   peopleModule(k);
   classesModule(k);
   attendanceModule(k);
@@ -25,10 +27,11 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   examsModule(k);
   exportModule(k);
   academicModule(k);
+  notificationsModule(k, opts.siteUrl ?? 'http://localhost:3847');
   k.app.get('/healthz', (c) => c.json({ ok: true }));
   k.app.get('/readyz', async (c) => {
     try { await db.query('select 1'); return c.json({ ok: true }); } catch { return c.json({ ok: false }, 503); }
   });
   k.app.all('/api/*', (c) => c.json({ error: { code: 'not_found', message: 'No such endpoint' } }, 404));
-  return Object.assign(k.app, { registry: k.routes });
+  return Object.assign(k.app, { registry: k.routes, mailer });
 }

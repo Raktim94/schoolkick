@@ -6,6 +6,22 @@ import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './
 type Sess = { id: string; ip: string | null; userAgent: string | null; createdAt: string; lastSeen: string; current: boolean };
 const field = (e: FormEvent, n: string) => ((e.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement | null)?.value ?? '';
 
+function Notifications() {
+  const prefs = useApi<{ emailEnabled: boolean; quietStart: string | null; quietEnd: string | null }>('/me/notification-preferences');
+  const act = useAction();
+  if (!prefs.data) return <Loading />;
+  const d = prefs.data;
+  return (
+    <form className="stack" key={JSON.stringify(d)} onSubmit={(e) => { e.preventDefault(); const emailEnabled = (e.currentTarget.elements.namedItem('on') as HTMLInputElement).checked; const quietStart = field(e, 'qs'), quietEnd = field(e, 'qe'); act.run(async () => { await api('PUT', '/me/notification-preferences', { emailEnabled, quietStart: quietStart || null, quietEnd: quietEnd || null }); prefs.reload(); return 'Saved.'; }); }}>
+      <label className="inline"><input name="on" type="checkbox" defaultChecked={d.emailEnabled} /> Email me about attendance, fees and results</label>
+      <label>No emails from (school time)<input name="qs" type="time" defaultValue={d.quietStart ?? ''} /></label>
+      <label>Until<input name="qe" type="time" defaultValue={d.quietEnd ?? ''} /></label>
+      <button className="btn" disabled={act.busy}>Save</button>
+      {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
+    </form>
+  );
+}
+
 export function Security({ mfaEnabled, setupRequired, onChanged }: { mfaEnabled: boolean; setupRequired: boolean; onChanged: () => void }) {
   const sessions = useApi<{ sessions: Sess[] }>('/auth/sessions');
   const pw = useAction(), sess = useAction(), mfa = useAction();
@@ -50,6 +66,9 @@ export function Security({ mfaEnabled, setupRequired, onChanged }: { mfaEnabled:
         <button className="btn" disabled={pw.busy}>Change password</button>
       </form>
       {pw.msg && <Status kind={pw.msg.kind}>{pw.msg.text}</Status>}
+
+      <h2>Notifications</h2>
+      <Notifications />
 
       <h2>Signed-in devices</h2>
       {sessions.loading && !sessions.data ? <Loading /> : !sessions.data?.sessions.length ? <Empty title="No other sessions" /> : (

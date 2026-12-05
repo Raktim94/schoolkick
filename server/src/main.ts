@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server';
 import { fileURLToPath } from 'node:url';
 import { buildApp } from './app.ts';
 import { connect, migrate } from './db.ts';
+import { deliverDue } from './notify.ts';
 import { mountWeb } from './web.ts';
 
 const log = (o: object) => console.log(JSON.stringify({ level: 'info', ...o }));
@@ -18,6 +19,10 @@ mountWeb(app, {
   repoUrl: (process.env.REPO_URL ?? 'https://github.com/Raktim94/schoolkick').replace(/\/$/, ''),
   appDir: process.env.WEB_DIR ?? fileURLToPath(new URL('../../web/dist', import.meta.url)),
 });
+// Notification worker: delivers queued emails with retries. Safe if two processes run (rows are locked).
+const siteUrlEnv = process.env.SITE_URL ?? `http://localhost:${port}`;
+const worker = setInterval(() => deliverDue(db, app.mailer, siteUrlEnv).then((r) => (r.sent || r.failed) && log({ msg: 'notifications', ...r }), (e) => console.error(JSON.stringify({ level: 'error', msg: 'notification worker', err: String(e.message) }))), 30_000);
+worker.unref();
 const server = serve({ fetch: app.fetch, port });
 log({ msg: 'listening', port });
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => server.close(() => db.end().then(() => process.exit(0))));
