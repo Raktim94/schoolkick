@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added encrypted backup, restore and restore-drill scripts (`deploy/`), an owner-only audited tenant export (`GET /api/v1/export`) and a backup and recovery guide.
 - Fixed attendance edits being lost: edits made while a save is in flight are now kept (only acknowledged entries are removed from the draft), and out-of-order API responses can no longer replace the selected date's roster. Refresh failures now show a banner next to the existing roster, and saving is blocked while a reload is running. Browser regression test: `e2e/attendance-race.mjs`.
 - Updated Next.js (16.5.0), `@hono/node-server`, `puppeteer-core` 26 and transitive packages; the production build works again. The remaining `@hono/node-server` advisory (GHSA-rmxm-3fg6-px4f) affects only `serveStatic`, which SchoolKick does not use; the fix needs a 2.x major and is deferred.
 - Added opt-in `HSTS_MAX_AGE` (seconds): sends host-only `Strict-Transport-Security` (no includeSubDomains or preload) on HTTPS requests.
