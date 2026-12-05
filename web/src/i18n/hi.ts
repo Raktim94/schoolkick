@@ -17,6 +17,7 @@ export const hi: Record<string, string> = {
   'No attendance recorded yet today': 'आज अभी उपस्थिति दर्ज नहीं हुई', 'Attendance not finished today': 'आज की उपस्थिति पूरी नहीं हुई', 'Records to complete': 'पूरे करने वाले रिकॉर्ड',
   'Nothing needs attention right now.': 'अभी किसी बात पर ध्यान देने की ज़रूरत नहीं है।', 'View as table': 'तालिका के रूप में देखें', 'Corrections this week': 'इस सप्ताह के सुधार',
   'Collected today': 'आज की वसूली', 'Overdue': 'बकाया', 'Seats held': 'आरक्षित सीटें', 'Needs a decision': 'निर्णय चाहिए', 'Nothing is waiting for you.': 'आपके लिए कुछ लंबित नहीं है।', 'Finish setting up': 'सेटअप पूरा करें',
+  'You are offline. Attendance you save is kept on this device and sent when you reconnect.': 'आप ऑफ़लाइन हैं। आपकी सहेजी उपस्थिति इस उपकरण पर रखी जाती है और कनेक्शन लौटने पर भेजी जाएगी।', '{n} saved attendance sheets are waiting to be sent.': '{n} सहेजी उपस्थिति शीट भेजे जाने की प्रतीक्षा में हैं।',
   'Viewing as': 'इस रूप में देख रहे हैं', 'Workspace shortcuts': 'कार्यक्षेत्र शॉर्टकट', 'Go to a page or run an action…': 'कोई पेज खोलें या कार्य चलाएँ…', ' (at least 10 characters)': ' (कम से कम 10 अक्षर)',
   // sign in
   'Sign in': 'साइन इन', 'Create institution': 'संस्था बनाएँ', 'Set up your institution': 'अपनी संस्था सेट करें', 'Reset your password': 'पासवर्ड रीसेट करें', 'Choose a new password': 'नया पासवर्ड चुनें',

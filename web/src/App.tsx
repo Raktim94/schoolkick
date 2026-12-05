@@ -1,3 +1,4 @@
+import { clearOfflineData, flushDrafts, pendingDrafts, useOnline } from './offline';
 import { t, useLocale, setLocale, LOCALES } from './i18n';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
@@ -137,7 +138,15 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const path = usePath();
   const items = navFor(active);
   const moreActive = items.slice(3).some((i) => i.to === '/' ? path === '/' : path.startsWith(i.to));
-  const out = async () => { await api('POST', '/auth/logout').catch(() => {}); onSignOut(); };
+  const out = async () => { await api('POST', '/auth/logout').catch(() => {}); clearOfflineData(); onSignOut(); };
+  const online = useOnline();
+  const [queued, setQueued] = useState(() => pendingDrafts().length);
+  useEffect(() => {
+    const sync = () => { void flushDrafts().then(() => setQueued(pendingDrafts().length)); };
+    if (navigator.onLine) sync();
+    addEventListener('online', sync); const tick = setInterval(() => setQueued(pendingDrafts().length), 3000);
+    return () => { removeEventListener('online', sync); clearInterval(tick); };
+  }, []);
   const switchRole = (r: Role) => { setActive(r); try { localStorage.setItem('schoolkick:role', r); } catch { /* ignore */ } navigate('/'); };
   const hallId = /^\/hall-ticket\/([0-9a-f-]{36})$/.exec(path)?.[1];
   const payId = /^\/pay\/([0-9a-f-]{36})$/.exec(path)?.[1];
@@ -248,6 +257,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
         </CommandPaletteSection>
         <CommandPaletteSection title="Account"><CommandPaletteItem id="out" icon={RiLogoutBoxRLine}>Sign out</CommandPaletteItem></CommandPaletteSection>
       </CommandPalette>
+      {(!online || queued > 0) && <p className="offline-bar" role="status">{!online ? t('You are offline. Attendance you save is kept on this device and sent when you reconnect.') : t('{n} saved attendance sheets are waiting to be sent.', { n: queued })}</p>}
       <main id="main" tabIndex={-1}><Suspense fallback={<Loading />}>{page}</Suspense></main>
       <nav className="tabbar" aria-label={t('Main')}><ul>
         {links('tab', items.slice(0, 3))}

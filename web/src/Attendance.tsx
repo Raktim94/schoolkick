@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api';
+import { cacheRoster, cachedRoster, useOnline } from './offline';
 import { TeacherDay } from './Dashboard';
 import { Link } from './router';
 import { Empty, fmtTime, Loading, Meter, PageHead, Status, useAction, useApi } from './ui';
@@ -16,7 +17,13 @@ const writeDraft = (k: string, v: Record<string, Mark>) => { try { Object.keys(v
 
 export function Attendance({ classId, back }: { classId: string; back: string }) {
   const [day, setDay] = useState('');
-  const { data, error, loading, reload } = useApi<Roster>(`/classes/${classId}/attendance${day ? `?day=${day}` : ''}`);
+  const live = useApi<Roster>(`/classes/${classId}/attendance${day ? `?day=${day}` : ''}`);
+  const { error, loading, reload } = live;
+  const online = useOnline();
+  // Offline: fall back to the last roster seen on this device for the same day.
+  const cached = !live.data && live.error ? cachedRoster<Roster>(classId, day || new Date().toLocaleDateString('en-CA')) : null;
+  const data = live.data ?? cached ?? undefined;
+  useEffect(() => { if (live.data) cacheRoster(classId, live.data.day, live.data); }, [classId, live.data]);
   const [marks, setMarks] = useState<Record<string, Mark>>({});
   const [showHistory, setShowHistory] = useState(false);
   const act = useAction();
@@ -28,6 +35,8 @@ export function Attendance({ classId, back }: { classId: string; back: string })
   useEffect(() => { if (key && restored.current !== key) { restored.current = key; setMarks(readDraft(key)); } }, [key]);
   useEffect(() => { if (key && restored.current === key) writeDraft(key, marks); }, [key, marks]);
 
+  // When queued marks were sent in the background, show the server's version and drop the local draft.
+  useEffect(() => { const f = () => { if (key) { setMarks(readDraft(key)); reload(); } }; addEventListener('sk:flushed', f); return () => removeEventListener('sk:flushed', f); }, [key, reload]);
   const rows = data?.roster ?? [];
   const changes = useMemo(() => rows.filter((r) => marks[r.learnerId] && marks[r.learnerId].status !== r.status), [rows, marks]);
   const needReason = changes.filter((r) => r.status && !(marks[r.learnerId].reason.trim().length >= 3));
@@ -36,6 +45,7 @@ export function Attendance({ classId, back }: { classId: string; back: string })
   const keyRef = useRef(key);
   keyRef.current = key;
   const save = () => act.run(async () => {
+    if (!navigator.onLine) return 'Offline: your marks are kept on this device and will be sent when you reconnect.';
     // Snapshot exactly what is being sent. Edits made while the request is pending are not in it and must survive.
     const sent = changes.map((r) => ({ id: r.learnerId, status: marks[r.learnerId].status, reason: marks[r.learnerId].reason }));
     const sentKey = key;
@@ -78,7 +88,9 @@ export function Attendance({ classId, back }: { classId: string; back: string })
       <PageHead title={data.class} sub={`${rows.length - unmarked} of ${rows.length} marked`}>
         {dateInput(data.day)}
       </PageHead>
-      {error && <Status kind="error">{`Could not refresh this class: ${error}. The roster below may be out of date.`}</Status>}
+      {cached && <Status kind="info">You are offline. This is the roster as last seen on this device. Marks you save are kept here and sent when you reconnect.</Status>}
+      {error && !cached && <Status kind="error">{`Could not refresh this class: ${error}. The roster below may be out of date.`}</Status>}
+      {!online && !cached && <Status kind="info">You are offline. Marks you save are kept on this device and sent when you reconnect.</Status>}
       {rows.length === 0 ? <Empty title="No learners in this class yet" hint="Ask an administrator to enrol learners." /> : (
         <>
           <div className="toolbar">

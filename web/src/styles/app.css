@@ -175,3 +175,6 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
 :lang(hi) body, html:lang(hi) { line-height: 1.6; }
 html:lang(hi) .nav-head { font-size: .8125rem; }
 html:lang(hi) h1, html:lang(hi) h2 { line-height: 1.4; }
+
+.offline-bar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 4.5rem); transform: translateX(-50%); z-index: 40; margin: 0; max-width: min(34rem, calc(100vw - 2rem)); padding: .6rem 1rem; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: .875rem; box-shadow: var(--shadow); text-align: center; }
+@media (min-width: 900px) { .offline-bar { bottom: 1.25rem; } }
