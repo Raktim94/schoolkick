@@ -22,6 +22,8 @@ import { peopleModule } from './modules/people.ts';
 import { opsModule } from './modules/ops.ts';
 import { learner360Module } from './modules/learner360.ts';
 import { staffModule } from './modules/staff.ts';
+import { homeworkModule } from './modules/homework.ts';
+import { announcementsModule } from './modules/announcements.ts';
 
 /** Compose the API. Each module registers its own routes on the kernel. */
 export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; hstsMaxAge?: number; trustProxy?: boolean; requireStaffMfa?: boolean; mailer?: Mailer; siteUrl?: string; payments?: PaymentsConfig } = {}) {
@@ -38,6 +40,8 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   opsModule(k);
   learner360Module(k);
   staffModule(k);
+  homeworkModule(k);
+  announcementsModule(k);
   academicModule(k);
   marksModule(k);
   householdModule(k);
