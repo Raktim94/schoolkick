@@ -92,6 +92,35 @@ export function gateModule(k: Kernel) {
     return { state: to };
   });
 
+
+  // ---- ID cards: a signed, revocable card code. It proves who the card was issued to; it never marks attendance. ----
+  const cardSig = async (x: Ctx, payload: string) => b64(createHmac('sha256', await key(x)).update('idcard:' + payload).digest());
+  k.secure('post', '/learners/:id/id-card', [...STAFF], 'Issue an ID card; any earlier card for the learner stops working', async (x) => {
+    const l = await learnerOk(x, uuid(x.param('id'), 'id')), reason = (await x.body()).reason;
+    await x.q.query('update id_cards set revoked_at = now(), revoked_reason = $2 where learner_id = $1 and revoked_at is null', [l.id, reason ? str(reason, 'reason', 1, 200) : 'replaced']);
+    const serial = (await x.q.query('select coalesce(max(serial), 0)::int + 1 as n from id_cards where learner_id = $1', [l.id])).rows[0].n;
+    await x.q.query('insert into id_cards (tenant_id, learner_id, serial, issued_by) values ($1,$2,$3,$4)', [x.p.tenantId, l.id, serial, x.p.userId]);
+    const payload = b64(JSON.stringify({ c: l.id, s: serial }));
+    const info = (await x.q.query(`select l.external_id as "studentId", t.name as institution, (select c.name from enrollments e join classes c on c.id = e.class_id where e.learner_id = l.id order by c.name limit 1) as class
+        from learners l join tenants t on t.id = l.tenant_id where l.id = $1`, [l.id])).rows[0];
+    await x.audit('idcard.issue', 'learner', l.id, { serial });
+    return { name: l.name, serial, ...info, token: `${payload}.${await cardSig(x, payload)}` };
+  });
+  k.secure('post', '/gate/verify-card', [...STAFF, 'teacher'], 'Check an ID card code: genuine, current and who it belongs to', async (x) => {
+    const [payload, sig] = String((await x.body()).token ?? '').split('.');
+    if (!payload || !sig) throw bad('That is not an ID card code');
+    const want = Buffer.from(await cardSig(x, payload)), got = Buffer.from(sig);
+    if (got.length !== want.length || !timingSafeEqual(got, want)) throw new ApiError(400, 'invalid_code', 'This card was not issued by this school');
+    let d: { c: string; s: number };
+    try { d = JSON.parse(Buffer.from(payload, 'base64url').toString()); } catch { throw bad('That is not an ID card code'); }
+    const card = (await x.q.query(`select ic.revoked_at as "revokedAt", l.name, l.archived, (select c.name from enrollments e join classes c on c.id = e.class_id where e.learner_id = l.id order by c.name limit 1) as class
+        from id_cards ic join learners l on l.id = ic.learner_id where ic.learner_id::text = $1 and ic.serial = $2 and ic.tenant_id = $3`, [String(d.c), Number(d.s), x.p.tenantId])).rows[0];
+    if (!card) throw new ApiError(404, 'not_found', 'No such card');
+    if (card.revokedAt) throw new ApiError(409, 'revoked', 'This card was replaced or withdrawn and no longer counts.');
+    await x.audit('idcard.verify', 'learner', d.c);
+    return { valid: !card.archived, learner: card.name, class: card.class, serial: d.s };
+  });
+
   // ---- QR check-in: signed, short-lived, single use ----
   k.secure('get', '/guardian/qr/:learnerId', ['guardian'], 'A short-lived check-in code for my child', async (x) => {
     const lid = uuid(x.param('learnerId'), 'learnerId');

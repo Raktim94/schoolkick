@@ -52,6 +52,19 @@ describe('gate', () => {
     const old = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(pl, 'base64url').toString()), e: 1 })).toString('base64url');
     assert.equal((await o.post('/api/v1/gate/scan', { token: `${old}.${sg}` })).status, 400, 'edited expiry breaks the signature');
 
+    // ID cards: signed, revocable, never a check-in code.
+    const card = await o.post(`/api/v1/learners/${kid}/id-card`, {});
+    assert.equal(card.status, 200); assert.equal(card.data.serial, 1);
+    const ok = await o.post('/api/v1/gate/verify-card', { token: card.data.token });
+    assert.equal(ok.status, 200); assert.equal(ok.data.valid, true);
+    const [cp, cs] = card.data.token.split('.');
+    assert.equal((await o.post('/api/v1/gate/verify-card', { token: `${cp}.${cs.slice(0, -2)}xx` })).status, 400, 'tampered signature');
+    assert.equal((await o.post('/api/v1/gate/scan', { token: card.data.token })).status, 400, 'a card is not a check-in code');
+    const card2 = await o.post(`/api/v1/learners/${kid}/id-card`, { reason: 'Lost' });
+    assert.equal(card2.data.serial, 2);
+    assert.equal((await o.post('/api/v1/gate/verify-card', { token: card.data.token })).status, 409, 'replaced card is refused');
+    assert.equal((await o.post('/api/v1/gate/verify-card', { token: card2.data.token })).status, 200);
+
     // Early leave.
     const er = await mum.post('/api/v1/guardian/early-leave', { learnerId: kid, reason: 'Dentist', leaveOn: '2999-01-01', leaveAt: '13:30' });
     assert.equal(er.status, 201);

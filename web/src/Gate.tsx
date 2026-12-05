@@ -14,6 +14,7 @@ export function GateScreen() {
   const learners = useApi<{ learners: { id: string; name: string }[] }>('/learners');
   const [lid, setLid] = useState('');
   const pickup = useApi<{ authorised: { id: string; personName: string; relationship: string; phone: string | null; validTo: string | null }[] }>(lid ? `/learners/${lid}/pickup` : null);
+  const [card, setCard] = useState<{ name: string; serial: number; studentId: string | null; institution: string; class: string | null; token: string } | null>(null);
   const act = useAction();
   const post = (path: string, body: object, ok: string, after: () => void) => act.run(async () => { await api('POST', path, body); after(); return ok; });
   return (
@@ -37,6 +38,14 @@ export function GateScreen() {
             <button className="link" onClick={() => { const reason = prompt('Why is this authorisation withdrawn?'); if (reason) void post(`/pickup/${a.id}/revoke`, { reason }, 'Withdrawn.', pickup.reload); }}>Withdraw</button></li>))}</ul>}
         <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; void post(`/learners/${lid}/pickup`, { personName: val(e, 'name'), relationship: val(e, 'rel'), phone: val(e, 'phone') || undefined, validTo: val(e, 'to') || undefined }, 'Authorised.', () => { f.reset(); pickup.reload(); }); }}>
           <label>Name<input name="name" required minLength={2} /></label><label>Relationship<input name="rel" required /></label><label>Phone<input name="phone" type="tel" /></label><label>Until (optional)<input name="to" type="date" /></label><button className="btn secondary">Authorise</button></form></>}
+      <h2>ID cards</h2>
+      <p className="muted">Pick a learner above, then issue a card. A new card cancels the old one, so a lost card stops working.</p>
+      {lid && <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { setCard(await api('POST', `/learners/${lid}/id-card`, {})); return 'Card issued. Any earlier card no longer works.'; })}>Issue ID card</button>}
+      {card && (<article className="paper id-card" aria-label={`ID card for ${card.name}`}><header><h3>{card.institution}</h3></header>
+        <p><b>{card.name}</b></p><p className="muted">{card.class ?? 'No class'}{card.studentId ? ` · ID ${card.studentId}` : ''} · Card {card.serial}</p>
+        <Qr value={card.token} label={`ID card code for ${card.name}`} size={160} /><button className="btn secondary" onClick={() => window.print()}>Print</button></article>)}
+      <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { const r = await api<{ valid: boolean; learner: string; class: string | null }>('POST', '/gate/verify-card', { token: val(e, 'token').trim() }); f.reset(); return `${r.valid ? 'Genuine card' : 'Learner has left'}: ${r.learner}${r.class ? `, ${r.class}` : ''}. Compare the face with the person in front of you.`; }); }}>
+        <label>Code from an ID card<input name="token" required autoComplete="off" /></label><button className="btn">Check card</button></form>
       <h2>Early leave requests</h2>
       {!early.data?.requests.length ? <Empty title="No requests" /> : <table className="table"><thead><tr><th>Learner</th><th>When</th><th>Reason</th><th>From</th><th>State</th><th /></tr></thead><tbody>{early.data.requests.map((r) => (
         <tr key={r.id}><td>{r.learner}</td><td>{r.leaveOn} {r.leaveAt}</td><td>{r.reason}</td><td>{r.requestedBy}</td><td>{r.state}</td>
