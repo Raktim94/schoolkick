@@ -70,6 +70,16 @@ const ICONS: Record<string, string> = {
   timetable: 'M4 6h16M4 12h16M4 18h16M9 4v16',
   years: 'M5 5h14v15H5V5Zm0 5h14M9 3v4m6-4v4M8 14h3',
   today: 'M5 5h14v15H5V5Zm0 5h14M9 3v4m6-4v4',
+  admissions: 'M12 5v14M5 12h14M4 4h16v16H4V4Z',
+  household: 'M4 11 12 4l8 7v9H4v-9Zm6 9v-5h4v5',
+  staff: 'M4 8h16v11H4V8Zm5 0V5h6v3M4 13h16',
+  gate: 'M5 21V4h14v17M9 21v-6h6v6M9 8h6',
+  notices: 'M4 10v4h3l7 4V6l-7 4H4Zm13-1a4 4 0 0 1 0 6',
+  messages: 'M4 5h16v11H9l-5 4V5Z',
+  leave: 'M5 5h14v15H5V5Zm0 5h14M9 15l2 2 4-4',
+  reports: 'M5 20V10m5 10V4m5 16v-7m5 7H3',
+  college: 'M2 9l10-5 10 5-10 5L2 9Zm5 3v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5',
+  homework: 'M5 4h11l3 3v13H5V4Zm4 7h6M9 15h6',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
 };
 const Icon = ({ name }: { name: string }) => <svg className="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>;
@@ -104,13 +114,13 @@ const groupItems = (list: Item[]) => {
 function navFor(role: Role): Item[] {
   if (role === 'owner' || role === 'registrar') return [
     { to: '/', label: 'Overview', icon: 'overview' }, { to: '/classes', label: 'Classes', icon: 'classes' }, { to: '/learners', label: 'Learners', icon: 'learners' },
-    { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/people', label: 'People', icon: 'people' }, { to: '/years', label: 'Years', icon: 'years' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/admissions', label: 'Admissions', icon: 'people' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/household', label: 'Households', icon: 'people' }, { to: '/messages', label: 'Messages', icon: 'today' }, { to: '/homework', label: 'Homework', icon: 'marks' }, { to: '/notices', label: 'Notices', icon: 'today' }, { to: '/gate', label: 'Gate', icon: 'people' }, { to: '/exam-schedule', label: 'Exam schedule', icon: 'exams' }, { to: '/reports', label: 'Reports', icon: 'audit' }, { to: '/college', label: 'College', icon: 'classes' }, { to: '/transcripts', label: 'Transcripts', icon: 'exams' }, { to: '/staff', label: 'Staff', icon: 'people' }, { to: '/leave', label: 'Leave', icon: 'today' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/report-cards', label: 'Report cards', icon: 'exams' },
+    { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/people', label: 'People', icon: 'people' }, { to: '/years', label: 'Years', icon: 'years' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/admissions', label: 'Admissions', icon: 'admissions' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/household', label: 'Households', icon: 'household' }, { to: '/messages', label: 'Messages', icon: 'messages' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/gate', label: 'Gate', icon: 'gate' }, { to: '/exam-schedule', label: 'Exam schedule', icon: 'exams' }, { to: '/reports', label: 'Reports', icon: 'reports' }, { to: '/college', label: 'College', icon: 'college' }, { to: '/transcripts', label: 'Transcripts', icon: 'exams' }, { to: '/staff', label: 'Staff', icon: 'staff' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/report-cards', label: 'Report cards', icon: 'exams' },
     ...(role === 'owner' ? [{ to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/audit', label: 'Audit log', icon: 'audit' }, { to: '/data-safety', label: 'Data safety', icon: 'audit' }] : []),
   ];
-  if (role === 'finance') return [{ to: '/', label: 'Fees', icon: 'fees' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/messages', label: 'Messages', icon: 'today' }, { to: '/reports', label: 'Reports', icon: 'audit' }, { to: '/leave', label: 'Leave', icon: 'today' }];
+  if (role === 'finance') return [{ to: '/', label: 'Fees', icon: 'fees' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/messages', label: 'Messages', icon: 'messages' }, { to: '/reports', label: 'Reports', icon: 'reports' }, { to: '/leave', label: 'Leave', icon: 'leave' }];
   if (role === 'learner') return [{ to: '/', label: 'Home', icon: 'today' }];
-  if (role === 'guardian') return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/homework', label: 'Homework', icon: 'marks' }, { to: '/notices', label: 'Notices', icon: 'today' }, { to: '/gate', label: 'Gate', icon: 'people' }];
-  return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/college', label: 'College', icon: 'classes' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/homework', label: 'Homework', icon: 'marks' }, { to: '/notices', label: 'Notices', icon: 'today' }, { to: '/leave', label: 'Leave', icon: 'today' }];
+  if (role === 'guardian') return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/gate', label: 'Gate', icon: 'gate' }];
+  return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/college', label: 'College', icon: 'college' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/leave', label: 'Leave', icon: 'leave' }];
 }
 
 function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refresh: () => void }) {

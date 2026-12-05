@@ -24,7 +24,7 @@ export function Overview({ canAudit = false }: { canAudit?: boolean }) {
   const parts: Part[] = [
     { key: 'present', label: 'Present', n: t.present, css: 'c-present' }, { key: 'absent', label: 'Absent', n: t.absent, css: 'c-absent' },
     { key: 'late', label: 'Late', n: t.late, css: 'c-late' }, { key: 'excused', label: 'Excused', n: t.excused, css: 'c-excused', ink: 'dark' },
-    { key: 'unmarked', label: 'Not marked yet', n: t.unmarked, css: 'c-none' },
+    { key: 'unmarked', label: 'Not marked yet', n: t.unmarked, css: 'c-none', ink: 'dark' },
   ];
   const a = data.attention, nothing = !a.unmarkedClasses.length && !a.corrections.length && !a.learnersWithoutGuardian;
   const empty = t.expected === 0;
@@ -49,7 +49,7 @@ export function Overview({ canAudit = false }: { canAudit?: boolean }) {
           <div className="dash-main">
             <section className="panel hero-panel" aria-labelledby="today-h">
               <h2 id="today-h">Today</h2>
-              <div className="hero-fig"><span className="big">{marked ? <CountPct value={Math.round((attended / marked) * 100)} /> : '—'}</span><span className="muted">{marked ? `present or late, ${marked} of ${t.expected} learners marked` : 'No attendance recorded yet today'}</span></div>
+              <div className="hero-fig"><span className={marked ? 'big' : 'big none'}>{marked ? <CountPct value={Math.round((attended / marked) * 100)} /> : '0%'}</span><span className="muted">{marked ? `present or late, ${marked} of ${t.expected} learners marked` : 'No attendance recorded yet today'}</span></div>
               <SegBar parts={parts} total={t.expected} name="Today’s attendance" />
             </section>
             <section className="panel" aria-labelledby="trend-h"><h2 id="trend-h">Attendance rate</h2><Trend series={data.series} /></section>

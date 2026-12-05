@@ -164,3 +164,8 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
 
 /* A long menu scrolls inside the sidebar instead of being cut off; the account block stays reachable at the end. */
 .side { overflow-y: auto; overscroll-behavior: contain; }
+
+/* Screens that stack bare sections: give each section heading breathing room and a rule so groups read as groups. */
+#main > h2 { margin-top: 1.75rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+#main > .cards, #main > .page-head + h2 { margin-bottom: .5rem; }
+#main > h2 + p.muted, #main > h2 + .row, #main > h2 + form { margin-top: 0; }

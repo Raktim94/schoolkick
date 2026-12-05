@@ -117,7 +117,7 @@ export function Register({ days, rows, today, onOpen }: { days: string[]; rows: 
       ) : (
         <div className="reg-wrap" ref={wrap} onPointerLeave={() => setTip(null)}>
           <div className="reg-scroll">
-            <div className="reg" style={{ gridTemplateColumns: `minmax(7rem, 11rem) repeat(${days.length}, minmax(1.75rem, 1fr))` }} role="table" aria-label="Attendance rate by class and day">
+            <div className="reg" style={{ gridTemplateColumns: `minmax(7rem, 11rem) repeat(${days.length}, minmax(1.75rem, ${days.length >= 7 ? '1fr' : '2.75rem'}))` }} role="table" aria-label="Attendance rate by class and day">
               <div className="reg-h" role="row"><span role="columnheader" className="reg-corner">Class</span>{days.map((d) => <span key={d} role="columnheader" className={d === today ? 'now' : ''}><small>{fmtDay(d, { weekday: 'narrow' })}</small>{fmtDay(d, { day: 'numeric' })}</span>)}</div>
               {rows.map((r) => (
                 <div className="reg-r" role="row" key={r.classId}>
