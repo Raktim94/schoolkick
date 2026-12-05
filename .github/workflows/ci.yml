@@ -36,6 +36,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Verify public website at mobile, tablet and desktop sizes
+        run: node e2e/site-match.mjs
+      - name: Save website screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: schoolkick-website-screenshots
+          path: /tmp/site-match/
+          if-no-files-found: ignore
       - run: npm run typecheck
       - run: npm test
         env:
