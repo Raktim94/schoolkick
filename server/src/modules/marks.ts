@@ -1,0 +1,202 @@
+import { ApiError } from '../kernel.ts';
+import type { Ctx, Kernel } from '../kernel.ts';
+import { parseCsv } from '../csv.ts';
+import { gradeFor, subjectPercent } from '../grading.ts';
+import type { Band } from '../grading.ts';
+import { enqueueForGuardians } from '../notify.ts';
+import { bad, str, uuid } from '../validate.ts';
+
+const STATUSES = ['scored', 'absent', 'exempt', 'missing'];
+type Asm = { id: string; class_id: string; subject_id: string; term_id: string | null; scheme_id: string; name: string; max_marks: string; weight: string; state: string };
+
+export function marksModule(k: Kernel) {
+  const staffRoles = ['owner', 'registrar'] as const;
+
+  /** Staff, or a teacher assigned to the assessment's class. */
+  const assessmentFor = async (x: Ctx, id: string): Promise<Asm> => {
+    const a = (await x.q.query(
+      `select a.* from assessments a where a.id::text = $1 and a.tenant_id = $2 and ($3 or exists (select 1 from class_teachers ct where ct.class_id = a.class_id and ct.user_id = $4))`,
+      [id, x.p.tenantId, x.staff, x.p.userId])).rows[0];
+    if (!a) throw new ApiError(404, 'not_found', 'Assessment not found, or you are not assigned to its class');
+    return a;
+  };
+
+  k.secure('post', '/grading-schemes', [...staffRoles], 'Create a grading scheme (editing makes a new version)', async ({ q, p, body, audit, c }) => {
+    const b = await body(), name = str(b.name, 'name', 1, 80);
+    const bands = (Array.isArray(b.bands) ? b.bands : []) as Band[];
+    if (!bands.length || bands.length > 20 || bands.some((x) => typeof x.min !== 'number' || x.min < 0 || x.min > 100 || typeof x.grade !== 'string' || !x.grade.trim() || x.grade.length > 10)) throw bad('bands need a grade and a minimum percentage between 0 and 100');
+    if (!bands.some((x) => x.min === 0)) throw bad('include a band starting at 0 so every score has a grade');
+    const v = (await q.query('select coalesce(max(version), 0) + 1 as v from grading_schemes where tenant_id = $1 and name = $2', [p.tenantId, name])).rows[0].v;
+    const r = await q.query('insert into grading_schemes (tenant_id, name, version, bands, created_by) values ($1,$2,$3,$4,$5) returning id', [p.tenantId, name, v, JSON.stringify(bands), p.userId]);
+    await audit('grading_scheme.create', 'grading_scheme', r.rows[0].id, { version: v });
+    return c.json({ id: r.rows[0].id, version: v }, 201);
+  });
+  k.secure('get', '/grading-schemes', ['owner', 'registrar', 'teacher'], 'Grading schemes', async ({ q, p }) => ({
+    schemes: (await q.query('select id, name, version, bands from grading_schemes where tenant_id = $1 order by name, version desc', [p.tenantId])).rows,
+  }));
+  k.secure('post', '/subjects', [...staffRoles], 'Add a subject', async ({ q, p, body, c }) => {
+    const r = await q.query('insert into subjects (tenant_id, name) values ($1,$2) on conflict do nothing returning id', [p.tenantId, str((await body()).name, 'name', 1, 80)]);
+    if (!r.rowCount) throw new ApiError(409, 'duplicate', 'That subject already exists');
+    return c.json({ id: r.rows[0].id }, 201);
+  });
+  k.secure('get', '/subjects', ['owner', 'registrar', 'teacher'], 'Subjects', async ({ q, p }) => ({ subjects: (await q.query('select id, name from subjects where tenant_id = $1 order by name', [p.tenantId])).rows }));
+
+  k.secure('post', '/assessments', ['owner', 'registrar', 'teacher'], 'Create an assessment for a class and subject', async (x) => {
+    const b = await x.body(), classId = uuid(b.classId, 'classId');
+    const ok = (await x.q.query('select 1 from classes c where c.id = $1 and c.tenant_id = $2 and ($3 or exists (select 1 from class_teachers ct where ct.class_id = c.id and ct.user_id = $4))', [classId, x.p.tenantId, x.staff, x.p.userId])).rowCount;
+    if (!ok) throw new ApiError(403, 'forbidden', 'You are not assigned to this class');
+    const max = Number(b.maxMarks), weight = Number(b.weight);
+    if (!(max > 0 && max <= 100000) || !(weight > 0 && weight <= 100)) throw bad('maxMarks must be above 0 and weight between 0 and 100');
+    const r = await x.q.query(
+      `insert into assessments (tenant_id, class_id, subject_id, term_id, scheme_id, name, max_marks, weight, created_by)
+       select $1, $2, s.id, $5, g.id, $6, $7, $8, $9 from subjects s, grading_schemes g where s.id = $3 and s.tenant_id = $1 and g.id = $4 and g.tenant_id = $1 returning id`,
+      [x.p.tenantId, classId, uuid(b.subjectId, 'subjectId'), uuid(b.schemeId, 'schemeId'), b.termId ? uuid(b.termId, 'termId') : null, str(b.name, 'name', 1, 120), max, weight, x.p.userId]);
+    if (!r.rowCount) throw new ApiError(404, 'not_found', 'Subject or grading scheme not found');
+    await x.audit('assessment.create', 'assessment', r.rows[0].id);
+    return x.c.json({ id: r.rows[0].id }, 201);
+  });
+  k.secure('get', '/assessments', ['owner', 'registrar', 'teacher'], 'Assessments you can see', async ({ q, p, staff, qs }) => ({
+    assessments: (await q.query(
+      `select a.id, a.name, a.state, a.max_marks::float8 as "maxMarks", a.weight::float8 as weight, a.class_id as "classId", s.name as subject, c.name as class,
+              (select count(distinct learner_id)::int from mark_entries m where m.assessment_id = a.id) as entered
+         from assessments a join subjects s on s.id = a.subject_id join classes c on c.id = a.class_id
+        where a.tenant_id = $1 and ($2 or exists (select 1 from class_teachers ct where ct.class_id = a.class_id and ct.user_id = $3)) and ($4::text is null or a.class_id::text = $4) order by a.created_at desc`, [p.tenantId, staff, p.userId, qs('classId') ?? null])).rows,
+  }));
+
+  /** Save entries. Teachers edit only while the sheet is a draft; after that staff can correct, always with a reason, and the sheet shows it. */
+  const saveEntries = async (x: Ctx, a: Asm, entries: Record<string, unknown>[]) => {
+    if (!entries.length || entries.length > 500) throw bad('entries must contain 1-500 rows');
+    if (a.state !== 'draft' && !x.staff) throw new ApiError(403, 'locked', 'This sheet was submitted. Ask a registrar or administrator to correct it.');
+    const max = Number(a.max_marks), afterRelease = a.state === 'released';
+    let saved = 0;
+    for (const e of entries) {
+      const learnerId = uuid(e.learnerId, 'learnerId'), status = String(e.status);
+      if (!STATUSES.includes(status)) throw bad(`status must be one of ${STATUSES.join(', ')}`);
+      const score = status === 'scored' ? Number(e.score) : null;
+      if (status === 'scored' && !(Number.isFinite(score) && score! >= 0 && score! <= max)) throw bad(`score must be between 0 and ${max}`);
+      if (!(await x.q.query('select 1 from enrollments where class_id = $1 and learner_id = $2', [a.class_id, learnerId])).rowCount) throw bad(`Learner ${learnerId} is not enrolled in this class`);
+      const cur = (await x.q.query('select status, score::float8 as score from mark_entries where assessment_id = $1 and learner_id = $2 order by id desc limit 1', [a.id, learnerId])).rows[0];
+      if (cur && cur.status === status && cur.score === score) continue;
+      const reason = cur && a.state !== 'draft' ? str(e.reason, 'reason', 3, 300) : null;
+      const row = (await x.q.query('insert into mark_entries (tenant_id, assessment_id, learner_id, status, score, reason, after_release, actor_id) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id', [x.p.tenantId, a.id, learnerId, status, score, reason, afterRelease, x.p.userId])).rows[0];
+      if (cur && a.state !== 'draft') await x.audit('marks.correct', 'mark_entry', String(row.id), { assessment: a.id, from: cur, to: { status, score }, reason, afterRelease });
+      saved++;
+    }
+    return saved;
+  };
+
+  k.secure('get', '/assessments/:id/marks', ['owner', 'registrar', 'teacher'], 'Mark sheet: roster with current entries', async (x) => {
+    const a = await assessmentFor(x, x.param('id'));
+    const rows = (await x.q.query(
+      `select l.id as "learnerId", l.name, l.external_id as "studentId", m.status, m.score::float8 as score
+         from enrollments e join learners l on l.id = e.learner_id
+         left join lateral (select status, score from mark_entries where assessment_id = $1 and learner_id = l.id order by id desc limit 1) m on true
+        where e.class_id = $2 and not l.archived order by l.name`, [a.id, a.class_id])).rows;
+    return { assessment: { id: a.id, name: a.name, state: a.state, maxMarks: Number(a.max_marks), weight: Number(a.weight) }, roster: rows };
+  });
+  k.secure('put', '/assessments/:id/marks', ['owner', 'registrar', 'teacher'], 'Enter or correct marks (corrections after submission need a reason)', async (x) => {
+    const a = await assessmentFor(x, x.param('id')), b = await x.body();
+    return { saved: await saveEntries(x, a, Array.isArray(b.entries) ? b.entries : []) };
+  });
+  // CSV: student_id,status,score — checked completely before anything is saved; dryRun=1 (default) only reports.
+  k.secure('post', '/assessments/:id/marks/csv', ['owner', 'registrar', 'teacher'], 'Validate (dryRun=1, default) or apply a marks CSV', async (x) => {
+    const a = await assessmentFor(x, x.param('id')), dry = x.qs('dryRun') !== '0';
+    const grid = parseCsv(await x.c.req.text()); const head = (grid.shift() ?? []).map((h) => h.trim().toLowerCase());
+    const col = (n: string) => head.indexOf(n);
+    if (col('student_id') < 0 || col('score') < 0) throw bad('CSV needs student_id and score columns (status is optional: scored, absent, exempt, missing)');
+    const roster = new Map((await x.q.query('select l.id, l.external_id from enrollments e join learners l on l.id = e.learner_id where e.class_id = $1', [a.class_id])).rows.map((r) => [r.external_id as string, r.id as string]));
+    const issues: { row: number; message: string }[] = [], entries: Record<string, unknown>[] = [], seen = new Set<string>(), max = Number(a.max_marks);
+    grid.forEach((r, i) => {
+      const row = i + 2, sid = (r[col('student_id')] ?? '').trim(), st = ((col('status') >= 0 ? r[col('status')] : '') ?? '').trim().toLowerCase() || 'scored', raw = (r[col('score')] ?? '').trim();
+      if (!roster.has(sid)) return void issues.push({ row, message: `No learner with student ID "${sid}" in this class` });
+      if (seen.has(sid)) return void issues.push({ row, message: `Student ID ${sid} appears twice` }); seen.add(sid);
+      if (!STATUSES.includes(st)) return void issues.push({ row, message: `Unknown status "${st}"` });
+      const score = Number(raw);
+      if (st === 'scored' && (raw === '' || !Number.isFinite(score) || score < 0 || score > max)) return void issues.push({ row, message: `Score must be a number from 0 to ${max}` });
+      entries.push({ learnerId: roster.get(sid), status: st, score: st === 'scored' ? score : undefined, reason: 'CSV import' });
+    });
+    if (grid.length > 500) issues.push({ row: 0, message: 'At most 500 rows per file' });
+    if (dry || issues.length) return { rows: grid.length, issues, applied: false };
+    return { rows: grid.length, issues, applied: true, saved: await saveEntries(x, a, entries) };
+  });
+
+  const move = (path: string, from: string[], to: string, roles: readonly string[], audit: string) =>
+    k.secure('post', `/assessments/:id/${path}`, [...roles] as never, `${path[0]!.toUpperCase()}${path.slice(1)} an assessment`, async (x) => {
+      const a = await assessmentFor(x, x.param('id'));
+      if (!from.includes(a.state)) throw new ApiError(409, 'bad_state', `Only a ${from.join(' or ')} sheet can be ${path}ed (this one is ${a.state})`);
+      if (path === 'submit') {
+        const n = (await x.q.query('select count(*)::int as n from enrollments e where e.class_id = $1', [a.class_id])).rows[0].n;
+        const done = (await x.q.query('select count(distinct learner_id)::int as n from mark_entries where assessment_id = $1', [a.id])).rows[0].n;
+        if (done < n) throw new ApiError(409, 'incomplete', `${n - done} learner${n - done === 1 ? ' has' : 's have'} no entry yet. Mark them scored, absent, exempt or missing.`);
+      }
+      await x.q.query(`update assessments set state = $2, ${path === 'submit' ? 'submitted_by' : path === 'approve' ? 'approved_by' : 'released_by'} = $3${path === 'release' ? ', released_at = now()' : ''} where id = $1`, [a.id, to, x.p.userId]);
+      await x.audit(audit, 'assessment', a.id);
+      if (path === 'release') {
+        const ls = (await x.q.query('select learner_id from enrollments where class_id = $1', [a.class_id])).rows;
+        for (const l of ls) await enqueueForGuardians(x.q, x.p.tenantId, l.learner_id, 'results_released', `res:${a.id}:${l.learner_id}`);
+      }
+      return { state: to };
+    });
+  move('submit', ['draft'], 'submitted', ['owner', 'registrar', 'teacher'], 'assessment.submit');
+  move('approve', ['submitted'], 'approved', staffRoles, 'assessment.approve');
+  move('release', ['approved'], 'released', staffRoles, 'assessment.release');
+
+  /** Compute one learner's results from RELEASED assessments only. */
+  const compute = async (q: Ctx['q'], tenantId: string, learnerId: string, yearId: string, termId: string | null) => {
+    const rows = (await q.query(
+      `select a.id, a.name, a.max_marks::float8 as max, a.weight::float8 as weight, s.name as subject, g.bands, g.name as scheme, g.version as "schemeVersion",
+              m.status, m.score::float8 as score
+         from assessments a join subjects s on s.id = a.subject_id join grading_schemes g on g.id = a.scheme_id join classes c on c.id = a.class_id
+         join lateral (select status, score from mark_entries where assessment_id = a.id and learner_id = $2 order by id desc limit 1) m on true
+        where a.tenant_id = $1 and a.state = 'released' and c.year_id = $3 and ($4::uuid is null or a.term_id = $4) order by s.name, a.created_at`, [tenantId, learnerId, yearId, termId])).rows;
+    const by = new Map<string, typeof rows>();
+    for (const r of rows) by.set(r.subject, [...(by.get(r.subject) ?? []), r]);
+    const subjects = [...by].map(([subject, list]) => {
+      const percent = subjectPercent(list.map((r) => ({ entry: { status: r.status, score: r.score }, max: r.max, weight: r.weight })));
+      return { subject, percent, grade: percent === null ? null : gradeFor(percent, list[0].bands), scheme: `${list[0].scheme} v${list[0].schemeVersion}`,
+        assessments: list.map((r) => ({ name: r.name, status: r.status, score: r.score, max: r.max, weight: r.weight })) };
+    });
+    return { subjects };
+  };
+
+  const cardArgs = async (x: Ctx) => {
+    const b = await x.body(), learnerId = uuid(b.learnerId, 'learnerId'), yearId = uuid(b.yearId, 'yearId'), termId = b.termId ? uuid(b.termId, 'termId') : null;
+    const l = (await x.q.query('select id, name, external_id from learners where id = $1 and tenant_id = $2', [learnerId, x.p.tenantId])).rows[0];
+    if (!l) throw new ApiError(404, 'not_found', 'Learner not found');
+    return { b, l, learnerId, yearId, termId };
+  };
+  k.secure('post', '/report-cards/preview', [...staffRoles], 'Preview computed results from released assessments (issues nothing)', async (x) => {
+    const { l, learnerId, yearId, termId } = await cardArgs(x);
+    return { learner: { id: l.id, name: l.name }, ...(await compute(x.q, x.p.tenantId, learnerId, yearId, termId)) };
+  });
+  k.secure('post', '/report-cards/issue', [...staffRoles], 'Issue a report card (a new version withdraws the previous one, with a reason)', async (x) => {
+    const { b, l, learnerId, yearId, termId } = await cardArgs(x);
+    const data = { learner: { id: l.id, name: l.name, studentId: l.external_id }, ...(await compute(x.q, x.p.tenantId, learnerId, yearId, termId)), issuedAt: new Date().toISOString() };
+    if (!data.subjects.length) throw new ApiError(409, 'nothing_released', 'No released results yet for this learner, so there is nothing to issue.');
+    const prev = (await x.q.query(
+      `select r.id, r.version from report_cards r where r.learner_id = $1 and r.year_id = $2 and r.term_id is not distinct from $3 and not exists (select 1 from report_card_withdrawals w where w.report_card_id = r.id) order by version desc limit 1`, [learnerId, yearId, termId])).rows[0];
+    let reason: string | null = null;
+    if (prev) reason = str(b.reason, 'reason', 3, 300); // reissuing needs a stated reason; nothing is edited silently
+    const version = (await x.q.query('select coalesce(max(version), 0) + 1 as v from report_cards where learner_id = $1 and year_id = $2 and term_id is not distinct from $3', [learnerId, yearId, termId])).rows[0].v;
+    const r = (await x.q.query('insert into report_cards (tenant_id, learner_id, year_id, term_id, version, data, issued_by) values ($1,$2,$3,$4,$5,$6,$7) returning id', [x.p.tenantId, learnerId, yearId, termId, version, JSON.stringify(data), x.p.userId])).rows[0];
+    if (prev) await x.q.query('insert into report_card_withdrawals (report_card_id, tenant_id, reason, actor_id) values ($1,$2,$3,$4)', [prev.id, x.p.tenantId, reason, x.p.userId]);
+    await x.audit('report_card.issue', 'report_card', r.id, { version, replaced: prev?.id ?? null, reason });
+    return x.c.json({ id: r.id, version }, 201);
+  });
+  k.secure('post', '/report-cards/:id/withdraw', [...staffRoles], 'Withdraw an issued report card without replacing it', async (x) => {
+    const reason = str((await x.body()).reason, 'reason', 3, 300);
+    const r = await x.q.query('insert into report_card_withdrawals (report_card_id, tenant_id, reason, actor_id) select id, tenant_id, $3, $4 from report_cards where id::text = $1 and tenant_id = $2 on conflict do nothing returning report_card_id', [x.param('id'), x.p.tenantId, reason, x.p.userId]);
+    if (!r.rowCount) throw new ApiError(404, 'not_found', 'No such issued report card (or already withdrawn)');
+    await x.audit('report_card.withdraw', 'report_card', x.param('id'), { reason });
+    return { ok: true };
+  });
+  // Families see only issued, non-withdrawn cards for children they are linked to; staff see everything including withdrawn history.
+  k.secure('get', '/report-cards', ['owner', 'registrar', 'guardian'], 'Report cards (families: current issued cards of linked children)', async ({ q, p, staff, qs }) => ({
+    reportCards: (await q.query(
+      `select r.id, r.version, r.learner_id as "learnerId", l.name as learner, r.year_id as "yearId", r.term_id as "termId", r.created_at as "issuedAt", (w.report_card_id is not null) as withdrawn, w.reason as "withdrawnReason",
+              r.data
+         from report_cards r join learners l on l.id = r.learner_id left join report_card_withdrawals w on w.report_card_id = r.id
+        where r.tenant_id = $1 and ($2 or (w.report_card_id is null and exists (select 1 from guardianships g where g.user_id = $3 and g.learner_id = r.learner_id)))
+          and ($4::text is null or r.learner_id::text = $4) order by r.created_at desc limit 200`, [p.tenantId, staff, p.userId, qs('learnerId') ?? null])).rows,
+  }));
+}
