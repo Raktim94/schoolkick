@@ -1,3 +1,4 @@
+import { t, localeTag } from './i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { api } from './api';
@@ -28,17 +29,17 @@ export function useApi<T>(path: string | null) {
 }
 
 export const Status = ({ kind, children }: { kind: 'ok' | 'error' | 'info'; children: ReactNode }) => (
-  <p className={`status ${kind}`} role={kind === 'error' ? 'alert' : 'status'}><b>{kind === 'ok' ? 'Done. ' : kind === 'error' ? 'Problem. ' : ''}</b>{children}</p>
+  <p className={`status ${kind}`} role={kind === 'error' ? 'alert' : 'status'}><b>{kind === 'ok' ? t('Done. ') : kind === 'error' ? t('Problem. ') : ''}</b>{children}</p>
 );
 export const Empty = ({ title, hint, children }: { title: string; hint?: string; children?: ReactNode }) => (
-  <div className="empty"><b>{title}</b>{hint && <p>{hint}</p>}{children}</div>
+  <div className="empty"><b>{t(title)}</b>{hint && <p>{t(hint)}</p>}{children}</div>
 );
 export const Loading = () => (
-  <div role="status" aria-live="polite" className="grid gap-3 max-w-xl"><span className="sr">Loading…</span>
+  <div role="status" aria-live="polite" className="grid gap-3 max-w-xl"><span className="sr">{t('Loading…')}</span>
     <Skeleton className="h-6 w-1/3" /><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /></div>
 );
 export const PageHead = ({ title, sub, children }: { title: string; sub?: string; children?: ReactNode }) => (
-  <div className="page-head"><div><h1>{title}</h1>{sub && <p className="muted">{sub}</p>}</div>{children && <div className="page-actions">{children}</div>}</div>
+  <div className="page-head"><div><h1>{t(title)}</h1>{sub && <p className="muted">{t(sub)}</p>}</div>{children && <div className="page-actions">{children}</div>}</div>
 );
 export const Meter = ({ value, max, label }: { value: number; max: number; label: string }) => (
   <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-label={label}><i style={{ width: `${max ? Math.min(100, (value / max) * 100) : 0}%` }} /></div>
@@ -65,7 +66,7 @@ export function useAction() {
   return { busy, msg, run, clear: () => setMsg(null) };
 }
 
-export const fmtTime = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+export const fmtTime = (iso: string) => new Date(iso).toLocaleString(localeTag(), { dateStyle: 'medium', timeStyle: 'short' });
 
 export type Theme = 'auto' | 'light' | 'dark';
 export function useTheme(): [Theme, (t: Theme) => void] {

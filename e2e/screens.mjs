@@ -34,6 +34,7 @@ const problems = [];
 for (const [w, h] of [[375, 800], [1280, 900]]) {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
+  if (process.env.UI_LANG) await page.evaluateOnNewDocument((l) => localStorage.setItem('sk.lang', l), process.env.UI_LANG);
   await page.setViewport({ width: w, height: h });
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`${w}px console: ${m.text()}`); });
   page.on('pageerror', (e) => problems.push(`${w}px exception: ${e.message}`));

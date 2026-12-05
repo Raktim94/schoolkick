@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { localeTag } from './i18n';
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
 
 export type Status = 'present' | 'absent' | 'late' | 'excused';
@@ -10,7 +11,7 @@ export const StatusMark = ({ status, corrected }: { status: Status; corrected?: 
   <span className={`mark ${status}`}><i aria-hidden="true">{STATUS[status].glyph}</i>{STATUS[status].label}{corrected && <span className="tag" title="The school corrected this entry. The history is kept.">Corrected</span>}</span>
 );
 
-export const fmtDay = (day: string, o: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) => new Date(day + 'T00:00:00Z').toLocaleDateString(undefined, { ...o, timeZone: 'UTC' });
+export const fmtDay = (day: string, o: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) => new Date(day + 'T00:00:00Z').toLocaleDateString(localeTag(), { ...o, timeZone: 'UTC' });
 const pct = (a: number, m: number) => (m ? Math.round((a / m) * 1000) / 10 : null);
 
 function useWidth<T extends HTMLElement>() {

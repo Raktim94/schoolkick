@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { localeTag } from './i18n';
 import type { FormEvent } from 'react';
 import { api } from './api';
 import { Link } from './router';
@@ -6,7 +7,7 @@ import { money } from './Fees';
 import { Empty, Loading, PageHead, Status, useAction, useApi } from './ui';
 
 const val = (f: FormEvent, n: string) => ((f.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement).value;
-const day = (iso: string | null) => (iso ? new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const day = (iso: string | null) => (iso ? new Date(iso + 'T00:00:00').toLocaleDateString(localeTag(), { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 const minor = (t: string, cur: string) => Math.round(Number(t || 0) * 10 ** (new Intl.NumberFormat('en', { style: 'currency', currency: cur }).resolvedOptions().maximumFractionDigits ?? 2));
 
 const STATE: Record<string, [string, string, string]> = {

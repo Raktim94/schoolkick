@@ -4,6 +4,7 @@ import { Register, SegBar, Trend, fmtDay } from './charts';
 import type { Part } from './charts';
 import { StaffBrief } from './Dashboard';
 import { Link, navigate } from './router';
+import { t, useLocale } from './i18n';
 import { Empty, fmtTime, Loading, PageHead, Status, useApi } from './ui';
 
 type Data = {
@@ -16,26 +17,27 @@ type Data = {
 const RANGES = [7, 14, 30];
 
 export function Overview({ canAudit = false }: { canAudit?: boolean }) {
+  useLocale();
   const [days, setDays] = useState(14);
   const { data, error, loading, reload } = useApi<Data>(`/insights/overview?days=${days}`);
-  const shortcuts = <nav className="dashboard-links" aria-label="Workspace shortcuts"><span>Go to</span><Link to="/classes">Classes</Link><Link to="/learners">Learners</Link><Link to="/people">People</Link>{canAudit && <Link to="/audit">Audit log</Link>}</nav>;
+  const shortcuts = <nav className="dashboard-links" aria-label={t('Workspace shortcuts')}><span>{t('Go to')}</span><Link to="/classes">{t('Classes')}</Link><Link to="/learners">{t('Learners')}</Link><Link to="/people">{t('People')}</Link>{canAudit && <Link to="/audit">{t('Audit log')}</Link>}</nav>;
   if (!data) return <><PageHead title="Overview" />{shortcuts}{error ? <Status kind="error">{error}</Status> : <Loading />}</>;
-  const t = data.today, marked = t.expected - t.unmarked, attended = t.present + t.late;
+  const td = data.today, marked = td.expected - td.unmarked, attended = td.present + td.late;
   const parts: Part[] = [
-    { key: 'present', label: 'Present', n: t.present, css: 'c-present' }, { key: 'absent', label: 'Absent', n: t.absent, css: 'c-absent' },
-    { key: 'late', label: 'Late', n: t.late, css: 'c-late' }, { key: 'excused', label: 'Excused', n: t.excused, css: 'c-excused', ink: 'dark' },
-    { key: 'unmarked', label: 'Not marked yet', n: t.unmarked, css: 'c-none', ink: 'dark' },
+    { key: 'present', label: t('Present'), n: td.present, css: 'c-present' }, { key: 'absent', label: t('Absent'), n: td.absent, css: 'c-absent' },
+    { key: 'late', label: t('Late'), n: td.late, css: 'c-late' }, { key: 'excused', label: t('Excused'), n: td.excused, css: 'c-excused', ink: 'dark' },
+    { key: 'unmarked', label: t('Not marked yet'), n: td.unmarked, css: 'c-none', ink: 'dark' },
   ];
   const a = data.attention, nothing = !a.unmarkedClasses.length && !a.corrections.length && !a.learnersWithoutGuardian;
-  const empty = t.expected === 0;
+  const empty = td.expected === 0;
 
   return (
     <div className={loading ? 'dim' : ''}>
       <PageHead title="Overview" sub={fmtDay(data.range.to, { weekday: 'long', month: 'long', day: 'numeric' })}>
-        <div className="seg-ctl" role="group" aria-label="Date range">
-          {RANGES.map((r) => <button key={r} aria-pressed={days === r} className={days === r ? 'on' : ''} onClick={() => setDays(r)}>{r} days</button>)}
+        <div className="seg-ctl" role="group" aria-label={t('Date range')}>
+          {RANGES.map((r) => <button key={r} aria-pressed={days === r} className={days === r ? 'on' : ''} onClick={() => setDays(r)}>{t(`${r} days`)}</button>)}
         </div>
-        <button className="btn secondary" onClick={reload}>Refresh</button>
+        <button className="btn secondary" onClick={reload}>{t('Refresh')}</button>
       </PageHead>
       <StaffBrief role={canAudit ? 'owner' : 'registrar'} />
       {shortcuts}
@@ -48,23 +50,23 @@ export function Overview({ canAudit = false }: { canAudit?: boolean }) {
         <div className="dash">
           <div className="dash-main">
             <section className="panel hero-panel" aria-labelledby="today-h">
-              <h2 id="today-h">Today</h2>
-              <div className="hero-fig"><span className={marked ? 'big' : 'big none'}>{marked ? <CountPct value={Math.round((attended / marked) * 100)} /> : '0%'}</span><span className="muted">{marked ? `present or late, ${marked} of ${t.expected} learners marked` : 'No attendance recorded yet today'}</span></div>
-              <SegBar parts={parts} total={t.expected} name="Today’s attendance" />
+              <h2 id="today-h">{t('Today')}</h2>
+              <div className="hero-fig"><span className={marked ? 'big' : 'big none'}>{marked ? <CountPct value={Math.round((attended / marked) * 100)} /> : '0%'}</span><span className="muted">{marked ? `present or late, ${marked} of ${td.expected} learners marked` : t('No attendance recorded yet today')}</span></div>
+              <SegBar parts={parts} total={td.expected} name="Today’s attendance" />
             </section>
-            <section className="panel" aria-labelledby="trend-h"><h2 id="trend-h">Attendance rate</h2><Trend series={data.series} /></section>
-            <section className="panel" aria-labelledby="reg-h"><h2 id="reg-h">Class register</h2>
+            <section className="panel" aria-labelledby="trend-h"><h2 id="trend-h">{t('Attendance rate')}</h2><Trend series={data.series} /></section>
+            <section className="panel" aria-labelledby="reg-h"><h2 id="reg-h">{t('Class register')}</h2>
               <Register days={data.register.days} rows={data.register.rows} today={data.range.to} onOpen={(id) => navigate(`/classes/${id}`)} /></section>
           </div>
 
           <aside className="dash-aside" aria-labelledby="attn-h">
-            <section className="panel"><h2 id="attn-h">Needs attention</h2>
-              {nothing && <p className="muted">Nothing needs attention right now.</p>}
-              {a.unmarkedClasses.length > 0 && (<><h3>Attendance not finished today</h3>
+            <section className="panel"><h2 id="attn-h">{t('Needs attention')}</h2>
+              {nothing && <p className="muted">{t('Nothing needs attention right now.')}</p>}
+              {a.unmarkedClasses.length > 0 && (<><h3>{t('Attendance not finished today')}</h3>
                 <ul className="rows">{a.unmarkedClasses.map((c) => <li key={c.id}><Link to={`/classes/${c.id}`}><b>{c.name}</b><span className="muted">{c.marked} of {c.learners} marked</span></Link></li>)}</ul></>)}
-              {a.corrections.length > 0 && (<><h3>Corrections this week</h3>
+              {a.corrections.length > 0 && (<><h3>{t('Corrections this week')}</h3>
                 <ul className="rows">{a.corrections.map((c, i) => <li key={i}><div><b>{c.learner}</b> <span className="muted">{c.class}</span><br />{c.from} changed to {c.to}<br /><span className="muted">{c.actor}, {fmtTime(c.at)}. “{c.reason}”</span></div></li>)}</ul></>)}
-              {a.learnersWithoutGuardian > 0 && (<><h3>Records to complete</h3>
+              {a.learnersWithoutGuardian > 0 && (<><h3>{t('Records to complete')}</h3>
                 <ul className="rows"><li><Link to="/people"><b>{a.learnersWithoutGuardian} learner{a.learnersWithoutGuardian === 1 ? '' : 's'}</b><span className="muted">no guardian linked</span></Link></li></ul></>)}
             </section>
           </aside>

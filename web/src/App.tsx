@@ -1,3 +1,4 @@
+import { t, useLocale, setLocale, LOCALES } from './i18n';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { api } from './api';
@@ -124,6 +125,7 @@ function navFor(role: Role): Item[] {
 }
 
 function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refresh: () => void }) {
+  const lang = useLocale();
   const roles = ORDER.filter((r) => me.roles.includes(r));
   const [active, setActive] = useState<Role>(() => { try { const s = localStorage.getItem('schoolkick:role') as Role; return roles.includes(s) ? s : roles[0]; } catch { return roles[0]; } });
   const [theme, setTheme] = useTheme();
@@ -189,49 +191,50 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
 
   const account = (
     <div className="account">
-      {roles.length > 1 && <label>Viewing as<select value={active} onChange={(e) => switchRole(e.target.value as Role)}>{roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></label>}
-      <div className="theme-ctl"><span id="theme-l">Theme</span>
+      {roles.length > 1 && <label>{t('Viewing as')}<select value={active} onChange={(e) => switchRole(e.target.value as Role)}>{roles.map((r) => <option key={r} value={r}>{t(ROLE_LABEL[r])}</option>)}</select></label>}
+      <div className="theme-ctl"><span id="theme-l">{t('Theme')}</span>
         <SegmentedControl aria-labelledby="theme-l" selectedKeys={[theme]} onSelectionChange={(k) => { const v = [...k][0]; if (v) setTheme(String(v) as Theme); }} className="w-full">
-          <SegmentedControlItem id="auto" className="flex-1">System</SegmentedControlItem>
-          <SegmentedControlItem id="light" className="flex-1">Light</SegmentedControlItem>
-          <SegmentedControlItem id="dark" className="flex-1">Dark</SegmentedControlItem>
+          <SegmentedControlItem id="auto" className="flex-1">{t('System')}</SegmentedControlItem>
+          <SegmentedControlItem id="light" className="flex-1">{t('Light')}</SegmentedControlItem>
+          <SegmentedControlItem id="dark" className="flex-1">{t('Dark')}</SegmentedControlItem>
         </SegmentedControl></div>
-      <p className="who-row"><Avatar size="md" color="blue" initials={me.name.trim().charAt(0).toUpperCase()} aria-hidden="true" /><span className="who"><b>{me.name}</b><span className="muted">{ROLE_LABEL[active]}</span></span></p>
-      <Link className="btn secondary" to="/security">Security</Link>
-      <button className="btn secondary" onClick={out}>Sign out</button>
+      <p className="who-row"><Avatar size="md" color="blue" initials={me.name.trim().charAt(0).toUpperCase()} aria-hidden="true" /><span className="who"><b>{me.name}</b><span className="muted">{t(ROLE_LABEL[active])}</span></span></p>
+      <label>{t('Language')}<select value={lang} onChange={(e) => setLocale(e.target.value as 'en' | 'hi')}>{LOCALES.map((l) => <option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label>
+      <Link className="btn secondary" to="/security">{t('Security')}</Link>
+      <button className="btn secondary" onClick={out}>{t('Sign out')}</button>
     </div>
   );
   const links = (cls: string, list = items) => list.map((i) => {
     const on = i.to === '/' ? path === '/' : path.startsWith(i.to);
-    return <li key={i.to}><Link to={i.to} className={cls} aria-current={on ? 'page' : undefined}><Icon name={i.icon} />{i.label}</Link></li>;
+    return <li key={i.to}><Link to={i.to} className={cls} aria-current={on ? 'page' : undefined}><Icon name={i.icon} />{t(i.label)}</Link></li>;
   });
 
   return (
     <div className="shell">
-      <a className="skip" href="#main">Skip to content</a>
+      <a className="skip" href="#main">{t('Skip to content')}</a>
       <aside className="side">
         <p className="inst"><Logo /><b>{me.institution}</b></p>
-        <button type="button" className="search-trigger" onClick={() => setPalette(true)}><RiSearchLine className="size-4" aria-hidden /><span>Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>
-        <nav aria-label="Main">{items.length > 8
-          ? groupItems(items).map((g) => <div key={g.name}><h2 className="nav-head">{g.name}</h2><ul className="nav">{links('nav-link', g.items)}</ul></div>)
+        <button type="button" className="search-trigger" onClick={() => setPalette(true)}><RiSearchLine className="size-4" aria-hidden /><span>{t('Search')}</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <nav aria-label={t('Main')}>{items.length > 8
+          ? groupItems(items).map((g) => <div key={g.name}><h2 className="nav-head">{t(g.name)}</h2><ul className="nav">{links('nav-link', g.items)}</ul></div>)
           : <ul className="nav">{links('nav-link')}</ul>}</nav>
         {account}
       </aside>
       <header className="mtop">
         <span className="inst"><Logo size={24} /><b>{me.institution}</b></span>
         <span className="mtop-actions">
-          <button type="button" className="icon-btn" onClick={() => setPalette(true)} aria-label="Search pages and actions"><RiSearchLine className="size-5" aria-hidden /></button>
-          <details className="menu"><summary>Account</summary>{account}</details>
+          <button type="button" className="icon-btn" onClick={() => setPalette(true)} aria-label={t('Search pages and actions')}><RiSearchLine className="size-5" aria-hidden /></button>
+          <details className="menu"><summary>{t('Account')}</summary>{account}</details>
         </span>
       </header>
-      <CommandPalette isOpen={palette} onOpenChange={setPalette} aria-label="Search pages and actions" placeholder="Go to a page or run an action…"
+      <CommandPalette isOpen={palette} onOpenChange={setPalette} aria-label={t('Search pages and actions')} placeholder={t('Go to a page or run an action…')}
         onAction={(k) => { const id = String(k);
           if (id.startsWith('go:')) navigate(id.slice(3));
           else if (id.startsWith('theme:')) setTheme(id.slice(6) as Theme);
           else if (id.startsWith('role:')) switchRole(id.slice(5) as Role);
           else if (id === 'out') void out(); }}>
-        <CommandPaletteSection title="Pages">{items.map((i) => <CommandPaletteItem key={i.to} id={`go:${i.to}`}>{i.label}</CommandPaletteItem>)}</CommandPaletteSection>
-        {roles.length > 1 && <CommandPaletteSection title="View as">{roles.filter((r) => r !== active).map((r) => <CommandPaletteItem key={r} id={`role:${r}`} icon={RiExchangeLine}>{ROLE_LABEL[r]}</CommandPaletteItem>)}</CommandPaletteSection>}
+        <CommandPaletteSection title="Pages">{items.map((i) => <CommandPaletteItem key={i.to} id={`go:${i.to}`}>{t(i.label)}</CommandPaletteItem>)}</CommandPaletteSection>
+        {roles.length > 1 && <CommandPaletteSection title="View as">{roles.filter((r) => r !== active).map((r) => <CommandPaletteItem key={r} id={`role:${r}`} icon={RiExchangeLine}>{t(ROLE_LABEL[r])}</CommandPaletteItem>)}</CommandPaletteSection>}
         <CommandPaletteSection title="Appearance">
           <CommandPaletteItem id="theme:light" icon={RiSunLine}>Light theme</CommandPaletteItem>
           <CommandPaletteItem id="theme:dark" icon={RiMoonLine}>Dark theme</CommandPaletteItem>
@@ -240,11 +243,11 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
         <CommandPaletteSection title="Account"><CommandPaletteItem id="out" icon={RiLogoutBoxRLine}>Sign out</CommandPaletteItem></CommandPaletteSection>
       </CommandPalette>
       <main id="main" tabIndex={-1}><Suspense fallback={<Loading />}>{page}</Suspense></main>
-      <nav className="tabbar" aria-label="Main"><ul>
+      <nav className="tabbar" aria-label={t('Main')}><ul>
         {links('tab', items.slice(0, 3))}
         {items.length > 3 && <li className="more-item"><details className="more-nav" key={path}>
-          <summary className={`tab${moreActive ? ' more-active' : ''}`} aria-label="More pages" aria-current={moreActive ? 'page' : undefined}><Icon name="more" /><span>More</span></summary>
-          <ul aria-label="More pages">{links('more-link', items.slice(3))}</ul>
+          <summary className={`tab${moreActive ? ' more-active' : ''}`} aria-label={t('More pages')} aria-current={moreActive ? 'page' : undefined}><Icon name="more" /><span>{t('More')}</span></summary>
+          <ul aria-label={t('More pages')}>{links('more-link', items.slice(3))}</ul>
         </details></li>}
       </ul></nav>
     </div>
@@ -252,6 +255,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
 }
 
 function Auth({ onAuthed }: { onAuthed: () => void }) {
+  const lang = useLocale();
   const resetToken = new URLSearchParams(location.search).get('reset') ?? '';
   const [mode, setMode] = useState<'signin' | 'create' | 'forgot' | 'reset'>(resetToken ? 'reset' : 'signin');
   const [needCode, setNeedCode] = useState(false);
@@ -275,26 +279,28 @@ function Auth({ onAuthed }: { onAuthed: () => void }) {
     });
   };
   const heading = { signin: 'Sign in', create: 'Set up your institution', forgot: 'Reset your password', reset: 'Choose a new password' }[mode];
+  const heading_t = t(heading);
   return (
     <main className="auth" id="main">
       <p className="inst"><Logo /><b>SchoolKick</b></p>
       <form className="auth-card" onSubmit={submit} aria-labelledby="auth-h">
         <div className="tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'on' : ''} onClick={() => { setMode('signin'); act.clear(); }}>Sign in</button>
-          <button type="button" role="tab" aria-selected={mode === 'create'} className={mode === 'create' ? 'on' : ''} onClick={() => { setMode('create'); act.clear(); }}>Create institution</button>
+          <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'on' : ''} onClick={() => { setMode('signin'); act.clear(); }}>{t('Sign in')}</button>
+          <button type="button" role="tab" aria-selected={mode === 'create'} className={mode === 'create' ? 'on' : ''} onClick={() => { setMode('create'); act.clear(); }}>{t('Create institution')}</button>
         </div>
-        <h1 id="auth-h">{heading}</h1>
-        {mode === 'create' && <><label>Institution name<input name="institution" required minLength={2} maxLength={120} autoComplete="organization" /></label><label>Your name<input name="name" required minLength={2} autoComplete="name" /></label></>}
-        {mode !== 'reset' && <label>Email<input name="email" type="email" required autoComplete="email" /></label>}
-        {mode !== 'forgot' && <label>{mode === 'reset' ? 'New password' : 'Password'}{mode !== 'signin' && ' (at least 10 characters)'}<input name="password" type="password" required minLength={mode === 'signin' ? 1 : 10} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} /></label>}
+        <h1 id="auth-h">{heading_t}</h1>
+        {mode === 'create' && <><label>{t('Institution name')}<input name="institution" required minLength={2} maxLength={120} autoComplete="organization" /></label><label>{t('Your name')}<input name="name" required minLength={2} autoComplete="name" /></label></>}
+        {mode !== 'reset' && <label>{t('Email')}<input name="email" type="email" required autoComplete="email" /></label>}
+        {mode !== 'forgot' && <label>{t(mode === 'reset' ? 'New password' : 'Password')}{mode !== 'signin' && t(' (at least 10 characters)')}<input name="password" type="password" required minLength={mode === 'signin' ? 1 : 10} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} /></label>}
         {mode === 'signin' && choices && <label>Institution<select name="institutionId" required>{choices.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
         {mode === 'signin' && needCode && <label>Code<input name="code" required inputMode="numeric" autoComplete="one-time-code" autoFocus /></label>}
         {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-        <button className="btn" disabled={act.busy}>{act.busy ? 'Please wait…' : { signin: 'Sign in', create: 'Create institution', forgot: 'Email me a reset link', reset: 'Change password' }[mode]}</button>
-        {mode === 'signin' && <button type="button" className="link" onClick={() => { setMode('forgot'); act.clear(); }}>Forgot your password?</button>}
-        {(mode === 'forgot' || mode === 'reset') && <button type="button" className="link" onClick={() => { setMode('signin'); act.clear(); }}>Back to sign in</button>}
+        <button className="btn" disabled={act.busy}>{act.busy ? t('Please wait…') : t({ signin: 'Sign in', create: 'Create institution', forgot: 'Email me a reset link', reset: 'Change password' }[mode])}</button>
+        {mode === 'signin' && <button type="button" className="link" onClick={() => { setMode('forgot'); act.clear(); }}>{t('Forgot your password?')}</button>}
+        {(mode === 'forgot' || mode === 'reset') && <button type="button" className="link" onClick={() => { setMode('signin'); act.clear(); }}>{t('Back to sign in')}</button>}
       </form>
-      <p className="muted"><a href="/">About SchoolKick</a> · <a href="/docs">Documentation</a> · <a href="/license">AGPL-3.0</a></p>
+      <p className="muted"><a href="/">{t('About SchoolKick')}</a> · <a href="/docs">{t('Documentation')}</a> · <a href="/license">AGPL-3.0</a></p>
+      <p className="muted"><label className="lang-pick">{t('Language')} <select value={lang} onChange={(e) => setLocale(e.target.value as 'en' | 'hi')}>{LOCALES.map((l) => <option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label></p>
       <p className="muted">Early release: review the security notes and your local privacy rules before using real learner data.</p>
     </main>
   );
