@@ -85,7 +85,7 @@ export function authModule(k: Kernel, db: Db, opts: { allowSignup: boolean; mail
     const p = t ? await principalFor(db, t) : null;
     if (!p) return { me: null };
     const inst = (await db.query('select name from tenants where id = $1', [p.tenantId])).rows[0];
-    return { me: { name: p.name, roles: p.roles, institution: inst.name, timezone: p.timezone, currency: p.currency, mfaEnabled: p.mfaEnabled, mfaSetupRequired: opts.requireStaffMfa && !p.mfaEnabled && p.roles.some((r) => r !== 'guardian' && r !== 'teacher') } };
+    return { me: { name: p.name, roles: p.roles, institution: inst.name, timezone: p.timezone, currency: p.currency, mfaEnabled: p.mfaEnabled, mfaSetupRequired: opts.requireStaffMfa && !p.mfaEnabled && p.roles.some((r) => r !== 'guardian' && r !== 'teacher' && r !== 'learner') } };
   });
 
   // ---- password recovery: the reset link goes only to the address on the account; the response never says whether the account exists ----

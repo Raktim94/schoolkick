@@ -108,7 +108,7 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
       if (!p) throw new ApiError(401, 'unauthenticated', 'Sign in to continue');
       if (roles.length && !roles.some((r) => p.roles.includes(r))) throw new ApiError(403, 'forbidden', 'Your role cannot do this');
       // When REQUIRE_STAFF_MFA=1, staff roles must enrol a second factor before using anything except the security endpoints.
-      if (opts.requireStaffMfa && !p.mfaEnabled && p.roles.some((r) => r !== 'guardian' && r !== 'teacher') && !c.req.path.startsWith('/api/v1/auth/'))
+      if (opts.requireStaffMfa && !p.mfaEnabled && p.roles.some((r) => r !== 'guardian' && r !== 'teacher' && r !== 'learner') && !c.req.path.startsWith('/api/v1/auth/'))
         throw new ApiError(403, 'mfa_setup_required', 'Set up two-step sign-in (Account > Security) to continue');
       // One transaction per request: the action and its audit entry commit or roll back together.
       return scoped(db, p.tenantId, async (q) => {

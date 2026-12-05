@@ -9,7 +9,7 @@ type L360 = {
   profile: { dob: string | null; gender: string | null; address: string | null; previousSchool: string | null; medicalAlert: string | null } | null;
   classes: { id: string; name: string; year: string | null }[];
   attendance: Record<string, number>;
-  guardians: { name: string; email: string }[];
+  guardians: { userId: string; name: string; email: string }[];
   reportCards: { id: string; version: number; issuedAt: string }[];
   fees?: { currency: string; billedMinor: number; paidMinor: number; dueMinor: number }[];
   notes: { id: number; category: string; body: string; at: string; actor: string }[];
@@ -48,6 +48,12 @@ export function Learner360({ id, staff }: { id: string; staff: boolean }) {
           <button className="btn secondary" disabled={act.busy}>Save profile</button>
         </form>
       ) : <p>{p ? `Born ${p.dob ?? 'not recorded'}. ${p.previousSchool ? `Previous school: ${p.previousSchool}.` : ''}` : 'No profile details recorded.'}</p>}
+      {staff && <details className="import"><summary>Learner sign-in</summary>
+        <p className="muted">Under 13, or with no date of birth recorded, a linked guardian must consent first. A parent can switch the sign-in off at any time. Learners never see fees.</p>
+        <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', `/learners/${id}/portal-account`, { email: val(e, 'email'), password: val(e, 'pw'), guardianConsentUserId: val(e, 'consent') || undefined }); f.reset(); return 'Sign-in created. Share the password in person, not by email.'; }); }}>
+          <label>Email<input name="email" type="email" required /></label><label>Password (10+ characters)<input name="pw" type="password" minLength={10} required autoComplete="new-password" /></label>
+          <label>Consenting guardian<select name="consent" defaultValue=""><option value="">Not needed (13 or over)</option>{d.data.guardians.map((g) => <option key={g.userId} value={g.userId}>{g.name}</option>)}</select></label><button className="btn secondary" disabled={act.busy}>Create sign-in</button></form>
+        <button className="link" onClick={() => { if (confirm('Switch off this learner’s sign-in?')) act.run(async () => { await api('POST', `/learners/${id}/portal-revoke`); return 'Switched off.'; }); }}>Switch off sign-in</button></details>}
       <h2>Staff notes</h2>
       <form className="row" onSubmit={addNote}>
         <label>Category<select name="category"><option value="academic">Academic</option><option value="pastoral">Pastoral</option><option value="attendance">Attendance</option><option value="family">Family</option><option value="other">Other</option></select></label>

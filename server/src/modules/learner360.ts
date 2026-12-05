@@ -48,7 +48,7 @@ export function learner360Module(k: Kernel) {
     const att = (await x.q.query(
       `select status, count(*)::int as n from (select distinct on (day) day, status from attendance_events where learner_id = $1 and day between $2 and $3 order by day, id desc) z group by status`, [id, from, today])).rows;
     const attendance = { windowDays: 30, ...Object.fromEntries(['present', 'late', 'absent', 'excused'].map((s) => [s, att.find((a) => a.status === s)?.n ?? 0])) } as Record<string, number>;
-    const guardians = (await x.q.query(`select u.name, u.email from guardianships g join users u on u.id = g.user_id where g.learner_id = $1 order by u.name`, [id])).rows;
+    const guardians = (await x.q.query(`select u.id as "userId", u.name, u.email from guardianships g join users u on u.id = g.user_id where g.learner_id = $1 order by u.name`, [id])).rows;
     const reportCards = (await x.q.query(
       `select r.id, r.version, r.created_at as "issuedAt" from report_cards r where r.learner_id = $1 and not exists (select 1 from report_card_withdrawals w where w.report_card_id = r.id) order by r.created_at desc limit 5`, [id])).rows;
     const out: Record<string, unknown> = { learner: l, profile, classes, attendance, guardians, reportCards };

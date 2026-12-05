@@ -14,6 +14,7 @@ export function peopleModule(k: Kernel) {
     const b = await body();
     const roles = Array.isArray(b.roles) ? b.roles : [];
     if (!roles.length || !roles.every((r) => (ROLES as readonly unknown[]).includes(r))) throw bad(`roles must be a non-empty subset of ${ROLES.join(', ')}`);
+    if (roles.includes('learner')) throw bad('Learner sign-ins are created from the learner record (it needs a guardian’s consent)');
     const hash = await hashPassword(password(b.password));
     const r = await q.query('insert into users (tenant_id, email, name, pw_hash, roles) values ($1,$2,$3,$4,$5) on conflict (tenant_id, email) do nothing returning id',
       [p.tenantId, email(b.email), str(b.name, 'name', 2, 120), hash, roles]);

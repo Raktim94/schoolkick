@@ -4,6 +4,7 @@ import { api } from './api';
 import type { Me, Role } from './api';
 import { Audit, Classes, Learners, People } from './Admin';
 import { AcademicYears } from './Academic';
+import { LearnerHome } from './LearnerHome';
 import { ReportsScreen } from './Reports';
 import { CollegeScreen, TranscriptScreen } from './College';
 import { ExamSchedule } from './ExamSchedule';
@@ -59,8 +60,8 @@ export function App() {
   return me ? <Shell me={me} refresh={refresh} onSignOut={() => { setMe(null); navigate('/', true); }} /> : <Auth onAuthed={refresh} />;
 }
 
-const ROLE_LABEL: Record<Role, string> = { owner: 'Administrator', registrar: 'Registrar', teacher: 'Teacher', finance: 'Finance', guardian: 'Parent or guardian' };
-const ORDER: Role[] = ['owner', 'registrar', 'teacher', 'guardian', 'finance'];
+const ROLE_LABEL: Record<Role, string> = { owner: 'Administrator', registrar: 'Registrar', teacher: 'Teacher', finance: 'Finance', guardian: 'Parent or guardian', learner: 'Learner' };
+const ORDER: Role[] = ['owner', 'registrar', 'teacher', 'guardian', 'finance', 'learner'];
 type Item = { to: string; label: string; icon: string };
 
 function navFor(role: Role): Item[] {
@@ -70,6 +71,7 @@ function navFor(role: Role): Item[] {
     ...(role === 'owner' ? [{ to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/audit', label: 'Audit log', icon: 'audit' }, { to: '/data-safety', label: 'Data safety', icon: 'audit' }] : []),
   ];
   if (role === 'finance') return [{ to: '/', label: 'Fees', icon: 'fees' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/messages', label: 'Messages', icon: 'today' }, { to: '/reports', label: 'Reports', icon: 'audit' }, { to: '/leave', label: 'Leave', icon: 'today' }];
+  if (role === 'learner') return [{ to: '/', label: 'Home', icon: 'today' }];
   if (role === 'guardian') return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/homework', label: 'Homework', icon: 'marks' }, { to: '/notices', label: 'Notices', icon: 'today' }, { to: '/gate', label: 'Gate', icon: 'people' }];
   return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/college', label: 'College', icon: 'classes' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/homework', label: 'Homework', icon: 'marks' }, { to: '/notices', label: 'Notices', icon: 'today' }, { to: '/leave', label: 'Leave', icon: 'today' }];
 }
@@ -96,7 +98,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const staff = active === 'owner' || active === 'registrar';
   if (path === '/security' || me.mfaSetupRequired) { page = <Security mfaEnabled={!!me.mfaEnabled} setupRequired={!!me.mfaSetupRequired} onChanged={onSignOutOrRefresh} />; title = 'Security'; }
   else if (path === '/') {
-    page = staff ? <Overview canAudit={active === 'owner'} /> : active === 'teacher' ? <Today /> : active === 'guardian' ? <Guardian /> : <><PageHead title="Finance" sub="Collections, overdue fees and decisions waiting." /><StaffBrief role="finance" /><StaffFees canEdit currency={me.currency} /></>;
+    page = staff ? <Overview canAudit={active === 'owner'} /> : active === 'learner' ? <LearnerHome /> : active === 'teacher' ? <Today /> : active === 'guardian' ? <Guardian /> : <><PageHead title="Finance" sub="Collections, overdue fees and decisions waiting." /><StaffBrief role="finance" /><StaffFees canEdit currency={me.currency} /></>;
     title = items[0].label;
   } else if (path === '/fees' && active === 'guardian') { page = <GuardianFees />; title = 'Fees'; }
   else if (path === '/fees' && staff) { page = <StaffFees canEdit={active === 'owner'} currency={me.currency} />; title = 'Fees'; }

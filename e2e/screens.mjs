@@ -65,6 +65,23 @@ for (const [w, h] of [[375, 800], [1280, 900]]) {
   }
   await ctx.close();
 }
+// A learner account (13 or over, so no consent needed) sees its own home screen.
+await api('PUT', `/learners/${firstLearner}/profile`, { dob: '2008-01-01' });
+await api('POST', `/learners/${firstLearner}/portal-account`, { email: email('learner'), password: PW });
+{
+  const ctx = await browser.createBrowserContext(), page = await ctx.newPage();
+  await page.setViewport({ width: 375, height: 800 });
+  page.on('console', (m) => { if (m.type() === 'error') problems.push(`learner console: ${m.text()}`); });
+  await page.goto(BASE + '/app/', { waitUntil: 'networkidle0' });
+  await page.waitForSelector('input[name=email]');
+  await page.type('input[name=email]', email('learner')); await page.type('input[name=password]', PW);
+  await Promise.all([page.waitForSelector('#main h1', { timeout: 8000 }), page.click('button.btn')]);
+  await page.waitForFunction(() => /Hello, /.test(document.querySelector('#main h1')?.textContent ?? ''), { timeout: 8000 }).catch(() => problems.push('learner: no greeting'));
+  if (await page.evaluate(() => /fee/i.test(document.querySelector('nav')?.textContent ?? ''))) problems.push('learner: fees visible in navigation');
+  await page.evaluate(axe);
+  for (const v of (await page.evaluate(() => axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }))).violations) problems.push(`learner: axe ${v.id} ${v.help}`);
+  await ctx.close();
+}
 await browser.close();
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 console.log(`ok: ${SCREENS.length} screens x 2 widths, no console errors, overflow or axe violations`);

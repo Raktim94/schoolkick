@@ -4,7 +4,7 @@ import type { Db } from './db.ts';
 
 const scryptAsync = promisify(scrypt) as (p: string, s: Buffer, n: number) => Promise<Buffer>;
 
-export const ROLES = ['owner', 'registrar', 'teacher', 'finance', 'guardian'] as const;
+export const ROLES = ['owner', 'registrar', 'teacher', 'finance', 'guardian', 'learner'] as const;
 export type Role = (typeof ROLES)[number];
 export type Principal = { userId: string; tenantId: string; roles: Role[]; name: string; timezone: string; currency: string; sessionId: string; mfaEnabled: boolean };
 

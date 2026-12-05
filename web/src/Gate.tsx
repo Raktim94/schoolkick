@@ -66,6 +66,9 @@ export function GuardianGate() {
       {kids.data && kids.data.learners.length > 1 && <label>Child<select value={id} onChange={(e) => { setTok(null); setLid(e.target.value); }}>{kids.data.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>}
       {tok ? <div><Qr value={tok.token} label="Check-in code for the school gate" /><p className="muted">Refreshes automatically. {left > 0 ? `${left} seconds left on this code.` : 'Refreshing…'}</p><details><summary>Code as text</summary><code className="mail">{tok.token}</code></details></div> : <Loading />}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
+      <h2>Your child's own sign-in</h2>
+      <p className="muted">If the school gave your child a sign-in, you can switch it off here at any time.</p>
+      <button className="btn secondary" disabled={!id} onClick={() => { if (confirm('Switch off this child’s own sign-in? Their open sessions stop at once.')) act.run(async () => { await api('POST', `/learners/${id}/portal-revoke`); return 'Switched off.'; }); }}>Switch off sign-in</button>
       <h2>Ask for early leave</h2>
       <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', '/guardian/early-leave', { learnerId: id, reason: val(e, 'reason'), leaveOn: val(e, 'on'), leaveAt: val(e, 'at') }); f.reset(); return 'Requested. The school will confirm.'; }); }}>
         <label>Day<input name="on" type="date" required /></label><label>Time<input name="at" type="time" required /></label><label>Reason<input name="reason" required minLength={3} maxLength={200} /></label><button className="btn" disabled={act.busy || !id}>Ask</button></form>
