@@ -137,3 +137,12 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
 /* Theme control: keep unselected labels at AA contrast (unlayered so it wins over BoardUI utilities). */
 .theme-ctl button { color: var(--ink-2); }
 .theme-ctl button[data-selected] { color: var(--ink); }
+
+/* Marks entry: phone-first rows and a sticky action bar. */
+.marks-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.marks-list input, .marks-list select { min-height: 44px; font-size: 1rem; }
+.sticky-actions { position: sticky; bottom: 0; padding: .75rem 0; background: var(--bg, Canvas); z-index: 2; }
+.steps { padding-left: 1.25rem; color: var(--muted, inherit); }
+
+/* Long emails and names must wrap rather than push the page wider than a phone. */
+.table td, .table th { overflow-wrap: anywhere; }

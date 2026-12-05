@@ -3,6 +3,8 @@ import type { FormEvent, ReactNode } from 'react';
 import { api } from './api';
 import type { Me, Role } from './api';
 import { Audit, Classes, Learners, People } from './Admin';
+import { AcademicYears } from './Academic';
+import { Marks, MarkSheet, ReportCards } from './Marks';
 import { Attendance, Today } from './Attendance';
 import { GuardianExams, HallTicket, StaffExams } from './Exams';
 import { Checkout, GuardianFees, Receipt, Reconciliation, Refunds, StaffFees } from './Fees';
@@ -29,6 +31,8 @@ const ICONS: Record<string, string> = {
   recon: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
   exams: 'M6 3h9l4 4v14H6V3Zm8 0v5h5M9 12h7M9 16h5',
   refunds: 'M4 8h13a3 3 0 0 1 0 6H8m-4-6 3-3M4 8l3 3M20 18H7',
+  marks: 'M6 3h9l4 4v14H6V3Zm8 0v5h5M9 13l2 2 4-4',
+  years: 'M5 5h14v15H5V5Zm0 5h14M9 3v4m6-4v4M8 14h3',
   today: 'M5 5h14v15H5V5Zm0 5h14M9 3v4m6-4v4',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
 };
@@ -50,12 +54,12 @@ type Item = { to: string; label: string; icon: string };
 function navFor(role: Role): Item[] {
   if (role === 'owner' || role === 'registrar') return [
     { to: '/', label: 'Overview', icon: 'overview' }, { to: '/classes', label: 'Classes', icon: 'classes' }, { to: '/learners', label: 'Learners', icon: 'learners' },
-    { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/people', label: 'People', icon: 'people' },
+    { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/people', label: 'People', icon: 'people' }, { to: '/years', label: 'Years', icon: 'years' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/report-cards', label: 'Report cards', icon: 'exams' },
     ...(role === 'owner' ? [{ to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/audit', label: 'Audit log', icon: 'audit' }] : []),
   ];
   if (role === 'finance') return [{ to: '/', label: 'Fees', icon: 'fees' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }];
   if (role === 'guardian') return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }];
-  return [{ to: '/', label: 'Today', icon: 'today' }];
+  return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/marks', label: 'Marks', icon: 'marks' }];
 }
 
 function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refresh: () => void }) {
@@ -71,6 +75,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const hallId = /^\/hall-ticket\/([0-9a-f-]{36})$/.exec(path)?.[1];
   const payId = /^\/pay\/([0-9a-f-]{36})$/.exec(path)?.[1];
   const receiptId = /^\/receipts\/([0-9a-f-]{36})$/.exec(path)?.[1];
+  const asmId = /^\/marks\/([0-9a-f-]{36})$/.exec(path)?.[1];
   const classId = /^\/classes\/([0-9a-f-]{36})$/.exec(path)?.[1];
 
   const onSignOutOrRefresh = () => { refresh(); };
@@ -93,6 +98,10 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (staff && path === '/classes') { page = <Classes />; title = 'Classes'; }
   else if (staff && path === '/learners') { page = <Learners />; title = 'Learners'; }
   else if (staff && path === '/people') { page = <People canAdd={active === 'owner'} />; title = 'People'; }
+  else if (asmId && (staff || active === 'teacher')) { page = <MarkSheet key={asmId} id={asmId} staff={staff} canApprove={staff} />; title = 'Marks'; }
+  else if (path === '/marks' && (staff || active === 'teacher')) { page = <Marks staff={staff} />; title = 'Marks'; }
+  else if (staff && path === '/report-cards') { page = <ReportCards />; title = 'Report cards'; }
+  else if (staff && path === '/years') { page = <AcademicYears canDecide={active === 'owner'} />; title = 'Academic years'; }
   else if (active === 'owner' && path === '/audit') { page = <Audit />; title = 'Audit log'; }
   else page = <Empty title="This page does not exist" hint="Use the menu to find what you need."><p><Link className="btn" to="/">Go to the start</Link></p></Empty>;
   useEffect(() => { document.title = `${title} | ${me.institution}`; }, [title, me.institution]);

@@ -5,7 +5,7 @@ import { str, todayIn, uuid } from '../validate.ts';
 export function classesModule(k: Kernel) {
   k.secure('get', '/classes', ['owner', 'registrar', 'teacher'], 'Classes you can see, with today’s attendance progress', async ({ q, p, staff }) => ({
     classes: (await q.query(
-      `select c.id, c.name,
+      `select c.id, c.name, c.year_id as "yearId",
               (select count(*)::int from enrollments e where e.class_id = c.id) as learners,
               (select count(distinct a.learner_id)::int from attendance_events a where a.class_id = c.id and a.day = $4) as "markedToday",
               coalesce((select array_agg(u.name order by u.name) from class_teachers ct join users u on u.id = ct.user_id where ct.class_id = c.id), '{}') as teachers
