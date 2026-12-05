@@ -7,11 +7,11 @@ const STATUSES = ['present', 'absent', 'late', 'excused'];
 /** Resolve the class and enforce "teachers only reach classes they are assigned to". */
 async function classFor({ q, p, staff, param }: Ctx) {
   const { rows } = await q.query(
-    `select c.id, c.name, ($3 or exists (select 1 from class_teachers ct where ct.class_id = c.id and ct.user_id = $4)) as allowed
+    `select c.id, c.name, (select y.status from academic_years y where y.id = c.year_id) as "yearStatus", ($3 or exists (select 1 from class_teachers ct where ct.class_id = c.id and ct.user_id = $4)) as allowed
        from classes c where c.id::text = $1 and c.tenant_id = $2`, [param('id'), p.tenantId, staff, p.userId]);
   if (!rows[0]) throw new ApiError(404, 'not_found', 'Class not found');
   if (!rows[0].allowed) throw new ApiError(403, 'forbidden', 'You are not assigned to this class');
-  return rows[0] as { id: string; name: string };
+  return rows[0] as { id: string; name: string; yearStatus: string | null };
 }
 
 export function attendanceModule(k: Kernel) {
@@ -31,6 +31,7 @@ export function attendanceModule(k: Kernel) {
   // First mark creates a record; changing it needs a reason and adds a new event. Nothing is overwritten.
   k.secure('put', '/classes/:id/attendance', [...roles], 'Save attendance marks (corrections need a reason)', async (x) => {
     const cls = await classFor(x), b = await x.body(), day = dayOrToday(b.day, x.p.timezone);
+    if (cls.yearStatus === 'archived') throw new ApiError(409, 'archived', 'This class belongs to an archived academic year and is read-only');
     const marks = Array.isArray(b.marks) ? b.marks : [];
     if (!marks.length || marks.length > 500) throw bad('marks must contain 1-500 entries');
     let created = 0, corrected = 0, unchanged = 0;

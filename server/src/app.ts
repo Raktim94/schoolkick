@@ -7,6 +7,7 @@ import { authModule } from './modules/auth.ts';
 import { classesModule } from './modules/classes.ts';
 import { feesModule } from './modules/fees.ts';
 import type { PaymentsConfig } from './modules/fees.ts';
+import { academicModule } from './modules/academic.ts';
 import { exportModule } from './modules/export.ts';
 import { examsModule } from './modules/exams.ts';
 import { insightsModule } from './modules/insights.ts';
@@ -23,6 +24,7 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   feesModule(k, db, opts.payments);
   examsModule(k);
   exportModule(k);
+  academicModule(k);
   k.app.get('/healthz', (c) => c.json({ ok: true }));
   k.app.get('/readyz', async (c) => {
     try { await db.query('select 1'); return c.json({ ok: true }); } catch { return c.json({ ok: false }, 503); }
