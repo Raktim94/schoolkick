@@ -102,7 +102,7 @@ await session(1440, 900, '/screenshots', async (p) => {
 await session(375, 812, '/app/', async (p) => {
   await shot(p, 'sign-in-mobile');
   await login(p, email('teacher'));
-  await text(p, 'Today’s classes'); await shot(p, 'teacher-classes-mobile');
+  await text(p, 'Take attendance'); await shot(p, 'teacher-classes-mobile');
   await p.click('.class-rows a.btn'); await text(p, 'Asha Demo');
   await p.click('.toolbar .btn');
   await clickLabel(p, '.roster li:nth-child(2)', 'Late');
@@ -119,7 +119,7 @@ await session(375, 812, '/app/', async (p) => {
 
 await session(375, 812, '/app/', async (p) => {
   await login(p, email('teacher'));
-  await text(p, 'Today’s classes'); await p.click('.class-rows a.btn'); await text(p, 'Asha Demo');
+  await text(p, 'Take attendance'); await p.click('.class-rows a.btn'); await text(p, 'Asha Demo');
   await shot(p, 'teacher-roster-dark-mobile', true);
 }, { dark: true });
 

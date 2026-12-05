@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useCountUp } from '@/hooks/use-count-up';
 import { Register, SegBar, Trend, fmtDay } from './charts';
 import type { Part } from './charts';
+import { StaffBrief } from './Dashboard';
 import { Link, navigate } from './router';
 import { Empty, fmtTime, Loading, PageHead, Status, useApi } from './ui';
 
@@ -36,6 +37,7 @@ export function Overview({ canAudit = false }: { canAudit?: boolean }) {
         </div>
         <button className="btn secondary" onClick={reload}>Refresh</button>
       </PageHead>
+      <StaffBrief role={canAudit ? 'owner' : 'registrar'} />
       {shortcuts}
 
       {empty ? (

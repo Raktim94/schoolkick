@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api';
+import { TeacherDay } from './Dashboard';
 import { Link } from './router';
 import { Empty, fmtTime, Loading, Meter, PageHead, Status, useAction, useApi } from './ui';
 
@@ -148,7 +149,9 @@ export function Today() {
   if (error && !data) return <Status kind="error">{error}</Status>;
   return (
     <>
-      <PageHead title="Today’s classes" sub="Take attendance for each class you teach." />
+      <PageHead title="Today" sub="Your lessons, classes to mark and work to enter." />
+      <TeacherDay />
+      <h2>Take attendance</h2>
       {!data?.classes.length ? <Empty title="No classes are assigned to you" hint="An administrator can assign you to a class." /> : (
         <ul className="rows class-rows">
           {data.classes.map((c) => (

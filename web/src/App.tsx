@@ -7,6 +7,7 @@ import { Attendance, Today } from './Attendance';
 import { GuardianExams, HallTicket, StaffExams } from './Exams';
 import { Checkout, GuardianFees, Receipt, Reconciliation, Refunds, StaffFees } from './Fees';
 import { Guardian } from './Guardian';
+import { StaffBrief } from './Dashboard';
 import { Overview } from './Overview';
 import { Security } from './Security';
 import { Link, navigate, usePath } from './router';
@@ -14,7 +15,7 @@ import { RiSearchLine, RiMoonLine, RiSunLine, RiComputerLine, RiLogoutBoxRLine, 
 import { SegmentedControl, SegmentedControlItem } from '@/components/base/segmented-control/segmented-control';
 import { Avatar } from '@/components/base/avatar/avatar';
 import { CommandPalette, CommandPaletteItem, CommandPaletteSection } from '@/components/base/command-palette/command-palette';
-import { Empty, Loading, Status, useAction, useTheme } from './ui';
+import { Empty, Loading, PageHead, Status, useAction, useTheme } from './ui';
 import type { Theme } from './ui';
 
 const Logo = ({ size = 28 }: { size?: number }) => <img className="app-mark" src="/app/icon-192.png" width={size} height={size} alt="" />;
@@ -77,7 +78,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const staff = active === 'owner' || active === 'registrar';
   if (path === '/security' || me.mfaSetupRequired) { page = <Security mfaEnabled={!!me.mfaEnabled} setupRequired={!!me.mfaSetupRequired} onChanged={onSignOutOrRefresh} />; title = 'Security'; }
   else if (path === '/') {
-    page = staff ? <Overview canAudit={active === 'owner'} /> : active === 'teacher' ? <Today /> : active === 'guardian' ? <Guardian /> : <StaffFees canEdit currency={me.currency} />;
+    page = staff ? <Overview canAudit={active === 'owner'} /> : active === 'teacher' ? <Today /> : active === 'guardian' ? <Guardian /> : <><PageHead title="Finance" sub="Collections, overdue fees and decisions waiting." /><StaffBrief role="finance" /><StaffFees canEdit currency={me.currency} /></>;
     title = items[0].label;
   } else if (path === '/fees' && active === 'guardian') { page = <GuardianFees />; title = 'Fees'; }
   else if (path === '/fees' && staff) { page = <StaffFees canEdit={active === 'owner'} currency={me.currency} />; title = 'Fees'; }

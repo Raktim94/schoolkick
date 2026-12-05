@@ -1,5 +1,6 @@
 import { StatusMark, STATUS, fmtDay } from './charts';
 import type { Status as St } from './charts';
+import { FamilyMoney } from './Dashboard';
 import { Empty, Loading, PageHead, Status, useApi } from './ui';
 
 type Learner = { id: string; name: string; today: { class: string; status: St; corrected: boolean }[]; recent: { day: string; status: St }[] };
@@ -12,6 +13,7 @@ export function Guardian() {
   return (
     <>
       <PageHead title="Today" sub={fmtDay(data.day, { weekday: 'long', month: 'long', day: 'numeric' })} />
+      <FamilyMoney />
       <div className="kids">
         {data.learners.map((l) => (
           <section key={l.id} className="panel" aria-labelledby={`k-${l.id}`}>
