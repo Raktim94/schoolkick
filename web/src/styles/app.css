@@ -146,3 +146,14 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
 
 /* Long emails and names must wrap rather than push the page wider than a phone. */
 .table td, .table th { overflow-wrap: anywhere; }
+
+/* Weekly timetable and admissions board: stack on phones, columns from tablet up. */
+.week, .board { display: grid; gap: .75rem; grid-template-columns: 1fr; }
+@media (min-width: 768px) { .week { grid-template-columns: repeat(2, 1fr); } .board { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1200px) { .week { grid-template-columns: repeat(4, 1fr); } .board { grid-template-columns: repeat(3, 1fr); } }
+.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.mail { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Header actions wrap instead of widening the page on a phone. */
+.page-head { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-end; justify-content: space-between; }
+.page-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; max-width: 100%; }
