@@ -41,10 +41,11 @@ for (const [w, h] of [[375, 800], [1280, 900]]) {
   await page.waitForSelector('input[name=email]', { timeout: 10000 }).catch(async (e) => { console.error(problems.join('\n'), (await page.evaluate(() => document.body.innerText)).slice(0, 300)); throw e; });
   await page.type('input[name=email]', email('owner'));
   await page.type('input[name=password]', PW);
-  await Promise.all([page.waitForSelector('#main h1', { timeout: 8000 }), page.click('button.btn')]);
+  await Promise.all([page.waitForSelector('.shell', { timeout: 10000 }), page.click('button.btn')]);
   for (const s of SCREENS) {
     await page.goto(BASE + '/app' + s, { waitUntil: 'networkidle0' });
-    await page.waitForSelector('#main h1', { timeout: 8000 }).catch(() => problems.push(`${w}px ${s}: no heading`));
+    await page.waitForSelector('.shell #main h1', { timeout: 8000 }).catch(() => problems.push(`${w}px ${s}: signed-in screen did not render a heading`));
+    if (await page.$('.auth')) problems.push(`${w}px ${s}: bounced to the sign-in page`);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (over > 1) problems.push(`${w}px ${s}: horizontal overflow ${over}px`);
     await page.evaluate(axe);
@@ -75,7 +76,7 @@ await api('POST', `/learners/${firstLearner}/portal-account`, { email: email('le
   await page.goto(BASE + '/app/', { waitUntil: 'networkidle0' });
   await page.waitForSelector('input[name=email]');
   await page.type('input[name=email]', email('learner')); await page.type('input[name=password]', PW);
-  await Promise.all([page.waitForSelector('#main h1', { timeout: 8000 }), page.click('button.btn')]);
+  await Promise.all([page.waitForSelector('.shell', { timeout: 10000 }), page.click('button.btn')]);
   await page.waitForFunction(() => /Hello, /.test(document.querySelector('#main h1')?.textContent ?? ''), { timeout: 8000 }).catch(() => problems.push('learner: no greeting'));
   if (await page.evaluate(() => /fee/i.test(document.querySelector('nav')?.textContent ?? ''))) problems.push('learner: fees visible in navigation');
   await page.evaluate(axe);

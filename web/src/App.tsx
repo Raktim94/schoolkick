@@ -1,29 +1,7 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { api } from './api';
 import type { Me, Role } from './api';
-import { Audit, Classes, Learners, People } from './Admin';
-import { AcademicYears } from './Academic';
-import { LearnerHome } from './LearnerHome';
-import { ReportsScreen } from './Reports';
-import { CollegeScreen, TranscriptScreen } from './College';
-import { ExamSchedule } from './ExamSchedule';
-import { GateScreen, GuardianGate } from './Gate';
-import { GuardianHomework, GuardianNotices, HomeworkScreen, NoticesScreen } from './Homework';
-import { LeaveScreen, StaffScreen } from './Staff';
-import { Learner360 } from './Learner';
-import { TimetableScreen } from './Timetable';
-import { AdmissionsScreen } from './Admissions';
-import { FeePlansScreen } from './FeePlans';
-import { DataSafety, HouseholdScreen, NotificationsScreen } from './Care';
-import { Marks, MarkSheet, ReportCards } from './Marks';
-import { Attendance, Today } from './Attendance';
-import { GuardianExams, HallTicket, StaffExams } from './Exams';
-import { Checkout, GuardianFees, Receipt, Reconciliation, Refunds, StaffFees } from './Fees';
-import { Guardian } from './Guardian';
-import { StaffBrief } from './Dashboard';
-import { Overview } from './Overview';
-import { Security } from './Security';
 import { Link, navigate, usePath } from './router';
 import { RiSearchLine, RiMoonLine, RiSunLine, RiComputerLine, RiLogoutBoxRLine, RiExchangeLine } from '@remixicon/react';
 import { SegmentedControl, SegmentedControlItem } from '@/components/base/segmented-control/segmented-control';
@@ -31,6 +9,51 @@ import { Avatar } from '@/components/base/avatar/avatar';
 import { CommandPalette, CommandPaletteItem, CommandPaletteSection } from '@/components/base/command-palette/command-palette';
 import { Empty, Loading, PageHead, Status, useAction, useTheme } from './ui';
 import type { Theme } from './ui';
+
+// Each screen is its own chunk, so the first paint only loads the shell.
+const Audit = lazy(() => import('./Admin').then((m) => ({ default: m.Audit })));
+const Classes = lazy(() => import('./Admin').then((m) => ({ default: m.Classes })));
+const Learners = lazy(() => import('./Admin').then((m) => ({ default: m.Learners })));
+const People = lazy(() => import('./Admin').then((m) => ({ default: m.People })));
+const AcademicYears = lazy(() => import('./Academic').then((m) => ({ default: m.AcademicYears })));
+const LearnerHome = lazy(() => import('./LearnerHome').then((m) => ({ default: m.LearnerHome })));
+const ReportsScreen = lazy(() => import('./Reports').then((m) => ({ default: m.ReportsScreen })));
+const CollegeScreen = lazy(() => import('./College').then((m) => ({ default: m.CollegeScreen })));
+const TranscriptScreen = lazy(() => import('./College').then((m) => ({ default: m.TranscriptScreen })));
+const ExamSchedule = lazy(() => import('./ExamSchedule').then((m) => ({ default: m.ExamSchedule })));
+const GateScreen = lazy(() => import('./Gate').then((m) => ({ default: m.GateScreen })));
+const GuardianGate = lazy(() => import('./Gate').then((m) => ({ default: m.GuardianGate })));
+const GuardianHomework = lazy(() => import('./Homework').then((m) => ({ default: m.GuardianHomework })));
+const GuardianNotices = lazy(() => import('./Homework').then((m) => ({ default: m.GuardianNotices })));
+const HomeworkScreen = lazy(() => import('./Homework').then((m) => ({ default: m.HomeworkScreen })));
+const NoticesScreen = lazy(() => import('./Homework').then((m) => ({ default: m.NoticesScreen })));
+const LeaveScreen = lazy(() => import('./Staff').then((m) => ({ default: m.LeaveScreen })));
+const StaffScreen = lazy(() => import('./Staff').then((m) => ({ default: m.StaffScreen })));
+const Learner360 = lazy(() => import('./Learner').then((m) => ({ default: m.Learner360 })));
+const TimetableScreen = lazy(() => import('./Timetable').then((m) => ({ default: m.TimetableScreen })));
+const AdmissionsScreen = lazy(() => import('./Admissions').then((m) => ({ default: m.AdmissionsScreen })));
+const FeePlansScreen = lazy(() => import('./FeePlans').then((m) => ({ default: m.FeePlansScreen })));
+const DataSafety = lazy(() => import('./Care').then((m) => ({ default: m.DataSafety })));
+const HouseholdScreen = lazy(() => import('./Care').then((m) => ({ default: m.HouseholdScreen })));
+const NotificationsScreen = lazy(() => import('./Care').then((m) => ({ default: m.NotificationsScreen })));
+const Marks = lazy(() => import('./Marks').then((m) => ({ default: m.Marks })));
+const MarkSheet = lazy(() => import('./Marks').then((m) => ({ default: m.MarkSheet })));
+const ReportCards = lazy(() => import('./Marks').then((m) => ({ default: m.ReportCards })));
+const Attendance = lazy(() => import('./Attendance').then((m) => ({ default: m.Attendance })));
+const Today = lazy(() => import('./Attendance').then((m) => ({ default: m.Today })));
+const GuardianExams = lazy(() => import('./Exams').then((m) => ({ default: m.GuardianExams })));
+const HallTicket = lazy(() => import('./Exams').then((m) => ({ default: m.HallTicket })));
+const StaffExams = lazy(() => import('./Exams').then((m) => ({ default: m.StaffExams })));
+const Checkout = lazy(() => import('./Fees').then((m) => ({ default: m.Checkout })));
+const GuardianFees = lazy(() => import('./Fees').then((m) => ({ default: m.GuardianFees })));
+const Receipt = lazy(() => import('./Fees').then((m) => ({ default: m.Receipt })));
+const Reconciliation = lazy(() => import('./Fees').then((m) => ({ default: m.Reconciliation })));
+const Refunds = lazy(() => import('./Fees').then((m) => ({ default: m.Refunds })));
+const StaffFees = lazy(() => import('./Fees').then((m) => ({ default: m.StaffFees })));
+const Guardian = lazy(() => import('./Guardian').then((m) => ({ default: m.Guardian })));
+const StaffBrief = lazy(() => import('./Dashboard').then((m) => ({ default: m.StaffBrief })));
+const Overview = lazy(() => import('./Overview').then((m) => ({ default: m.Overview })));
+const Security = lazy(() => import('./Security').then((m) => ({ default: m.Security })));
 
 const Logo = ({ size = 28 }: { size?: number }) => <img className="app-mark" src="/app/icon-192.png" width={size} height={size} alt="" />;
 const ICONS: Record<string, string> = {
@@ -63,6 +86,20 @@ export function App() {
 const ROLE_LABEL: Record<Role, string> = { owner: 'Administrator', registrar: 'Registrar', teacher: 'Teacher', finance: 'Finance', guardian: 'Parent or guardian', learner: 'Learner' };
 const ORDER: Role[] = ['owner', 'registrar', 'teacher', 'guardian', 'finance', 'learner'];
 type Item = { to: string; label: string; icon: string };
+// The sidebar groups its links so a long menu stays scannable. A link not listed here lands in "More".
+const GROUPS: [string, string[]][] = [
+  ['Today', ['/']],
+  ['People', ['/learners', '/classes', '/household', '/staff', '/admissions', '/people']],
+  ['Teaching', ['/timetable', '/marks', '/homework', '/exams', '/exam-schedule', '/college', '/transcripts', '/report-cards', '/years']],
+  ['Money', ['/fees', '/fee-plans', '/reconciliation', '/refunds']],
+  ['School life', ['/notices', '/messages', '/gate']],
+  ['Admin', ['/reports', '/leave', '/audit', '/data-safety']],
+];
+const groupItems = (list: Item[]) => {
+  const out = GROUPS.map(([name, paths]) => ({ name, items: list.filter((i) => paths.includes(i.to)) })).filter((g) => g.items.length);
+  const rest = list.filter((i) => !GROUPS.some(([, paths]) => paths.includes(i.to)));
+  return rest.length ? [...out, { name: 'More', items: rest }] : out;
+};
 
 function navFor(role: Role): Item[] {
   if (role === 'owner' || role === 'registrar') return [
@@ -165,7 +202,9 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
       <aside className="side">
         <p className="inst"><Logo /><b>{me.institution}</b></p>
         <button type="button" className="search-trigger" onClick={() => setPalette(true)}><RiSearchLine className="size-4" aria-hidden /><span>Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>
-        <nav aria-label="Main"><ul className="nav">{links('nav-link')}</ul></nav>
+        <nav aria-label="Main">{items.length > 8
+          ? groupItems(items).map((g) => <div key={g.name}><h2 className="nav-head">{g.name}</h2><ul className="nav">{links('nav-link', g.items)}</ul></div>)
+          : <ul className="nav">{links('nav-link')}</ul>}</nav>
         {account}
       </aside>
       <header className="mtop">
@@ -190,7 +229,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
         </CommandPaletteSection>
         <CommandPaletteSection title="Account"><CommandPaletteItem id="out" icon={RiLogoutBoxRLine}>Sign out</CommandPaletteItem></CommandPaletteSection>
       </CommandPalette>
-      <main id="main" tabIndex={-1}>{page}</main>
+      <main id="main" tabIndex={-1}><Suspense fallback={<Loading />}>{page}</Suspense></main>
       <nav className="tabbar" aria-label="Main"><ul>
         {links('tab', items.slice(0, 3))}
         {items.length > 3 && <li className="more-item"><details className="more-nav" key={path}>

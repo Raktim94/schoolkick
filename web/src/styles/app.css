@@ -158,3 +158,9 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
 .page-head { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-end; justify-content: space-between; }
 .page-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; max-width: 100%; }
 .scroll { overflow-x: auto; max-width: 100%; }
+
+/* Sidebar groups. */
+.nav-head { font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2, inherit); margin: 1rem .75rem .25rem; font-weight: 600; }
+
+/* A long menu scrolls inside the sidebar instead of being cut off; the account block stays reachable at the end. */
+.side { overflow-y: auto; overscroll-behavior: contain; }
