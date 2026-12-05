@@ -8,6 +8,7 @@ import { GuardianExams, HallTicket, StaffExams } from './Exams';
 import { Checkout, GuardianFees, Receipt, Reconciliation, Refunds, StaffFees } from './Fees';
 import { Guardian } from './Guardian';
 import { Overview } from './Overview';
+import { Security } from './Security';
 import { Link, navigate, usePath } from './router';
 import { RiSearchLine, RiMoonLine, RiSunLine, RiComputerLine, RiLogoutBoxRLine, RiExchangeLine } from '@remixicon/react';
 import { SegmentedControl, SegmentedControlItem } from '@/components/base/segmented-control/segmented-control';
@@ -38,7 +39,7 @@ export function App() {
   useEffect(() => { refresh(); }, []);
   useTheme();
   if (me === undefined) return <main className="center"><Loading /></main>;
-  return me ? <Shell me={me} onSignOut={() => { setMe(null); navigate('/', true); }} /> : <Auth onAuthed={refresh} />;
+  return me ? <Shell me={me} refresh={refresh} onSignOut={() => { setMe(null); navigate('/', true); }} /> : <Auth onAuthed={refresh} />;
 }
 
 const ROLE_LABEL: Record<Role, string> = { owner: 'Administrator', registrar: 'Registrar', teacher: 'Teacher', finance: 'Finance', guardian: 'Parent or guardian' };
@@ -56,7 +57,7 @@ function navFor(role: Role): Item[] {
   return [{ to: '/', label: 'Today', icon: 'today' }];
 }
 
-function Shell({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
+function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refresh: () => void }) {
   const roles = ORDER.filter((r) => me.roles.includes(r));
   const [active, setActive] = useState<Role>(() => { try { const s = localStorage.getItem('schoolkick:role') as Role; return roles.includes(s) ? s : roles[0]; } catch { return roles[0]; } });
   const [theme, setTheme] = useTheme();
@@ -71,9 +72,11 @@ function Shell({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const receiptId = /^\/receipts\/([0-9a-f-]{36})$/.exec(path)?.[1];
   const classId = /^\/classes\/([0-9a-f-]{36})$/.exec(path)?.[1];
 
+  const onSignOutOrRefresh = () => { refresh(); };
   let page: ReactNode, title = 'Not found';
   const staff = active === 'owner' || active === 'registrar';
-  if (path === '/') {
+  if (path === '/security' || me.mfaSetupRequired) { page = <Security mfaEnabled={!!me.mfaEnabled} setupRequired={!!me.mfaSetupRequired} onChanged={onSignOutOrRefresh} />; title = 'Security'; }
+  else if (path === '/') {
     page = staff ? <Overview canAudit={active === 'owner'} /> : active === 'teacher' ? <Today /> : active === 'guardian' ? <Guardian /> : <StaffFees canEdit currency={me.currency} />;
     title = items[0].label;
   } else if (path === '/fees' && active === 'guardian') { page = <GuardianFees />; title = 'Fees'; }
@@ -103,6 +106,7 @@ function Shell({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
           <SegmentedControlItem id="dark" className="flex-1">Dark</SegmentedControlItem>
         </SegmentedControl></div>
       <p className="who-row"><Avatar size="md" color="blue" initials={me.name.trim().charAt(0).toUpperCase()} aria-hidden="true" /><span className="who"><b>{me.name}</b><span className="muted">{ROLE_LABEL[active]}</span></span></p>
+      <Link className="btn secondary" to="/security">Security</Link>
       <button className="btn secondary" onClick={out}>Sign out</button>
     </div>
   );
@@ -155,17 +159,28 @@ function Shell({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
 }
 
 function Auth({ onAuthed }: { onAuthed: () => void }) {
-  const [mode, setMode] = useState<'signin' | 'create'>('signin');
+  const resetToken = new URLSearchParams(location.search).get('reset') ?? '';
+  const [mode, setMode] = useState<'signin' | 'create' | 'forgot' | 'reset'>(resetToken ? 'reset' : 'signin');
+  const [needCode, setNeedCode] = useState(false);
   const act = useAction();
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const g = (n: string) => ((e.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement | null)?.value ?? '';
     act.run(async () => {
-      if (mode === 'signin') await api('POST', '/auth/login', { email: g('email'), password: g('password') });
-      else await api('POST', '/tenants', { institution: g('institution'), name: g('name'), email: g('email'), password: g('password'), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      if (mode === 'forgot') return (await api<{ message: string }>('POST', '/auth/password/forgot', { email: g('email') })).message;
+      if (mode === 'reset') {
+        await api('POST', '/auth/password/reset', { token: resetToken, password: g('password') });
+        history.replaceState(null, '', '/app/'); setMode('signin');
+        return 'Password changed. Sign in with the new password.';
+      }
+      if (mode === 'signin') {
+        try { await api('POST', '/auth/login', { email: g('email'), password: g('password'), ...(needCode && { code: g('code') }) }); }
+        catch (err: any) { if (err.code === 'mfa_required') { setNeedCode(true); return 'Enter the 6-digit code from your authenticator app, or a recovery code.'; } throw err; }
+      } else await api('POST', '/tenants', { institution: g('institution'), name: g('name'), email: g('email'), password: g('password'), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
       onAuthed();
     });
   };
+  const heading = { signin: 'Sign in', create: 'Set up your institution', forgot: 'Reset your password', reset: 'Choose a new password' }[mode];
   return (
     <main className="auth" id="main">
       <p className="inst"><Logo /><b>SchoolKick</b></p>
@@ -174,12 +189,15 @@ function Auth({ onAuthed }: { onAuthed: () => void }) {
           <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'on' : ''} onClick={() => { setMode('signin'); act.clear(); }}>Sign in</button>
           <button type="button" role="tab" aria-selected={mode === 'create'} className={mode === 'create' ? 'on' : ''} onClick={() => { setMode('create'); act.clear(); }}>Create institution</button>
         </div>
-        <h1 id="auth-h">{mode === 'signin' ? 'Sign in' : 'Set up your institution'}</h1>
+        <h1 id="auth-h">{heading}</h1>
         {mode === 'create' && <><label>Institution name<input name="institution" required minLength={2} maxLength={120} autoComplete="organization" /></label><label>Your name<input name="name" required minLength={2} autoComplete="name" /></label></>}
-        <label>Email<input name="email" type="email" required autoComplete="email" /></label>
-        <label>Password{mode === 'create' && ' (at least 10 characters)'}<input name="password" type="password" required minLength={mode === 'create' ? 10 : 1} autoComplete={mode === 'create' ? 'new-password' : 'current-password'} /></label>
+        {mode !== 'reset' && <label>Email<input name="email" type="email" required autoComplete="email" /></label>}
+        {mode !== 'forgot' && <label>{mode === 'reset' ? 'New password' : 'Password'}{mode !== 'signin' && ' (at least 10 characters)'}<input name="password" type="password" required minLength={mode === 'signin' ? 1 : 10} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} /></label>}
+        {mode === 'signin' && needCode && <label>Code<input name="code" required inputMode="numeric" autoComplete="one-time-code" autoFocus /></label>}
         {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-        <button className="btn" disabled={act.busy}>{act.busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create institution'}</button>
+        <button className="btn" disabled={act.busy}>{act.busy ? 'Please wait…' : { signin: 'Sign in', create: 'Create institution', forgot: 'Email me a reset link', reset: 'Change password' }[mode]}</button>
+        {mode === 'signin' && <button type="button" className="link" onClick={() => { setMode('forgot'); act.clear(); }}>Forgot your password?</button>}
+        {(mode === 'forgot' || mode === 'reset') && <button type="button" className="link" onClick={() => { setMode('signin'); act.clear(); }}>Back to sign in</button>}
       </form>
       <p className="muted"><a href="/">About SchoolKick</a> · <a href="/docs">Documentation</a> · <a href="/license">AGPL-3.0</a></p>
       <p className="muted">Early release: review the security notes and your local privacy rules before using real learner data.</p>

@@ -1,0 +1,69 @@
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import { api } from './api';
+import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
+
+type Sess = { id: string; ip: string | null; userAgent: string | null; createdAt: string; lastSeen: string; current: boolean };
+const field = (e: FormEvent, n: string) => ((e.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement | null)?.value ?? '';
+
+export function Security({ mfaEnabled, setupRequired, onChanged }: { mfaEnabled: boolean; setupRequired: boolean; onChanged: () => void }) {
+  const sessions = useApi<{ sessions: Sess[] }>('/auth/sessions');
+  const pw = useAction(), sess = useAction(), mfa = useAction();
+  const [setup, setSetup] = useState<{ secret: string; otpauthUri: string } | null>(null);
+  const [codes, setCodes] = useState<string[] | null>(null);
+
+  return (
+    <section aria-labelledby="sec-h">
+      <PageHead title="Security" sub="Your password, two-step sign-in and signed-in devices." />
+      {setupRequired && <Status kind="error">Your role needs two-step sign-in. Turn it on below to continue.</Status>}
+
+      <h2>Two-step sign-in</h2>
+      {codes ? (
+        <div role="status">
+          <p><b>Save these recovery codes now.</b> Each works once if you lose your phone. They will not be shown again.</p>
+          <pre className="codes">{codes.join('\n')}</pre>
+          <button className="btn" onClick={() => { setCodes(null); onChanged(); }}>I have saved them</button>
+        </div>
+      ) : mfaEnabled ? (
+        <form className="stack" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; const password = field(e, 'password'), code = field(e, 'code'); mfa.run(async () => { await api('POST', '/auth/mfa/disable', { password, code }); f.reset(); onChanged(); return 'Two-step sign-in is off.'; }); }}>
+          <p>Two-step sign-in is <b>on</b>. To turn it off, confirm your password and a current code (or a recovery code).</p>
+          <label>Password<input name="password" type="password" required autoComplete="current-password" /></label>
+          <label>Code<input name="code" required inputMode="numeric" autoComplete="one-time-code" /></label>
+          <button className="btn secondary" disabled={mfa.busy}>Turn off</button>
+        </form>
+      ) : setup ? (
+        <form className="stack" onSubmit={(e) => { e.preventDefault(); const code = field(e, 'code'); mfa.run(async () => { const r = await api<{ recoveryCodes: string[] }>('POST', '/auth/mfa/confirm', { code }); setCodes(r.recoveryCodes); setSetup(null); }); }}>
+          <p>Add this key to an authenticator app (Google Authenticator, Aegis, 1Password, and similar), then enter the 6-digit code it shows.</p>
+          <p><code className="secret">{setup.secret}</code> <a className="link" href={setup.otpauthUri}>Open in an authenticator app</a></p>
+          <label>6-digit code<input name="code" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" /></label>
+          <button className="btn" disabled={mfa.busy}>Turn on</button>
+        </form>
+      ) : (
+        <p><button className="btn" disabled={mfa.busy} onClick={() => mfa.run(async () => { setSetup(await api('POST', '/auth/mfa/begin')); })}>Set up two-step sign-in</button></p>
+      )}
+      {mfa.msg && <Status kind={mfa.msg.kind}>{mfa.msg.text}</Status>}
+
+      <h2>Change password</h2>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; const current = field(e, 'current'), next = field(e, 'next'); pw.run(async () => { await api('POST', '/auth/password/change', { current, next }); f.reset(); sessions.reload(); return 'Password changed. Your other devices were signed out.'; }); }}>
+        <label>Current password<input name="current" type="password" required autoComplete="current-password" /></label>
+        <label>New password (at least 10 characters)<input name="next" type="password" required minLength={10} autoComplete="new-password" /></label>
+        <button className="btn" disabled={pw.busy}>Change password</button>
+      </form>
+      {pw.msg && <Status kind={pw.msg.kind}>{pw.msg.text}</Status>}
+
+      <h2>Signed-in devices</h2>
+      {sessions.loading && !sessions.data ? <Loading /> : !sessions.data?.sessions.length ? <Empty title="No other sessions" /> : (
+        <ul className="rows">
+          {sessions.data.sessions.map((s) => (
+            <li key={s.id}>
+              <div className="grow"><b>{s.userAgent ?? 'Unknown device'}{s.current && ' (this device)'}</b><span className="muted">{s.ip ?? 'unknown address'} · last active {fmtTime(s.lastSeen)}</span></div>
+              {!s.current && <button className="btn secondary" disabled={sess.busy} onClick={() => sess.run(async () => { await api('POST', `/auth/sessions/${s.id}/revoke`); sessions.reload(); return 'Device signed out.'; })}>Sign out</button>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <button className="btn secondary" disabled={sess.busy} onClick={() => sess.run(async () => { await api('POST', '/auth/sessions/revoke-all'); onChanged(); })}>Sign out everywhere</button>
+      {sess.msg && <Status kind={sess.msg.kind}>{sess.msg.text}</Status>}
+    </section>
+  );
+}

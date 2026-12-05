@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added password reset by email (single-use, expiring, non-enumerating), TOTP two-step sign-in with recovery codes and owner-assisted recovery, a Security page (devices, sign out one/all, change password), optional `REQUIRE_STAFF_MFA`, and `TRUST_PROXY=0` for direct exposure. Password change/reset and MFA changes end other sessions. See docs/wiki/18.
 - Added encrypted backup, restore and restore-drill scripts (`deploy/`), an owner-only audited tenant export (`GET /api/v1/export`) and a backup and recovery guide.
 - Fixed attendance edits being lost: edits made while a save is in flight are now kept (only acknowledged entries are removed from the draft), and out-of-order API responses can no longer replace the selected date's roster. Refresh failures now show a banner next to the existing roster, and saving is blocked while a reload is running. Browser regression test: `e2e/attendance-race.mjs`.
 - Updated Next.js (16.5.0), `@hono/node-server`, `puppeteer-core` 26 and transitive packages; the production build works again. The remaining `@hono/node-server` advisory (GHSA-rmxm-3fg6-px4f) affects only `serveStatic`, which SchoolKick does not use; the fix needs a 2.x major and is deferred.

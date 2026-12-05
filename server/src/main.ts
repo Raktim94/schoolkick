@@ -10,6 +10,7 @@ const db = connect(process.env.DATABASE_URL ?? 'postgres://postgres@127.0.0.1:54
 log({ msg: 'migrations', applied: await migrate(db) });
 
 const app = buildApp(db, { allowSignup: process.env.ALLOW_SIGNUP !== '0', log: true, hstsMaxAge: Number(process.env.HSTS_MAX_AGE) || 0,
+  trustProxy: process.env.TRUST_PROXY !== '0', requireStaffMfa: process.env.REQUIRE_STAFF_MFA === '1', siteUrl: process.env.SITE_URL ?? `http://localhost:${port}`,
   // Online payment stays off unless a webhook secret is set. PAYMENTS_SANDBOX=1 enables the fake test provider (no real money).
   payments: { webhookSecret: process.env.PAYMENT_WEBHOOK_SECRET, sandbox: process.env.PAYMENTS_SANDBOX === '1', siteUrl: process.env.SITE_URL ?? `http://localhost:${port}` } });
 mountWeb(app, {

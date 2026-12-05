@@ -38,10 +38,14 @@ export type RouteMeta = { method: string; path: string; summary: string; access:
  * allowed (empty list = any signed-in user). Authentication, role check, tenant scoping and audit
  * plumbing are done here once, so handlers cannot forget them. The OpenAPI document comes from the same list.
  */
-export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number } = {}) {
+export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number; trustProxy?: boolean; requireStaffMfa?: boolean } = {}) {
   const app = new Hono();
   const routes: RouteMeta[] = [];
-  const ip = (c: Context) => c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+  // Client address for rate limits and the session list. Behind a reverse proxy (the default) the first X-Forwarded-For entry is used;
+  // with TRUST_PROXY=0 (direct exposure) that header is ignored, because any client could forge it to dodge limits.
+  const trust = opts.trustProxy !== false;
+  const ip = (c: Context) => (trust ? c.req.header('x-forwarded-for')?.split(',')[0]?.trim() : undefined)
+    ?? (c.env as { incoming?: { socket?: { remoteAddress?: string } } } | undefined)?.incoming?.socket?.remoteAddress ?? 'local';
   const body = (c: Context) => async (): Promise<Rec> => {
     const b = await c.req.json().catch(() => null);
     if (!b || typeof b !== 'object' || Array.isArray(b)) throw new ApiError(400, 'invalid_request', 'JSON object body required');
@@ -100,6 +104,9 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number 
       const p = token ? await principalFor(db, token) : null;
       if (!p) throw new ApiError(401, 'unauthenticated', 'Sign in to continue');
       if (roles.length && !roles.some((r) => p.roles.includes(r))) throw new ApiError(403, 'forbidden', 'Your role cannot do this');
+      // When REQUIRE_STAFF_MFA=1, staff roles must enrol a second factor before using anything except the security endpoints.
+      if (opts.requireStaffMfa && !p.mfaEnabled && p.roles.some((r) => r !== 'guardian' && r !== 'teacher') && !c.req.path.startsWith('/api/v1/auth/'))
+        throw new ApiError(403, 'mfa_setup_required', 'Set up two-step sign-in (Account > Security) to continue');
       // One transaction per request: the action and its audit entry commit or roll back together.
       return scoped(db, p.tenantId, async (q) => {
         const staff = p.roles.includes('owner') || p.roles.includes('registrar');

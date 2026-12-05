@@ -15,6 +15,10 @@ services:
       SITE_URL: ${SITE_URL:-http://localhost:3847}
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-1}
       HSTS_MAX_AGE: ${HSTS_MAX_AGE:-0}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      REQUIRE_STAFF_MFA: ${REQUIRE_STAFF_MFA:-0}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
       # Online payment is off unless a webhook secret is set. PAYMENTS_SANDBOX=1 enables a fake test provider (no real money).
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
       PAYMENTS_SANDBOX: ${PAYMENTS_SANDBOX:-0}
