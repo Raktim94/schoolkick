@@ -6,7 +6,8 @@ const learnerSel = { path: '/learners', key: 'learners', value: 'id', label: 'na
 const TRANSPORT: Section[] = [
   { id: 'routes', label: 'Routes', list: '/transport/routes', listKey: 'routes',
     create: { path: '/transport/routes', fields: [{ name: 'name', label: 'Route name' }, { name: 'morningTime', label: 'Morning (HH:MM)', required: false }, { name: 'eveningTime', label: 'Evening (HH:MM)', required: false }] },
-    cols: [{ key: 'name', label: 'Route' }, { key: 'morningTime', label: 'Morning' }, { key: 'eveningTime', label: 'Evening' }, { key: 'stops', label: 'Stops' }, { key: 'riders', label: 'Riders' }] },
+    cols: [{ key: 'name', label: 'Route' }, { key: 'morningTime', label: 'Morning' }, { key: 'eveningTime', label: 'Evening' }, { key: 'stops', label: 'Stops' }, { key: 'riders', label: 'Riders' }],
+    actions: [{ label: 'Bill riders', path: (r) => `/transport/routes/${r.id}/fees`, body: () => ({ amountMinor: Number(window.prompt('Fee per rider, in minor units (e.g. 120000 for 1,200.00)') || 0), description: window.prompt('Description', 'Transport fee') || 'Transport fee', dueDate: window.prompt('Due date (YYYY-MM-DD)') || '' }), when: (r) => r.riders > 0 }] },
   { id: 'stops', label: 'Stops', list: '/transport/stops', listKey: 'stops',
     create: { path: '/transport/stops', fields: [{ name: 'routeId', label: 'Route', type: 'select', optionsFrom: { path: '/transport/routes', key: 'routes', value: 'id', label: 'name' } }, { name: 'name', label: 'Stop' }, { name: 'seq', label: 'Order', type: 'number' }, { name: 'pickupTime', label: 'Pickup (HH:MM)', required: false }] },
     cols: [{ key: 'route', label: 'Route' }, { key: 'seq', label: '#' }, { key: 'name', label: 'Stop' }, { key: 'pickupTime', label: 'Pickup' }] },

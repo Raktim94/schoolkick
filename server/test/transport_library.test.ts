@@ -37,6 +37,9 @@ describe('transport', () => {
     const ch = await o.post(`${A}/transport/routes/${r1}/change`, { morningTime: '07:00' });
     assert.equal(ch.data.notified, 1, 'only the family on the changed route');
     assert.equal((await env.db.query(`select count(*)::int n from notifications where template = 'transport_change'`)).rows[0].n, 1);
+    const fee = await o.post(`${A}/transport/routes/${r1}/fees`, { amountMinor: 120000, description: 'Bus fee Term 1', dueDate: '2027-01-10' });
+    assert.equal(fee.data.created, 1);
+    assert.equal((await o.post(`${A}/transport/routes/${r1}/fees`, { amountMinor: 120000, description: 'Bus fee Term 1', dueDate: '2027-01-10' })).data.created, 0, 'a repeat does not bill twice');
     await o.post(`${A}/transport/vehicle-documents`, { vehicleId: v, kind: 'insurance', expiresOn: '2020-01-01' });
     await o.post(`${A}/transport/drivers`, { name: 'Ravi', licenceExpiresOn: '2099-01-01' });
     const exp = (await o.get(`${A}/transport/expiring`)).data.items;

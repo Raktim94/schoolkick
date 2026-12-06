@@ -2,6 +2,7 @@ import { ApiError } from '../kernel.ts';
 import type { Kernel } from '../kernel.ts';
 import { bad, isoDay, str, todayIn, uuid } from '../validate.ts';
 import { enqueueForGuardians } from '../notify.ts';
+import { nextNumber } from '../numbering.ts';
 
 const STAFF = ['owner', 'registrar'] as const;
 const time = (v: unknown, f: string) => { if (v == null || v === '') return null; if (typeof v !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) throw bad(`${f} must be HH:MM`); return v; };
@@ -30,6 +31,21 @@ export function transportModule(k: Kernel) {
     for (const a of riders) queued += (await enqueueForGuardians(x.q, x.p.tenantId, a.learner_id, 'transport_change', `route:${r.rows[0].id}:${Date.now()}:${a.learner_id}`)).rowCount ?? 0;
     await x.audit('transport.route_change', 'route', r.rows[0].id, { riders: riders.length });
     return { notified: queued };
+  });
+  // Transport fee: one invoice per rider on the route, raised once per description so a repeat click cannot bill twice.
+  k.secure('post', '/transport/routes/:id/fees', ['owner', 'registrar', 'finance'], 'Raise a transport fee invoice for every rider on a route', async (x) => {
+    const b = await x.body(), amt = Number(b.amountMinor), desc = str(b.description ?? 'Transport fee', 'description', 2, 200);
+    if (!Number.isInteger(amt) || amt <= 0) throw bad('amountMinor must be a positive whole number');
+    const due = isoDay(b.dueDate, 'dueDate');
+    const route = (await x.q.query('select id from transport_routes where id::text = $1 and tenant_id = $2', [uuid(x.param('id'), 'id'), x.p.tenantId])).rows[0];
+    if (!route) throw new ApiError(404, 'not_found', 'Route not found');
+    const cur = (await x.q.query('select currency from tenants where id = $1', [x.p.tenantId])).rows[0].currency;
+    const riders = (await x.q.query(`select a.learner_id from transport_assignments a where a.route_id = $1 and a.tenant_id = $2
+      and not exists (select 1 from invoices i where i.learner_id = a.learner_id and i.kind = 'transport' and i.description = $3 and not exists (select 1 from invoice_voids v where v.invoice_id = i.id))`, [route.id, x.p.tenantId, desc])).rows;
+    for (const r of riders) await x.q.query(`insert into invoices (tenant_id, learner_id, number, kind, description, currency, amount_minor, due_date, created_by) values ($1,$2,$3,'transport',$4,$5,$6,$7,$8)`,
+      [x.p.tenantId, r.learner_id, await nextNumber(x.q, x.p.tenantId, 'invoice', 'INV'), desc, cur, amt, due, x.p.userId]);
+    await x.audit('transport.fees', 'route', route.id, { invoices: riders.length, amountMinor: amt });
+    return x.c.json({ created: riders.length }, 201);
   });
   k.secure('post', '/transport/stops', [...STAFF], 'Add a stop to a route', async (x) => {
     const b = await x.body();
