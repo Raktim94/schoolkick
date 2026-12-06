@@ -27,6 +27,8 @@ describe('events and parent-teacher messages', () => {
     assert.equal((await t.post('/api/v1/events', { title: 'Other class', startsOn: day, audience: { kind: 'class', classIds: [b] } })).status, 403);
     const ev = await t.post('/api/v1/events', { title: 'Class 7A picnic', startsOn: day, location: 'Park', audience: { kind: 'class', classIds: [a] } });
     assert.equal(ev.status, 201);
+    const sent = async (tpl: string) => (await env.db.query(`select u.email from notifications n join users u on u.id = n.recipient_user_id where n.template = $1 order by u.email`, [tpl])).rows.map((r: any) => r.email);
+    assert.deepEqual(await sent('new_event'), ['ga@e.test'], 'only the class families are told, with no event details in the notice');
     assert.equal((await ga.get('/api/v1/guardian/events')).data.events.length, 1);
     assert.equal((await gb.get('/api/v1/guardian/events')).data.events.length, 0);
     assert.equal((await gb.post(`/api/v1/guardian/events/${ev.data.id}/rsvp`, { response: 'yes' })).status, 404);
@@ -49,6 +51,7 @@ describe('events and parent-teacher messages', () => {
     assert.equal(read.data.messages.length, 1);
     assert.equal((await t.get('/api/v1/threads')).data.threads[0].unread, 0);
     assert.equal((await t.post(`/api/v1/threads/${th.data.id}/messages`, { body: 'Happy to help; try the worksheet.' })).status, 201);
+    assert.deepEqual(await sent('new_message'), ['ga@e.test', 't@e.test'], 'the teacher is told of the new thread and the parent of the reply');
     assert.equal((await ga.get('/api/v1/threads')).data.threads[0].unread, 1);
 
     // The office cannot read a private conversation until one side escalates it, and then the view is audited.

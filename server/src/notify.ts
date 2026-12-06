@@ -1,7 +1,7 @@
 import type { Db, Tx } from './db.ts';
 import type { Mailer } from './mail.ts';
 
-export type Template = 'attendance_absent' | 'attendance_corrected' | 'fee_reminder' | 'results_released' | 'substitution' | 'homework_assigned' | 'announcement' | 'transport_change' | 'library_overdue' | 'outpass' | 'incident_notice';
+export type Template = 'attendance_absent' | 'attendance_corrected' | 'fee_reminder' | 'results_released' | 'substitution' | 'homework_assigned' | 'announcement' | 'transport_change' | 'library_overdue' | 'outpass' | 'incident_notice' | 'new_event' | 'new_message';
 /** Wording is deliberately generic: no learner names, marks, amounts or dates, because email passes through third parties. */
 export const TEMPLATES: Record<Template, { subject: string; body: string }> = {
   attendance_absent: { subject: 'Attendance notice', body: 'There is an attendance update for a child linked to your account.' },
@@ -14,6 +14,8 @@ export const TEMPLATES: Record<Template, { subject: string; body: string }> = {
   transport_change: { subject: 'Transport update', body: 'The school bus timing for a child linked to your account has changed.' },
   outpass: { subject: 'Hostel outpass approved', body: 'A hostel outpass was approved for a child linked to your account.' },
   incident_notice: { subject: 'Message from the school', body: 'The school has recorded a matter concerning a child linked to your account. Please sign in or contact the office.' },
+  new_event: { subject: 'New school event', body: 'The school has added an event that may concern your family.' },
+  new_message: { subject: 'New message', body: 'You have a new message from a teacher or parent on SchoolKick.' },
   library_overdue: { subject: 'Library reminder', body: 'A library book for a child linked to your account is overdue.' },
 };
 export const render = (t: Template, institution: string, siteUrl: string) =>

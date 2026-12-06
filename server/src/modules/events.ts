@@ -1,5 +1,6 @@
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
+import { enqueueForUsers } from '../notify.ts';
 import { bad, isoDay, str, uuid } from '../validate.ts';
 
 const STAFF = ['owner', 'registrar', 'teacher'] as const;
@@ -23,6 +24,13 @@ export function eventsModule(k: Kernel) {
     if (ends < starts) throw bad('endsOn cannot be before startsOn');
     const r = await x.q.query('insert into school_events (tenant_id, title, details, location, starts_on, ends_on, audience, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id',
       [x.p.tenantId, str(b.title, 'title', 1, 150), b.details ? str(b.details, 'details', 1, 2000) : null, b.location ? str(b.location, 'location', 1, 150) : null, starts, ends, JSON.stringify(audience), x.p.userId]);
+    // Tell exactly the guardians the audience covers; the notice itself carries no event details.
+    const au2 = audience as { kind: string; classIds?: string[] };
+    const who = (await x.q.query(
+      au2.kind === 'class'
+        ? `select distinct g.user_id from guardianships g join enrollments e on e.learner_id = g.learner_id where g.tenant_id = $1 and e.class_id = any($2)`
+        : `select distinct user_id from guardianships where tenant_id = $1 and $2::uuid[] is null`, [x.p.tenantId, au2.kind === 'class' ? au2.classIds : null])).rows.map((w) => w.user_id as string);
+    if (who.length) await enqueueForUsers(x.q, x.p.tenantId, who, 'new_event', `event:${r.rows[0].id}`);
     await x.audit('event.create', 'event', r.rows[0].id);
     return x.c.json({ id: r.rows[0].id }, 201);
   });
@@ -80,6 +88,7 @@ export function eventsModule(k: Kernel) {
     const t = (await x.q.query('insert into parent_threads (tenant_id, learner_id, guardian_id, teacher_id, subject) values ($1,$2,$3,$4,$5) returning id', [x.p.tenantId, learnerId, x.p.userId, teacherId, str(b.subject, 'subject', 1, 120)])).rows[0];
     const h = hourIn(x.p.timezone);
     await x.q.query('insert into parent_messages (thread_id, tenant_id, sender_id, body, after_hours) values ($1,$2,$3,$4,$5)', [t.id, x.p.tenantId, x.p.userId, str(b.body, 'body', 1, 2000), h < WORK_START || h >= WORK_END]);
+    await enqueueForUsers(x.q, x.p.tenantId, [teacherId], 'new_message', `thread:${t.id}:start`);
     await x.audit('thread.start', 'thread', t.id);
     return x.c.json({ id: t.id }, 201);
   });
@@ -105,6 +114,9 @@ export function eventsModule(k: Kernel) {
     const t = await threadFor(x, x.param('id')), b = await x.body();
     const h = hourIn(x.p.timezone), guardian = t.guardianId === x.p.userId;
     const r = await x.q.query('insert into parent_messages (thread_id, tenant_id, sender_id, body, after_hours) values ($1,$2,$3,$4,$5) returning id', [t.id, x.p.tenantId, x.p.userId, str(b.body, 'body', 1, 2000), guardian && (h < WORK_START || h >= WORK_END)]);
+    // The other side hears about it; moderators reading an escalated thread are not notified of their own replies.
+    const others = [t.guardianId, t.teacherId].filter((u: string) => u !== x.p.userId);
+    await enqueueForUsers(x.q, x.p.tenantId, others, 'new_message', `msg:${r.rows[0].id}`);
     return x.c.json({ id: r.rows[0].id }, 201);
   });
   k.secure('post', '/threads/:id/escalate', [...THREAD_ROLES], 'Either side can ask the school office to step in', async (x) => {
