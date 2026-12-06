@@ -25,6 +25,7 @@ import { staffModule } from './modules/staff.ts';
 import { homeworkModule } from './modules/homework.ts';
 import { announcementsModule } from './modules/announcements.ts';
 import { eventsModule } from './modules/events.ts';
+import { dataRightsModule } from './modules/datarights.ts';
 import { gateModule } from './modules/gate.ts';
 import { examScheduleModule } from './modules/examschedule.ts';
 import { collegeModule } from './modules/college.ts';
@@ -49,6 +50,7 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   homeworkModule(k);
   announcementsModule(k);
   eventsModule(k);
+  dataRightsModule(k);
   gateModule(k);
   examScheduleModule(k);
   collegeModule(k);
