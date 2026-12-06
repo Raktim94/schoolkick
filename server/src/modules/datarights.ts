@@ -3,19 +3,21 @@ import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, str, uuid } from '../validate.ts';
 
 const ADMIN = ['owner', 'registrar'] as const;
-const TYPES = ['notifications', 'visitors', 'financial'] as const;
+const TYPES = ['notifications', 'visitors', 'financial', 'clinic_visits', 'incidents'] as const;
 
 // Each kind of data: the table, its age column, and the extra condition that makes a row safe to erase.
 const KINDS = {
   notifications: { table: 'notifications', at: 'created_at', also: `status in ('sent','dead','skipped')` },
   visitors: { table: 'visitors', at: 'in_at', also: 'out_at is not null' },
+  clinic_visits: { table: 'clinic_visits', at: 'visited_at', also: 'true' },
+  incidents: { table: 'incidents', at: 'created_at', also: `status = 'closed'` },
 } as const;
 const due = (t: keyof typeof KINDS, autoOnly: boolean) => `from ${KINDS[t].table} where tenant_id = $1 and ${KINDS[t].also} and ${KINDS[t].at} < now() - make_interval(days => (select keep_days from retention_rules where tenant_id = $1 and data_type = '${t}'${autoOnly ? ' and auto_erase' : ''}))`;
 type Q = { query: (sql: string, params?: unknown[]) => Promise<{ rows: any[]; rowCount: number | null }> };
 /** Count (dry) or delete rows past their retention period. autoOnly = only kinds the owner switched to scheduled erase. */
 export async function eraseExpired(q: Q, tenantId: string, dry: boolean, autoOnly: boolean): Promise<Record<string, number>> {
   const counts: Record<string, number> = {};
-  for (const t of ['notifications', 'visitors'] as const) {
+  for (const t of Object.keys(KINDS) as (keyof typeof KINDS)[]) {
     counts[t] = dry
       ? (await q.query(`select count(*)::int as n ${due(t, autoOnly)}`, [tenantId])).rows[0].n
       : (await q.query(`delete ${due(t, autoOnly)}`, [tenantId])).rowCount ?? 0;
@@ -149,6 +151,10 @@ export function dataRightsModule(k: Kernel) {
           and not exists (select 1 from guardianships g where g.user_id = u.id and g.learner_id <> $1)
         returning u.id`, [id, t])).rows.map((r: any) => r.id);
       if (gone.length) await x.q.query('delete from sessions where user_id = any($1::uuid[])', [gone]);
+      await x.q.query('delete from health_notes where learner_id = $1 and tenant_id = $2', [id, t]);
+      await x.q.query('delete from clinic_visits where learner_id = $1 and tenant_id = $2', [id, t]);
+      await x.q.query(`update incidents set description = '[Erased on request]', action_taken = null where learner_id = $1 and tenant_id = $2`, [id, t]);
+      await x.q.query(`update hostel_visitors set visitor_name = 'Erased', relation = null where learner_id = $1 and tenant_id = $2`, [id, t]);
       await x.q.query('delete from guardianships where learner_id = $1 and tenant_id = $2', [id, t]);
     }
     await x.audit('deletion.decide', 'learner', d.learner_id, { decision: b.decision });

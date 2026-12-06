@@ -3,7 +3,7 @@ import { api } from './api';
 import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
 
 const val = (f: FormEvent, n: string) => ((f.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement).value;
-const KINDS: [string, string][] = [['notifications', 'Sent messages and alerts'], ['visitors', 'Visitor log (signed out)'], ['financial', 'Financial records (legal minimum)']];
+const KINDS: [string, string][] = [['notifications', 'Sent messages and alerts'], ['visitors', 'Visitor log (signed out)'], ['clinic_visits', 'Clinic visits'], ['incidents', 'Closed incident records'], ['financial', 'Financial records (legal minimum)']];
 
 /** Retention rules, the erase job (always dry-run first), consent register, subject access download and deletion requests. */
 export function DataRightsScreen({ owner }: { owner: boolean }) {
