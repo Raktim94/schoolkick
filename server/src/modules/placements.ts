@@ -1,7 +1,7 @@
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, isoDay, str, uuid } from '../validate.ts';
-import { postManualPayment } from './fees.ts';
+import { postManualPayment } from '../fees/payments.ts';
 
 const STAFF = ['owner', 'registrar'] as const;
 const dupe = (m: string) => (e: any) => { if (e.code === '23505') throw bad(m); throw e; };
