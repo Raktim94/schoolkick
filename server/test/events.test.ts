@@ -53,6 +53,8 @@ describe('events and parent-teacher messages', () => {
     assert.equal((await t.get('/api/v1/threads')).data.threads[0].unread, 1);
     assert.equal((await gb.get(`/api/v1/threads/${th.data.id}`)).status, 404);
     assert.equal((await client(env.app).get(`/api/v1/threads/${th.data.id}`)).status, 401);
+    assert.equal((await o.post('/api/v1/events', { title: 'Bad link', startsOn: day, link: 'javascript:alert(1)' })).status, 400);
+    assert.equal((await o.post('/api/v1/events', { title: 'Good link', startsOn: day, link: 'https://school.example/trip.pdf' })).status, 201);
     const read = await t.get(`/api/v1/threads/${th.data.id}`);
     assert.equal(read.data.messages.length, 1);
     assert.equal((await t.get('/api/v1/threads')).data.threads[0].unread, 0);

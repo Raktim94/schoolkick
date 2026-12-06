@@ -33,8 +33,8 @@ export function eventsModule(k: Kernel) {
     }
     const starts = isoDay(b.startsOn, 'startsOn'), ends = b.endsOn ? isoDay(b.endsOn, 'endsOn') : starts;
     if (ends < starts) throw bad('endsOn cannot be before startsOn');
-    const r = await x.q.query('insert into school_events (tenant_id, title, details, location, starts_on, ends_on, audience, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id',
-      [x.p.tenantId, str(b.title, 'title', 1, 150), b.details ? str(b.details, 'details', 1, 2000) : null, b.location ? str(b.location, 'location', 1, 150) : null, starts, ends, JSON.stringify(audience), x.p.userId]);
+    const r = await x.q.query('insert into school_events (tenant_id, title, details, location, starts_on, ends_on, audience, created_by, link) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id',
+      [x.p.tenantId, str(b.title, 'title', 1, 150), b.details ? str(b.details, 'details', 1, 2000) : null, b.location ? str(b.location, 'location', 1, 150) : null, starts, ends, JSON.stringify(audience), x.p.userId, (() => { const l = b.link ? str(b.link, 'link', 8, 500) : null; if (l && !/^https:\/\/[^\s]+$/.test(l)) throw bad('link must be an https address'); return l; })()]);
     // Tell exactly the guardians the audience covers; the notice itself carries no event details.
     const au2 = audience as { kind: string; classIds?: string[] };
     const who = (await x.q.query(
@@ -49,7 +49,7 @@ export function eventsModule(k: Kernel) {
   });
   k.secure('get', '/events', [...STAFF], 'Upcoming and recent events with RSVP counts', async (x) => ({
     events: (await x.q.query(
-      `select e.id, e.title, e.details, e.location, to_char(e.starts_on,'YYYY-MM-DD') as "startsOn", to_char(e.ends_on,'YYYY-MM-DD') as "endsOn", e.audience,
+      `select e.id, e.title, e.details, e.location, e.link, to_char(e.starts_on,'YYYY-MM-DD') as "startsOn", to_char(e.ends_on,'YYYY-MM-DD') as "endsOn", e.audience,
               (select count(*) filter (where response='yes')::int from event_rsvps r where r.event_id = e.id) as yes,
               (select count(*) filter (where response='no')::int from event_rsvps r where r.event_id = e.id) as no,
               (select count(*) filter (where response='maybe')::int from event_rsvps r where r.event_id = e.id) as maybe
@@ -73,7 +73,7 @@ export function eventsModule(k: Kernel) {
       or exists (select 1 from guardianships g where g.user_id = $1 and e.audience->>'kind' = 'learners' and g.learner_id::text in (select jsonb_array_elements_text(e.audience->'learnerIds'))))`;
   k.secure('get', '/guardian/events', ['guardian'], 'Events for my family, with my answer', async ({ q, p }) => ({
     events: (await q.query(
-      `select e.id, e.title, e.details, e.location, to_char(e.starts_on,'YYYY-MM-DD') as "startsOn", to_char(e.ends_on,'YYYY-MM-DD') as "endsOn", r.response as "myResponse"
+      `select e.id, e.title, e.details, e.location, e.link, to_char(e.starts_on,'YYYY-MM-DD') as "startsOn", to_char(e.ends_on,'YYYY-MM-DD') as "endsOn", r.response as "myResponse"
          from school_events e left join event_rsvps r on r.event_id = e.id and r.user_id = $1
         where e.tenant_id = $2 and e.ends_on >= current_date and ${visibleToGuardian} order by e.starts_on limit 100`, [p.userId, p.tenantId])).rows,
   }));
