@@ -1,6 +1,8 @@
 import { nextNumber } from '../numbering.ts';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { limiter } from '../auth.ts';
+import { INVOICE_SQL, createInvoice, invoiceStatus, loadInvoiceRow, paymentsFor, voidInvoice } from '../fees/invoices.ts';
+import type { InvRow } from '../fees/invoices.ts';
 import { OPEN, applyProviderEvent, audit, event, issueReceipt, postManualPayment, setStatus } from '../fees/payments.ts';
 import type { Pay, Status } from '../fees/payments.ts';
 import { scoped } from '../db.ts';
@@ -42,41 +44,13 @@ export { nextNumber } from '../numbering.ts';
 const num = (v: unknown) => Number(v);
 
 
-/** Invoices with what has been paid. "Paid" counts settled payments only, minus recorded refunds. */
-const INVOICE_SQL = `
-  select i.id, i.number, i.kind, i.description, i.currency, i.amount_minor::float8 as "amountMinor", i.due_date::text as "dueDate", i.created_at as "createdAt",
-         l.id as "learnerId", l.name as learner, (v.invoice_id is not null) as voided, v.reason as "voidReason",
-         coalesce((select sum(p.amount_minor) from payments p where p.invoice_id = i.id and p.status = 'settled'), 0)::float8
-           - coalesce((select sum(r.amount_minor) from refunds r join payments p on p.id = r.payment_id where p.invoice_id = i.id), 0)::float8 as "paidMinor"
-    from invoices i join learners l on l.id = i.learner_id left join invoice_voids v on v.invoice_id = i.id`;
-type InvRow = { id: string; amountMinor: number; paidMinor: number; voided: boolean; dueDate: string; [k: string]: unknown };
-const invoiceStatus = (r: InvRow, today: string) =>
-  r.voided ? 'void' : r.paidMinor >= r.amountMinor ? 'paid' : r.paidMinor > 0 ? 'partial' : r.dueDate < today ? 'overdue' : 'due';
-
-async function paymentsFor(q: Tx, invoiceIds: string[]) {
-  if (!invoiceIds.length) return new Map<string, any[]>();
-  const rows = (await q.query(
-    `select p.id, p.invoice_id as "invoiceId", p.method, p.status, p.amount_minor::float8 as "amountMinor", p.provider_ref as "providerRef", p.reference, p.created_at as "createdAt", p.updated_at as "updatedAt",
-            rc.id as "receiptId", rc.number as "receiptNumber",
-            (select jsonb_build_object('note', e.meta->>'note', 'eta', e.meta->>'eta', 'owner', e.meta->>'ownerName') from payment_events e where e.payment_id = p.id and e.type = 'case.update' order by e.id desc limit 1) as "case",
-            coalesce((select sum(r.amount_minor) from refunds r where r.payment_id = p.id), 0)::float8 as "refundedMinor"
-       from payments p left join receipts rc on rc.payment_id = p.id where p.invoice_id = any($1) order by p.created_at desc`, [invoiceIds])).rows;
-  const by = new Map<string, any[]>();
-  for (const r of rows) (by.get(r.invoiceId) ?? by.set(r.invoiceId, []).get(r.invoiceId)!).push(r);
-  return by;
-}
-
 
 export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
   const hookLimit = limiter(300, 60_000);
   const readers = ['owner', 'registrar', 'finance'] as const;
   const onlineReady = !!(cfg.sandbox && cfg.webhookSecret);
 
-  const loadInvoice = async (x: Ctx, id: string) => {
-    const r = (await x.q.query(`${INVOICE_SQL} where i.id = $1 and i.tenant_id = $2`, [id, x.p.tenantId])).rows[0] as InvRow | undefined;
-    if (!r) throw new ApiError(404, 'not_found', 'Invoice not found');
-    return r;
-  };
+  const loadInvoice = (x: Ctx, id: string) => loadInvoiceRow(x.q, x.p.tenantId, id);
   const loadPayment = async (x: Ctx, id: string, lock = false) => {
     const r = (await x.q.query(`select * from payments where id = $1 and tenant_id = $2 ${lock ? 'for update' : ''}`, [id, x.p.tenantId])).rows[0] as Pay | undefined;
     if (!r) throw new ApiError(404, 'not_found', 'Payment not found');
@@ -138,16 +112,7 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
     return { invoices: want ? all.filter((r) => r.status === want) : all, counts, total: all.length };
   });
 
-  const newInvoice = async (x: Ctx, learnerId: string, b: Record<string, unknown>) => {
-    const kind = String(b.kind ?? 'tuition');
-    if (!['admission', 'tuition', 'exam', 'transport', 'other'].includes(kind)) throw bad('kind must be admission, tuition, exam, transport or other');
-    const cur = b.currency === undefined ? x.p.currency : currency(b.currency);
-    const number = await nextNumber(x.q, x.p.tenantId, 'invoice', 'INV');
-    const r = await x.q.query(
-      `insert into invoices (tenant_id, learner_id, number, kind, description, currency, amount_minor, due_date, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
-      [x.p.tenantId, learnerId, number, kind, str(b.description, 'description', 2, 200), cur, minor(b.amountMinor), isoDay(b.dueDate, 'dueDate'), x.p.userId]);
-    return { id: r.rows[0].id as string, number };
-  };
+  const newInvoice = (x: Ctx, learnerId: string, b: Record<string, unknown>) => createInvoice(x.q, { tenantId: x.p.tenantId, userId: x.p.userId, currency: x.p.currency }, learnerId, b);
 
   k.secure('post', '/fees/invoices', [...MONEY_ROLES], 'Create an invoice for one learner', async (x) => {
     const b = await x.body(), learnerId = uuid(b.learnerId, 'learnerId');
@@ -173,9 +138,7 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
 
   k.secure('post', '/fees/invoices/:id/void', [...MONEY_ROLES], 'Void an invoice that has no payments (recorded, never deleted)', async (x) => {
     const inv = await loadInvoice(x, uuid(x.param('id'), 'id')), reason = str((await x.body()).reason, 'reason', 3, 300);
-    if (inv.voided) throw new ApiError(409, 'already_void', 'This invoice is already void');
-    if ((await x.q.query(`select 1 from payments where invoice_id = $1 and status <> 'failed'`, [inv.id])).rowCount) throw new ApiError(409, 'has_payments', 'This invoice has payments. Refund or resolve them first; a paid invoice cannot be voided.');
-    await x.q.query('insert into invoice_voids (invoice_id, tenant_id, reason, actor_id) values ($1,$2,$3,$4)', [inv.id, x.p.tenantId, reason, x.p.userId]);
+    await voidInvoice(x.q, x.p.tenantId, x.p.userId, inv, reason);
     await x.audit('invoice.void', 'invoice', inv.id, { reason });
   });
 
