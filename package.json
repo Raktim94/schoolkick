@@ -17,7 +17,8 @@
     "start": "npm -w server run start",
     "test": "npm -w server test",
     "typecheck": "npm -w server run typecheck && npm -w web run typecheck",
-    "e2e": "node e2e/run.mjs"
+    "e2e": "node e2e/run.mjs",
+    "lint:i18n": "node scripts/i18n-check.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.14.0",

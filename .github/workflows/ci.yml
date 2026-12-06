@@ -46,6 +46,7 @@ jobs:
           path: /tmp/site-match/
           if-no-files-found: ignore
       - run: npm run typecheck
+      - run: npm run lint:i18n
       - run: npm test
         env:
           TEST_ADMIN_URL: postgres://postgres:schoolkick-ci@127.0.0.1:5432/postgres
