@@ -18,6 +18,9 @@ services:
       TRUST_PROXY: ${TRUST_PROXY:-1}
       REQUIRE_STAFF_MFA: ${REQUIRE_STAFF_MFA:-0}
       SMTP_URL: ${SMTP_URL:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
       MAIL_FROM: ${MAIL_FROM:-}
       # Online payment is off unless a webhook secret is set. PAYMENTS_SANDBOX=1 enables a fake test provider (no real money).
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}

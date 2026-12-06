@@ -25,7 +25,7 @@ mountWeb(app, {
 });
 // Notification worker: delivers queued emails with retries. Safe if two processes run (rows are locked).
 const siteUrlEnv = process.env.SITE_URL ?? `http://localhost:${port}`;
-const worker = setInterval(() => deliverDue(db, app.mailer, siteUrlEnv).then((r) => (r.sent || r.failed) && log({ msg: 'notifications', ...r }), (e) => console.error(JSON.stringify({ level: 'error', msg: 'notification worker', err: String(e.message) }))), 30_000);
+const worker = setInterval(() => deliverDue(db, app.mailer, siteUrlEnv, new Date(), 25, app.pusher).then((r) => (r.sent || r.failed) && log({ msg: 'notifications', ...r }), (e) => console.error(JSON.stringify({ level: 'error', msg: 'notification worker', err: String(e.message) }))), 30_000);
 worker.unref();
 const scheduler = setInterval(() => publishDueAnnouncements(db).catch((e) => console.error(JSON.stringify({ level: 'error', msg: 'scheduled notices failed', err: String(e.message).slice(0, 200) }))), 30_000);
 scheduler.unref();

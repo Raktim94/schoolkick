@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Web push (#54): optional, self-hosted with VAPID keys (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`; see deploy/.env.example). People turn it on per browser under Security > Notifications. The push text is the same generic wording as email, dead browsers are removed automatically, and someone with email off still gets the push.
 - Signed-in routes no longer receive the unrestricted database pool, only the tenant-scoped transaction (two remaining writes moved over). Invoice numbering lives in its own module. See docs/wiki/19 for the modules added this month.
 - Added an admissions pipeline: programmes with seat capacity, enquiry to applied to review to offered, waitlist or accepted to enrolled, a required-document checklist (tracked only, no files or ID numbers stored), duplicate-submission refusal, capacity-aware offers with waitlist promotion, one-time conversion into learner, guardian link and enrolment, an append-only history, and erasure of personal details after the retention date. API only for now (`/api/v1/admissions/*`).
 - Added a manual timetable: periods, rooms and weekly lessons where a class, teacher or room can never be double-booked (enforced by the database), one-day substitutions and cancellations that notify the teachers involved, holidays applied to the weekly views for teachers, classes and linked families, history-preserving lesson changes, and optional lesson-level attendance kept apart from whole-day attendance. API only for now (`/api/v1/timetable/*`); no automatic scheduling.

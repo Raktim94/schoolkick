@@ -94,4 +94,5 @@ export const hi: Record<string, string> = {
   'Run a report, download it as CSV, or save it to run again. Downloads are recorded in the audit log.': 'रिपोर्ट चलाएँ, CSV में डाउनलोड करें या दोबारा चलाने के लिए सहेजें। डाउनलोड ऑडिट लॉग में दर्ज होते हैं।',
   'Request leave, see your balance, and (for HR) decide requests. Nobody decides their own.': 'छुट्टी का अनुरोध करें, अपनी शेष छुट्टियाँ देखें और (HR के लिए) अनुरोध तय करें। कोई अपना अनुरोध खुद तय नहीं करता।',
   'Install app': 'ऐप इंस्टॉल करें',
+  'Turn on notifications on this browser': 'इस ब्राउज़र पर सूचनाएँ चालू करें', 'Turn off notifications on this browser': 'इस ब्राउज़र पर सूचनाएँ बंद करें',
 };

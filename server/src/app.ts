@@ -2,6 +2,8 @@ import { createKernel } from './kernel.ts';
 import type { Db } from './db.ts';
 import { mailerFromEnv } from './mail.ts';
 import type { Mailer } from './mail.ts';
+import { pusherFromEnv } from './push.ts';
+import type { Pusher } from './push.ts';
 import { attendanceModule } from './modules/attendance.ts';
 import { authModule } from './modules/auth.ts';
 import { classesModule } from './modules/classes.ts';
@@ -46,8 +48,9 @@ import { reportsModule } from './modules/reports.ts';
 import { learnerPortalModule } from './modules/learnerportal.ts';
 
 /** Compose the API. Each module registers its own routes on the kernel. */
-export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; hstsMaxAge?: number; trustProxy?: boolean; requireStaffMfa?: boolean; mailer?: Mailer; siteUrl?: string; payments?: PaymentsConfig } = {}) {
+export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; hstsMaxAge?: number; trustProxy?: boolean; requireStaffMfa?: boolean; mailer?: Mailer; pusher?: Pusher; siteUrl?: string; payments?: PaymentsConfig } = {}) {
   const mailer = opts.mailer ?? mailerFromEnv();
+  const pusher = opts.pusher ?? pusherFromEnv();
   const k = createKernel(db, { log: opts.log, hstsMaxAge: opts.hstsMaxAge, trustProxy: opts.trustProxy, requireStaffMfa: opts.requireStaffMfa });
   authModule(k, db, { allowSignup: opts.allowSignup !== false, mailer, siteUrl: opts.siteUrl ?? 'http://localhost:3847', requireStaffMfa: !!opts.requireStaffMfa });
   peopleModule(k);
@@ -89,11 +92,11 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   timetableModule(k);
   admissionsModule(k);
   dashboardModule(k, mailer);
-  notificationsModule(k, opts.siteUrl ?? 'http://localhost:3847');
+  notificationsModule(k, opts.siteUrl ?? 'http://localhost:3847', pusher);
   k.app.get('/healthz', (c) => c.json({ ok: true }));
   k.app.get('/readyz', async (c) => {
     try { await db.query('select 1'); return c.json({ ok: true }); } catch { return c.json({ ok: false }, 503); }
   });
   k.app.all('/api/*', (c) => c.json({ error: { code: 'not_found', message: 'No such endpoint' } }, 404));
-  return Object.assign(k.app, { registry: k.routes, mailer });
+  return Object.assign(k.app, { registry: k.routes, mailer, pusher });
 }

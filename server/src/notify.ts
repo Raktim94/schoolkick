@@ -1,5 +1,6 @@
 import type { Db, Tx } from './db.ts';
 import type { Mailer } from './mail.ts';
+import type { Pusher } from './push.ts';
 
 export type Template = 'attendance_absent' | 'attendance_corrected' | 'fee_reminder' | 'results_released' | 'substitution' | 'homework_assigned' | 'announcement' | 'transport_change' | 'library_overdue' | 'outpass' | 'incident_notice' | 'new_event' | 'new_message' | 'report_ready';
 /** Wording is deliberately generic: no learner names, marks, amounts or dates, because email passes through third parties. */
@@ -40,7 +41,7 @@ const minutes = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); 
 const localMinutes = (tz: string, at: Date) => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at).split(':').map(Number); return p[0]! * 60 + p[1]!; };
 
 /** Deliver due notifications. Safe to run from several processes (rows are locked), and a crash mid-send is retried, not lost. */
-export async function deliverDue(db: Db, mailer: Mailer, siteUrl: string, now = new Date(), batch = 25): Promise<{ sent: number; failed: number; skipped: number; deferred: number }> {
+export async function deliverDue(db: Db, mailer: Mailer, siteUrl: string, now = new Date(), batch = 25, pusher?: Pusher): Promise<{ sent: number; failed: number; skipped: number; deferred: number }> {
   const out = { sent: 0, failed: 0, skipped: 0, deferred: 0 };
   const c = await db.connect();
   try {
@@ -53,7 +54,8 @@ export async function deliverDue(db: Db, mailer: Mailer, siteUrl: string, now = 
     for (const n of due) {
       const skip = (why: string) => { out.skipped++; return c.query(`update notifications set status = 'skipped', skipped_reason = $2 where id = $1`, [n.id, why]); };
       if (!n.active) { await skip('account inactive'); continue; }
-      if (n.email_enabled === false) { await skip('recipient turned email off'); continue; }
+      const subs = pusher?.configured && (n.attempts === 0 || n.email_enabled === false) ? (await c.query('select id, endpoint, p256dh, auth from push_subscriptions where user_id = $1', [n.recipient_user_id])).rows : [];
+      if (n.email_enabled === false && !subs.length) { await skip('recipient turned email off'); continue; }
       // Guardian access may have changed since the event: never send to someone no longer linked to the learner.
       if (!n.linked) { await skip('no longer linked to the learner'); continue; }
       if (n.qs && n.qe) {
@@ -62,9 +64,18 @@ export async function deliverDue(db: Db, mailer: Mailer, siteUrl: string, now = 
         if (quiet) { const wait = ((e - cur + 1440) % 1440) || 1; out.deferred++; await c.query('update notifications set next_attempt_at = $2 where id = $1', [n.id, new Date(now.getTime() + wait * 60_000)]); continue; }
       }
       try {
-        if (!mailer.configured) throw new Error('email is not configured');
         const m = render(n.template, n.institution, siteUrl);
-        await mailer.send(n.email, m.subject, m.text);
+        // Push is best effort: a dead browser must never block or repeat the email.
+        let pushed = 0, dead = 0;
+        for (const sub of subs) {
+          try {
+            const r = await pusher!.send(sub, { title: m.subject, body: TEMPLATES[n.template as Template].body, url: '/app/' });
+            if (r.gone) { dead++; await c.query('delete from push_subscriptions where id = $1', [sub.id]); } else pushed++;
+          } catch { /* try again next time through the email path only */ }
+        }
+        if (n.email_enabled === false) { if (!pushed && dead === subs.length) { await skip('email is off and the browser was unsubscribed'); continue; } if (!pushed) throw new Error('push failed'); }
+        else if (!mailer.configured) { if (!pushed) throw new Error('email is not configured'); }
+        else await mailer.send(n.email, m.subject, m.text);
         out.sent++; await c.query(`update notifications set status = 'sent', sent_at = $2, attempts = attempts + 1, last_error = null where id = $1`, [n.id, now]);
       } catch (e) {
         out.failed++;

@@ -60,3 +60,4 @@ jobs:
           (cd server && node src/main.ts > /tmp/server.log 2>&1 &)
           for i in $(seq 1 30); do curl -sf http://localhost:3847/api/v1/openapi.json >/dev/null && break; sleep 1; done
           node e2e/attendance-race.mjs || { cat /tmp/server.log; exit 1; }
+          node e2e/keyboard.mjs || { cat /tmp/server.log; exit 1; }

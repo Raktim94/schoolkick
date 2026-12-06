@@ -2,11 +2,12 @@ import { ApiError } from '../kernel.ts';
 import type { Kernel } from '../kernel.ts';
 import { enqueueForGuardians, render, TEMPLATES } from '../notify.ts';
 import type { Template } from '../notify.ts';
+import type { Pusher } from '../push.ts';
 import { bad, str, todayIn } from '../validate.ts';
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-export function notificationsModule(k: Kernel, siteUrl: string) {
+export function notificationsModule(k: Kernel, siteUrl: string, pusher?: Pusher) {
   k.secure('get', '/notifications', ['owner', 'registrar', 'finance'], 'Delivery status of notifications (no message bodies)', async ({ q, p, qs }) => {
     const st = qs('status');
     const rows = (await q.query(
@@ -36,6 +37,29 @@ export function notificationsModule(k: Kernel, siteUrl: string) {
     await q.query(`insert into notification_prefs (user_id, tenant_id, email_enabled, quiet_start, quiet_end) values ($1,$2,$3,$4,$5)
                    on conflict (user_id) do update set email_enabled = $3, quiet_start = $4, quiet_end = $5`, [p.userId, p.tenantId, b.emailEnabled !== false, qsv, qev]);
     await audit('notification.prefs', 'user', p.userId);
+    return { ok: true };
+  });
+  // Web push: the browser registers itself; the server only stores what it needs to send a generic notice.
+  k.secure('get', '/me/push', [], 'Whether web push is available and whether this account has a browser subscribed', async ({ q, p }) => {
+    const n = (await q.query('select count(*)::int as n from push_subscriptions where user_id = $1', [p.userId])).rows[0].n;
+    return { available: !!pusher?.configured, publicKey: pusher?.publicKey ?? null, subscriptions: n };
+  });
+  k.secure('post', '/me/push', [], 'Subscribe this browser to push notices', async ({ q, p, body, audit }) => {
+    if (!pusher?.configured) throw new ApiError(409, 'push_unavailable', 'Web push is not set up on this server');
+    const b = await body(), keys = (b.keys ?? {}) as Record<string, unknown>;
+    const endpoint = typeof b.endpoint === 'string' ? b.endpoint : '', p256dh = typeof keys.p256dh === 'string' ? keys.p256dh : '', auth = typeof keys.auth === 'string' ? keys.auth : '';
+    if (!/^https:\/\//.test(endpoint) || endpoint.length > 1000 || p256dh.length < 20 || p256dh.length > 200 || auth.length < 8 || auth.length > 100) throw bad('A valid push subscription is required');
+    const n = (await q.query('select count(*)::int as n from push_subscriptions where user_id = $1 and endpoint <> $2', [p.userId, endpoint])).rows[0].n;
+    if (n >= 10) throw new ApiError(409, 'too_many', 'This account already has 10 browsers subscribed');
+    await q.query(`insert into push_subscriptions (tenant_id, user_id, endpoint, p256dh, auth) values ($1,$2,$3,$4,$5)
+                   on conflict (endpoint) do update set p256dh = $4, auth = $5 where push_subscriptions.user_id = $2`, [p.tenantId, p.userId, endpoint, p256dh, auth]);
+    await audit('notification.push_subscribe', 'user', p.userId);
+    return { ok: true };
+  });
+  k.secure('post', '/me/push/unsubscribe', [], 'Unsubscribe this browser (or every browser if no endpoint is given)', async ({ q, p, body, audit }) => {
+    const b = await body().catch(() => ({} as Record<string, unknown>));
+    await q.query('delete from push_subscriptions where user_id = $1 and ($2::text is null or endpoint = $2)', [p.userId, typeof b.endpoint === 'string' ? b.endpoint : null]);
+    await audit('notification.push_unsubscribe', 'user', p.userId);
     return { ok: true };
   });
   // Fee reminders: only for unpaid, past-due invoices; one reminder per invoice per day however often this is pressed.

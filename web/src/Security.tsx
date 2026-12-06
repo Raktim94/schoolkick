@@ -1,10 +1,41 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
+import { t } from './i18n';
 import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
 
 type Sess = { id: string; ip: string | null; userAgent: string | null; createdAt: string; lastSeen: string; current: boolean };
 const field = (e: FormEvent, n: string) => ((e.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement | null)?.value ?? '';
+
+const b64 = (v: string) => { const p = '='.repeat((4 - (v.length % 4)) % 4), r = atob((v + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
+
+/** Browser push: shown only when the server has push keys and this browser supports it. The notice itself never carries learner data. */
+function PushToggle() {
+  const info = useApi<{ available: boolean; publicKey: string | null; subscriptions: number }>('/me/push');
+  const act = useAction();
+  const [here, setHere] = useState<boolean | null>(null);
+  const supported = typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  useEffect(() => { if (!supported) return; navigator.serviceWorker.getRegistration('/app/').then((r) => r?.pushManager.getSubscription()).then((s) => setHere(!!s), () => setHere(false)); }, [supported, info.data]);
+  if (!supported || !info.data?.available) return null;
+  const on = async () => {
+    if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notifications are blocked for this site in the browser settings.');
+    const reg = (await navigator.serviceWorker.getRegistration('/app/')) ?? (await navigator.serviceWorker.ready);
+    const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(info.data!.publicKey!) }));
+    await api('POST', '/me/push', sub.toJSON());
+    info.reload(); return 'Notifications are on for this browser.';
+  };
+  const off = async () => {
+    const reg = await navigator.serviceWorker.getRegistration('/app/'), sub = await reg?.pushManager.getSubscription();
+    if (sub) { await api('POST', '/me/push/unsubscribe', { endpoint: sub.endpoint }); await sub.unsubscribe(); }
+    info.reload(); return 'Notifications are off for this browser.';
+  };
+  return (
+    <div className="stack">
+      <button type="button" className="btn" disabled={act.busy} aria-pressed={!!here} onClick={() => act.run(here ? off : on)}>{here ? t('Turn off notifications on this browser') : t('Turn on notifications on this browser')}</button>
+      {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
+    </div>
+  );
+}
 
 function Notifications() {
   const prefs = useApi<{ emailEnabled: boolean; quietStart: string | null; quietEnd: string | null }>('/me/notification-preferences');
@@ -18,6 +49,7 @@ function Notifications() {
       <label>Until<input name="qe" type="time" defaultValue={d.quietEnd ?? ''} /></label>
       <button className="btn" disabled={act.busy}>Save</button>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
+      <PushToggle />
     </form>
   );
 }

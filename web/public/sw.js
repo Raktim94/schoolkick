@@ -13,3 +13,14 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return r; })));
   }
 });
+
+// Web push: the text is generic by design (no names, marks or amounts); details stay behind sign-in.
+self.addEventListener('push', (e) => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch { /* ignore malformed payload */ }
+  e.waitUntil(self.registration.showNotification(String(d.title || 'SchoolKick'), { body: String(d.body || 'You have a new notice.'), icon: '/app/icon-192.png', badge: '/app/icon-192.png', data: { url: typeof d.url === 'string' && d.url.startsWith('/app/') ? d.url : '/app/' } }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/app/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => { const w = cs.find((c) => c.url.includes('/app/')); return w ? w.focus() : self.clients.openWindow(url); }));
+});
