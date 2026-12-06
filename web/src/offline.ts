@@ -24,15 +24,17 @@ export const pendingDrafts = (): { key: string; classId: string; day: string; ma
 
 /** Send every stored draft. Returns how many were sent; a draft the server refuses stays put with its error. */
 export async function flushDrafts(): Promise<{ sent: number; failed: string | null }> {
-  let sent = 0, failed: string | null = null;
+  let sent = 0, conflicts = 0, failed: string | null = null;
   for (const d of pendingDrafts()) {
     try {
-      await api('PUT', `/classes/${d.classId}/attendance`, { day: d.day, marks: Object.entries(d.marks).map(([learnerId, m]) => ({ learnerId, status: m.status, reason: m.reason.trim().length >= 3 ? m.reason.trim() : 'Entered offline, sent when the connection returned' })) });
+      const res = await api<{ corrected?: number }>('PUT', `/classes/${d.classId}/attendance`, { day: d.day, marks: Object.entries(d.marks).map(([learnerId, m]) => ({ learnerId, status: m.status, reason: m.reason.trim().length >= 3 ? m.reason.trim() : 'Entered offline, sent when the connection returned' })) });
       try { localStorage.removeItem(d.key); } catch { /* ignore */ }
-      sent++;
+      sent++; conflicts += res?.corrected ?? 0;
     } catch (e: any) { if (e.code === 'offline') return { sent, failed: null }; failed = e.message; }
   }
   if (sent) window.dispatchEvent(new Event('sk:flushed'));
+  // Marks that replaced a different mark someone else recorded meanwhile are kept as audited corrections; tell the teacher.
+  if (conflicts) window.dispatchEvent(new CustomEvent('sk:conflicts', { detail: conflicts }));
   return { sent, failed };
 }
 
@@ -61,4 +63,15 @@ export function useInstall(): (() => Promise<void>) | null {
   useEffect(() => { const f = () => tick((n) => n + 1); installListeners.add(f); return () => { installListeners.delete(f); }; }, []);
   const e = deferred;
   return e ? async () => { await e.prompt(); await e.userChoice; deferred = null; installListeners.forEach((f) => f()); } : null;
+}
+
+/** After sign-in, keep today's roster of each of the teacher's classes on the device, so a class never opened before still works offline. */
+export async function prefetchRosters(): Promise<number> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
+  let n = 0;
+  try {
+    const { classes } = await api<{ classes: { id: string }[] }>('GET', '/classes');
+    for (const c of classes.slice(0, 30)) { const r = await api<{ day: string }>('GET', `/classes/${c.id}/attendance`); cacheRoster(c.id, r.day, r); n++; }
+  } catch { /* offline or not allowed: nothing to keep */ }
+  return n;
 }

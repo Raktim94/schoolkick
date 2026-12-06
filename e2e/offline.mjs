@@ -18,6 +18,11 @@ const cls = await api('POST', '/classes', { name: 'Class 5A' });
 await api('POST', `/classes/${cls.id}/year`, { yearId: yr.id });
 for (const [i, n] of ['Asha Demo', 'Ben Demo'].entries()) { const l = await api('POST', '/learners', { name: n, externalId: `O-${run}-${i}` }); await api('POST', `/classes/${cls.id}/enrollments`, { learnerId: l.id }); }
 
+const cls2 = await api('POST', '/classes', { name: 'Class 5B' });
+await api('POST', `/classes/${cls2.id}/year`, { yearId: yr.id });
+const zed = await api('POST', '/learners', { name: 'Zed Demo', externalId: `O-${run}-z` });
+await api('POST', `/classes/${cls2.id}/enrollments`, { learnerId: zed.id });
+
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 const page = await (await browser.createBrowserContext()).newPage();
 await page.setViewport({ width: 375, height: 800 });
@@ -42,16 +47,26 @@ await page.reload({ waitUntil: 'domcontentloaded' });
 await page.waitForSelector('.shell', { timeout: 10000 });
 await page.waitForFunction(() => /offline/i.test(document.body.innerText), { timeout: 5000 });
 assert.equal(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('schoolkick:draft:')).length), 1, 'queued marks survive a reload');
+// A class never opened on this device still opens offline, because rosters are kept after sign-in.
+await page.goto(BASE + `/app/classes/${cls2.id}`, { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => /Zed Demo/.test(document.body.innerText), { timeout: 10000 });
 
+// A colleague marks the first learner absent while this phone is offline; the offline mark then differs.
+const dayNow = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+const first = (await api('GET', `/classes/${cls.id}/attendance?day=${dayNow}`)).roster[0];
+await api('PUT', `/classes/${cls.id}/attendance`, { day: dayNow, marks: [{ learnerId: first.learnerId, status: 'absent', reason: 'Colleague saw them leave' }] });
 await page.setOfflineMode(false);
 await page.evaluate(() => dispatchEvent(new Event('online')));
+await page.waitForFunction(() => /replaced a different mark/.test(document.body.innerText), { timeout: 10000 });
 await page.waitForFunction(() => !Object.keys(localStorage).some((k) => k.startsWith('schoolkick:draft:')), { timeout: 10000 });
 const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 const hist = await api('GET', `/classes/${cls.id}/attendance/history?day=${day}`);
-assert.equal(hist.events.length, 2, 'each learner recorded exactly once');
+const settled = hist.events.length;
+assert.ok(settled >= 3, 'both learners recorded, plus the audited correction of the conflicting mark');
+assert.equal(hist.events.filter((e) => JSON.stringify(e).includes(first.learnerId) || e.learner === first.name).length >= 2, true, 'the conflicting learner has both marks in history');
 // Sending the same marks again must not create duplicates.
 await api('PUT', `/classes/${cls.id}/attendance`, { day, marks: (await api('GET', `/classes/${cls.id}/attendance?day=${day}`)).roster.map((r) => ({ learnerId: r.learnerId, status: r.status })) });
-assert.equal((await api('GET', `/classes/${cls.id}/attendance/history?day=${day}`)).events.length, 2, 'a repeat creates nothing');
+assert.equal((await api('GET', `/classes/${cls.id}/attendance/history?day=${day}`)).events.length, settled, 'a repeat creates nothing');
 await browser.close();
 assert.deepEqual(problems, []);
 console.log('offline e2e ok');

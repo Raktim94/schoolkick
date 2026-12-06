@@ -1,4 +1,4 @@
-import { ME_KEY, clearOfflineData, flushDrafts, pendingDrafts, useInstall, useOnline } from './offline';
+import { ME_KEY, clearOfflineData, flushDrafts, pendingDrafts, prefetchRosters, useInstall, useOnline } from './offline';
 import { t, useLocale, setLocale, LOCALES } from './i18n';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
@@ -161,6 +161,9 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const out = async () => { await api('POST', '/auth/logout').catch(() => {}); clearOfflineData(); onSignOut(); };
   const online = useOnline();
   const install = useInstall();
+  useEffect(() => { if (me.roles.some((r) => r === 'teacher' || r === 'owner' || r === 'registrar')) void prefetchRosters(); }, [me.roles]);
+  const [conflicts, setConflicts] = useState(0);
+  useEffect(() => { const f = (e: Event) => setConflicts((e as CustomEvent<number>).detail); addEventListener('sk:conflicts', f); return () => removeEventListener('sk:conflicts', f); }, []);
   const [queued, setQueued] = useState(() => pendingDrafts().length);
   useEffect(() => {
     const sync = () => { void flushDrafts().then(() => setQueued(pendingDrafts().length)); };
@@ -293,6 +296,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
         </CommandPaletteSection>
         <CommandPaletteSection title="Account"><CommandPaletteItem id="out" icon={RiLogoutBoxRLine}>Sign out</CommandPaletteItem></CommandPaletteSection>
       </CommandPalette>
+      {conflicts > 0 && <p className="offline-bar" role="alert">{t('{n} marks you saved offline replaced a different mark that was recorded in the meantime. They are saved as corrections with a reason; check the class history.', { n: conflicts })} <button className="btn secondary" onClick={() => setConflicts(0)}>{t('Dismiss')}</button></p>}
       {(!online || queued > 0) && <p className="offline-bar" role="status">{!online ? t('You are offline. Attendance you save is kept on this device and sent when you reconnect.') : t('{n} saved attendance sheets are waiting to be sent.', { n: queued })}</p>}
       <main id="main" tabIndex={-1}><Suspense fallback={<Loading />}>{page}</Suspense></main>
       <nav className="tabbar" aria-label={t('Main')}><ul>
