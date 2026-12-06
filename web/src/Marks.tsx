@@ -146,6 +146,7 @@ export function ReportCards() {
         <ul className="cards wide">{cards.data.reportCards.map((c) => (
           <li key={c.id} className="card static"><b>{c.learner}</b> <span className="muted">version {c.version}{c.withdrawn ? `, withdrawn: ${c.withdrawnReason}` : ''}</span>
             <span>{c.data.subjects.map((s) => `${s.subject} ${s.grade ?? 'n/a'}`).join(' · ')}</span>
+            <a className="btn secondary" href={`/api/v1/report-cards/${c.id}/pdf`} target="_blank" rel="noreferrer">Mark sheet PDF</a>
             {!c.withdrawn && <button className="btn secondary" disabled={act.busy} onClick={() => { const reason = prompt('Why is this card being withdrawn?'); if (reason && reason.length >= 3) act.run(async () => { await api('POST', `/report-cards/${c.id}/withdraw`, { reason }); cards.reload(); return 'Withdrawn.'; }); }}>Withdraw</button>}</li>
         ))}</ul>
       )}

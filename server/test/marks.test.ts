@@ -88,10 +88,14 @@ describe('marks, moderation and report cards', () => {
     assert.equal(v2.version, 2);
     const fam = (await parent.get('/api/v1/report-cards')).data.reportCards;
     assert.equal(fam.length, 1); assert.equal(fam[0].version, 2); assert.equal(fam[0].data.subjects[0].percent, 66);
+    const pdf = await parent.bytes(`/api/v1/report-cards/${v2.id}/pdf`);
+    assert.equal(pdf.status, 200); assert.equal(pdf.type, 'application/pdf');
+    assert.equal((await parent2.bytes(`/api/v1/report-cards/${v2.id}/pdf`)).status, 404, 'another family cannot print it');
     const staffView = (await o.get('/api/v1/report-cards')).data.reportCards;
     assert.equal(staffView.length, 2); assert.equal(staffView.find((r: any) => r.version === 1).withdrawn, true);
     assert.equal((await o.post(`/api/v1/report-cards/${v2.id}/withdraw`, { reason: 'issued in error' })).status, 200);
     assert.equal((await parent.get('/api/v1/report-cards')).data.reportCards.length, 0);
+    assert.equal((await parent.bytes(`/api/v1/report-cards/${v2.id}/pdf`)).status, 404, 'withdrawn cards are not printable by families');
     // snapshots cannot be edited even with SQL
     await assert.rejects(env.db.query(`update report_cards set data = '{}'`));
     assert.ok((await o.get('/api/v1/audit')).status !== 500);

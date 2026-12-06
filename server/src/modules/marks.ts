@@ -1,3 +1,4 @@
+import PDFDocument from 'pdfkit';
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { parseCsv } from '../csv.ts';
@@ -189,6 +190,26 @@ export function marksModule(k: Kernel) {
     if (!r.rowCount) throw new ApiError(404, 'not_found', 'No such issued report card (or already withdrawn)');
     await x.audit('report_card.withdraw', 'report_card', x.param('id'), { reason });
     return { ok: true };
+  });
+  // Printable mark sheet of an issued report card. It is drawn from the frozen snapshot, so it can never differ from what was issued.
+  k.secure('get', '/report-cards/:id/pdf', ['owner', 'registrar', 'guardian'], 'Mark sheet PDF of an issued report card (families: only current cards of linked children)', async (x) => {
+    const r = (await x.q.query(
+      `select r.id, r.version, r.data, r.created_at, l.name as learner, t.name as institution, (w.report_card_id is not null) as withdrawn
+         from report_cards r join learners l on l.id = r.learner_id join tenants t on t.id = r.tenant_id left join report_card_withdrawals w on w.report_card_id = r.id
+        where r.id::text = $1 and r.tenant_id = $2 and ($3 or (w.report_card_id is null and exists (select 1 from guardianships g where g.user_id = $4 and g.learner_id = r.learner_id)))`,
+      [x.param('id'), x.p.tenantId, x.staff, x.p.userId])).rows[0];
+    if (!r) throw new ApiError(404, 'not_found', 'Report card not found');
+    const doc = new PDFDocument({ size: 'A4', margin: 56, info: { Title: `Mark sheet ${r.learner}`, Author: r.institution } }), chunks: Buffer[] = [];
+    doc.on('data', (c) => chunks.push(c)); const done = new Promise<Buffer>((res) => doc.on('end', () => res(Buffer.concat(chunks))));
+    doc.fontSize(16).text(r.institution).fontSize(12).text(`Mark sheet: ${r.learner}${r.withdrawn ? '  (WITHDRAWN, not valid)' : ''}`).fontSize(9).fillColor('#555')
+      .text(`Version ${r.version}, issued ${new Date(r.created_at).toISOString().slice(0, 10)}`).fillColor('#000').moveDown();
+    for (const sub of r.data.subjects as { subject: string; percent: number | null; grade: string | null; assessments: { name: string; status: string; score: number | null; max: number }[] }[]) {
+      doc.fontSize(11).text(`${sub.subject}: ${sub.percent === null ? 'no result' : `${Number(sub.percent).toFixed(1)}%`}${sub.grade ? `, grade ${sub.grade}` : ''}`);
+      for (const a of sub.assessments) doc.fontSize(9).text(`   ${a.name}: ${a.status === 'scored' ? `${a.score} / ${a.max}` : a.status}`);
+      doc.moveDown(0.4);
+    }
+    doc.end();
+    return new Response(new Uint8Array(await done), { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="mark-sheet-v${r.version}.pdf"` } });
   });
   // Families see only issued, non-withdrawn cards for children they are linked to; staff see everything including withdrawn history.
   k.secure('get', '/report-cards', ['owner', 'registrar', 'guardian'], 'Report cards (families: current issued cards of linked children)', async ({ q, p, staff, qs }) => ({
