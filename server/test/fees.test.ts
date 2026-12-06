@@ -221,7 +221,7 @@ describe('fees and verified payments', () => {
     assert.equal(vj.valid, true);
     assert.equal(vj.number, rc.number);
     assert.ok(!JSON.stringify(vj).includes('Asha'));
-    assert.equal((await env.app.request(`http://localhost/api/v1/verify/${vid}/${vsig.slice(0, -1)}x`)).status, 404);
+    assert.equal((await env.app.request(`http://localhost/api/v1/verify/${vid}/${vsig.slice(0, -1)}${vsig.endsWith("x") ? "y" : "x"}`)).status, 404);
     const page = await env.app.request(`http://localhost/verify/${vid}/${vsig}`);
     assert.match(await page.text(), /genuine/);
   });
