@@ -6,7 +6,7 @@ import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './
 export type Field = { name: string; label: string; type?: 'text' | 'number' | 'date' | 'datetime-local' | 'textarea' | 'select' | 'checkbox'; options?: [string, string][]; optionsFrom?: { path: string; key: string; value: string; label: string }; required?: boolean; asList?: string };
 export type Col = { key: string; label: string; kind?: 'time' | 'bool' | 'money' };
 export type RowAction = { label: string; path: (row: any) => string; method?: 'POST' | 'PUT' | 'DELETE'; body?: (row: any) => unknown; when?: (row: any) => boolean };
-export type Section = { id: string; label: string; hint?: string; list: string; listKey: string; create?: { path: string; fields: Field[]; button?: string; reveal?: (res: any) => string }; cols: Col[]; actions?: RowAction[] };
+export type Section = { id: string; label: string; hint?: string; list: string; listKey: string; create?: { path: string; fields: Field[]; button?: string; reveal?: (res: any) => string; map?: (b: any) => unknown }; cols: Col[]; actions?: RowAction[] };
 
 const show = (v: unknown, kind?: Col['kind']) => {
   if (v == null || v === '') return '—';
@@ -36,7 +36,7 @@ function SectionView({ s }: { s: Section }) {
       else if (f.asList) { if (el.value) body[f.asList] = [el.value]; }
       else if (el.value !== '') body[f.name] = f.type === 'number' ? Number(el.value) : f.type === 'datetime-local' ? new Date(el.value).toISOString() : el.value;
     }
-    act.run(async () => { const res = await api('POST', s.create!.path, body); form.reset(); data.reload(); return s.create!.reveal ? s.create!.reveal(res) : 'Saved.'; });
+    act.run(async () => { const res = await api('POST', s.create!.path, s.create!.map ? s.create!.map(body) : body); form.reset(); data.reload(); return s.create!.reveal ? s.create!.reveal(res) : 'Saved.'; });
   };
   return (
     <section aria-labelledby={`h-${s.id}`}>

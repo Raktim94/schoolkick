@@ -74,6 +74,14 @@ async function paymentsFor(q: Tx, invoiceIds: string[]) {
   return by;
 }
 
+/** Record money received outside the app (cash, bank, a scholarship paid by a third party) as a settled payment with a receipt. */
+export async function postManualPayment(q: Tx, tenantId: string, invoice: { id: string; currency: string }, amountMinor: number, method: string, reference: string, actor: string, note?: string) {
+  const p = (await q.query(`insert into payments (tenant_id, invoice_id, method, reference, amount_minor, currency, status) values ($1,$2,$3,$4,$5,$6,'initiated') returning *`, [tenantId, invoice.id, method, reference, amountMinor, invoice.currency])).rows[0] as Pay;
+  await event(q, tenantId, p.id, 'manual.recorded', { actor, amount: amountMinor, meta: { method, reference, note } });
+  await setStatus(q, p, 'settled', actor, 'status.change', { manual: true });
+  return (await q.query('select id, number from receipts where payment_id = $1', [p.id])).rows[0] as { id: string; number: string };
+}
+
 /** Moves a payment to a new status and issues the receipt the first time it settles. All callers go through here. */
 async function setStatus(q: Tx, pay: Pay, next: Status, actor: string | null, type: string, meta: object = {}) {
   if (next === pay.status) return;

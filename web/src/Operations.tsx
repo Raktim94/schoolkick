@@ -141,3 +141,54 @@ const CAMPUS: Section[] = [
     cols: [{ key: 'name', label: 'Campus' }] },
 ];
 export const CampusScreen = () => <RecordsScreen title="Campuses" sub="Campuses and departments, scoped views and transfers." sections={CAMPUS} />;
+
+const PAYROLL: Section[] = [
+  { id: 'runs', label: 'Monthly runs', hint: 'Preview a month, then lock it. A locked run never changes; fix mistakes with an adjustment in a later month. Compliance with tax and labour law is the school’s responsibility.', list: '/payroll/runs', listKey: 'runs',
+    create: { path: '/payroll/runs', fields: [{ name: 'month', label: 'Month (YYYY-MM)' }, { name: 'workingDays', label: 'Working days', type: 'number', required: false }], button: 'Start run' },
+    cols: [{ key: 'month', label: 'Month' }, { key: 'status', label: 'Status' }, { key: 'people', label: 'People' }, { key: 'netMinor', label: 'Net total', kind: 'money' }],
+    actions: [{ label: 'Recalculate', path: (r) => `/payroll/runs/${r.id}/recalculate`, when: (r) => r.status === 'draft' }, { label: 'Lock', path: (r) => `/payroll/runs/${r.id}/lock`, when: (r) => r.status === 'draft' }] },
+  { id: 'rules', label: 'Pay rules', hint: 'Rules are versioned and never edited. Add a new version to change them. Percentages are in basis points (1200 = 12%).', list: '/payroll/rule-sets', listKey: 'ruleSets',
+    create: { path: '/payroll/rule-sets', fields: [{ name: 'label', label: 'Version name' }, { name: 'itemName', label: 'First item' }, { name: 'kind', label: 'Earning or deduction', type: 'select', options: [['earning', 'Earning'], ['deduction', 'Deduction']] }, { name: 'calc', label: 'How', type: 'select', options: [['fixed', 'Fixed amount (minor units)'], ['percent_of_basic', 'Percent of basic (basis points)']] }, { name: 'value', label: 'Value', type: 'number' }], button: 'Add version', map: (b: any) => ({ label: b.label, items: [{ name: b.itemName, kind: b.kind, calc: b.calc, value: b.value }] }) },
+    cols: [{ key: 'version', label: 'Version' }, { key: 'label', label: 'Name' }, { key: 'items', label: 'Items' }, { key: 'createdAt', label: 'Entered', kind: 'time' }] },
+  { id: 'structures', label: 'Salary structures', list: '/payroll/structures', listKey: 'structures',
+    create: { path: '/payroll/structures', fields: [{ name: 'userId', label: 'Person', type: 'select', optionsFrom: userSel }, { name: 'basicMinor', label: 'Basic pay (minor units)', type: 'number' }, { name: 'ruleSetId', label: 'Rules', type: 'select', required: false, optionsFrom: { path: '/payroll/rule-sets', key: 'ruleSets', value: 'id', label: 'label' } }, { name: 'effectiveFrom', label: 'From', type: 'date' }, { name: 'bankAccount', label: 'Bank account', required: false }], button: 'Save' },
+    cols: [{ key: 'name', label: 'Person' }, { key: 'basicMinor', label: 'Basic', kind: 'money' }, { key: 'ruleVersion', label: 'Rule version' }, { key: 'effectiveFrom', label: 'From' }] },
+  { id: 'adjust', label: 'Adjustments', list: '/payroll/runs', listKey: 'runs',
+    create: { path: '/payroll/adjustments', fields: [{ name: 'userId', label: 'Person', type: 'select', optionsFrom: userSel }, { name: 'applyMonth', label: 'Apply in month (YYYY-MM)' }, { name: 'name', label: 'What for' }, { name: 'amountMinor', label: 'Amount (negative deducts)', type: 'number' }, { name: 'reason', label: 'Reason' }], button: 'Add' },
+    cols: [{ key: 'month', label: 'Month' }, { key: 'status', label: 'Status' }] },
+];
+export const PayrollScreen = () => <RecordsScreen title="Payroll" sub="Prepare monthly salaries from your own rules." sections={PAYROLL} />;
+
+const FACULTY: Section[] = [
+  { id: 'supervisions', label: 'Supervisions', list: '/faculty/supervisions', listKey: 'supervisions',
+    create: { path: '/faculty/supervisions', fields: [{ name: 'supervisorId', label: 'Supervisor', type: 'select', optionsFrom: userSel }, { name: 'learnerId', label: 'Learner', type: 'select', optionsFrom: learnerSel }, { name: 'kind', label: 'Kind', type: 'select', options: [['project', 'Project'], ['thesis', 'Thesis'], ['internship', 'Internship']] }, { name: 'title', label: 'Title' }, { name: 'startedOn', label: 'Started', type: 'date' }], button: 'Record' },
+    cols: [{ key: 'supervisor', label: 'Supervisor' }, { key: 'learner', label: 'Learner' }, { key: 'kind', label: 'Kind' }, { key: 'title', label: 'Title' }, { key: 'status', label: 'Status' }],
+    actions: [{ label: 'Complete', path: (r) => `/faculty/supervisions/${r.id}/status`, body: () => ({ status: 'completed' }), when: (r) => r.status === 'active' }] },
+  { id: 'calendar', label: 'Department calendar', list: '/faculty/calendar', listKey: 'events',
+    create: { path: '/faculty/calendar', fields: [{ name: 'title', label: 'Event' }, { name: 'onDay', label: 'Date', type: 'date' }, { name: 'note', label: 'Note', required: false }], button: 'Add' },
+    cols: [{ key: 'onDay', label: 'Date' }, { key: 'title', label: 'Event' }, { key: 'department', label: 'Department' }, { key: 'note', label: 'Note' }] },
+  { id: 'minutes', label: 'Meeting minutes', hint: 'Minutes cannot be edited once filed.', list: '/faculty/minutes', listKey: 'minutes',
+    create: { path: '/faculty/minutes', fields: [{ name: 'title', label: 'Meeting' }, { name: 'heldOn', label: 'Held on', type: 'date' }, { name: 'attendees', label: 'Attendees', required: false }, { name: 'minutes', label: 'Minutes', type: 'textarea' }], button: 'File' },
+    cols: [{ key: 'heldOn', label: 'Date' }, { key: 'title', label: 'Meeting' }, { key: 'minutes', label: 'Minutes' }] },
+];
+export const FacultyScreen = () => <RecordsScreen title="Faculty" sub="Supervision, department calendar and minutes. Workload warnings appear when you allocate sections." sections={FACULTY} />;
+
+const PLACEMENTS: Section[] = [
+  { id: 'drives', label: 'Drives', list: '/placements/drives', listKey: 'drives',
+    create: { path: '/placements/drives', fields: [{ name: 'companyId', label: 'Company', type: 'select', optionsFrom: { path: '/placements/companies', key: 'companies', value: 'id', label: 'name' } }, { name: 'roleTitle', label: 'Role' }, { name: 'driveOn', label: 'Date', type: 'date' }, { name: 'minCgpa', label: 'Minimum CGPA', type: 'number', required: false }, { name: 'maxBacklogs', label: 'Max backlogs', type: 'number', required: false }], button: 'Open drive' },
+    cols: [{ key: 'company', label: 'Company' }, { key: 'roleTitle', label: 'Role' }, { key: 'driveOn', label: 'Date' }, { key: 'minCgpa', label: 'Min CGPA' }, { key: 'applications', label: 'Applied' }, { key: 'offers', label: 'Offers' }] },
+  { id: 'companies', label: 'Companies', list: '/placements/companies', listKey: 'companies',
+    create: { path: '/placements/companies', fields: [{ name: 'name', label: 'Company' }, { name: 'sector', label: 'Sector', required: false }, { name: 'contact', label: 'Contact', required: false }], button: 'Add' },
+    cols: [{ key: 'name', label: 'Company' }, { key: 'sector', label: 'Sector' }, { key: 'contact', label: 'Contact' }] },
+  { id: 'consent', label: 'Consent and applying', hint: 'A learner’s details reach a company only after their consent is recorded here.', list: '/placements/drives', listKey: 'drives',
+    create: { path: '/placements/consent', fields: [{ name: 'learnerId', label: 'Learner', type: 'select', optionsFrom: learnerSel }, { name: 'givenBy', label: 'Given by' }, { name: 'granted', label: 'Agrees to share with recruiters', type: 'checkbox' }], button: 'Record consent' },
+    cols: [{ key: 'company', label: 'Company' }, { key: 'roleTitle', label: 'Role' }, { key: 'applications', label: 'Applied' }] },
+  { id: 'alumni', label: 'Alumni', list: '/placements/alumni', listKey: 'alumni',
+    create: { path: '/placements/alumni', fields: [{ name: 'learnerId', label: 'Learner', type: 'select', optionsFrom: learnerSel }, { name: 'employer', label: 'Employer', required: false }, { name: 'roleTitle', label: 'Role', required: false }, { name: 'showInDirectory', label: 'List in the directory', type: 'checkbox' }], button: 'Save' },
+    cols: [{ key: 'name', label: 'Name' }, { key: 'graduatedOn', label: 'Graduated' }, { key: 'employer', label: 'Employer' }, { key: 'roleTitle', label: 'Role' }] },
+  { id: 'scholarships', label: 'External scholarships', list: '/placements/scholarships', listKey: 'scholarships',
+    create: { path: '/placements/scholarships', fields: [{ name: 'learnerId', label: 'Learner', type: 'select', optionsFrom: learnerSel }, { name: 'provider', label: 'Provider' }, { name: 'amountMinor', label: 'Amount (minor units)', type: 'number' }], button: 'Track' },
+    cols: [{ key: 'learner', label: 'Learner' }, { key: 'provider', label: 'Provider' }, { key: 'amountMinor', label: 'Amount', kind: 'money' }, { key: 'status', label: 'Status' }],
+    actions: [{ label: 'Mark received', path: (r) => `/placements/scholarships/${r.id}/received`, when: (r) => r.status === 'pledged' }] },
+];
+export const PlacementsScreen = () => <RecordsScreen title="Placements" sub="Drives, consent-based sharing, alumni and external scholarships." sections={PLACEMENTS} />;
