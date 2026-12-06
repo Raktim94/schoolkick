@@ -1,15 +1,16 @@
-// Fails when a page title or subtitle written as a literal in the web app has no Hindi entry.
+// Fails when a page title or subtitle written as a literal in the web app is missing from any of the 10 dictionaries.
 // It covers PageHead and RecordsScreen headings, the strings every screen shows first. Run: node scripts/i18n-check.mjs
 import { readFileSync, readdirSync } from 'node:fs';
 const dir = new URL('../web/src/', import.meta.url);
-const hi = readFileSync(new URL('i18n/hi.ts', dir), 'utf8');
-const has = (s) => hi.includes(`'${s.replace(/'/g, "\\'")}'`) || hi.includes(`"${s}"`);
+const LANGS = ['hi', 'zh', 'es', 'fr', 'ar', 'bn', 'pt', 'ru', 'ur', 'id'];
+const dicts = LANGS.map((l) => [l, readFileSync(new URL(`i18n/${l}.ts`, dir), 'utf8')]);
+const has = (d, s) => d.includes(`'${s.replace(/'/g, "\\'")}'`) || d.includes(`"${s}"`);
 const missing = [];
 for (const f of readdirSync(dir).filter((n) => n.endsWith('.tsx'))) {
   const src = readFileSync(new URL(f, dir), 'utf8');
   for (const m of src.matchAll(/<(?:PageHead|RecordsScreen)\b[^>]*?\btitle=(?:"([^"]+)"|'([^']+)')(?:[^>]*?\bsub=(?:"([^"]+)"|'([^']+)'))?/g)) {
-    for (const s of [m[1] ?? m[2], m[3] ?? m[4]]) if (s && !has(s)) missing.push(`${f}: ${s}`);
+    for (const s of [m[1] ?? m[2], m[3] ?? m[4]]) if (s) for (const [l, d] of dicts) if (!has(d, s)) missing.push(`${l} ${f}: ${s}`);
   }
 }
-if (missing.length) { console.error(`Missing Hindi entries (${missing.length}):\n${missing.join('\n')}`); process.exit(1); }
-console.log('i18n ok: every literal page title and subtitle has a Hindi entry');
+if (missing.length) { console.error(`Missing translations (${missing.length}):\n${missing.join('\n')}`); process.exit(1); }
+console.log('i18n ok: every literal page title and subtitle has an entry in all 10 languages');

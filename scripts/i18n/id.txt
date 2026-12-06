@@ -1,0 +1,212 @@
+1|Lewati ke konten
+2|Cari
+3|Cari halaman dan tindakan
+4|Akun
+5|Keamanan
+6|Keluar
+7|Bahasa
+8|Sistem
+9|Terang
+10|Gelap
+11|Tema
+12|Lainnya
+13|Halaman lainnya
+14|Lihat sebagai
+15|Utama
+16|Administrator
+17|Tata usaha
+18|Guru
+19|Keuangan
+20|Orang tua atau wali
+21|Siswa
+22|Hari ini
+23|Orang
+24|Pengajaran
+25|Uang
+26|Kehidupan sekolah
+27|Admin
+28|Ringkasan
+29|Kelas
+30|Siswa
+31|Biaya
+32|Ujian
+33|Tahun
+34|Jadwal
+35|Penerimaan
+36|Paket biaya
+37|Keluarga
+38|Keluarga
+39|Pesan
+40|Tugas
+41|Pengumuman
+42|Gerbang
+43|Jadwal ujian
+44|Acara
+45|Percakapan
+46|Laporan
+47|Perguruan tinggi
+48|Transkrip
+49|Staf
+50|Cuti
+51|Nilai
+52|Rapor
+53|Rekonsiliasi
+54|Rekonsiliasi
+55|Pengembalian dana
+56|Log audit
+57|Keamanan data
+58|Beranda
+59|Tahun ajaran
+60|Gerbang sekolah
+61|Pembayaran
+62|7 hari
+63|14 hari
+64|30 hari
+65|Segarkan
+66|Buka
+67|Rentang tanggal
+68|Perlu perhatian
+69|Tingkat kehadiran
+70|Daftar hadir kelas
+71|Hadir
+72|Tidak hadir
+73|Terlambat
+74|Izin
+75|Belum ditandai
+76|Belum ada kehadiran tercatat hari ini
+77|Kehadiran hari ini belum selesai
+78|Catatan yang perlu dilengkapi
+79|Tidak ada yang perlu diperhatikan saat ini.
+80|Lihat sebagai tabel
+81|Koreksi minggu ini
+82|Diterima hari ini
+83|Terlambat bayar
+84|Kursi dipesan
+85|Perlu keputusan
+86|Tidak ada yang menunggu Anda.
+87|Selesaikan pengaturan
+88|Anda sedang offline. Kehadiran yang Anda simpan disimpan di perangkat ini dan dikirim saat tersambung kembali.
+89|{n} lembar kehadiran tersimpan menunggu dikirim.
+90|Melihat sebagai
+91|Pintasan
+92|Buka halaman atau jalankan tindakan…
+93| (minimal 10 karakter)
+94|Masuk
+95|Buat institusi
+96|Siapkan institusi Anda
+97|Atur ulang kata sandi
+98|Pilih kata sandi baru
+99|Nama institusi
+100|Nama Anda
+101|Email
+102|Kata sandi
+103|Kata sandi baru
+104|Kode
+105|Institusi
+106|Mohon tunggu…
+107|Kirimi saya tautan pengaturan ulang
+108|Ubah kata sandi
+109|Lupa kata sandi?
+110|Kembali ke halaman masuk
+111|Tentang SchoolKick
+112|Dokumentasi
+113|Kata sandi diubah. Masuk dengan kata sandi baru.
+114|Pilih institusi yang akan dibuka.
+115|Memuat…
+116|Selesai. 
+117|Masalah. 
+118|Simpan
+119|Batal
+120|Cetak
+121|Nama
+122|Telepon
+123|Status
+124|Siswa 
+125|Pilih...
+126|Pilih…
+127|Buat tagihan
+128|Jatuh tempo
+129|Deskripsi
+130|Jenis
+131|Uang sekolah
+132|Unduh CSV
+133|Jalankan
+134|Laporan tersimpan
+135|Semua
+136|Jatuh tempo
+137|Dibayar sebagian
+138|Lunas
+139|Dibatalkan
+140|Belum ada tagihan
+141|Buat kelas, tetapkan guru, dan daftarkan siswa.
+142|Tambahkan siswa satu per satu atau impor CSV.
+143|Tagihan, pembayaran, dan kuitansi untuk institusi ini.
+144|Pengunjung, penjemputan, pulang lebih awal, dan check-in QR.
+145|Akun staf dan wali, serta wali mana yang terkait dengan siswa mana.
+146|Catatan, kehadiran harian, dan jadwal piket.
+147|Masukkan nilai di perangkat apa pun, ajukan persetujuan, lalu rilis ke keluarga.
+148|Dari sekolah anak Anda.
+149|Pelajaran Anda, kelas yang perlu ditandai, dan pekerjaan yang perlu dimasukkan.
+150|Kata sandi, masuk dua langkah, dan perangkat yang sedang masuk.
+151|Satu minggu sekilas. Bentrok kelas, guru, atau ruangan ditolak.
+152|Daftar, bayar biaya ujian, dan dapatkan kartu ujian di sini.
+153|Kartu ujian
+154|Kursi untuk setiap mata ujian
+155|Mata ujian
+156|Tanggal
+157|Waktu
+158|Ruang
+159|Kursi
+160|Tahun, semester, dan hari libur. Tahun yang diarsipkan hanya-baca; naikkan kelas saat tahun berakhir.
+161|200 kejadian terbaru. Entri tidak dapat diubah atau dihapus.
+162|Pindahkan setiap pendaftaran satu langkah demi satu langkah. Penawaran berhenti saat program penuh.
+163|Penerimaan, biaya terlambat, dan keputusan yang menunggu.
+164|Siapa yang boleh melihat siswa ini dan siapa yang dihubungi. Setiap perubahan dicatat beserta alasan; setiap melihat kontak diaudit.
+165|Apakah keluarga menerima yang kami kirim, dan isi setiap pesan.
+166|Cadangan, latihan pemulihan, dan ekspor penuh. Cadangan yang belum pernah dipulihkan hanyalah tebakan.
+167|Program, mata kuliah, seksi, dan nilai. Registrasi memeriksa kursi, prasyarat, dan batas SKS.
+168|Nilai per semester, IPK, mata kuliah tertunda, dan kemajuan menuju gelar. Setiap tampilan dicatat di log audit.
+169|Hak atas data
+170|Simpan data pribadi hanya selama diperlukan, catat persetujuan, dan jawab permintaan keluarga.
+171|Bentrok ditolak: satu kelas, ruang, siswa, atau pengawas tidak bisa berada di dua tempat sekaligus.
+172|Buka pendaftaran, tetapkan biaya dan aturan, lalu tinjau pendaftaran yang sudah dibayar.
+173|Paket, keringanan, dan ekspor akuntansi. Tidak ada yang di sini mengubah tagihan yang sudah diterbitkan.
+174|Jumlah ditampilkan sebagai dibayar hanya setelah bank atau sekolah mengonfirmasi.
+175|Keuangan meminta pengembalian dana; pemilik menyetujuinya. Pengembalian yang disetujui dicatat pada kuitansi, yang sendiri tidak pernah berubah. Pengembalian uang dilakukan di luar SchoolKick.
+176|Pembayaran online yang belum selesai. Keluarga diminta tidak membayar lagi selama ada item di sini.
+177|Tunjukkan kode ini di gerbang. Berlaku sekali dan kedaluwarsa dalam dua menit.
+178|Beri tugas, pantau siapa yang mengumpulkan, dan jaga cakupan silabus tetap jujur. Keluarga diberi tahu dengan kata-kata umum saja.
+179|Diberikan untuk kelas anak Anda.
+180|Keluarga melihat pengumuman yang ditujukan ke kelas anak mereka. Semua dikirim lewat kotak keluar dengan kata-kata umum.
+181|Pusat impor
+182|Masukkan siswa, wali, staf, kelas, dan biaya dari spreadsheet yang disimpan sebagai CSV.
+183|Situs web dan integrasi
+184|Pertanyaan dari situs Anda, kunci untuk sistem lain, dan webhook bertanda tangan.
+185|Dibuat hanya dari nilai yang sudah dirilis. Versi baru menarik versi lama, dengan alasan.
+186|Transportasi
+187|Rute, kendaraan, penumpang, dan dokumen yang tidak boleh kedaluwarsa.
+188|Perpustakaan
+189|Katalog, peminjaman dan pengembalian, denda, dan reservasi.
+190|Asrama
+191|Tempat tidur, izin keluar, makan, pengunjung, dan keluhan.
+192|Kesehatan dan perilaku
+193|Klinik, alergi, dan catatan insiden, dengan akses terbatas.
+194|Inventaris
+195|Stok, aset, pemasok, dan persetujuan pembelian.
+196|Sertifikat dan kegiatan
+197|Sertifikat yang dapat diverifikasi, klub, olahraga, dan prestasi.
+198|Peran dan akses
+199|Siapa boleh melakukan apa. Setiap perubahan dicatat di log audit.
+200|Kampus
+201|Kampus dan departemen, tampilan berdasarkan lingkup, dan pemindahan.
+202|Penggajian
+203|Siapkan gaji bulanan dari aturan Anda sendiri.
+204|Dosen
+205|Bimbingan, kalender departemen, dan notulen. Peringatan beban kerja muncul saat Anda mengalokasikan seksi.
+206|Penempatan kerja
+207|Rekrutmen, berbagi berbasis persetujuan, alumni, dan beasiswa eksternal.
+208|Jalankan laporan, unduh sebagai CSV, atau simpan untuk dijalankan lagi. Unduhan dicatat di log audit.
+209|Ajukan cuti, lihat saldo Anda, dan (untuk SDM) putuskan permintaan. Tidak ada yang memutuskan permintaannya sendiri.
+210|Pasang aplikasi
+211|Aktifkan notifikasi di peramban ini
+212|Matikan notifikasi di peramban ini

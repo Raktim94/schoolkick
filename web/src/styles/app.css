@@ -6,7 +6,7 @@
 
 /* ---- Token bridge: SchoolKick names -> BoardUI neutral/accent system. `.dark` on <html> flips them. ---- */
 :root {
-  --font-inter: "Noto Sans", system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", "Noto Sans Bengali", sans-serif;
+  --font-inter: "Noto Sans", system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   --color-accent-400: #6b9be0; --color-accent-500: #3a72c4; --color-accent-600: #2459a6; --color-accent-700: #194987;
   --canvas: var(--color-neutral-50); --surface: #fff; --muted-bg: var(--color-neutral-100);
   --ink: var(--color-neutral-950); --ink-2: var(--color-neutral-600); --line: var(--color-neutral-200);
@@ -171,10 +171,13 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
 #main > h2 + p.muted, #main > h2 + .row, #main > h2 + form { margin-top: 0; }
 
 /* Devanagari: no letter-spacing or forced capitals (they break conjuncts), and a little more line height and size. */
-:lang(hi) { letter-spacing: 0 !important; text-transform: none !important; }
-:lang(hi) body, html:lang(hi) { line-height: 1.6; }
-html:lang(hi) .nav-head { font-size: .8125rem; }
-html:lang(hi) h1, html:lang(hi) h2 { line-height: 1.4; }
+:lang(hi), :lang(bn), :lang(ar), :lang(ur), :lang(zh) { letter-spacing: 0 !important; text-transform: none !important; }
+:lang(hi) body, html:lang(hi), html:lang(bn), html:lang(ar), html:lang(ur) { line-height: 1.6; }
+html:lang(hi) .nav-head, html:lang(bn) .nav-head, html:lang(ar) .nav-head, html:lang(ur) .nav-head { font-size: .8125rem; }
+html:lang(hi) h1, html:lang(hi) h2, html:lang(bn) h1, html:lang(bn) h2, html:lang(ar) h1, html:lang(ar) h2, html:lang(ur) h1, html:lang(ur) h2 { line-height: 1.4; }
+/* Arabic and Urdu are right-to-left (dir is set on <html>); numbers, codes and email addresses stay left-to-right inside the text. */
+html:lang(ur) { font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", var(--font-inter); line-height: 1.9; }
+html[dir=rtl] input[type=email], html[dir=rtl] input[type=tel], html[dir=rtl] input[type=url], html[dir=rtl] .codes, html[dir=rtl] .secret { direction: ltr; text-align: right; }
 
 .offline-bar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 4.5rem); transform: translateX(-50%); z-index: 40; margin: 0; max-width: min(34rem, calc(100vw - 2rem)); padding: .6rem 1rem; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: .875rem; box-shadow: var(--shadow); text-align: center; }
 @media (min-width: 900px) { .offline-bar { bottom: 1.25rem; } }

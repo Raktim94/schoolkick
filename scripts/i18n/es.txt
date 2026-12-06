@@ -1,0 +1,212 @@
+1|Saltar al contenido
+2|Buscar
+3|Buscar páginas y acciones
+4|Cuenta
+5|Seguridad
+6|Cerrar sesión
+7|Idioma
+8|Sistema
+9|Claro
+10|Oscuro
+11|Tema
+12|Más
+13|Más páginas
+14|Ver como
+15|Principal
+16|Administrador
+17|Secretaría
+18|Docente
+19|Finanzas
+20|Madre, padre o tutor
+21|Estudiante
+22|Hoy
+23|Personas
+24|Enseñanza
+25|Dinero
+26|Vida escolar
+27|Administración
+28|Resumen
+29|Clases
+30|Estudiantes
+31|Cuotas
+32|Exámenes
+33|Años
+34|Horario
+35|Admisiones
+36|Planes de cuotas
+37|Hogares
+38|Hogar
+39|Mensajes
+40|Tareas
+41|Avisos
+42|Portería
+43|Calendario de exámenes
+44|Eventos
+45|Conversaciones
+46|Informes
+47|Universidad
+48|Expedientes
+49|Personal
+50|Permisos
+51|Calificaciones
+52|Boletines
+53|Conciliar
+54|Conciliación
+55|Reembolsos
+56|Registro de auditoría
+57|Seguridad de datos
+58|Inicio
+59|Años académicos
+60|Portería escolar
+61|Pago
+62|7 días
+63|14 días
+64|30 días
+65|Actualizar
+66|Ir a
+67|Rango de fechas
+68|Requiere atención
+69|Tasa de asistencia
+70|Registro de la clase
+71|Presente
+72|Ausente
+73|Tarde
+74|Justificado
+75|Aún sin marcar
+76|Hoy aún no hay asistencia registrada
+77|La asistencia de hoy no está terminada
+78|Registros por completar
+79|Nada requiere atención por ahora.
+80|Ver como tabla
+81|Correcciones esta semana
+82|Cobrado hoy
+83|Vencido
+84|Plazas reservadas
+85|Requiere una decisión
+86|Nada te está esperando.
+87|Terminar la configuración
+88|Estás sin conexión. La asistencia que guardes se conserva en este dispositivo y se envía al reconectar.
+89|{n} hojas de asistencia guardadas esperan ser enviadas.
+90|Viendo como
+91|Accesos directos
+92|Ir a una página o ejecutar una acción…
+93| (al menos 10 caracteres)
+94|Iniciar sesión
+95|Crear institución
+96|Configura tu institución
+97|Restablece tu contraseña
+98|Elige una contraseña nueva
+99|Nombre de la institución
+100|Tu nombre
+101|Correo electrónico
+102|Contraseña
+103|Contraseña nueva
+104|Código
+105|Institución
+106|Espera…
+107|Enviarme un enlace de restablecimiento
+108|Cambiar contraseña
+109|¿Olvidaste tu contraseña?
+110|Volver a iniciar sesión
+111|Acerca de SchoolKick
+112|Documentación
+113|Contraseña cambiada. Inicia sesión con la contraseña nueva.
+114|Elige qué institución abrir.
+115|Cargando…
+116|Hecho. 
+117|Problema. 
+118|Guardar
+119|Cancelar
+120|Imprimir
+121|Nombre
+122|Teléfono
+123|Estado
+124|Estudiante 
+125|Elegir...
+126|Elegir…
+127|Crear factura
+128|Fecha de vencimiento
+129|Descripción
+130|Tipo
+131|Matrícula
+132|Descargar CSV
+133|Ejecutar
+134|Informes guardados
+135|Todos
+136|Pendiente
+137|Pago parcial
+138|Pagado
+139|Cancelado
+140|Aún no hay facturas
+141|Crea clases, asigna docentes y matricula estudiantes.
+142|Añade estudiantes uno a uno o importa un CSV.
+143|Facturas, pagos y recibos de esta institución.
+144|Visitas, recogidas, salidas anticipadas y registro con QR.
+145|Cuentas del personal y de tutores, y qué tutor pertenece a qué estudiante.
+146|Fichas, asistencia diaria y turnos de guardia.
+147|Introduce calificaciones en cualquier dispositivo, envíalas a aprobación y luego publícalas a las familias.
+148|Del colegio de tu hijo o hija.
+149|Tus lecciones, las clases por marcar y el trabajo por registrar.
+150|Tu contraseña, el inicio de sesión en dos pasos y los dispositivos conectados.
+151|La semana de un vistazo. Se rechazan los conflictos de clase, docente o aula.
+152|Inscríbete, paga la cuota del examen y obtén aquí el comprobante de examen.
+153|Comprobante de examen
+154|Asiento para cada prueba
+155|Prueba
+156|Fecha
+157|Hora
+158|Aula
+159|Asiento
+160|Años, periodos y festivos. Los años archivados son de solo lectura; pasa las clases al nuevo año cuando termine uno.
+161|Los últimos 200 eventos. Las entradas no se pueden editar ni borrar.
+162|Mueve cada solicitud un paso a la vez. Las ofertas se detienen cuando un programa está lleno.
+163|Cobros, cuotas vencidas y decisiones pendientes.
+164|Quién puede ver a este estudiante y a quién llamar. Cada cambio se registra con un motivo; cada consulta de datos de contacto queda auditada.
+165|Si las familias recibieron lo enviado y qué dice cada mensaje.
+166|Copias de seguridad, simulacros de restauración y exportación completa. Una copia que nunca has restaurado es una suposición.
+167|Programas, cursos, secciones y notas. La inscripción comprueba plazas, requisitos previos y el límite de créditos.
+168|Notas por periodo, promedio, materias pendientes y avance hacia el título. Cada consulta queda en el registro de auditoría.
+169|Derechos sobre los datos
+170|Conserva los datos personales solo el tiempo necesario, registra el consentimiento y responde a las solicitudes de las familias.
+171|Se rechazan los conflictos: una clase, aula, estudiante o vigilante no puede estar en dos lugares a la vez.
+172|Abre la inscripción, fija la cuota y la regla, y revisa las inscripciones pagadas.
+173|Planes, descuentos y exportación contable. Nada aquí modifica una factura ya emitida.
+174|Los importes se muestran como pagados solo cuando el banco o el colegio los confirma.
+175|Finanzas solicita un reembolso; el propietario lo aprueba. Un reembolso aprobado se anota junto al recibo, que nunca cambia. La devolución del dinero se hace fuera de SchoolKick.
+176|Pagos en línea sin liquidar. Se avisa a las familias de que no vuelvan a pagar mientras haya un elemento aquí.
+177|Muestra este código en la portería. Sirve una vez y caduca en dos minutos.
+178|Pon tareas, controla quién las entregó y mantén fiel el avance del temario. A las familias se les avisa solo con texto genérico.
+179|Puestas para las clases de tus hijos.
+180|Las familias ven los avisos dirigidos a las clases de sus hijos. Todo se envía por la bandeja de salida con texto genérico.
+181|Centro de importación
+182|Trae estudiantes, tutores, personal, clases y cuotas desde una hoja de cálculo guardada como CSV.
+183|Sitio web e integraciones
+184|Consultas desde tu sitio, claves para otros sistemas y webhooks firmados.
+185|Se genera solo con calificaciones ya publicadas. Una versión nueva retira la anterior, con un motivo.
+186|Transporte
+187|Rutas, vehículos, pasajeros y documentos que no deben caducar.
+188|Biblioteca
+189|Catálogo, préstamo y devolución, multas y reservas.
+190|Residencia
+191|Camas, permisos de salida, comedor, visitas y quejas.
+192|Salud y conducta
+193|Enfermería, alergias y registros de incidentes, con acceso restringido.
+194|Inventario
+195|Existencias, activos, proveedores y aprobaciones de compra.
+196|Certificados y actividades
+197|Certificados verificables, clubes, deportes y logros.
+198|Roles y acceso
+199|Quién puede hacer qué. Cada cambio queda en el registro de auditoría.
+200|Campus
+201|Campus y departamentos, vistas por ámbito y traslados.
+202|Nómina
+203|Prepara los sueldos mensuales con tus propias reglas.
+204|Profesorado
+205|Tutorías, calendario del departamento y actas. Al asignar secciones aparecen avisos de carga de trabajo.
+206|Prácticas y empleo
+207|Convocatorias, difusión con consentimiento, antiguos alumnos y becas externas.
+208|Ejecuta un informe, descárgalo como CSV o guárdalo para repetirlo. Las descargas quedan en el registro de auditoría.
+209|Solicita permisos, consulta tu saldo y (en RR. HH.) resuelve solicitudes. Nadie resuelve la suya.
+210|Instalar la app
+211|Activar notificaciones en este navegador
+212|Desactivar notificaciones en este navegador

@@ -1,0 +1,212 @@
+1|Aller au contenu
+2|Rechercher
+3|Rechercher des pages et des actions
+4|Compte
+5|Sécurité
+6|Se déconnecter
+7|Langue
+8|Système
+9|Clair
+10|Sombre
+11|Thème
+12|Plus
+13|Plus de pages
+14|Voir en tant que
+15|Principal
+16|Administrateur
+17|Secrétariat
+18|Enseignant
+19|Finances
+20|Parent ou tuteur
+21|Élève
+22|Aujourd'hui
+23|Personnes
+24|Enseignement
+25|Argent
+26|Vie scolaire
+27|Administration
+28|Vue d'ensemble
+29|Classes
+30|Élèves
+31|Frais
+32|Examens
+33|Années
+34|Emploi du temps
+35|Inscriptions
+36|Plans de frais
+37|Foyers
+38|Foyer
+39|Messages
+40|Devoirs
+41|Avis
+42|Portail
+43|Calendrier des examens
+44|Événements
+45|Conversations
+46|Rapports
+47|Université
+48|Relevés
+49|Personnel
+50|Congés
+51|Notes
+52|Bulletins
+53|Rapprocher
+54|Rapprochement
+55|Remboursements
+56|Journal d'audit
+57|Sécurité des données
+58|Accueil
+59|Années scolaires
+60|Portail de l'école
+61|Paiement
+62|7 jours
+63|14 jours
+64|30 jours
+65|Actualiser
+66|Aller à
+67|Période
+68|À traiter
+69|Taux de présence
+70|Registre de classe
+71|Présent
+72|Absent
+73|En retard
+74|Excusé
+75|Pas encore pointé
+76|Aucune présence enregistrée aujourd'hui
+77|Présences non terminées aujourd'hui
+78|Dossiers à compléter
+79|Rien ne demande votre attention pour le moment.
+80|Voir en tableau
+81|Corrections cette semaine
+82|Encaissé aujourd'hui
+83|En retard de paiement
+84|Places réservées
+85|Décision requise
+86|Rien ne vous attend.
+87|Terminer la configuration
+88|Vous êtes hors ligne. Les présences enregistrées sont conservées sur cet appareil et envoyées au retour de la connexion.
+89|{n} feuilles de présence enregistrées attendent d'être envoyées.
+90|Vue en tant que
+91|Raccourcis
+92|Aller à une page ou lancer une action…
+93| (au moins 10 caractères)
+94|Se connecter
+95|Créer l'établissement
+96|Configurez votre établissement
+97|Réinitialisez votre mot de passe
+98|Choisissez un nouveau mot de passe
+99|Nom de l'établissement
+100|Votre nom
+101|E-mail
+102|Mot de passe
+103|Nouveau mot de passe
+104|Code
+105|Établissement
+106|Veuillez patienter…
+107|M'envoyer un lien de réinitialisation
+108|Changer le mot de passe
+109|Mot de passe oublié ?
+110|Retour à la connexion
+111|À propos de SchoolKick
+112|Documentation
+113|Mot de passe modifié. Connectez-vous avec le nouveau mot de passe.
+114|Choisissez l'établissement à ouvrir.
+115|Chargement…
+116|Terminé. 
+117|Problème. 
+118|Enregistrer
+119|Annuler
+120|Imprimer
+121|Nom
+122|Téléphone
+123|Statut
+124|Élève 
+125|Choisir...
+126|Choisir…
+127|Créer une facture
+128|Date d'échéance
+129|Description
+130|Type
+131|Scolarité
+132|Télécharger le CSV
+133|Lancer
+134|Rapports enregistrés
+135|Tous
+136|À payer
+137|Partiellement payé
+138|Payé
+139|Annulé
+140|Aucune facture pour l'instant
+141|Créez des classes, affectez des enseignants et inscrivez des élèves.
+142|Ajoutez les élèves un par un ou importez un CSV.
+143|Factures, paiements et reçus de cet établissement.
+144|Visiteurs, récupération, départs anticipés et pointage par QR.
+145|Comptes du personnel et des tuteurs, et quel tuteur dépend de quel élève.
+146|Dossiers, présence quotidienne et tableau de garde.
+147|Saisissez les notes sur n'importe quel appareil, soumettez-les pour validation, puis publiez-les aux familles.
+148|De l'école de votre enfant.
+149|Vos cours, les classes à pointer et le travail à saisir.
+150|Votre mot de passe, la connexion en deux étapes et les appareils connectés.
+151|La semaine d'un coup d'œil. Les conflits de classe, d'enseignant ou de salle sont refusés.
+152|Inscrivez-vous, payez les frais d'examen et obtenez la convocation ici.
+153|Convocation
+154|Place pour chaque épreuve
+155|Épreuve
+156|Date
+157|Heure
+158|Salle
+159|Place
+160|Années, trimestres et jours fériés. Les années archivées sont en lecture seule ; faites passer les classes à l'année suivante à la fin d'une année.
+161|Les 200 derniers événements. Les entrées ne peuvent être ni modifiées ni supprimées.
+162|Faites avancer chaque dossier d'une étape à la fois. Les offres s'arrêtent quand une filière est complète.
+163|Encaissements, frais en retard et décisions en attente.
+164|Qui peut voir cet élève et qui appeler. Chaque modification est enregistrée avec un motif ; chaque consultation des coordonnées est auditée.
+165|Si les familles ont bien reçu nos envois, et ce que dit chaque message.
+166|Sauvegardes, exercices de restauration et export complet. Une sauvegarde jamais restaurée est un pari.
+167|Filières, cours, groupes et notes. L'inscription vérifie les places, les prérequis et la limite de crédits.
+168|Notes par période, moyenne, matières en retard et progression vers le diplôme. Chaque consultation est inscrite au journal d'audit.
+169|Droits sur les données
+170|Ne conservez les données personnelles que le temps nécessaire, consignez les consentements et répondez aux demandes des familles.
+171|Les conflits sont refusés : une classe, une salle, un élève ou un surveillant ne peut pas être à deux endroits à la fois.
+172|Ouvrez les inscriptions, fixez les frais et la règle, puis examinez les inscriptions payées.
+173|Plans, remises et export comptable. Rien ici ne modifie une facture déjà émise.
+174|Les montants ne sont affichés comme payés qu'une fois confirmés par la banque ou l'école.
+175|Les finances demandent un remboursement ; le propriétaire l'approuve. Un remboursement approuvé est inscrit en regard du reçu, qui ne change jamais. Le remboursement de l'argent se fait hors de SchoolKick.
+176|Paiements en ligne non réglés. Les familles sont invitées à ne pas payer à nouveau tant qu'un élément figure ici.
+177|Présentez ce code au portail. Il ne sert qu'une fois et expire au bout de deux minutes.
+178|Donnez des devoirs, suivez qui les a rendus et gardez le suivi du programme fidèle. Les familles sont prévenues par un texte générique.
+179|Donnés aux classes de vos enfants.
+180|Les familles voient les avis destinés aux classes de leurs enfants. Tout passe par la boîte d'envoi avec un texte générique.
+181|Centre d'import
+182|Importez élèves, tuteurs, personnel, classes et frais depuis un tableur enregistré en CSV.
+183|Site web et intégrations
+184|Demandes depuis votre site, clés pour d'autres systèmes et webhooks signés.
+185|Construit uniquement à partir de notes déjà publiées. Une nouvelle version retire l'ancienne, avec un motif.
+186|Transport
+187|Lignes, véhicules, passagers et documents qui ne doivent pas expirer.
+188|Bibliothèque
+189|Catalogue, prêt et retour, amendes et réservations.
+190|Internat
+191|Lits, sorties, restauration, visiteurs et réclamations.
+192|Santé et conduite
+193|Infirmerie, allergies et incidents, à accès restreint.
+194|Inventaire
+195|Stocks, biens, fournisseurs et validations d'achat.
+196|Certificats et activités
+197|Certificats vérifiables, clubs, sports et réussites.
+198|Rôles et accès
+199|Qui peut faire quoi. Chaque modification figure au journal d'audit.
+200|Campus
+201|Campus et départements, vues par périmètre et transferts.
+202|Paie
+203|Préparez les salaires mensuels selon vos propres règles.
+204|Corps enseignant
+205|Encadrement, calendrier du département et comptes rendus. Des alertes de charge apparaissent lors de l'affectation des groupes.
+206|Insertion professionnelle
+207|Sessions de recrutement, partage avec consentement, anciens élèves et bourses externes.
+208|Lancez un rapport, téléchargez-le en CSV ou enregistrez-le pour le relancer. Les téléchargements sont inscrits au journal d'audit.
+209|Demandez un congé, consultez votre solde et (pour les RH) traitez les demandes. Personne ne traite la sienne.
+210|Installer l'application
+211|Activer les notifications sur ce navigateur
+212|Désactiver les notifications sur ce navigateur

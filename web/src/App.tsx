@@ -1,5 +1,6 @@
 import { ME_KEY, clearOfflineData, flushDrafts, pendingDrafts, prefetchRosters, useInstall, useOnline } from './offline';
 import { t, useLocale, setLocale, LOCALES } from './i18n';
+import type { Locale } from './i18n';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { api } from './api';
@@ -252,7 +253,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
           <SegmentedControlItem id="dark" className="flex-1">{t('Dark')}</SegmentedControlItem>
         </SegmentedControl></div>
       <p className="who-row"><Avatar size="md" color="blue" initials={me.name.trim().charAt(0).toUpperCase()} aria-hidden="true" /><span className="who"><b>{me.name}</b><span className="muted">{t(ROLE_LABEL[active])}</span></span></p>
-      <label>{t('Language')}<select value={lang} onChange={(e) => setLocale(e.target.value as 'en' | 'hi')}>{LOCALES.map((l) => <option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label>
+      <label>{t('Language')}<select value={lang} onChange={(e) => setLocale(e.target.value as Locale)}>{LOCALES.map((l) => <option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label>
       {install && <button className="btn secondary" onClick={() => void install()}>{t('Install app')}</button>}
       <Link className="btn secondary" to="/security">{t('Security')}</Link>
       <button className="btn secondary" onClick={out}>{t('Sign out')}</button>
@@ -356,7 +357,7 @@ function Auth({ onAuthed }: { onAuthed: () => void }) {
         {(mode === 'forgot' || mode === 'reset') && <button type="button" className="link" onClick={() => { setMode('signin'); act.clear(); }}>{t('Back to sign in')}</button>}
       </form>
       <p className="muted"><a href="/">{t('About SchoolKick')}</a> · <a href="/docs">{t('Documentation')}</a> · <a href="/license">AGPL-3.0</a></p>
-      <p className="muted"><label className="lang-pick">{t('Language')} <select value={lang} onChange={(e) => setLocale(e.target.value as 'en' | 'hi')}>{LOCALES.map((l) => <option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label></p>
+      <p className="muted"><label className="lang-pick">{t('Language')} <select value={lang} onChange={(e) => setLocale(e.target.value as Locale)}>{LOCALES.map((l) => <option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label></p>
       <p className="muted">Early release: review the security notes and your local privacy rules before using real learner data.</p>
     </main>
   );
