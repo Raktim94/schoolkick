@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://schoolkick.nodedr.com/app/"><b>Try the demo</b></a> &nbsp;·&nbsp;
+  <a href="https://schoolkick-demo.nodedrdev.com/app/"><b>Try the demo</b></a> &nbsp;·&nbsp;
   <a href="#install"><b>Install in one command</b></a> &nbsp;·&nbsp;
   <a href="docs/wiki/README.md"><b>Read the docs</b></a> &nbsp;·&nbsp;
   <a href="docs/roadmap.md"><b>View the roadmap</b></a>
