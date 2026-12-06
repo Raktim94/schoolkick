@@ -8,20 +8,23 @@ import { DEB_VERSION, loadSite } from './site.ts';
 const MIME: Record<string, string> = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.txt': 'text/plain', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.woff2': 'font/woff2' };
 
 /** Public site (static, SEO-friendly), the app under /app, and crawler files. Registered after the API. */
-export function mountWeb(app: Hono, opts: { siteUrl: string; repoUrl: string; appDir: string }) {
+export function mountWeb(app: Hono, opts: { siteUrl: string; repoUrl: string; appDir: string; demoUrl?: string; noindex?: boolean }) {
   const o = { ...opts, appDir: resolve(opts.appDir) };
+  // On the marketing host the app lives elsewhere: point every link to /app at the demo address.
+  const links = (html: string) => (o.demoUrl ? html.replace(/href="\/app\/?"/g, `href="${o.demoUrl}/app/"`) : html);
   const publicDir = resolve('web/next-build');
   const site = loadSite(o.siteUrl, o.repoUrl);
   const hasApp = existsSync(o.appDir + '/index.html');
   const appIndex = hasApp ? readFileSync(o.appDir + '/index.html', 'utf8') : '';
   app.use('*', compress());
+  if (o.noindex) app.use('*', async (c, next) => { await next(); c.header('X-Robots-Tag', 'noindex, nofollow'); });
 
   app.get('/install.sh', (c) => {
     const installer = resolve('packaging/install.sh');
     return existsSync(installer) ? c.body(readFileSync(installer) as unknown as ArrayBuffer, 200, { 'Content-Type': 'text/x-shellscript; charset=utf-8', 'Cache-Control': 'no-cache' }) : c.notFound();
   });
 
-  app.get('/robots.txt', (c) => { const f = resolve(publicDir, 'robots.txt'); return c.text(existsSync(f) ? readFileSync(f, 'utf8') : site.robots, 200, { 'Cache-Control': 'no-cache' }); });
+  app.get('/robots.txt', (c) => { if (o.noindex) return c.text('User-agent: *\nDisallow: /\n', 200, { 'Cache-Control': 'no-cache' }); const f = resolve(publicDir, 'robots.txt'); return c.text(existsSync(f) ? readFileSync(f, 'utf8') : site.robots, 200, { 'Cache-Control': 'no-cache' }); });
   app.get('/install-linux.sh', (c) => (site.installer ? c.body(site.installer, 200, { 'Content-Type': 'text/x-shellscript; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' }) : c.notFound()));
   app.get('/downloads/:file', (c) => {
     const m = /^schoolkick-(amd64|arm64)\.deb$/.exec(c.req.param('file'));
@@ -62,7 +65,7 @@ export function mountWeb(app: Hono, opts: { siteUrl: string; repoUrl: string; ap
     const staticFile = resolve(publicDir, relativePath);
     if (staticFile.startsWith(publicDir + sep) || staticFile === resolve(publicDir, 'index.html')) {
       const buf = existsSync(staticFile) ? readFileSync(staticFile) : null;
-      if (buf) return c.body(buf as unknown as ArrayBuffer, 200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+      if (buf) return c.body((o.demoUrl ? Buffer.from(links(buf.toString('utf8'))) : buf) as unknown as ArrayBuffer, 200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
     }
     const assetPath = resolve(publicDir, `.${c.req.path}`);
     if (assetPath.startsWith(publicDir + sep) && extname(assetPath)) {
@@ -70,7 +73,7 @@ export function mountWeb(app: Hono, opts: { siteUrl: string; repoUrl: string; ap
       if (buf) return c.body(buf as unknown as ArrayBuffer, 200, { 'Content-Type': MIME[extname(assetPath)] ?? 'application/octet-stream', 'Cache-Control': 'public, max-age=31536000, immutable' });
     }
     const page = site.pages.get(path);
-    if (page) return c.html(page.html, 200, { 'Cache-Control': 'no-cache' });
+    if (page) return c.html(links(page.html), 200, { 'Cache-Control': 'no-cache' });
     return c.html(site.notFound, 404); // a real 404, not a soft one
   });
 }

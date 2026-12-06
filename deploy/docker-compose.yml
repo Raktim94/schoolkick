@@ -15,6 +15,10 @@ services:
       SITE_URL: ${SITE_URL:-http://localhost:3847}
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-1}
       HSTS_MAX_AGE: ${HSTS_MAX_AGE:-0}
+      # Public marketing host: SITE_ONLY=1 + DEMO_URL sends /app to the demo address and closes the API. DEMO_MODE=1 marks a public demo noindex.
+      SITE_ONLY: ${SITE_ONLY:-0}
+      DEMO_URL: ${DEMO_URL:-}
+      DEMO_MODE: ${DEMO_MODE:-0}
       TRUST_PROXY: ${TRUST_PROXY:-1}
       REQUIRE_STAFF_MFA: ${REQUIRE_STAFF_MFA:-0}
       SMTP_URL: ${SMTP_URL:-}

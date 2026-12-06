@@ -22,6 +22,7 @@ mountWeb(app, {
   siteUrl: (process.env.SITE_URL ?? `http://localhost:${port}`).replace(/\/$/, ''),
   repoUrl: (process.env.REPO_URL ?? 'https://github.com/Raktim94/schoolkick').replace(/\/$/, ''),
   appDir: process.env.WEB_DIR ?? fileURLToPath(new URL('../../web/dist', import.meta.url)),
+  demoUrl: process.env.DEMO_URL?.replace(/\/$/, ''), noindex: process.env.DEMO_MODE === '1',
 });
 // Notification worker: delivers queued emails with retries. Safe if two processes run (rows are locked).
 const siteUrlEnv = process.env.SITE_URL ?? `http://localhost:${port}`;
@@ -35,6 +36,17 @@ const reportTimer = setInterval(() => sendDueReportReminders(db).catch((e) => co
 reportTimer.unref();
 const hooks = setInterval(() => deliverWebhooks(db).catch((e) => console.error(JSON.stringify({ level: 'error', msg: 'webhook worker', err: String(e.message).slice(0, 200) }))), 30_000);
 hooks.unref();
-const server = serve({ fetch: app.fetch, port });
+// Marketing-site mode: SITE_ONLY=1 with DEMO_URL set makes this host a pure website. /app goes to the demo host, the API is closed.
+const siteOnly = process.env.SITE_ONLY === '1' && !!process.env.DEMO_URL;
+const demoUrl = (process.env.DEMO_URL ?? '').replace(/\/$/, '');
+const fetchHandler: typeof app.fetch = siteOnly
+  ? (req, ...rest) => {
+      const u = new URL(req.url);
+      if (/^\/app(\/|$)/.test(u.pathname)) return Response.redirect(demoUrl + u.pathname + u.search, 302);
+      if (/^\/api(\/|$)/.test(u.pathname) && u.pathname !== '/api/v1/openapi.json') return new Response(JSON.stringify({ error: 'not_found', message: `This site only describes SchoolKick. The running app is at ${demoUrl}/app/` }), { status: 404, headers: { 'content-type': 'application/json' } });
+      return app.fetch(req, ...rest);
+    }
+  : app.fetch;
+const server = serve({ fetch: fetchHandler, port });
 log({ msg: 'listening', port });
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => server.close(() => db.end().then(() => process.exit(0))));
