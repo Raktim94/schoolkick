@@ -65,7 +65,7 @@ export function reportsModule(k: Kernel) {
     return x.c.json({ id: r.rows[0].id }, 201);
   });
   k.secure('get', '/reports/saved', [...MONEY, 'registrar'], 'Saved reports you may run', async (x) => ({
-    reports: (await x.q.query('select id, name, kind, params, coalesce(schedule, 'off') as schedule from saved_reports where tenant_id = $1 order by name', [x.p.tenantId])).rows.filter((r) => KINDS[r.kind]!.roles.some((ro) => x.p.roles.includes(ro as never))),
+    reports: (await x.q.query('select id, name, kind, params, coalesce(schedule, \'off\') as schedule from saved_reports where tenant_id = $1 order by name', [x.p.tenantId])).rows.filter((r) => KINDS[r.kind]!.roles.some((ro) => x.p.roles.includes(ro as never))),
   }));
   k.secure('get', '/reports/saved/:id/run', [...MONEY, 'registrar'], 'Run a saved report', async (x) => {
     const r = (await x.q.query('select kind, params from saved_reports where id::text = $1 and tenant_id = $2', [x.param('id'), x.p.tenantId])).rows[0];
