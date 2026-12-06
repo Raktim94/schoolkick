@@ -48,15 +48,15 @@ export async function migrate(db: Db): Promise<string[]> {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** Drop to the unprivileged app role and pin the transaction to one tenant; row-level security does the rest. */
-export function enterTenant(q: Tx, tenantId: string) {
-  if (!UUID.test(tenantId)) throw new Error('invalid tenant id');
-  return q.query(`set local role campusos_app; select set_config('app.tenant_id', '${tenantId}', true)`);
+export function enterTenant(q: Tx, tenantId: string, campusId?: string | null) {
+  if (!UUID.test(tenantId) || (campusId && !UUID.test(campusId))) throw new Error('invalid tenant id');
+  return q.query(`set local role campusos_app; select set_config('app.tenant_id', '${tenantId}', true), set_config('app.campus_id', '${campusId ?? ''}', true)`);
 }
 
 /** Run fn in a transaction scoped to one tenant. Every authenticated request goes through this. */
-export async function scoped<T>(db: Db, tenantId: string, fn: (q: Tx) => Promise<T>): Promise<T> {
+export async function scoped<T>(db: Db, tenantId: string, fn: (q: Tx) => Promise<T>, campusId?: string | null): Promise<T> {
   return tx(db, async (q) => {
-    await enterTenant(q, tenantId);
+    await enterTenant(q, tenantId, campusId);
     return fn(q);
   });
 }

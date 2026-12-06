@@ -113,3 +113,31 @@ const CERTS: Section[] = [
     cols: [{ key: 'name', label: 'Name' }, { key: 'members', label: 'Members' }] },
 ];
 export const CertificatesScreen = () => <RecordsScreen title="Certificates and activities" sub="Verifiable certificates, clubs, sports and achievements." sections={CERTS} />;
+
+const userSel = { path: '/users', key: 'users', value: 'id', label: 'name' };
+const BASE_OPTS: [string, string][] = [['owner', 'Owner (everything)'], ['registrar', 'Registrar'], ['teacher', 'Teacher'], ['finance', 'Finance']];
+const ROLES: Section[] = [
+  { id: 'roles', label: 'Custom roles', hint: 'A role is a named bundle of the base roles. People get it at their next sign-in. Nobody can change their own role, and the last owner cannot be removed.', list: '/roles', listKey: 'roles',
+    create: { path: '/roles', fields: [{ name: 'name', label: 'Role name' }, { name: 'base', label: 'Grants', type: 'select', options: BASE_OPTS, asList: 'baseRoles' }, { name: 'description', label: 'What it is for', required: false }], button: 'Create role' },
+    cols: [{ key: 'name', label: 'Role' }, { key: 'baseRoles', label: 'Grants' }, { key: 'description', label: 'About' }, { key: 'members', label: 'People' }] },
+  { id: 'assign', label: 'Give a role', list: '/roles', listKey: 'roles',
+    create: { path: '/roles/assign', fields: [{ name: 'userId', label: 'Person', type: 'select', optionsFrom: userSel }, { name: 'roleId', label: 'Role', type: 'select', optionsFrom: { path: '/roles', key: 'roles', value: 'id', label: 'name' } }], button: 'Assign' },
+    cols: [{ key: 'name', label: 'Role' }, { key: 'members', label: 'People' }] },
+];
+export const RolesScreen = () => <RecordsScreen title="Roles and access" sub="Who can do what. Every change is recorded in the audit log." sections={ROLES} />;
+
+const CAMPUS: Section[] = [
+  { id: 'overview', label: 'Campuses', list: '/campuses/overview', listKey: 'campuses',
+    create: { path: '/campuses', fields: [{ name: 'name', label: 'New campus' }], button: 'Add campus' },
+    cols: [{ key: 'name', label: 'Campus' }, { key: 'learners', label: 'Learners' }, { key: 'classes', label: 'Classes' }, { key: 'staff', label: 'Staff' }] },
+  { id: 'departments', label: 'Departments', list: '/departments', listKey: 'departments',
+    create: { path: '/departments', fields: [{ name: 'name', label: 'Department' }, { name: 'campusId', label: 'Campus', type: 'select', required: false, optionsFrom: { path: '/campuses', key: 'campuses', value: 'id', label: 'name' } }], button: 'Add' },
+    cols: [{ key: 'name', label: 'Department' }, { key: 'campus', label: 'Campus' }] },
+  { id: 'staff', label: 'Limit a person to a campus', hint: 'Campus administrators see only their campus’s learners and classes.', list: '/campuses', listKey: 'campuses',
+    create: { path: '/campuses/assign-user', fields: [{ name: 'userId', label: 'Person', type: 'select', optionsFrom: userSel }, { name: 'campusId', label: 'Campus', type: 'select', optionsFrom: { path: '/campuses', key: 'campuses', value: 'id', label: 'name' } }], button: 'Limit' },
+    cols: [{ key: 'name', label: 'Campus' }] },
+  { id: 'transfer', label: 'Transfer a learner', list: '/campuses', listKey: 'campuses',
+    create: { path: '/campuses/transfer', fields: [{ name: 'learnerId', label: 'Learner', type: 'select', optionsFrom: learnerSel }, { name: 'toCampusId', label: 'To campus', type: 'select', optionsFrom: { path: '/campuses', key: 'campuses', value: 'id', label: 'name' } }, { name: 'reason', label: 'Reason', required: false }], button: 'Transfer' },
+    cols: [{ key: 'name', label: 'Campus' }] },
+];
+export const CampusScreen = () => <RecordsScreen title="Campuses" sub="Campuses and departments, scoped views and transfers." sections={CAMPUS} />;

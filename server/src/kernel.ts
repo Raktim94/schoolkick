@@ -116,7 +116,7 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
         const audit: Ctx['audit'] = (action, entity, id, meta = {}) =>
           q.query('insert into audit_events (tenant_id, actor_id, action, entity, entity_id, meta) values ($1,$2,$3,$4,$5,$6)', [p.tenantId, p.userId, action, entity ?? null, id ?? null, meta]);
         return reply(c, await h({ c, ip: ip(c), body: body(c), p, q, staff, audit, param: (n) => c.req.param(n) ?? '', qs: (n) => c.req.query(n) }));
-      });
+      }, p.campusId);
     });
   };
 
