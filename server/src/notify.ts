@@ -1,7 +1,7 @@
 import type { Db, Tx } from './db.ts';
 import type { Mailer } from './mail.ts';
 
-export type Template = 'attendance_absent' | 'attendance_corrected' | 'fee_reminder' | 'results_released' | 'substitution' | 'homework_assigned' | 'announcement';
+export type Template = 'attendance_absent' | 'attendance_corrected' | 'fee_reminder' | 'results_released' | 'substitution' | 'homework_assigned' | 'announcement' | 'transport_change' | 'library_overdue';
 /** Wording is deliberately generic: no learner names, marks, amounts or dates, because email passes through third parties. */
 export const TEMPLATES: Record<Template, { subject: string; body: string }> = {
   attendance_absent: { subject: 'Attendance notice', body: 'There is an attendance update for a child linked to your account.' },
@@ -11,6 +11,8 @@ export const TEMPLATES: Record<Template, { subject: string; body: string }> = {
   substitution: { subject: 'Timetable change', body: 'A timetable change affects one of your lessons.' },
   homework_assigned: { subject: 'New homework', body: 'New homework was set for a child linked to your account.' },
   announcement: { subject: 'New notice from the school', body: 'The school has published a new notice.' },
+  transport_change: { subject: 'Transport update', body: 'The school bus timing for a child linked to your account has changed.' },
+  library_overdue: { subject: 'Library reminder', body: 'A library book for a child linked to your account is overdue.' },
 };
 export const render = (t: Template, institution: string, siteUrl: string) =>
   ({ subject: `${institution}: ${TEMPLATES[t].subject}`, text: `${TEMPLATES[t].body}\n\nSign in to see the details: ${siteUrl.replace(/\/$/, '')}/app/\n\nYou can turn these emails off under Security > Notifications.` });

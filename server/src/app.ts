@@ -27,6 +27,8 @@ import { announcementsModule } from './modules/announcements.ts';
 import { eventsModule } from './modules/events.ts';
 import { dataRightsModule } from './modules/datarights.ts';
 import { gateModule } from './modules/gate.ts';
+import { transportModule } from './modules/transport.ts';
+import { libraryModule } from './modules/library.ts';
 import { examScheduleModule } from './modules/examschedule.ts';
 import { collegeModule } from './modules/college.ts';
 import { reportsModule } from './modules/reports.ts';
@@ -52,6 +54,8 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   eventsModule(k);
   dataRightsModule(k);
   gateModule(k);
+  transportModule(k);
+  libraryModule(k);
   examScheduleModule(k);
   collegeModule(k);
   reportsModule(k);
