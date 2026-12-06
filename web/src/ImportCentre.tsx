@@ -34,12 +34,12 @@ export function ImportCentreScreen() {
           <h2>{prev.rows} rows checked</h2>
           {prev.issues.length ? (
             <><Status kind="error">{prev.issues.length} problem{prev.issues.length === 1 ? '' : 's'} found. Nothing has been created. Fix the file and check again.</Status>
-              <div className="table-wrap"><table><thead><tr><th>Row</th><th>Column</th><th>Problem</th></tr></thead><tbody>{prev.issues.slice(0, 200).map((i, n) => <tr key={n}><td>{i.row}</td><td>{i.field}</td><td>{i.message}</td></tr>)}</tbody></table></div></>
+              <div className="scroll"><table><thead><tr><th>Row</th><th>Column</th><th>Problem</th></tr></thead><tbody>{prev.issues.slice(0, 200).map((i, n) => <tr key={n}><td>{i.row}</td><td>{i.field}</td><td>{i.message}</td></tr>)}</tbody></table></div></>
           ) : <><Status kind="ok">No problems. Applying creates everything or nothing.</Status><p><button className="btn" disabled={act.busy} onClick={apply}>Import {prev.rows} records</button></p></>}
         </section>)}
       <h2>Past imports</h2>
       {hist.loading && !hist.data ? <Loading /> : !hist.data?.batches.length ? <Empty title="No imports yet" /> : (
-        <div className="table-wrap"><table><thead><tr><th>When</th><th>Kind</th><th>Rows</th><th>Status</th><th>By</th><th><span className="sr">Actions</span></th></tr></thead>
+        <div className="scroll"><table><thead><tr><th>When</th><th>Kind</th><th>Rows</th><th>Status</th><th>By</th><th><span className="sr">Actions</span></th></tr></thead>
           <tbody>{hist.data.batches.map((b) => <tr key={b.id}><td>{fmtTime(b.createdAt)}</td><td>{b.kind}</td><td>{b.rows}</td><td>{b.status.replace('_', ' ')}</td><td>{b.by}</td>
             <td>{b.status === 'applied' && <button className="btn secondary" disabled={act.busy} onClick={() => { if (window.confirm('Undo this import? This only works while none of its records have been used.')) rollback(b.id); }}>Undo</button>}</td></tr>)}</tbody></table></div>)}
     </>

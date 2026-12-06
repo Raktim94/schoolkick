@@ -23,7 +23,7 @@ function Select({ f }: { f: Field }) {
   return <label>{f.label}<select name={f.name} required={f.required !== false}><option value="">Choose…</option>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>;
 }
 
-function SectionView({ s }: { s: Section }) {
+function SectionView({ s, quiet }: { s: Section; quiet?: boolean }) {
   const data = useApi<any>(s.list);
   const act = useAction();
   const rows: any[] = data.data?.[s.listKey] ?? [];
@@ -40,7 +40,7 @@ function SectionView({ s }: { s: Section }) {
   };
   return (
     <section aria-labelledby={`h-${s.id}`}>
-      <h2 id={`h-${s.id}`}>{s.label}</h2>
+      <h2 id={`h-${s.id}`} className={quiet ? 'sr' : undefined}>{s.label}</h2>
       {s.hint && <p className="muted">{s.hint}</p>}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {s.create && (
@@ -52,7 +52,7 @@ function SectionView({ s }: { s: Section }) {
           <button className="btn" disabled={act.busy}>{s.create.button ?? 'Add'}</button>
         </form>)}
       {data.loading && !data.data ? <Loading /> : data.error ? <Status kind="error">{data.error}</Status> : !rows.length ? <Empty title="Nothing here yet" /> : (
-        <div className="table-wrap"><table><thead><tr>{s.cols.map((c) => <th key={c.key}>{c.label}</th>)}{s.actions && <th><span className="sr">Actions</span></th>}</tr></thead>
+        <div className="scroll"><table><thead><tr>{s.cols.map((c) => <th key={c.key}>{c.label}</th>)}{s.actions && <th><span className="sr">Actions</span></th>}</tr></thead>
           <tbody>{rows.map((r, i) => <tr key={r.id ?? i}>{s.cols.map((c) => <td key={c.key}>{show(r[c.key], c.kind)}</td>)}
             {s.actions && <td>{s.actions.filter((a) => !a.when || a.when(r)).map((a) => <button key={a.label} className="btn secondary" disabled={act.busy}
               onClick={() => act.run(async () => { await api(a.method ?? 'POST', a.path(r), a.body?.(r) ?? {}); data.reload(); return 'Done.'; })}>{a.label}</button>)}</td>}</tr>)}</tbody></table></div>)}
@@ -67,8 +67,8 @@ export function RecordsScreen({ title, sub, sections }: { title: string; sub: st
   return (
     <>
       <PageHead title={title} sub={sub} />
-      {sections.length > 1 && <div className="tabs" role="tablist">{sections.map((s) => <button key={s.id} role="tab" aria-selected={s.id === tab} className={s.id === tab ? 'btn' : 'btn secondary'} onClick={() => setTab(s.id)}>{s.label}</button>)}</div>}
-      <SectionView key={cur.id} s={cur} />
+      {sections.length > 1 && <div className="tabs" role="tablist">{sections.map((s) => <button key={s.id} role="tab" aria-selected={s.id === tab} className={s.id === tab ? 'on' : ''} onClick={() => setTab(s.id)}>{s.label}</button>)}</div>}
+      <SectionView key={cur.id} s={cur} quiet={sections.length > 1} />
     </>
   );
 }
