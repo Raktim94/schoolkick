@@ -1,0 +1,48 @@
+/* Home sections added to match the OrderRestro home page: trust row, lessons, architecture diagram, short comparison. No inline styles (strict CSP). */
+.sk-signals{border-block:1px solid var(--family-line);background:var(--family-card)}
+.sk-signals ul{list-style:none;margin:0;padding:28px 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+.sk-signals li{display:flex;flex-direction:column;gap:4px;text-align:center}
+.sk-signals strong{font-size:15px;font-weight:600}
+.sk-signals span{font-size:13px;line-height:1.4;color:var(--family-muted)}
+.sk-lessons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+.sk-lesson{display:flex;flex-direction:column;border:1px solid var(--family-line);border-radius:18px;background:var(--family-card);overflow:hidden}
+.sk-lesson img{display:block;width:100%;height:200px;object-fit:cover;object-position:top;border-bottom:1px solid var(--family-line)}
+.sk-lesson>div{padding:24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.sk-lesson h3{font-size:20px;line-height:1.25;margin:0}
+.sk-lesson p{margin:0 0 8px;font-size:15px;line-height:1.6;color:var(--family-muted)}
+.sk-lesson a{margin-top:auto;font-size:15px;font-weight:600}
+.sk-arch{display:grid;grid-template-columns:minmax(0,1.2fr) 88px minmax(0,1.1fr) 88px minmax(0,1fr);align-items:center;gap:0;margin-top:36px;padding:28px;border-radius:20px;background:linear-gradient(180deg,#2a0a18,#43102a);color:#fbeff2}
+.sk-arch-col{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sk-arch-col li,.sk-arch-core{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid rgb(255 255 255 / .22);border-radius:14px;background:rgb(255 255 255 / .06)}
+.sk-arch-core{border-color:#f0b155;background:rgb(240 177 85 / .1)}
+.sk-arch strong{font-size:16px;font-weight:600}
+.sk-arch span{font-size:14px;line-height:1.5;color:#ecd3da}
+.sk-arch-flow{position:relative;height:100%;min-height:40px;display:flex;align-items:center;justify-content:center}
+.sk-arch-flow::before{content:"";position:absolute;left:6px;right:6px;top:50%;border-top:2px dashed rgb(255 255 255 / .35)}
+.sk-arch-flow b{position:relative;padding:2px 8px;border-radius:99px;background:#2a0a18;color:#f0b155;font:600 11px/1.6 var(--family-mono,monospace);letter-spacing:.06em}
+.sk-arch-flow i{position:absolute;top:calc(50% - 4px);left:6px;width:8px;height:8px;border-radius:50%;background:#f0b155;opacity:0}
+.sk-compare{margin-top:32px}
+.sk-compare th[scope=row]{font-weight:600;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+  .sk-arch-flow i{animation:sk-dot-x 2.4s linear infinite}
+  .sk-arch-flow i:nth-of-type(2){animation-delay:.8s}.sk-arch-flow i:nth-of-type(3){animation-delay:1.6s}
+  .sk-arch-flow-b i{animation-direction:reverse}
+}
+@keyframes sk-dot-x{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(64px);opacity:0}}
+@keyframes sk-dot-y{0%{transform:translateY(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(40px);opacity:0}}
+@media(max-width:1000px){.sk-signals ul{grid-template-columns:repeat(3,minmax(0,1fr))}.sk-lessons{grid-template-columns:1fr}.sk-lesson{flex-direction:row}.sk-lesson img{width:40%;height:auto;max-height:none;border-bottom:0;border-right:1px solid var(--family-line)}}
+@media(max-width:859px){
+  .sk-arch{grid-template-columns:1fr;padding:20px}
+  .sk-arch-flow{height:56px}
+  .sk-arch-flow::before{left:50%;right:auto;top:6px;bottom:6px;border-top:0;border-left:2px dashed rgb(255 255 255 / .35)}
+  .sk-arch-flow i{left:calc(50% - 4px);top:6px}
+  .sk-arch-flow b{margin-left:48px}
+  .sk-arch-flow i{animation-name:sk-dot-y}
+}
+@media(max-width:599px){.sk-signals ul{grid-template-columns:repeat(2,minmax(0,1fr));padding:22px 0}.sk-lesson{flex-direction:column}.sk-lesson img{width:100%;height:180px;border-right:0;border-bottom:1px solid var(--family-line)}
+  .sk-compare .info-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .sk-compare .info-table,.sk-compare .info-table tbody,.sk-compare .info-table tr,.sk-compare .info-table th,.sk-compare .info-table td{display:block;width:100%}
+  .sk-compare .info-table tr{border:1px solid var(--family-line);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--family-card)}
+  .sk-compare .info-table th,.sk-compare .info-table td{border:0;padding:6px 0}
+  .sk-compare .info-table td::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:var(--family-muted);text-transform:uppercase;letter-spacing:.05em}
+  .sk-compare th[scope=row]{white-space:normal}}

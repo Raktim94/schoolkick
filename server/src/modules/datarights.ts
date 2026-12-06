@@ -5,6 +5,48 @@ import { bad, str, uuid } from '../validate.ts';
 const ADMIN = ['owner', 'registrar'] as const;
 const TYPES = ['notifications', 'visitors', 'financial'] as const;
 
+// Each kind of data: the table, its age column, and the extra condition that makes a row safe to erase.
+const KINDS = {
+  notifications: { table: 'notifications', at: 'created_at', also: `status in ('sent','dead','skipped')` },
+  visitors: { table: 'visitors', at: 'in_at', also: 'out_at is not null' },
+} as const;
+const due = (t: keyof typeof KINDS, autoOnly: boolean) => `from ${KINDS[t].table} where tenant_id = $1 and ${KINDS[t].also} and ${KINDS[t].at} < now() - make_interval(days => (select keep_days from retention_rules where tenant_id = $1 and data_type = '${t}'${autoOnly ? ' and auto_erase' : ''}))`;
+type Q = { query: (sql: string, params?: unknown[]) => Promise<{ rows: any[]; rowCount: number | null }> };
+/** Count (dry) or delete rows past their retention period. autoOnly = only kinds the owner switched to scheduled erase. */
+export async function eraseExpired(q: Q, tenantId: string, dry: boolean, autoOnly: boolean): Promise<Record<string, number>> {
+  const counts: Record<string, number> = {};
+  for (const t of ['notifications', 'visitors'] as const) {
+    counts[t] = dry
+      ? (await q.query(`select count(*)::int as n ${due(t, autoOnly)}`, [tenantId])).rows[0].n
+      : (await q.query(`delete ${due(t, autoOnly)}`, [tenantId])).rowCount ?? 0;
+  }
+  return counts;
+}
+/** Scheduled erase: once a day per school that turned it on. Safe if two processes run (advisory lock + 20h gap check). */
+export async function runScheduledErase(db: import('../db.ts').Db): Promise<number> {
+  const c = await db.connect();
+  let done = 0;
+  try {
+    const { rows } = await c.query(`select distinct tenant_id from retention_rules where auto_erase`);
+    for (const { tenant_id } of rows) {
+      await c.query('begin');
+      try {
+        const lock = (await c.query(`select pg_try_advisory_xact_lock(hashtext('erase:' || $1)) as ok`, [tenant_id])).rows[0].ok;
+        const recent = (await c.query(`select 1 from erase_runs where tenant_id = $1 and actor_id is null and created_at > now() - interval '20 hours'`, [tenant_id])).rows.length;
+        if (lock && !recent) {
+          await c.query(`set local role campusos_app; select set_config('app.tenant_id', '${tenant_id}', true)`);
+          const counts = await eraseExpired(c, tenant_id, false, true);
+          const r = await c.query('insert into erase_runs (tenant_id, dry_run, counts, actor_id) values ($1,false,$2,null) returning id', [tenant_id, JSON.stringify(counts)]);
+          await c.query(`insert into audit_events (tenant_id, actor_id, action, entity, entity_id, meta) values ($1,null,'erase.scheduled','erase_run',$2,$3)`, [tenant_id, String(r.rows[0].id), JSON.stringify(counts)]);
+          done++;
+        }
+        await c.query('commit');
+      } catch (e) { await c.query('rollback').catch(() => {}); throw e; }
+    }
+  } finally { c.release(); }
+  return done;
+}
+
 export function dataRightsModule(k: Kernel) {
   const learnerOf = async (x: Ctx, id: string) => {
     const l = (await x.q.query('select id, name, external_id as "externalId", archived, created_at as "createdAt" from learners where id::text = $1 and tenant_id = $2', [id, x.p.tenantId])).rows[0];
@@ -14,7 +56,7 @@ export function dataRightsModule(k: Kernel) {
 
   // ---------- retention rules and erase runs ----------
   k.secure('get', '/data-rights/retention', [...ADMIN], 'Retention rules and recent erase runs', async ({ q, p }) => ({
-    rules: (await q.query('select data_type as "dataType", keep_days as "keepDays", updated_at as "updatedAt" from retention_rules where tenant_id = $1 order by data_type', [p.tenantId])).rows,
+    rules: (await q.query('select data_type as "dataType", keep_days as "keepDays", auto_erase as "autoErase", updated_at as "updatedAt" from retention_rules where tenant_id = $1 order by data_type', [p.tenantId])).rows,
     runs: (await q.query('select id, dry_run as "dryRun", counts, created_at as "createdAt" from erase_runs where tenant_id = $1 order by created_at desc limit 20', [p.tenantId])).rows,
     note: 'Financial records are never erased by a job; their period is the legal minimum you must keep them for.',
   }));
@@ -23,25 +65,16 @@ export function dataRightsModule(k: Kernel) {
     if (!TYPES.includes(b.dataType as never)) throw bad(`dataType must be one of ${TYPES.join(', ')}`);
     const days = Number(b.keepDays);
     if (!Number.isInteger(days) || days < 30 || days > 36500) throw bad('keepDays must be a whole number from 30 to 36500');
-    await x.q.query(`insert into retention_rules (tenant_id, data_type, keep_days) values ($1,$2,$3)
-                     on conflict (tenant_id, data_type) do update set keep_days = excluded.keep_days, updated_at = now()`, [x.p.tenantId, b.dataType, days]);
-    await x.audit('retention.set', 'retention_rule', undefined, { dataType: b.dataType, keepDays: days });
-    return { dataType: b.dataType, keepDays: days };
+    const auto = b.autoErase === true;
+    if (auto && b.dataType === 'financial') throw bad('Financial records are never erased by a job');
+    await x.q.query(`insert into retention_rules (tenant_id, data_type, keep_days, auto_erase) values ($1,$2,$3,$4)
+                     on conflict (tenant_id, data_type) do update set keep_days = excluded.keep_days, auto_erase = excluded.auto_erase, updated_at = now()`, [x.p.tenantId, b.dataType, days, auto]);
+    await x.audit('retention.set', 'retention_rule', undefined, { dataType: b.dataType, keepDays: days, autoErase: auto });
+    return { dataType: b.dataType, keepDays: days, autoErase: auto };
   });
-  // Each kind of data: the table, its age column, and the extra condition that makes a row safe to erase.
-  const KINDS = {
-    notifications: { table: 'notifications', at: 'created_at', also: `status in ('sent','dead','skipped')` },
-    visitors: { table: 'visitors', at: 'in_at', also: 'out_at is not null' },
-  } as const;
-  const due = (t: keyof typeof KINDS) => `from ${KINDS[t].table} where tenant_id = $1 and ${KINDS[t].also} and ${KINDS[t].at} < now() - make_interval(days => (select keep_days from retention_rules where tenant_id = $1 and data_type = '${t}'))`;
   k.secure('post', '/data-rights/erase', ['owner'], 'Run the erase job; dryRun (default true) only counts what would go', async (x) => {
     const b = await x.body(), dry = b.dryRun !== false;
-    const counts: Record<string, number> = {};
-    for (const t of ['notifications', 'visitors'] as const) {
-      counts[t] = dry
-        ? (await x.q.query(`select count(*)::int as n ${due(t)}`, [x.p.tenantId])).rows[0].n
-        : (await x.q.query(`delete ${due(t)}`, [x.p.tenantId])).rowCount ?? 0;
-    }
+    const counts = await eraseExpired(x.q, x.p.tenantId, dry, false);
     const r = await x.q.query('insert into erase_runs (tenant_id, dry_run, counts, actor_id) values ($1,$2,$3,$4) returning id', [x.p.tenantId, dry, JSON.stringify(counts), x.p.userId]);
     await x.audit(dry ? 'erase.dry_run' : 'erase.run', 'erase_run', r.rows[0].id, counts);
     return { id: r.rows[0].id, dryRun: dry, counts };
@@ -108,6 +141,14 @@ export function dataRightsModule(k: Kernel) {
       await x.q.query(`update learners set name = 'Erased learner', external_id = null, archived = true where id = $1 and tenant_id = $2`, [id, t]);
       await x.q.query('update learner_profiles set dob = null, gender = null, address = null, previous_school = null, medical_alert = null where learner_id = $1 and tenant_id = $2', [id, t]);
       await x.q.query(`update emergency_contacts set name = 'Erased', phone = null, removed_at = coalesce(removed_at, now()), removal_reason = coalesce(removal_reason, 'Deletion request') where learner_id = $1 and tenant_id = $2`, [id, t]);
+      await x.q.query(`update learner_notes set body = '[Erased on request]' where learner_id = $1 and tenant_id = $2 and body <> '[Erased on request]'`, [id, t]);
+      // A guardian account that belongs to no other learner is personal data of its own: anonymise, lock and sign out.
+      const gone = (await x.q.query(`update users u set name = 'Erased guardian', email = 'erased-' || u.id || '@erased.invalid', pw_hash = '!', active = false
+        where u.tenant_id = $2 and u.roles = array['guardian']::text[]
+          and exists (select 1 from guardianships g where g.user_id = u.id and g.learner_id = $1)
+          and not exists (select 1 from guardianships g where g.user_id = u.id and g.learner_id <> $1)
+        returning u.id`, [id, t])).rows.map((r: any) => r.id);
+      if (gone.length) await x.q.query('delete from sessions where user_id = any($1::uuid[])', [gone]);
       await x.q.query('delete from guardianships where learner_id = $1 and tenant_id = $2', [id, t]);
     }
     await x.audit('deletion.decide', 'learner', d.learner_id, { decision: b.decision });

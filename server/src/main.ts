@@ -4,6 +4,7 @@ import { buildApp } from './app.ts';
 import { connect, migrate } from './db.ts';
 import { deliverDue } from './notify.ts';
 import { publishDueAnnouncements } from './modules/announcements.ts';
+import { runScheduledErase } from './modules/datarights.ts';
 import { mountWeb } from './web.ts';
 
 const log = (o: object) => console.log(JSON.stringify({ level: 'info', ...o }));
@@ -26,6 +27,8 @@ const worker = setInterval(() => deliverDue(db, app.mailer, siteUrlEnv).then((r)
 worker.unref();
 const scheduler = setInterval(() => publishDueAnnouncements(db).catch((e) => console.error(JSON.stringify({ level: 'error', msg: 'scheduled notices failed', err: String(e.message).slice(0, 200) }))), 30_000);
 scheduler.unref();
+const eraser = setInterval(() => runScheduledErase(db).then((n) => n && log({ msg: 'scheduled erase', schools: n }), (e) => console.error(JSON.stringify({ level: 'error', msg: 'scheduled erase failed', err: String(e.message).slice(0, 200) }))), 3_600_000);
+eraser.unref();
 const server = serve({ fetch: app.fetch, port });
 log({ msg: 'listening', port });
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => server.close(() => db.end().then(() => process.exit(0))));

@@ -7,7 +7,7 @@ const KINDS: [string, string][] = [['notifications', 'Sent messages and alerts']
 
 /** Retention rules, the erase job (always dry-run first), consent register, subject access download and deletion requests. */
 export function DataRightsScreen({ owner }: { owner: boolean }) {
-  const ret = useApi<{ rules: { dataType: string; keepDays: number }[]; runs: { id: string; dryRun: boolean; counts: Record<string, number>; createdAt: string }[] }>('/data-rights/retention');
+  const ret = useApi<{ rules: { dataType: string; keepDays: number; autoErase: boolean }[]; runs: { id: string; dryRun: boolean; counts: Record<string, number>; createdAt: string }[] }>('/data-rights/retention');
   const consents = useApi<{ consents: { learnerId: string; learner: string; purpose: string; granted: boolean; givenBy: string; recordedAt: string }[] }>('/data-rights/consents');
   const reqs = useApi<{ requests: { id: string; learner: string; requestedBy: string; reason: string | null; status: string; createdAt: string }[] }>('/data-rights/deletion-requests');
   const learners = useApi<{ learners: { id: string; name: string }[] }>('/learners');
@@ -28,9 +28,11 @@ export function DataRightsScreen({ owner }: { owner: boolean }) {
       {ret.loading && !ret.data ? <Loading /> : (
         <ul className="plain">{KINDS.map(([k, label]) => (
           <li key={k}>
-            <form className="row" onSubmit={(e) => { e.preventDefault(); act.run(async () => { await api('PUT', '/data-rights/retention', { dataType: k, keepDays: Number(val(e, 'keepDays')) }); ret.reload(); return 'Saved.'; }); }}>
+            <form className="row" onSubmit={(e) => { e.preventDefault(); act.run(async () => { await api('PUT', '/data-rights/retention', { dataType: k, keepDays: Number(val(e, 'keepDays')), autoErase: (e.currentTarget.elements.namedItem('autoErase') as HTMLInputElement | null)?.checked === true }); ret.reload(); return 'Saved.'; }); }}>
               <label>{label}<input name="keepDays" type="number" min={30} max={36500} defaultValue={days(k) ?? ''} key={days(k) ?? 'none'} required disabled={!owner} /></label>
-              <span className="muted">days</span>{owner && <button className="btn secondary">Save</button>}
+              <span className="muted">days</span>
+              {k !== 'financial' && <label className="check"><input name="autoErase" type="checkbox" defaultChecked={ret.data?.rules.find((r) => r.dataType === k)?.autoErase ?? false} key={String(ret.data?.rules.find((r) => r.dataType === k)?.autoErase)} disabled={!owner} /> Erase automatically every day</label>}
+              {owner && <button className="btn secondary">Save</button>}
             </form>
           </li>))}</ul>)}
       {owner && <div className="row"><button className="btn secondary" disabled={act.busy} onClick={() => erase(true)}>Preview erase</button>

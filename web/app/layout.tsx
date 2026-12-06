@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import './orderrestro-family.css';
 import './schoolkick-match.css';
+import './schoolkick-home.css';
 import NavLinks from './nav-links';
 import rootPackage from '../../package.json';
 

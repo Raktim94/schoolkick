@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { client, freshApp } from './helpers.ts';
+import { runScheduledErase } from '../src/modules/datarights.ts';
 
 const PW = 'correct horse battery';
 let env: Awaited<ReturnType<typeof freshApp>>;
@@ -57,6 +58,42 @@ describe('data rights', () => {
     assert.equal(after.learner.name, 'Erased learner');
     assert.equal(after.learner.externalId, null);
     assert.equal(after.invoices.length, 1, 'financial records are kept');
+  });
+  it('erases staff notes and a guardian account used only for that learner, but keeps a shared guardian', async () => {
+    const s = await school('guardians');
+    const other = (await s.o.post('/api/v1/learners', { name: 'Brother', externalId: 'A2' })).data.id;
+    await s.o.post('/api/v1/users', { email: 'solo@g.test', name: 'Solo Parent', password: PW, roles: ['guardian'] });
+    await s.o.post('/api/v1/users', { email: 'both@g.test', name: 'Shared Parent', password: PW, roles: ['guardian'] });
+    const tid = (await env.db.query('select tenant_id from users where email = $1', ['solo@g.test'])).rows[0].tenant_id;
+    const uid = async (e: string) => (await env.db.query('select id from users where email = $1', [e])).rows[0].id;
+    for (const [e, l] of [['solo@g.test', s.learner], ['both@g.test', s.learner], ['both@g.test', other]]) await env.db.query('insert into guardianships (tenant_id, user_id, learner_id) values ($1,$2,$3)', [tid, await uid(e), l]);
+    const sess = client(env.app); await sess.post('/api/v1/auth/login', { email: 'solo@g.test', password: PW });
+    await env.db.query(`insert into learner_notes (tenant_id, learner_id, category, body, actor_id) values ($1,$2,'pastoral','Private detail',$3)`, [tid, s.learner, await uid('o@guardians.test')]);
+    const req = await s.o.post('/api/v1/data-rights/deletion-requests', { learnerId: s.learner, requestedBy: 'Mother' });
+    assert.equal((await s.o.post(`/api/v1/data-rights/deletion-requests/${req.data.id}/decide`, { decision: 'approve', note: 'Verified' })).status, 200);
+    assert.equal((await env.db.query('select body from learner_notes where learner_id = $1', [s.learner])).rows[0].body, '[Erased on request]');
+    await assert.rejects(env.db.query(`update learner_notes set body = 'edited' where learner_id = $1`, [s.learner]));
+    const solo = (await env.db.query('select name, active, email from users where id = $1', [await uid('solo@g.test').catch(() => null) ?? '00000000-0000-0000-0000-000000000000'])).rows;
+    const erased = (await env.db.query(`select name, active from users where tenant_id = $1 and name = 'Erased guardian'`, [tid])).rows;
+    assert.equal(erased.length, 1); assert.equal(erased[0].active, false);
+    assert.equal((await env.db.query(`select active from users where email = 'both@g.test'`)).rows[0].active, true);
+    assert.equal((await sess.get('/api/v1/guardian/learners')).status, 401);
+    assert.equal(solo.length, 0);
+  });
+  it('runs a scheduled erase only for schools that opted in, and records it', async () => {
+    const a = await school('auto-on'), b = await school('auto-off');
+    await a.o.put('/api/v1/data-rights/retention', { dataType: 'visitors', keepDays: 30, autoErase: true });
+    await b.o.put('/api/v1/data-rights/retention', { dataType: 'visitors', keepDays: 30 });
+    assert.equal((await a.o.put('/api/v1/data-rights/retention', { dataType: 'financial', keepDays: 3650, autoErase: true })).status, 400);
+    for (const e of ['o@auto-on.test', 'o@auto-off.test']) {
+      const u = (await env.db.query('select id, tenant_id from users where email = $1', [e])).rows[0];
+      await env.db.query(`insert into visitors (tenant_id, name, purpose, in_at, out_at, created_by) values ($1,'Old','x', now() - interval '90 days', now() - interval '89 days', $2)`, [u.tenant_id, u.id]);
+    }
+    assert.ok(await runScheduledErase(env.db) >= 1);
+    const n = async (e: string) => (await env.db.query('select count(*)::int n from visitors v join users u on u.tenant_id = v.tenant_id where u.email = $1', [e])).rows[0].n;
+    assert.equal(await n('o@auto-on.test'), 0); assert.equal(await n('o@auto-off.test'), 1);
+    assert.equal(await runScheduledErase(env.db) >= 0, true);
+    assert.equal((await a.o.get('/api/v1/data-rights/retention')).data.runs.filter((r: any) => !r.dryRun).length, 1, 'second run within a day is skipped');
   });
   it('keeps one school’s data rights away from another and from teachers', async () => {
     const a = await school('iso-a'), b = await school('iso-b');
