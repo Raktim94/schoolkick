@@ -84,14 +84,14 @@ const M = [390, 780], D = [1100, 640];
 { const snap = recorder('attendance');
   await session(...M, null, async (p) => {
     await login(p, email('teacher'), snap);
-    await text(p, 'Today’s classes'); await snap(p, 1100);
+    await text(p, 'Take attendance'); await snap(p, 1100);
     await p.click('.class-rows a.btn'); await text(p, 'Asha Demo'); await snap(p, 900);
     await p.click('.toolbar .btn'); await snap(p, 900);
     await clickLabel(p, '.roster li:nth-child(2)', 'Late'); await clickLabel(p, '.roster li:nth-child(3)', 'Absent'); await snap(p, 1300);
     await p.click('.sticky-bar .btn'); await text(p, 'Attendance saved for 5 learners'); await snap(p, 1500);
     await clickLabel(p, '.roster li:nth-child(3)', 'Present'); await p.type('label.reason input', 'Marked the wrong learner', { delay: 40 }); await snap(p, 1300);
     await p.click('.sticky-bar .btn'); await text(p, '1 correction recorded'); await snap(p, 1500);
-    await p.click('button.link[aria-expanded]'); await text(p, 'Marked the wrong learner');
+    await p.evaluate(() => document.querySelector('button.link[aria-expanded]').click()); await text(p, 'Marked the wrong learner');
     await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await snap(p, 2200);
   }); }
 
