@@ -122,6 +122,17 @@ export function gateModule(k: Kernel) {
   });
 
   // ---- QR check-in: signed, short-lived, single use ----
+  // The family's own copy of the child's current card. A replaced card is never shown; the code is the same one staff can verify at the gate.
+  k.secure('get', '/guardian/id-card/:learnerId', ['guardian'], 'My child’s current ID card', async (x) => {
+    const lid = uuid(x.param('learnerId'), 'learnerId');
+    if (!(await x.q.query('select 1 from guardianships where user_id = $1 and learner_id = $2', [x.p.userId, lid])).rowCount) throw new ApiError(404, 'not_found', 'Not found');
+    const card = (await x.q.query('select serial, issued_at as "issuedAt" from id_cards where learner_id = $1 and revoked_at is null order by serial desc limit 1', [lid])).rows[0];
+    if (!card) throw new ApiError(404, 'no_card', 'No ID card has been issued for this child yet. Ask the school office.');
+    const info = (await x.q.query(`select l.name, l.external_id as "studentId", t.name as institution, (select c.name from enrollments e join classes c on c.id = e.class_id where e.learner_id = l.id order by c.name limit 1) as class
+        from learners l join tenants t on t.id = l.tenant_id where l.id = $1`, [lid])).rows[0];
+    const payload = b64(JSON.stringify({ c: lid, s: card.serial }));
+    return { ...info, serial: card.serial, issuedAt: card.issuedAt, token: `${payload}.${await cardSig(x, payload)}` };
+  });
   k.secure('get', '/guardian/qr/:learnerId', ['guardian'], 'A short-lived check-in code for my child', async (x) => {
     const lid = uuid(x.param('learnerId'), 'learnerId');
     if (!(await x.q.query('select 1 from guardianships where user_id = $1 and learner_id = $2', [x.p.userId, lid])).rowCount) throw new ApiError(404, 'not_found', 'Not found');

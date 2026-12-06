@@ -65,6 +65,11 @@ describe('gate', () => {
     assert.equal((await o.post('/api/v1/gate/verify-card', { token: card.data.token })).status, 409, 'replaced card is refused');
     assert.equal((await o.post('/api/v1/gate/verify-card', { token: card2.data.token })).status, 200);
 
+    const mine = await mum.get(`/api/v1/guardian/id-card/${kid}`);
+    assert.equal(mine.status, 200); assert.equal(mine.data.serial, 2, 'the family sees the current card only');
+    assert.equal((await o.post('/api/v1/gate/verify-card', { token: mine.data.token })).status, 200, 'and it verifies at the gate');
+    assert.equal((await ex.get(`/api/v1/guardian/id-card/${kid}`)).status, 404);
+
     // Early leave.
     const er = await mum.post('/api/v1/guardian/early-leave', { learnerId: kid, reason: 'Dentist', leaveOn: '2999-01-01', leaveAt: '13:30' });
     assert.equal(er.status, 201);

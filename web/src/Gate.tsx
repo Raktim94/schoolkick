@@ -62,6 +62,7 @@ export function GuardianGate() {
   const [left, setLeft] = useState(0);
   const act = useAction();
   const id = lid || kids.data?.learners[0]?.id || '';
+  const card = useApi<{ name: string; institution: string; class: string | null; studentId: string | null; serial: number; token: string }>(id ? `/guardian/id-card/${id}` : null);
   useEffect(() => {
     if (!id) return; let off = false; let t: ReturnType<typeof setTimeout>;
     const load = () => api<{ token: string; expiresInSeconds: number }>('GET', `/guardian/qr/${id}`).then((r) => { if (off) return; setTok(r); setLeft(r.expiresInSeconds); t = setTimeout(load, (r.expiresInSeconds - 10) * 1000); }, () => {});
@@ -75,6 +76,8 @@ export function GuardianGate() {
       {kids.data && kids.data.learners.length > 1 && <label>Child<select value={id} onChange={(e) => { setTok(null); setLid(e.target.value); }}>{kids.data.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>}
       {tok ? <div><Qr value={tok.token} label="Check-in code for the school gate" /><p className="muted">Refreshes automatically. {left > 0 ? `${left} seconds left on this code.` : 'Refreshing…'}</p><details><summary>Code as text</summary><code className="mail">{tok.token}</code></details></div> : <Loading />}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
+      {card.data && <><h2>ID card</h2><div className="card static"><b>{card.data.name}</b><span className="muted">{card.data.institution}{card.data.class ? `, ${card.data.class}` : ''}{card.data.studentId ? `, ID ${card.data.studentId}` : ''}, card no. {card.data.serial}</span><Qr value={card.data.token} label="ID card code. For identification at the gate, not for check-in." /></div></>}
+      {card.error && <p className="muted">{card.error}</p>}
       <h2>Your child's own sign-in</h2>
       <p className="muted">If the school gave your child a sign-in, you can switch it off here at any time.</p>
       <button className="btn secondary" disabled={!id} onClick={() => { if (confirm('Switch off this child’s own sign-in? Their open sessions stop at once.')) act.run(async () => { await api('POST', `/learners/${id}/portal-revoke`); return 'Switched off.'; }); }}>Switch off sign-in</button>
