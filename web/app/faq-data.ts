@@ -46,6 +46,6 @@ export const faqs: [string, string][] = [
  ],
  [
   "What is not built yet?",
-  "Card or bank payment processing, marks entry and result release, messaging, a timetable, password reset by email, teacher QR check-in, learning content and native mobile apps. The roadmap page tracks what is available now and what is planned."
+  "Live card or bank payment processing (the adapters have only run against a test provider), learner photos on ID cards, regulator-specific report templates, teacher QR check-in, learning content and native mobile apps. The extra interface languages are drafts without native-speaker review, and there has been no manual screen-reader audit. The roadmap page tracks what is available now and what is planned."
  ]
 ];

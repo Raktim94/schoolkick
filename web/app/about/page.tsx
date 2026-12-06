@@ -20,7 +20,7 @@ export default function About() {
       <h2>Licence and cost</h2>
       <p>The software is free and open source under AGPL-3.0-only. Your server, domain, backups and any optional setup help have their own costs. <a href="/license/">Read the licence page</a>.</p>
       <h2>Where it stands</h2>
-      <p>This is an early release. It has not had an independent security audit, and several features, such as marks entry, messaging and native apps, are not available yet. See the <a href="/roadmap/">release scope</a> and <a href="/security/">security notes</a> before using real learner data.</p>
+      <p>This is an early release. It has not had an independent security audit, and several features, such as a live payment gateway, learner photos on ID cards and native apps, are not available yet. See the <a href="/roadmap/">release scope</a> and <a href="/security/">security notes</a> before using real learner data.</p>
       <p><a href="/contact/">Contact the team →</a> · <a href="/contributors/">Contributors →</a> · <a href="/contribute/">Contribute →</a></p>
     </div>
   </main>;

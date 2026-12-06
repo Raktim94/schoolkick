@@ -23,7 +23,7 @@ export default function Compare() {
       <h2>SchoolKick is a good fit when</h2>
       <ul><li>You want attendance, fees and exam registration records on a server you control.</li><li>You can run Docker or an Ubuntu/Debian server, or have someone who can.</li><li>A clear history of corrections matters more than a long feature list.</li></ul>
       <h2>Something else may suit you better when</h2>
-      <ul><li>You need marks entry, results, messaging, a timetable or native apps today.</li><li>You want a provider to host, back up and support everything.</li><li>You need an independently audited product before handling real learner data.</li></ul>
+      <ul><li>You need a live card or bank payment gateway, regulator-specific report formats or native apps today.</li><li>You want a provider to host, back up and support everything.</li><li>You need an independently audited product before handling real learner data.</li></ul>
       <p><a href="/roadmap/">See exactly what is and is not included →</a> · <a href="/security/">Security notes →</a> · <a href="/get-started/">Install →</a></p>
     </div>
   </main>;

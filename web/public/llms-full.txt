@@ -16,7 +16,7 @@ CSV imports are checked before writing data. Invalid rows are reported and a fai
 
 ## Fee management
 
-The fee module supports numbered invoices, cash or UPI QR payments confirmed by the school office, receipts, refund approval and payment history. It does not process card or bank payments through an online provider. Exam registration supports subject selection, attendance eligibility checks, registration windows, fees and hall tickets; marks entry and result release are not available yet.
+The fee module supports numbered invoices, cash or UPI QR payments confirmed by the school office, receipts, refund approval and payment history. It does not process card or bank payments through an online provider. Exam registration supports subject selection, attendance eligibility checks, registration windows, fees and hall tickets; marks entry, approval and release, and versioned report cards are also available; board-specific report formats are not provided or certified. Beyond attendance and fees the app also covers a timetable, admissions, events, parent-teacher messages, transport, a library, hostel, staff and payroll records.
 
 ## Installation and operation
 
@@ -34,7 +34,7 @@ See https://schoolkick.nodedr.com/ai/ for the integration and privacy boundaries
 
 ## Current limits
 
-SchoolKick is in early release. Card/bank payment provider integration, marks entry and result release, messaging, timetable, password reset by email, teacher QR check-in, learning content and native mobile applications are not available. No independent security, accessibility or legal audit has been completed.
+SchoolKick is in early release. Live card/bank payments (the adapters have only run against a test provider), learner photos on ID cards, regulator-specific report templates, teacher QR check-in, learning content, native mobile applications and reviewed translations are not available. No independent security, accessibility or legal audit has been completed.
 
 ## License and links
 

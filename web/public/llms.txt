@@ -7,8 +7,8 @@
 - Stage: early release, version 0.3.0.
 - Ports: the Docker, source and current Debian package installs open the app at http://localhost:3847/app/. Debian packages up to v0.1.0 used port 8480 instead; the port is HOST_PORT in /etc/schoolkick/schoolkick.env.
 - Audience: schools and education teams that can operate their own server.
-- Available: class attendance, learner and guardian records, correction history, CSV learner import with validation, school overview, family browser view, invoices, office-confirmed cash or UPI QR payments, receipts, refund approval, exam registration, exam fees and hall tickets.
-- Not available yet: card/bank payment provider integration, marks entry and result release, messaging, timetable, password reset by email, teacher QR check-in, learning content and native mobile applications.
+- Available: class attendance with correction history and offline drafts, learner, guardian and household records, CSV import with validation, school overview, family browser view, fee plans, invoices, office-confirmed cash or UPI QR payments, receipts, refund approval, exam registration and hall tickets, marks entry and report cards, timetable, admissions, events and parent-teacher messages, transport, library, hostel, staff and payroll records, password reset by email, two-step sign-in and ten draft interface languages.
+- Not available yet: live card/bank payments (test provider only), learner photos on ID cards, regulator-specific report templates, teacher QR check-in, learning content, native mobile applications and reviewed translations.
 - Hosting: operator-managed PostgreSQL with Node.js or Docker Compose. The public demo is not for real learner records.
 - No independent security, accessibility or legal audit has been completed.
 

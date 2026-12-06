@@ -5,7 +5,7 @@ export const rows: [string, string, string, string][] = [
   ['Attendance history', 'A correction adds to the record; earlier marks are kept', 'Varies by product', 'Edits usually overwrite earlier values'],
   ['Family access', 'A browser view for guardians; no separate app', 'Often a mobile app and notifications', 'Manual sharing'],
   ['Fees and exams today', 'Fee invoices, cash or UPI QR payments confirmed by the office, receipts, exam registration, fees and hall tickets', 'Commonly broader, including online card payments', 'Manual'],
-  ['Not available yet', 'Card or bank payment integration, marks entry and results, messaging, timetable, email password reset, teacher QR check-in, learning content, native apps', 'Depends on the provider', 'Not applicable'],
+  ['Not available yet', 'Live card or bank payments (test provider only), learner photos on ID cards, regulator-specific report formats, teacher QR check-in, learning content, native apps, reviewed translations', 'Depends on the provider', 'Not applicable'],
   ['Maturity and review', 'Early release; no independent security audit has been completed', 'Established products usually publish audits and support terms; check them', 'Not applicable'],
   ['Support', 'Documentation and GitHub issues', 'Provider support, depending on plan', 'None'],
 ];
