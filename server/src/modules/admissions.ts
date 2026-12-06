@@ -1,3 +1,4 @@
+import { emitEvent } from './integrations.ts';
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, email, isoDay, str, todayIn, uuid } from '../validate.ts';
@@ -87,6 +88,7 @@ export function admissionsModule(k: Kernel) {
                        retain_until = case when $2 in ('declined','withdrawn') then ($3::date + $4::int) else retain_until end where id = $1`, [a.id, to, todayIn(x.p.timezone), prog.retention_days]);
     await event(x, a.id, 'state', { from: a.state, to, note: note ?? undefined });
     await x.audit('admissions.transition', 'application', a.id, { from: a.state, to });
+    await emitEvent(x.q, x.p.tenantId, 'admission.updated', { applicationId: a.id, state: to });
     return { state: to };
   });
   // When a seat frees up, offer it to the longest-waiting application.

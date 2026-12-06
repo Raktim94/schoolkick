@@ -25,6 +25,8 @@ const HostelScreen = lazy(() => import('./Operations').then((m) => ({ default: m
 const WelfareScreen = lazy(() => import('./Operations').then((m) => ({ default: m.WelfareScreen })));
 const InventoryScreen = lazy(() => import('./Operations').then((m) => ({ default: m.InventoryScreen })));
 const CertificatesScreen = lazy(() => import('./Operations').then((m) => ({ default: m.CertificatesScreen })));
+const ImportCentreScreen = lazy(() => import('./ImportCentre').then((m) => ({ default: m.ImportCentreScreen })));
+const IntegrationsScreen = lazy(() => import('./Integrations').then((m) => ({ default: m.IntegrationsScreen })));
 const DataRightsScreen = lazy(() => import('./DataRights').then((m) => ({ default: m.DataRightsScreen })));
 const ReportsScreen = lazy(() => import('./Reports').then((m) => ({ default: m.ReportsScreen })));
 const CollegeScreen = lazy(() => import('./College').then((m) => ({ default: m.CollegeScreen })));
@@ -116,7 +118,7 @@ const GROUPS: [string, string[]][] = [
   ['Teaching', ['/timetable', '/marks', '/homework', '/exams', '/exam-schedule', '/college', '/transcripts', '/report-cards', '/years']],
   ['Money', ['/fees', '/fee-plans', '/reconciliation', '/refunds']],
   ['School life', ['/notices', '/events', '/talk', '/messages', '/gate', '/transport', '/library', '/hostel', '/inventory', '/certificates', '/welfare']],
-  ['Admin', ['/reports', '/leave', '/audit', '/data-safety', '/data-rights']],
+  ['Admin', ['/reports', '/leave', '/audit', '/data-safety', '/data-rights', '/imports', '/integrations']],
 ];
 const groupItems = (list: Item[]) => {
   const out = GROUPS.map(([name, paths]) => ({ name, items: list.filter((i) => paths.includes(i.to)) })).filter((g) => g.items.length);
@@ -127,7 +129,7 @@ const groupItems = (list: Item[]) => {
 function navFor(role: Role): Item[] {
   if (role === 'owner' || role === 'registrar') return [
     { to: '/', label: 'Overview', icon: 'overview' }, { to: '/classes', label: 'Classes', icon: 'classes' }, { to: '/learners', label: 'Learners', icon: 'learners' },
-    { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/people', label: 'People', icon: 'people' }, { to: '/years', label: 'Years', icon: 'years' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/admissions', label: 'Admissions', icon: 'admissions' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/household', label: 'Households', icon: 'household' }, { to: '/messages', label: 'Messages', icon: 'messages' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/gate', label: 'Gate', icon: 'gate' }, { to: '/exam-schedule', label: 'Exam schedule', icon: 'exams' }, { to: '/reports', label: 'Reports', icon: 'reports' }, { to: '/college', label: 'College', icon: 'college' }, { to: '/transcripts', label: 'Transcripts', icon: 'exams' }, { to: '/staff', label: 'Staff', icon: 'staff' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/report-cards', label: 'Report cards', icon: 'exams' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }, { to: '/transport', label: 'Transport', icon: 'gate' }, { to: '/library', label: 'Library', icon: 'homework' }, { to: '/hostel', label: 'Hostel', icon: 'household' }, { to: '/welfare', label: 'Health and conduct', icon: 'staff' }, { to: '/inventory', label: 'Inventory', icon: 'people' }, { to: '/certificates', label: 'Certificates', icon: 'exams' },
+    { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/people', label: 'People', icon: 'people' }, { to: '/years', label: 'Years', icon: 'years' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/admissions', label: 'Admissions', icon: 'admissions' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/household', label: 'Households', icon: 'household' }, { to: '/messages', label: 'Messages', icon: 'messages' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/gate', label: 'Gate', icon: 'gate' }, { to: '/exam-schedule', label: 'Exam schedule', icon: 'exams' }, { to: '/reports', label: 'Reports', icon: 'reports' }, { to: '/college', label: 'College', icon: 'college' }, { to: '/transcripts', label: 'Transcripts', icon: 'exams' }, { to: '/staff', label: 'Staff', icon: 'staff' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/report-cards', label: 'Report cards', icon: 'exams' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }, { to: '/transport', label: 'Transport', icon: 'gate' }, { to: '/library', label: 'Library', icon: 'homework' }, { to: '/hostel', label: 'Hostel', icon: 'household' }, { to: '/welfare', label: 'Health and conduct', icon: 'staff' }, { to: '/inventory', label: 'Inventory', icon: 'people' }, { to: '/certificates', label: 'Certificates', icon: 'exams' }, { to: '/imports', label: 'Import centre', icon: 'people' }, { to: '/integrations', label: 'Website and API', icon: 'messages' },
     ...(role === 'owner' ? [{ to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/audit', label: 'Audit log', icon: 'audit' }, { to: '/data-safety', label: 'Data safety', icon: 'audit' }, { to: '/data-rights', label: 'Data rights', icon: 'audit' }] : []),
     ...(role === 'registrar' ? [{ to: '/data-rights', label: 'Data rights', icon: 'audit' }] : []),
   ];
@@ -198,6 +200,8 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (staff && path === '/welfare') { page = <WelfareScreen />; title = 'Health and conduct'; }
   else if (staff && path === '/inventory') { page = <InventoryScreen />; title = 'Inventory'; }
   else if (staff && path === '/certificates') { page = <CertificatesScreen />; title = 'Certificates'; }
+  else if (staff && path === '/imports') { page = <ImportCentreScreen />; title = 'Import centre'; }
+  else if (staff && path === '/integrations') { page = <IntegrationsScreen owner={active === 'owner'} />; title = 'Website and integrations'; }
   else if (staff && path === '/library') { page = <LibraryScreen />; title = 'Library'; }
   else if (active === 'owner' && path === '/data-safety') { page = <DataSafety />; title = 'Data safety'; }
   else if (staff && path === '/staff') { page = <StaffScreen />; title = 'Staff'; }

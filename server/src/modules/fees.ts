@@ -1,6 +1,7 @@
 import { nextNumber } from '../numbering.ts';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { limiter } from '../auth.ts';
+import { emitEvent } from './integrations.ts';
 import { scoped } from '../db.ts';
 import type { Db, Tx } from '../db.ts';
 import { ApiError } from '../kernel.ts';
@@ -79,7 +80,7 @@ async function setStatus(q: Tx, pay: Pay, next: Status, actor: string | null, ty
   await q.query('update payments set status = $2, updated_at = now() where id = $1', [pay.id, next]);
   await event(q, pay.tenant_id, pay.id, type, { actor, meta: { from: pay.status, to: next, ...meta } });
   await audit(q, pay.tenant_id, actor, `payment.${next}`, 'payment', pay.id, { from: pay.status, ...meta });
-  if (next === 'settled') await issueReceipt(q, { ...pay, status: next }, actor);
+  if (next === 'settled') { await issueReceipt(q, { ...pay, status: next }, actor); await emitEvent(q, pay.tenant_id, 'payment.settled', { paymentId: pay.id }); }
 }
 
 async function issueReceipt(q: Tx, pay: Pay, actor: string | null) {

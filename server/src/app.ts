@@ -29,6 +29,8 @@ import { dataRightsModule } from './modules/datarights.ts';
 import { gateModule } from './modules/gate.ts';
 import { transportModule } from './modules/transport.ts';
 import { libraryModule } from './modules/library.ts';
+import { importsModule } from './modules/imports.ts';
+import { integrationsModule } from './modules/integrations.ts';
 import { hostelModule } from './modules/hostel.ts';
 import { welfareModule } from './modules/welfare.ts';
 import { inventoryModule } from './modules/inventory.ts';
@@ -61,6 +63,8 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   transportModule(k);
   libraryModule(k);
   hostelModule(k);
+  importsModule(k);
+  integrationsModule(k, db);
   welfareModule(k);
   inventoryModule(k);
   certificatesModule(k);
