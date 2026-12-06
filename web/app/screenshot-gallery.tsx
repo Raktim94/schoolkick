@@ -15,7 +15,7 @@ const DESKTOP: Screen[] = [
   { id: "classes", name: "Classes", what: "Classes, sections and who teaches them.", src: "/s/classes-desktop.png", alt: "SchoolKick classes screen", w: 1440, h: 900 },
   { id: "audit", name: "Audit log", what: "Every correction with who made it, when and why.", src: "/s/audit-desktop.png", alt: "SchoolKick audit log of attendance corrections", w: 1440, h: 900 },
   { id: "learner", name: "Learner profile", what: "Attendance, fees, guardians and report cards for one learner.", src: "/s/app-learner-desktop.webp", alt: "SchoolKick learner profile with thirty-day attendance, fees, guardians and staff notes", w: 1440, h: 948 },
-  { id: "marks", name: "Marks", what: "Enter, approve and release marks per assessment.", src: "/s/app-marks-desktop.webp", alt: "SchoolKick mark sheet with a status and score for each learner", w: 1440, h: 900 },
+  { id: "marks", name: "Marks", what: "Enter, approve and release marks per assessment.", src: "/s/app-marks-sheet-desktop.webp", alt: "SchoolKick mark sheet with a status and score for each learner", w: 1440, h: 900 },
   { id: "transport", name: "Transport", what: "Routes, stops, riders and expiring vehicle documents.", src: "/s/app-transport-routes-desktop.webp", alt: "SchoolKick transport routes with timings and rider counts", w: 1440, h: 900 },
   { id: "library", name: "Library", what: "Catalogue, issue and return, fines and reservations.", src: "/s/app-library-desktop.webp", alt: "SchoolKick library catalogue with copies on the shelf", w: 1440, h: 900 },
   { id: "events", name: "Events", what: "School events and who is coming.", src: "/s/app-events-desktop.webp", alt: "SchoolKick school events with answer counts", w: 1440, h: 900 },

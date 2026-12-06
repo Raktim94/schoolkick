@@ -12,7 +12,7 @@ const shots=[
  ['upi-checkout-mobile.webp','UPI QR payment','A guardian scans a QR code; the school office confirms receipt of payment.'],
  ['exams-parent-mobile.webp','Exam registration','A guardian reviews exam subjects, eligibility, fees and the hall ticket.'],
  ['app-learner-desktop.webp','Learner profile','Thirty-day attendance, fees, guardians and report cards for one learner, with append-only staff notes.'],
- ['app-marks-desktop.webp','Marks entry','A released mark sheet with a status and score for each learner.'],
+ ['app-marks-sheet-desktop.webp','Marks entry','A released mark sheet with a status and score for each learner.'],
  ['app-transport-routes-desktop.webp','Transport','Routes with timings, stop and rider counts, and a fee run for every rider.'],
  ['app-library-desktop.webp','Library','Titles, authors and copies on the shelf, with issue, return and reservations.'],
  ['app-events-desktop.webp','School events','Events for everyone or chosen classes, with yes, maybe and no answers counted.'],
