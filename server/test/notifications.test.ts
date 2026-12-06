@@ -73,9 +73,10 @@ describe('notifications outbox', () => {
     const g = client(app); await g.post('/api/v1/auth/login', { email: s.mail, password: PW });
     await g.put('/api/v1/me/notification-preferences', { emailEnabled: true, quietStart: '22:00', quietEnd: '07:00' });
     await mark(s.o, s.cls, s.learner, 'late', 'actually late');
-    const night = new Date('2026-12-05T18:00:00Z'); // 23:30 in Asia/Kolkata
+    const day = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    const night = new Date(`${day}T18:00:00Z`); // 23:30 in Asia/Kolkata, after the rows exist
     assert.equal((await run(night)).deferred, 1);
-    assert.equal((await run(new Date('2026-12-06T02:00:00Z'))).sent, 1); // 07:30 local
+    assert.equal((await run(new Date(night.getTime() + 8 * 3_600_000))).sent, 1); // 07:30 local
     await g.put('/api/v1/me/notification-preferences', { emailEnabled: false });
     await mark(s.o, s.cls, s.learner, 'absent', 'back to absent');
     assert.equal((await run()).skipped, 1);
