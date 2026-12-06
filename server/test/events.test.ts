@@ -29,8 +29,14 @@ describe('events and parent-teacher messages', () => {
     assert.equal(ev.status, 201);
     const sent = async (tpl: string) => (await env.db.query(`select u.email from notifications n join users u on u.id = n.recipient_user_id where n.template = $1 order by u.email`, [tpl])).rows.map((r: any) => r.email);
     assert.deepEqual(await sent('new_event'), ['ga@e.test'], 'only the class families are told, with no event details in the notice');
+    assert.equal((await t.get(`/api/v1/events/${ev.data.id}/delivery`)).data.recipients.length, 1, 'delivery view lists who was told');
+    assert.equal((await t.post('/api/v1/events', { title: 'Staff-only audience', startsOn: day, audience: { kind: 'list', learnerIds: [ka] } })).status, 403, 'teachers cannot use wider audiences');
+    const lst = await o.post('/api/v1/events', { title: 'Selected families', startsOn: day, audience: { kind: 'list', learnerIds: [kb] } });
+    assert.equal(lst.status, 201);
+    assert.equal((await gb.get('/api/v1/guardian/events')).data.events.length, 1, 'a custom list reaches only its families');
+    assert.equal((await o.post('/api/v1/events', { title: 'Nobody', startsOn: day, audience: { kind: 'list', learnerIds: [] } })).status, 400);
     assert.equal((await ga.get('/api/v1/guardian/events')).data.events.length, 1);
-    assert.equal((await gb.get('/api/v1/guardian/events')).data.events.length, 0);
+    assert.equal((await gb.get('/api/v1/guardian/events')).data.events.length, 1);
     assert.equal((await gb.post(`/api/v1/guardian/events/${ev.data.id}/rsvp`, { response: 'yes' })).status, 404);
     assert.equal((await ga.post(`/api/v1/guardian/events/${ev.data.id}/rsvp`, { response: 'maybe' })).status, 200);
     assert.equal((await ga.post(`/api/v1/guardian/events/${ev.data.id}/rsvp`, { response: 'yes' })).status, 200);

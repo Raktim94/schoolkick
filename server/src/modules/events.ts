@@ -20,6 +20,17 @@ export function eventsModule(k: Kernel) {
       if (ok !== ids.length) throw new ApiError(403, 'forbidden', 'You can add events only for classes you teach');
       audience = { kind: 'class', classIds: ids };
     } else if (!x.staff) throw new ApiError(403, 'forbidden', 'Teachers can add events only for their own classes');
+    else if (au?.kind === 'programme' || au?.kind === 'route' || au?.kind === 'list') {
+      // Staff-only audiences are resolved to the learners they cover at the time of sending, so later changes never widen who saw it.
+      const src = au as { programmeId?: unknown; routeId?: unknown; learnerIds?: unknown[] };
+      const rows = au.kind === 'programme'
+        ? (await x.q.query('select learner_id from learner_programmes where programme_id = $1 and tenant_id = $2', [uuid(src.programmeId, 'programmeId'), x.p.tenantId])).rows
+        : au.kind === 'route'
+          ? (await x.q.query('select learner_id from transport_assignments where route_id = $1 and tenant_id = $2', [uuid(src.routeId, 'routeId'), x.p.tenantId])).rows
+          : (await x.q.query('select id as learner_id from learners where id = any($1) and tenant_id = $2', [(Array.isArray(src.learnerIds) ? src.learnerIds : []).slice(0, 500).map((v) => uuid(v, 'learnerId')), x.p.tenantId])).rows;
+      if (!rows.length) throw bad('That audience has no learners');
+      audience = { kind: 'learners', source: au.kind, learnerIds: rows.map((r) => r.learner_id) };
+    }
     const starts = isoDay(b.startsOn, 'startsOn'), ends = b.endsOn ? isoDay(b.endsOn, 'endsOn') : starts;
     if (ends < starts) throw bad('endsOn cannot be before startsOn');
     const r = await x.q.query('insert into school_events (tenant_id, title, details, location, starts_on, ends_on, audience, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id',
@@ -27,9 +38,11 @@ export function eventsModule(k: Kernel) {
     // Tell exactly the guardians the audience covers; the notice itself carries no event details.
     const au2 = audience as { kind: string; classIds?: string[] };
     const who = (await x.q.query(
-      au2.kind === 'class'
+      (audience as { kind: string }).kind === 'learners'
+        ? `select distinct g.user_id from guardianships g where g.tenant_id = $1 and g.learner_id::text in (select jsonb_array_elements_text($2::jsonb->'learnerIds'))`
+        : au2.kind === 'class'
         ? `select distinct g.user_id from guardianships g join enrollments e on e.learner_id = g.learner_id where g.tenant_id = $1 and e.class_id = any($2)`
-        : `select distinct user_id from guardianships where tenant_id = $1 and $2::uuid[] is null`, [x.p.tenantId, au2.kind === 'class' ? au2.classIds : null])).rows.map((w) => w.user_id as string);
+        : `select distinct user_id from guardianships where tenant_id = $1 and $2::uuid[] is null`, [x.p.tenantId, (audience as { kind: string }).kind === 'learners' ? JSON.stringify(audience) : au2.kind === 'class' ? au2.classIds : null])).rows.map((w) => w.user_id as string);
     if (who.length) await enqueueForUsers(x.q, x.p.tenantId, who, 'new_event', `event:${r.rows[0].id}`);
     await x.audit('event.create', 'event', r.rows[0].id);
     return x.c.json({ id: r.rows[0].id }, 201);
@@ -42,6 +55,13 @@ export function eventsModule(k: Kernel) {
               (select count(*) filter (where response='maybe')::int from event_rsvps r where r.event_id = e.id) as maybe
          from school_events e where e.tenant_id = $1 and e.ends_on >= current_date - 30 order by e.starts_on limit 200`, [x.p.tenantId])).rows,
   }));
+  // Per-recipient delivery for one event, from the outbox. Staff only; teachers see events they created.
+  k.secure('get', '/events/:id/delivery', [...STAFF], 'Who was notified of an event and whether it was sent', async (x) => {
+    const ev = (await x.q.query('select id from school_events where id::text = $1 and tenant_id = $2 and ($3 or created_by = $4)', [x.param('id'), x.p.tenantId, x.staff, x.p.userId])).rows[0];
+    if (!ev) throw new ApiError(404, 'not_found', 'Event not found');
+    return { recipients: (await x.q.query(`select u.name, u.email, n.status, n.sent_at as "sentAt", n.skipped_reason as "skippedReason", n.last_error is not null as failed
+      from notifications n join users u on u.id = n.recipient_user_id where n.tenant_id = $1 and n.dedupe_key = $2 order by u.name`, [x.p.tenantId, `event:${ev.id}`])).rows };
+  });
   k.secure('post', '/events/:id/remove', [...STAFF], 'Remove an event you created (staff: any)', async (x) => {
     const r = await x.q.query('delete from school_events where id::text = $1 and tenant_id = $2 and ($3 or created_by = $4) returning id', [x.param('id'), x.p.tenantId, x.staff, x.p.userId]);
     if (!r.rowCount) throw new ApiError(404, 'not_found', 'Event not found');
@@ -49,7 +69,8 @@ export function eventsModule(k: Kernel) {
     return { removed: true };
   });
   const visibleToGuardian = `(e.audience->>'kind' = 'all' or exists (select 1 from guardianships g join enrollments en on en.learner_id = g.learner_id
-      where g.user_id = $1 and en.class_id::text in (select jsonb_array_elements_text(e.audience->'classIds'))))`;
+      where g.user_id = $1 and en.class_id::text in (select jsonb_array_elements_text(e.audience->'classIds')))
+      or exists (select 1 from guardianships g where g.user_id = $1 and e.audience->>'kind' = 'learners' and g.learner_id::text in (select jsonb_array_elements_text(e.audience->'learnerIds'))))`;
   k.secure('get', '/guardian/events', ['guardian'], 'Events for my family, with my answer', async ({ q, p }) => ({
     events: (await q.query(
       `select e.id, e.title, e.details, e.location, to_char(e.starts_on,'YYYY-MM-DD') as "startsOn", to_char(e.ends_on,'YYYY-MM-DD') as "endsOn", r.response as "myResponse"

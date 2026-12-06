@@ -13,10 +13,12 @@ type Ev = { id: string; title: string; details: string | null; location: string 
 export function EventsScreen({ guardian }: { guardian: boolean }) {
   const list = useApi<{ events: (Ev & { myResponse?: string | null; yes?: number; no?: number; maybe?: number })[] }>(guardian ? '/guardian/events' : '/events');
   const classes = useApi<{ classes: { id: string; name: string }[] }>(guardian ? null : '/classes');
+  const progs = useApi<{ programmes: { id: string; name: string }[] }>(guardian ? null : '/college/programmes');
+  const routes = useApi<{ routes: { id: string; name: string }[] }>(guardian ? null : '/transport/routes');
   const act = useAction();
   const add = (e: FormEvent) => {
-    e.preventDefault(); const form = e.currentTarget as HTMLFormElement, cid = val(e, 'classId');
-    act.run(async () => { await api('POST', '/events', { title: val(e, 'title'), details: val(e, 'details') || undefined, location: val(e, 'location') || undefined, startsOn: val(e, 'startsOn'), endsOn: val(e, 'endsOn') || undefined, audience: cid ? { kind: 'class', classIds: [cid] } : { kind: 'all' } }); form.reset(); list.reload(); return 'Event added.'; });
+    e.preventDefault(); const form = e.currentTarget as HTMLFormElement, [kind, tid] = val(e, 'classId').split(':');
+    act.run(async () => { await api('POST', '/events', { title: val(e, 'title'), details: val(e, 'details') || undefined, location: val(e, 'location') || undefined, startsOn: val(e, 'startsOn'), endsOn: val(e, 'endsOn') || undefined, audience: kind === 'class' ? { kind: 'class', classIds: [tid] } : kind === 'programme' ? { kind, programmeId: tid } : kind === 'route' ? { kind, routeId: tid } : { kind: 'all' } }); form.reset(); list.reload(); return 'Event added.'; });
   };
   const rsvp = (id: string, response: string) => act.run(async () => { await api('POST', `/guardian/events/${id}/rsvp`, { response }); list.reload(); return 'Your answer is saved.'; });
   const remove = (id: string) => act.run(async () => { await api('POST', `/events/${id}/remove`); list.reload(); return 'Event removed.'; });
@@ -28,7 +30,7 @@ export function EventsScreen({ guardian }: { guardian: boolean }) {
         <form className="row" onSubmit={add}>
           <label>Title<input name="title" required maxLength={150} /></label><label>Where<input name="location" maxLength={150} /></label>
           <label>Starts<input name="startsOn" type="date" required /></label><label>Ends (optional)<input name="endsOn" type="date" /></label>
-          <label>For<select name="classId" defaultValue=""><option value="">Everyone</option>{classes.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <label>For<select name="classId" defaultValue=""><option value="">Everyone</option><optgroup label="Classes">{classes.data?.classes.map((c) => <option key={c.id} value={`class:${c.id}`}>{c.name}</option>)}</optgroup>{!!progs.data?.programmes?.length && <optgroup label="Programmes">{progs.data.programmes.map((p) => <option key={p.id} value={`programme:${p.id}`}>{p.name}</option>)}</optgroup>}{!!routes.data?.routes?.length && <optgroup label="Bus routes">{routes.data.routes.map((r) => <option key={r.id} value={`route:${r.id}`}>{r.name}</option>)}</optgroup>}</select></label>
           <label>Details<input name="details" maxLength={2000} /></label><button className="btn" disabled={act.busy}>Add event</button>
         </form>
       )}
@@ -37,7 +39,7 @@ export function EventsScreen({ guardian }: { guardian: boolean }) {
           <li key={ev.id} className="card static"><b>{ev.title}</b><span className="muted">{when(ev.startsOn, ev.endsOn)}{ev.location ? ` · ${ev.location}` : ''}</span>{ev.details && <span>{ev.details}</span>}
             {guardian ? (
               <div className="seg-ctl" role="group" aria-label={`Will you come to ${ev.title}?`}>{(['yes', 'maybe', 'no'] as const).map((r) => <button key={r} aria-pressed={ev.myResponse === r} className={ev.myResponse === r ? 'on' : ''} onClick={() => rsvp(ev.id, r)}>{{ yes: 'Coming', maybe: 'Maybe', no: 'Not coming' }[r]}</button>)}</div>
-            ) : (<><span>{ev.yes} coming, {ev.maybe} maybe, {ev.no} not coming</span><button className="btn secondary" onClick={() => remove(ev.id)}>Remove</button></>)}
+            ) : (<><span>{ev.yes} coming, {ev.maybe} maybe, {ev.no} not coming</span><button className="btn secondary" onClick={() => act.run(async () => { const r = await api<{ recipients: { status: string }[] }>('GET', `/events/${ev.id}/delivery`); const n = (st: string) => r.recipients.filter((x) => x.status === st).length; return `Notified ${r.recipients.length} families: ${n('sent')} sent, ${n('pending')} waiting, ${n('dead') + n('skipped')} not delivered.`; })}>Delivery</button><button className="btn secondary" onClick={() => remove(ev.id)}>Remove</button></>)}
           </li>))}</ul>
       )}
     </>
