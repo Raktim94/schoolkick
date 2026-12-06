@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Documentation and screenshots refreshed (2026-12-06): README, wiki page 02 and the public website (features, roadmap, FAQ, home scope note, screenshots page, `/llms.txt`) now describe what the app does today instead of the 0.3.0 scope. New screenshots of the learner profile, marks, transport, library and events with seeded demo data (`e2e/module-shots.mjs`); the existing set was retaken from the current build. Generic record tables (transport, library and others) now use the standard table styling, and transport times show as HH:MM.
+
 - Ten interface languages besides English (#53): Chinese, Hindi, Spanish, French, Arabic, Bengali, Portuguese, Russian, Urdu and Indonesian, chosen as the most spoken worldwide. Arabic and Urdu switch the layout to right-to-left. Each dictionary is a separate chunk loaded only when chosen, the language follows the browser's preference list on first visit, and `npm run lint:i18n` fails if any page title is missing from any of them. Drafts only: shell, navigation, page headings, sign-in and common buttons; no native-speaker review yet. Edit `scripts/i18n/<lang>.txt` and run `node scripts/i18n/build.mjs`.
 - Web push (#54): optional, self-hosted with VAPID keys (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`; see deploy/.env.example). People turn it on per browser under Security > Notifications. The push text is the same generic wording as email, dead browsers are removed automatically, and someone with email off still gets the push.
 - Signed-in routes no longer receive the unrestricted database pool, only the tenant-scoped transaction (two remaining writes moved over). Invoice numbering lives in its own module. See docs/wiki/19 for the modules added this month.

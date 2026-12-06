@@ -1,6 +1,6 @@
 # Modules added in December 2026 (API first)
 
-These are built, tested and live in the API (see `/api/v1/openapi.json`). Most have **no screen yet**; use the API or ask for the screen. Accounts, backup and notifications also have docs 17 and 18.
+These are built, tested and live in the API (see `/api/v1/openapi.json`). Since this page was written, screens were added for most of them (see the [operations ledger](20-school-and-college-operations.md) and the screenshots in the README); a few remain API-only. Accounts, backup and notifications also have docs 17 and 18.
 
 | Module | What it does | Main endpoints |
 |---|---|---|

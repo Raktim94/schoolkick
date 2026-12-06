@@ -1,5 +1,7 @@
 # What schools and colleges do, and where SchoolKick stands (2026-12-05)
 
+> **Update 2026-12-06:** most rows marked API or Missing below have since shipped with screens (issues 34-36, 38, 41, 42, 45-50, 55-57 and the fees refactor, 16, are closed). Still open: 19 (HSTS is a hosting decision), 22, 43/44/52/53/54/59 in part (photos need a consent decision, regulator formats need real templates, translations need native review, no manual screen-reader pass), 58 (needs payment-provider sandbox accounts). The issue tracker is the authority; this table is not re-audited row by row.
+
 Status: **Done** = works with a screen · **API** = built and tested, no screen yet · **Missing** = not built (issue linked).
 Issue numbers refer to github.com/Raktim94/schoolkick/issues.
 

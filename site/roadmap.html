@@ -1,27 +1,30 @@
 <main id="main" class="page"><div class="wrap">
   <p class="crumbs"><a href="/">Home</a> / Roadmap</p>
   <h1>What is built, and what comes next</h1>
-  <p class="lede">An early release with a short, honest list.</p>
-  <h2>Built in v0.1</h2>
+  <p class="lede">An early release with a short, honest list. Last updated December 2026.</p>
+  <h2>Built</h2>
   <div class="scroll"><table><thead><tr><th scope="col">Area</th><th scope="col">Status</th></tr></thead><tbody>
-    <tr><td>Institutions, roles, sign-in, default-deny API</td><td class="status-yes">Available</td></tr>
-    <tr><td>Learners, guardians, classes, teacher assignment, enrolment</td><td class="status-yes">Available</td></tr>
-    <tr><td>Attendance, correction reasons, history, append-only audit log</td><td class="status-yes">Available</td></tr>
-    <tr><td>Family view and owner overview</td><td class="status-yes">Available</td></tr>
-    <tr><td>CSV import with dry run</td><td class="status-yes">Available</td></tr>
-    <tr><td>Fees: invoices, cash and UPI-QR payments confirmed by the office, reconciliation queue, numbered receipts with PDF and QR verification, refunds with owner approval</td><td class="status-yes">Available</td></tr>
-    <tr><td>Exam registration: deadlines, attendance rule, fee, review, hall ticket</td><td class="status-yes">Available</td></tr>
-    <tr><td>Online card payments</td><td>Needs a payment provider contract; a test provider exists for development</td></tr>
-    <tr><td>Docker image and Compose file, CasaOS metadata</td><td>Written, not yet built or run by the maintainers</td></tr>
-    <tr><td>Android and iOS wrapper (Capacitor)</td><td>Configuration only, no build</td></tr>
+    <tr><td>Institutions, roles (including custom roles and several campuses), sign-in, password reset, two-step sign-in, default-deny API</td><td class="status-yes">Available</td></tr>
+    <tr><td>Learners, guardians, households, classes, teacher assignment, enrolment, ID cards</td><td class="status-yes">Available</td></tr>
+    <tr><td>Attendance, correction reasons, history, append-only audit log, offline drafts on a phone</td><td class="status-yes">Available</td></tr>
+    <tr><td>Family view, learner sign-in, events with answers, parent-teacher conversations, notices and push</td><td class="status-yes">Available</td></tr>
+    <tr><td>Owner overview, scheduled reports, CSV import centre</td><td class="status-yes">Available</td></tr>
+    <tr><td>Fees: plans and instalments, concessions, cash and UPI-QR payments confirmed by the office, reconciliation, receipts with PDF and QR verification, refunds with owner approval, accounting CSV</td><td class="status-yes">Available</td></tr>
+    <tr><td>Exams: registration, schedule, hall tickets with room and seat</td><td class="status-yes">Available</td></tr>
+    <tr><td>Academic years, timetable, homework, marks, report cards, transcripts</td><td class="status-yes">Available</td></tr>
+    <tr><td>Admissions, staff and leave, payroll, faculty, placements, college programmes</td><td class="status-yes">Available</td></tr>
+    <tr><td>Transport, library, hostel, welfare, inventory, certificates, data-rights requests</td><td class="status-yes">Available</td></tr>
+    <tr><td>Ten extra interface languages</td><td>Drafts: headings and navigation only, not reviewed by native speakers</td></tr>
+    <tr><td>Live online card or bank payments</td><td>Needs a payment provider account; adapters have only run against a test provider</td></tr>
+    <tr><td>Android and iOS wrapper (Capacitor)</td><td>Configuration only, no store build</td></tr>
   </tbody></table></div>
-  <h2>Next, in this order</h2>
-  <ol class="plain"><li>Password reset and email delivery; a session management screen.</li><li>Continuous integration and a confirmed working Docker build.</li><li>A real online payment provider, instalments and late fees.</li><li>Guardian notifications (email first) and announcements.</li><li>Timetable, holidays and academic calendar; reports and exports.</li><li>Native wrappers built and tested.</li><li>A specialist security review and accessibility audit before any claim of production readiness.</li></ol>
+  <h2>Next</h2>
+  <ol class="plain"><li>Run the payment adapters against real provider sandboxes.</li><li>A manual screen-reader accessibility pass and a Lighthouse pass on every screen.</li><li>Native-speaker review of the translations, and translating the screen bodies, emails and PDFs.</li><li>Learner photos on ID cards (needs a consent decision), regulator-specific report templates, and a tracker for the remaining roadmap items.</li></ol>
   <h2>Where it is heading</h2>
-  <p>These illustrations show the areas on the roadmap. None of them exist in the app today.</p>
+  <p>These illustrations show areas on the roadmap. Several, such as transport, the library and fee payment, now exist in the app; see the <a href="/screenshots">screenshots</a>. Study materials and QR check-in do not.</p>
   <div class="gallery"><figure><div class="shot"><img src="/s/study-materials.webp" width="960" height="960" loading="lazy" alt="Illustration for study materials and lessons"></div><figcaption><b>Study materials and lessons</b>Planned. Not built yet.</figcaption></figure><figure><div class="shot"><img src="/s/fee-payment.webp" width="960" height="960" loading="lazy" alt="Illustration for fees and receipts"></div><figcaption><b>Fees and receipts</b>Planned, next. Not built yet.</figcaption></figure><figure><div class="shot"><img src="/s/qr-attendance.webp" width="960" height="960" loading="lazy" alt="Illustration for qr check-in at the gate"></div><figcaption><b>QR check-in at the gate</b>Planned. Not built yet.</figcaption></figure><figure><div class="shot"><img src="/s/coaching-class.webp" width="960" height="960" loading="lazy" alt="Illustration for coaching batches and cohorts"></div><figcaption><b>Coaching batches and cohorts</b>Planned. Not built yet.</figcaption></figure><figure><div class="shot"><img src="/s/library.webp" width="960" height="960" loading="lazy" alt="Illustration for library and learning content"></div><figcaption><b>Library and learning content</b>Planned. Not built yet.</figcaption></figure><figure><div class="shot"><img src="/s/teacher-feedback.webp" width="960" height="960" loading="lazy" alt="Illustration for feedback and gradebook"></div><figcaption><b>Feedback and gradebook</b>Planned. Not built yet.</figcaption></figure><figure><div class="shot"><img src="/s/college-campus.webp" width="960" height="960" loading="lazy" alt="Illustration for college and campus use"></div><figcaption><b>College and campus use</b>Planned. Not built yet.</figcaption></figure><figure><div class="shot"><img src="/s/safe-transport.webp" width="960" height="960" loading="lazy" alt="Illustration for transport and pickup alerts"></div><figcaption><b>Transport and pickup alerts</b>Planned. Not built yet.</figcaption></figure></div>
   <h2>Not planned yet</h2>
-  <p>Grading, learning content and QR check-in wait until real schools confirm what they need. Dates are not promised: this is a small open-source project.</p>
+  <p>Learning content and QR check-in wait until real schools confirm what they need. Dates are not promised: this is a small open-source project.</p>
   <p>Full detail: <a href="%REPO_URL%/blob/main/docs/roadmap.md">roadmap.md</a> and the <a href="%REPO_URL%/blob/main/docs/traceability.md">traceability table</a> on GitHub.</p>
 
 </div></main>

@@ -52,7 +52,7 @@ function SectionView({ s, quiet }: { s: Section; quiet?: boolean }) {
           <button className="btn" disabled={act.busy}>{s.create.button ?? 'Add'}</button>
         </form>)}
       {data.loading && !data.data ? <Loading /> : data.error ? <Status kind="error">{data.error}</Status> : !rows.length ? <Empty title="Nothing here yet" /> : (
-        <div className="scroll"><table><thead><tr>{s.cols.map((c) => <th key={c.key}>{c.label}</th>)}{s.actions && <th><span className="sr">Actions</span></th>}</tr></thead>
+        <div className="scroll"><table className="table"><thead><tr>{s.cols.map((c) => <th key={c.key}>{c.label}</th>)}{s.actions && <th><span className="sr">Actions</span></th>}</tr></thead>
           <tbody>{rows.map((r, i) => <tr key={r.id ?? i}>{s.cols.map((c) => <td key={c.key}>{show(r[c.key], c.kind)}</td>)}
             {s.actions && <td>{s.actions.filter((a) => !a.when || a.when(r)).map((a) => <button key={a.label} className="btn secondary" disabled={act.busy}
               onClick={() => act.run(async () => { await api(a.method ?? 'POST', a.path(r), a.body?.(r) ?? {}); data.reload(); return 'Done.'; })}>{a.label}</button>)}</td>}</tr>)}</tbody></table></div>)}

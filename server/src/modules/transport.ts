@@ -17,7 +17,7 @@ export function transportModule(k: Kernel) {
     return x.c.json({ id: r.rows[0].id }, 201);
   });
   k.secure('get', '/transport/routes', [...STAFF], 'Routes with stop and rider counts', async ({ q, p }) => ({
-    routes: (await q.query(`select r.id, r.name, r.morning_time::text as "morningTime", r.evening_time::text as "eveningTime", r.active,
+    routes: (await q.query(`select r.id, r.name, to_char(r.morning_time, 'HH24:MI') as "morningTime", to_char(r.evening_time, 'HH24:MI') as "eveningTime", r.active,
       (select count(*)::int from transport_stops s where s.route_id = r.id) as stops, (select count(*)::int from transport_assignments a where a.route_id = r.id) as riders
       from transport_routes r where r.tenant_id = $1 order by r.name`, [p.tenantId])).rows }));
   // Changing a route's timings tells only the families whose child rides that route.
@@ -55,7 +55,7 @@ export function transportModule(k: Kernel) {
     return x.c.json({ id: r.rows[0].id }, 201);
   });
   k.secure('get', '/transport/stops', [...STAFF], 'Stops, in order', async (x) => ({
-    stops: (await x.q.query(`select s.id, s.name, s.seq, s.pickup_time::text as "pickupTime", r.name as route from transport_stops s join transport_routes r on r.id = s.route_id where s.tenant_id = $1 and ($2::text is null or s.route_id::text = $2) order by r.name, s.seq`, [x.p.tenantId, x.qs('routeId') ?? null])).rows }));
+    stops: (await x.q.query(`select s.id, s.name, s.seq, to_char(s.pickup_time, 'HH24:MI') as "pickupTime", r.name as route from transport_stops s join transport_routes r on r.id = s.route_id where s.tenant_id = $1 and ($2::text is null or s.route_id::text = $2) order by r.name, s.seq`, [x.p.tenantId, x.qs('routeId') ?? null])).rows }));
 
   k.secure('post', '/transport/vehicles', [...STAFF], 'Add a vehicle', async (x) => {
     const b = await x.body();

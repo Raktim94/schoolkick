@@ -7,4 +7,5 @@
 5. By opening a pull request you agree to the contribution terms in [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md): you keep your copyright and grant the maintainer the right to also distribute it under other licences.
 6. Do not add real learner data to tests, screenshots or issues.
 
-7. Re-recording the README clips after a UI change: start the app with `PAYMENTS_SANDBOX=1 PAYMENT_WEBHOOK_SECRET=x`, run `FRAMES=/tmp/sk-frames node e2e/gifs.mjs`, then `python3 e2e/gifs.py /tmp/sk-frames` (needs Pillow). Output goes to `docs/gifs/`.
+7. Retaking screenshots after a UI change: run `node e2e/run.mjs`, `node e2e/fees.mjs` (needs the sandbox variables below) and `node e2e/module-shots.mjs` against a running app; they write `docs/screenshots/`. Note `e2e/screens.mjs` with `SHOTS` set writes elsewhere, and a plain `git checkout -- docs/screenshots` throws the new images away.
+8. Re-recording the README clips after a UI change: start the app with `PAYMENTS_SANDBOX=1 PAYMENT_WEBHOOK_SECRET=x`, run `FRAMES=/tmp/sk-frames node e2e/gifs.mjs`, then `python3 e2e/gifs.py /tmp/sk-frames` (needs Pillow). Output goes to `docs/gifs/`.
