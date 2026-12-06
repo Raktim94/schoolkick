@@ -1,3 +1,4 @@
+import { sendDueReportReminders } from '../src/modules/reports.ts';
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { client, freshApp } from './helpers.ts';
@@ -29,6 +30,13 @@ describe('reports', () => {
 
     assert.equal((await o.post('/api/v1/reports/saved', { name: 'Overdue 30+', kind: 'defaulters', params: { minDays: 30 } })).status, 201);
     assert.equal((await o.post('/api/v1/reports/saved', { name: 'Overdue 30+', kind: 'defaulters' })).status, 409);
+    const sv = (await o.get('/api/v1/reports/saved')).data.reports[0].id;
+    assert.equal((await o.post(`/api/v1/reports/saved/${sv}/schedule`, { schedule: 'daily' })).status, 400);
+    assert.equal((await o.post(`/api/v1/reports/saved/${sv}/schedule`, { schedule: 'weekly' })).status, 200);
+    assert.equal(await sendDueReportReminders(env.db), 1);
+    assert.equal(await sendDueReportReminders(env.db), 0, 'not again until the next week');
+    const note = (await env.db.query(`select template from notifications where template = 'report_ready'`)).rows;
+    assert.equal(note.length, 1, 'a notice only; no report content is queued');
     assert.equal((await o.post('/api/v1/reports/saved', { name: 'Evil', kind: 'drop table' })).status, 400, 'only allow-listed kinds');
     const saved = (await o.get('/api/v1/reports/saved')).data.reports[0];
     assert.equal((await o.get(`/api/v1/reports/saved/${saved.id}/run`)).data.rows.length, 1);

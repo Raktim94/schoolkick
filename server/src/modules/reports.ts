@@ -1,6 +1,7 @@
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { toCsv } from '../csv.ts';
+import { enqueueForUsers } from '../notify.ts';
 import { bad, isoDay, shiftDay, str, todayIn, uuid } from '../validate.ts';
 
 const MONEY = ['owner', 'finance'] as const;
@@ -64,7 +65,7 @@ export function reportsModule(k: Kernel) {
     return x.c.json({ id: r.rows[0].id }, 201);
   });
   k.secure('get', '/reports/saved', [...MONEY, 'registrar'], 'Saved reports you may run', async (x) => ({
-    reports: (await x.q.query('select id, name, kind, params from saved_reports where tenant_id = $1 order by name', [x.p.tenantId])).rows.filter((r) => KINDS[r.kind]!.roles.some((ro) => x.p.roles.includes(ro as never))),
+    reports: (await x.q.query('select id, name, kind, params, coalesce(schedule, 'off') as schedule from saved_reports where tenant_id = $1 order by name', [x.p.tenantId])).rows.filter((r) => KINDS[r.kind]!.roles.some((ro) => x.p.roles.includes(ro as never))),
   }));
   k.secure('get', '/reports/saved/:id/run', [...MONEY, 'registrar'], 'Run a saved report', async (x) => {
     const r = (await x.q.query('select kind, params from saved_reports where id::text = $1 and tenant_id = $2', [x.param('id'), x.p.tenantId])).rows[0];
@@ -72,6 +73,14 @@ export function reportsModule(k: Kernel) {
     const t = await run(x, r.kind, r.params);
     await x.audit('report.run', 'report', r.kind, { saved: x.param('id') });
     return send(x, t, r.kind);
+  });
+  k.secure('post', '/reports/saved/:id/schedule', [...MONEY, 'registrar'], 'Get a reminder (not the data) weekly or monthly that a saved report is ready; "off" stops it', async (x) => {
+    const v = (await x.body()).schedule, sched = v === 'off' ? null : v;
+    if (sched !== null && sched !== 'weekly' && sched !== 'monthly') throw bad('schedule must be weekly, monthly or off');
+    const r = await x.q.query('update saved_reports set schedule = $3, last_notified_on = null where id::text = $1 and tenant_id = $2 and created_by = $4 returning id', [x.param('id'), x.p.tenantId, sched, x.p.userId]);
+    if (!r.rowCount) throw new ApiError(404, 'not_found', 'Only the person who saved a report can schedule it');
+    await x.audit('report.schedule', 'report', x.param('id'), { schedule: sched });
+    return { ok: true };
   });
   k.secure('post', '/reports/saved/:id/delete', [...MONEY, 'registrar'], 'Delete a saved report', async (x) => {
     const r = await x.q.query('delete from saved_reports where id::text = $1 and tenant_id = $2 and (created_by = $3 or $4) returning id', [x.param('id'), x.p.tenantId, x.p.userId, x.p.roles.includes('owner')]);
@@ -88,4 +97,23 @@ export function reportsModule(k: Kernel) {
     await x.audit('report.learner_register', 'report', 'learner-register', { rows: rows.length });
     return new Response(toCsv([['student_id', 'name', 'date_of_birth', 'gender', 'classes', 'guardian_emails'], ...rows.map((r) => [r.external_id, r.name, r.dob, r.gender, r.classes, r.guardians])]), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="learner-register.csv"' } });
   });
+}
+
+/** Worker: remind the owner of each due schedule. The notice carries no data; running the report still needs sign-in and the right role. */
+export async function sendDueReportReminders(db: import('../db.ts').Db): Promise<number> {
+  const c = await db.connect();
+  let n = 0;
+  try {
+    await c.query('begin');
+    const due = (await c.query(`select id, tenant_id, created_by from saved_reports where schedule is not null and (last_notified_on is null
+        or last_notified_on <= current_date - (case schedule when 'weekly' then interval '7 days' else interval '1 month' end)) for update skip locked limit 50`)).rows;
+    for (const r of due) {
+      await c.query(`set local role campusos_app; select set_config('app.tenant_id', '${r.tenant_id}', true)`);
+      await enqueueForUsers(c, r.tenant_id, [r.created_by], 'report_ready', `report:${r.id}:${new Date().toISOString().slice(0, 10)}`);
+      await c.query('update saved_reports set last_notified_on = current_date where id = $1', [r.id]);
+      await c.query('reset role'); n++;
+    }
+    await c.query('commit');
+  } catch (e) { await c.query('rollback').catch(() => {}); throw e; } finally { c.release(); }
+  return n;
 }

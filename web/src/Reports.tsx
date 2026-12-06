@@ -15,7 +15,7 @@ export function ReportsScreen({ role }: { role: string }) {
   const [kind, setKind] = useState(kinds[0]?.[0] ?? '');
   const [vals, setVals] = useState<Record<string, string>>({});
   const [table, setTable] = useState<Table | null>(null);
-  const saved = useApi<{ reports: { id: string; name: string; kind: string; params: Record<string, string> }[] }>('/reports/saved');
+  const saved = useApi<{ reports: { id: string; name: string; kind: string; params: Record<string, string>; schedule: string }[] }>('/reports/saved');
   const act = useAction();
   const query = (k: string, p: Record<string, string>, extra = '') => `/reports/run/${k}?${new URLSearchParams({ ...Object.fromEntries(Object.entries(p).filter(([, v]) => v)), ...(extra ? { format: extra } : {}) })}`;
   const def = KINDS[kind];
@@ -36,7 +36,7 @@ export function ReportsScreen({ role }: { role: string }) {
       {table && (table.rows.length ? <div className="scroll"><table className="table"><thead><tr>{table.columns.map((c) => <th key={c}>{c.replace(/_/g, ' ')}</th>)}</tr></thead><tbody>{table.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j}>{v ?? ''}</td>)}</tr>)}</tbody></table></div> : <Empty title="Nothing to report" hint="No rows match these settings." />)}
       <h2>Saved reports</h2>
       {saved.loading && !saved.data ? <Loading /> : !saved.data?.reports.length ? <Empty title="No saved reports" /> : <ul className="plain">{saved.data.reports.map((r) => (
-        <li key={r.id}><b>{r.name}</b> <span className="muted">{KINDS[r.kind]?.label}</span> <button className="btn secondary" onClick={() => act.run(async () => { setTable(await api<Table>('GET', `/reports/saved/${r.id}/run`)); })}>Run</button> <a className="link" href={`/api/v1/reports/saved/${r.id}/run?format=csv`} download>CSV</a> <button className="link" onClick={() => act.run(async () => { await api('POST', `/reports/saved/${r.id}/delete`); saved.reload(); return 'Deleted.'; })}>Delete</button></li>))}</ul>}
+        <li key={r.id}><b>{r.name}</b> <span className="muted">{KINDS[r.kind]?.label}</span> <button className="btn secondary" onClick={() => act.run(async () => { setTable(await api<Table>('GET', `/reports/saved/${r.id}/run`)); })}>Run</button> <label className="inline">Remind me<select aria-label={`Reminder for ${r.name}`} defaultValue={r.schedule} onChange={(e) => act.run(async () => { await api('POST', `/reports/saved/${r.id}/schedule`, { schedule: e.target.value }); return e.target.value === 'off' ? 'Reminder off.' : `You will get a ${e.target.value} email saying this report is ready. The data is not emailed.`; })}><option value="off">Off</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label> <a className="link" href={`/api/v1/reports/saved/${r.id}/run?format=csv`} download>CSV</a> <button className="link" onClick={() => act.run(async () => { await api('POST', `/reports/saved/${r.id}/delete`); saved.reload(); return 'Deleted.'; })}>Delete</button></li>))}</ul>}
     </>
   );
 }
