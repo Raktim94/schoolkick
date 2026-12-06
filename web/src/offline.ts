@@ -45,4 +45,20 @@ export function useOnline() {
 /** The last roster seen for a class and day, so a teacher can still mark when the signal drops. Cleared at sign-out. */
 export const cacheRoster = (classId: string, day: string, roster: unknown) => { try { localStorage.setItem(`${ROSTER}${classId}:${day}`, JSON.stringify(roster)); } catch { /* full */ } };
 export const cachedRoster = <T,>(classId: string, day: string): T | null => { try { const v = localStorage.getItem(`${ROSTER}${classId}:${day}`); return v ? JSON.parse(v) : null; } catch { return null; } };
-export const clearOfflineData = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith(ROSTER)) localStorage.removeItem(k); } catch { /* ignore */ } };
+export const ME_KEY = 'schoolkick:me';
+export const clearOfflineData = () => { try { for (const k of Object.keys(localStorage)) if (k.startsWith(ROSTER) || k === ME_KEY) localStorage.removeItem(k); } catch { /* ignore */ } };
+
+type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+let deferred: InstallEvent | null = null;
+const installListeners = new Set<() => void>();
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e as InstallEvent; installListeners.forEach((f) => f()); });
+  window.addEventListener('appinstalled', () => { deferred = null; installListeners.forEach((f) => f()); });
+}
+/** Offers the browser's install prompt when it is available; null when the app is already installed or the browser cannot install it. */
+export function useInstall(): (() => Promise<void>) | null {
+  const [, tick] = useState(0);
+  useEffect(() => { const f = () => tick((n) => n + 1); installListeners.add(f); return () => { installListeners.delete(f); }; }, []);
+  const e = deferred;
+  return e ? async () => { await e.prompt(); await e.userChoice; deferred = null; installListeners.forEach((f) => f()); } : null;
+}

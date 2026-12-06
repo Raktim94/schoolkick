@@ -37,6 +37,11 @@ await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /
 await page.waitForFunction(() => /kept on this device/.test(document.body.innerText), { timeout: 5000 });
 const drafts = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('schoolkick:draft:')).length);
 assert.equal(drafts, 1, 'the unsent marks are stored on the device');
+// Reload while still offline: the cached shell opens and the queued marks are still there.
+await page.reload({ waitUntil: 'domcontentloaded' });
+await page.waitForSelector('.shell', { timeout: 10000 });
+await page.waitForFunction(() => /offline/i.test(document.body.innerText), { timeout: 5000 });
+assert.equal(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('schoolkick:draft:')).length), 1, 'queued marks survive a reload');
 
 await page.setOfflineMode(false);
 await page.evaluate(() => dispatchEvent(new Event('online')));

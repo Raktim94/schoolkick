@@ -1,4 +1,4 @@
-import { clearOfflineData, flushDrafts, pendingDrafts, useOnline } from './offline';
+import { ME_KEY, clearOfflineData, flushDrafts, pendingDrafts, useInstall, useOnline } from './offline';
 import { t, useLocale, setLocale, LOCALES } from './i18n';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
@@ -106,7 +106,12 @@ const Icon = ({ name }: { name: string }) => <svg className="ico" width="20" hei
 
 export function App() {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
-  const refresh = () => api<{ me: Me | null }>('GET', '/session').then((r) => setMe(r.me), () => setMe(null));
+  // The last known profile is kept on the device so a reload while offline still opens the app. It is only a display copy:
+  // every request is still authorised by the server, and sign-out clears it.
+  const refresh = () => api<{ me: Me | null }>('GET', '/session').then((r) => { try { if (r.me) localStorage.setItem(ME_KEY, JSON.stringify(r.me)); else localStorage.removeItem(ME_KEY); } catch { /* ignore */ } setMe(r.me); }, (e: { code?: string }) => {
+    if (e?.code === 'offline') { try { const c = localStorage.getItem(ME_KEY); if (c) { setMe(JSON.parse(c) as Me); return; } } catch { /* ignore */ } }
+    setMe(null);
+  });
   useEffect(() => { refresh(); }, []);
   useTheme();
   if (me === undefined) return <main className="center"><Loading /></main>;
@@ -155,6 +160,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const moreActive = items.slice(3).some((i) => i.to === '/' ? path === '/' : path.startsWith(i.to));
   const out = async () => { await api('POST', '/auth/logout').catch(() => {}); clearOfflineData(); onSignOut(); };
   const online = useOnline();
+  const install = useInstall();
   const [queued, setQueued] = useState(() => pendingDrafts().length);
   useEffect(() => {
     const sync = () => { void flushDrafts().then(() => setQueued(pendingDrafts().length)); };
@@ -244,6 +250,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
         </SegmentedControl></div>
       <p className="who-row"><Avatar size="md" color="blue" initials={me.name.trim().charAt(0).toUpperCase()} aria-hidden="true" /><span className="who"><b>{me.name}</b><span className="muted">{t(ROLE_LABEL[active])}</span></span></p>
       <label>{t('Language')}<select value={lang} onChange={(e) => setLocale(e.target.value as 'en' | 'hi')}>{LOCALES.map((l) => <option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label>
+      {install && <button className="btn secondary" onClick={() => void install()}>{t('Install app')}</button>}
       <Link className="btn secondary" to="/security">{t('Security')}</Link>
       <button className="btn secondary" onClick={out}>{t('Sign out')}</button>
     </div>
