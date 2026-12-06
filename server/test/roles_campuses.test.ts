@@ -70,6 +70,11 @@ describe('campuses', () => {
     await admin.c.post(`${A}/auth/login`, { email: 'north@campus.test', password: PW });
     const seen = (await admin.c.get(`${A}/learners`)).data.learners.map((l: any) => l.name);
     assert.deepEqual(seen, ['Asha North'], 'the other campus is invisible');
+    const people = (await admin.c.get(`${A}/users`)).data.users.map((u: any) => u.email);
+    assert.ok(people.includes('north@campus.test') && !people.includes('o@campus.test'), 'staff of other campuses and the school-wide owner are not listed');
+    const reg = await admin.c.bytes(`${A}/reports/learner-register.csv`);
+    assert.equal(reg.status, 200); assert.ok(reg.body.toString().includes('Asha North') && !reg.body.toString().includes('Ben South'), 'the regulator register export is campus-scoped');
+    assert.ok(!(await admin.c.get(`${A}/staff`)).data.staff.some((u: any) => u.id === s.ownerId), 'staff list is scoped too');
     assert.equal((await admin.c.get(`${A}/classes`)).data.classes.length, 0);
     assert.equal((await admin.c.get(`${A}/campuses`)).data.campuses.length, 1);
     const ov = (await admin.c.get(`${A}/campuses/overview`)).data;

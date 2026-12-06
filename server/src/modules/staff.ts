@@ -26,7 +26,8 @@ export function staffModule(k: Kernel) {
   k.secure('get', '/staff', [...HR], 'Staff with their records', async ({ q, p }) => ({
     staff: (await q.query(
       `select u.id, u.name, u.email, u.roles, u.active, s.employee_no as "employeeNo", s.designation, s.department, s.phone, s.joined_on::text as "joinedOn"
-         from users u left join staff_profiles s on s.user_id = u.id where u.tenant_id = $1 and u.roles && array['owner','registrar','teacher','finance']::text[] order by u.name`, [p.tenantId])).rows,
+         from users u left join staff_profiles s on s.user_id = u.id where u.tenant_id = $1 and u.roles && array['owner','registrar','teacher','finance']::text[]
+           and ($2::uuid is null or u.campus_id = $2) order by u.name`, [p.tenantId, p.campusId ?? null])).rows,
   }));
 
   k.secure('post', '/leave/types', [...HR], 'Define a leave type with its yearly allowance', async ({ q, p, body, c }) => {

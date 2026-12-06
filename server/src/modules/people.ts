@@ -7,7 +7,8 @@ import { bad, email, password, str, uuid } from '../validate.ts';
 
 export function peopleModule(k: Kernel) {
   k.secure('get', '/users', ['owner', 'registrar'], 'List people in this institution', async ({ q, p }) => ({
-    users: (await q.query('select id, email, name, roles, active from users where tenant_id = $1 order by name', [p.tenantId])).rows,
+    users: (await q.query(`select id, email, name, roles, active from users u where tenant_id = $1
+      and ($2::uuid is null or u.campus_id = $2 or exists (select 1 from guardianships g join learners l on l.id = g.learner_id where g.user_id = u.id)) order by name`, [p.tenantId, p.campusId ?? null])).rows,
   }));
 
   k.secure('post', '/users', ['owner'], 'Create a staff or guardian account', async ({ q, p, body, audit, c }) => {
