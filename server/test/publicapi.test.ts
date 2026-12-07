@@ -153,3 +153,51 @@ describe('MCP server', () => {
     assert.equal((await rpc(admin, { jsonrpc: '2.0', id: 3, method: 'nope' })).data.error.code, -32601);
   });
 });
+
+/** A small JSON Schema check (type, required, properties, items, oneOf, enum) so the OpenAPI document cannot drift from what the API really returns. */
+function conforms(v: any, sc: any, at = '$'): string[] {
+  if (!sc || Object.keys(sc).length === 0) return [];
+  if (sc.oneOf) { const tries = sc.oneOf.map((o: any) => conforms(v, o, at)); return tries.some((t: string[]) => !t.length) ? [] : tries[0]; }
+  const types = ([] as string[]).concat(sc.type ?? []);
+  const actual = v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v;
+  if (types.length && !types.includes(actual) && !(actual === 'integer' && types.includes('number'))) return [`${at}: expected ${types.join('|')}, got ${actual}`];
+  if (sc.enum && !sc.enum.includes(v)) return [`${at}: ${JSON.stringify(v)} not in enum`];
+  const out: string[] = [];
+  if (actual === 'object') { for (const r of sc.required ?? []) if (!(r in v)) out.push(`${at}: missing ${r}`); for (const [k, sub] of Object.entries<any>(sc.properties ?? {})) if (k in v) out.push(...conforms(v[k], sub, `${at}.${k}`)); }
+  if (actual === 'array') v.forEach((x: any, i: number) => out.push(...conforms(x, sc.items, `${at}[${i}]`)));
+  return out;
+}
+
+describe('OpenAPI for the website API', () => {
+  it('documents request and response schemas that match what the routes really send', async () => {
+    const o = await school('pub9');
+    await o.post(`${A}/users`, { email: 'teach@pub9.test', name: 'Tia', password: PW, roles: ['teacher'] });
+    const w = await key(o, ['people:write', 'people:read', 'attendance:read', 'auth:login', 'sso:issue']);
+    const doc = (await client(env.app).get(`${A}/openapi.json`)).data, op = (path: string, m: string) => doc.paths[`${A}${path}`][m];
+    // every /public operation carries a key requirement and an error shape; the writes have request bodies
+    for (const [path, ms] of Object.entries<any>(doc.paths)) if (path.startsWith(`${A}/public/`)) for (const [m, d] of Object.entries<any>(ms)) {
+      assert.deepEqual(d.security, [{ bearerKey: [] }], `${m} ${path} asks for a key`);
+      assert.ok(d.responses['401'] && d.responses['400'], `${m} ${path} documents errors`);
+      if (m === 'post') assert.ok(d.requestBody, `${m} ${path} documents its body`);
+      else assert.ok(Object.values<any>(d.responses).some((r) => r.content?.['application/json']?.schema), `${m} ${path} documents its reply`);
+    }
+    assert.ok(doc.paths['/mcp'].post.requestBody && doc.paths[`${A}/sso/consume`].post.requestBody);
+    assert.ok(doc.components.schemas.Error && doc.components.securitySchemes.bearerKey);
+    const reply = (path: string, m: string, status = '200') => op(path, m).responses[status].content['application/json'].schema;
+    const check = (what: string, data: unknown, schema: unknown) => assert.deepEqual(conforms(data, schema), [], `${what} matches its schema`);
+    const body = { rows: [{ name: 'Asha', externalId: 'Q1', classes: ['9A'], guardians: [{ email: 'q@pub9.test', name: 'Q' }] }] };
+    check('request example', body, op('/public/learners', 'post').requestBody.content['application/json'].schema);
+    check('GET key', (await call(w, 'GET', '/public/key')).data, reply('/public/key', 'get'));
+    check('POST learners', (await call(w, 'POST', '/public/learners', body)).data, reply('/public/learners', 'post', '201'));
+    check('dry run', (await call(w, 'POST', '/public/classes?dryRun=1', { name: 'Zed' })).data, reply('/public/classes', 'post', '201'));
+    check('GET classes', (await call(w, 'GET', '/public/classes')).data, reply('/public/classes', 'get'));
+    check('GET staff', (await call(w, 'GET', '/public/staff')).data, reply('/public/staff', 'get'));
+    check('GET guardians', (await call(w, 'GET', '/public/guardians')).data, reply('/public/guardians', 'get'));
+    check('GET attendance', (await call(w, 'GET', '/public/attendance')).data, reply('/public/attendance', 'get'));
+    check('POST login', (await call(w, 'POST', '/public/auth/login', { email: 'teach@pub9.test', password: PW })).data, reply('/public/auth/login', 'post'));
+    check('POST sso link', (await call(w, 'POST', '/public/sso/link', { email: 'teach@pub9.test' })).data, reply('/public/sso/link', 'post'));
+    const bad = await call(w, 'POST', '/public/classes', { rows: [{ name: '' }] });
+    check('error shape', bad.data, doc.components.schemas.Error);
+  });
+});
+

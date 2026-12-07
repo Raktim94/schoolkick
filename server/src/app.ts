@@ -34,6 +34,7 @@ import { libraryModule } from './modules/library.ts';
 import { importsModule } from './modules/imports.ts';
 import { integrationsModule } from './modules/integrations.ts';
 import { publicApiModule } from './modules/publicapi.ts';
+import { describePublicApi } from './modules/publicdocs.ts';
 import { mcpModule } from './mcp.ts';
 import { setupModule } from './modules/setup.ts';
 import { rolesModule } from './modules/roles.ts';
@@ -82,6 +83,7 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   campusesModule(k);
   integrationsModule(k, db);
   publicApiModule(k, db);
+  describePublicApi(k);
   mcpModule(k);
   setupModule(k, db, { mailer, siteUrl: opts.siteUrl ?? 'http://localhost:3847' });
   welfareModule(k);

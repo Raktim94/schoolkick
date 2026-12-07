@@ -33,7 +33,7 @@ Accounts created this way get a random password nobody knows. People choose thei
 
 ## 2. Website API
 
-Base: `https://your-school.example/api/v1`. Send `Authorization: Bearer sk_...`. JSON in, JSON out. The full route list is in `/api/v1/openapi.json`.
+Base: `https://your-school.example/api/v1`. Send `Authorization: Bearer sk_...`. JSON in, JSON out. `/api/v1/openapi.json` describes every route, with request and response schemas for `/public/*`, the sign-in link and `/mcp`; a test checks the real replies against those schemas.
 
 ```
 GET  /public/key                  which school this key belongs to, and its scopes
@@ -63,13 +63,32 @@ const r = await fetch(`${SCHOOLKICK}/api/v1/public/auth/login`, {
   body: JSON.stringify({ email, password /*, code: '123456' */ }),
 });
 const { user, appUrl } = await r.json();   // user.roles: teacher, guardian, learner, owner...
-// Redirect the visitor to appUrl: it signs them in once and expires in 5 minutes.
+// Redirect the visitor to appUrl. It opens a page with a Continue button; pressing it signs them in once, and the link expires in 5 minutes.
 ```
 
 - `auth:login` checks the real password (and the two-step code if the person uses one: you get `mfa_required` and send `code`). It works for every role, including administrators. It is rate limited per address and email.
 - Already signed them in yourself? `POST /public/sso/link {email, next}` (scope `sso:issue`) returns the same one-time `appUrl`. For safety it refuses staff and administrator accounts unless the key also has the `admin` scope.
-- Links are single use, last five minutes, and `next` can only be a path inside the app (no open redirects).
+- Links are single use, last five minutes, and `next` can only be a path inside the app (no open redirects). Opening a link only shows a **Continue** page; the link is used up when the person presses it, so a mail scanner, link preview or browser prefetch that fetches the URL first does not spend it.
 - People can also just open `https://your-school.example/app/` and sign in there.
+
+### Ready-to-copy samples
+
+Short, working samples live in [`docs/samples/`](../samples). They do the two jobs most school websites need: **sign a person in** (check the password, then send them to the one-time link) and **enrol a student with their class and parent** in one call. Each reports a bad row with its list of problems and creates nothing.
+
+| Sample | File | What was tested |
+|---|---|---|
+| Node 18+ (no packages) | `docs/samples/node/schoolkick.mjs` | Run unchanged against the app by the test suite on every change |
+| PHP 8 (curl) | `docs/samples/php/schoolkick.php` | Run against a live server by CI (`e2e/samples.mjs`) |
+| WordPress | `docs/samples/wordpress/schoolkick-sso.php` | A `[schoolkick_login]` form and `schoolkick_enrol_student()`. CI runs it against a live server with small stand-ins for WordPress's own functions; it has **not** been run inside a real WordPress site |
+
+```js
+import { signIn, enrolStudent } from './schoolkick.mjs';
+const school = { base: 'https://your-school.example', key: process.env.SCHOOLKICK_KEY };
+const login = await signIn(school, { email, password });           // { ok, user, appUrl } | { mfaRequired } | { ok: false, message }
+const added = await enrolStudent(school, { name: 'Asha Rao', studentId: 'S-001', className: 'Class 6A', parentName: 'Meera Rao', parentEmail: 'meera@example.com' });
+```
+
+For WordPress, copy the plugin file to `wp-content/mu-plugins/`, add `SCHOOLKICK_URL` and `SCHOOLKICK_KEY` to `wp-config.php`, and put `[schoolkick_login]` on a page. The key needs the `auth:login` and `people:write` scopes and stays on the server.
 
 ## 3. AI assistants (MCP)
 

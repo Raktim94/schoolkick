@@ -138,22 +138,38 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
     });
   };
 
+  /** Extra OpenAPI detail for a route: request and response schemas, parameters, and which credential it takes. */
+  type Doc = { request?: { schema?: object; contentType?: string; required?: boolean }; response?: { status?: string; schema?: object; contentType?: string; description?: string }; query?: Record<string, { description: string; schema?: object }>; auth?: 'key' | 'none' | 'session' };
+  const docs = new Map<string, Doc>();
+  const describe = (method: 'get' | 'post' | 'put', path: string, d: Doc) => { docs.set(`${method} ${path}`, d); };
+  const extraPaths: Record<string, Record<string, unknown>> = {};          // routes registered straight on the app (such as /mcp) that are not in `routes`
+  const document = (path: string, method: string, op: Record<string, unknown>) => { (extraPaths[path] ??= {})[method] = op; };
+
   const openapi = () => {
     const paths: Record<string, Record<string, unknown>> = {};
+    const error = { description: 'Error', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } };
     for (const r of routes) {
       const key = '/api/v1' + r.path.replace(/:(\w+)/g, '{$1}');
-      (paths[key] ??= {})[r.method] = {
+      const d = docs.get(`${r.method} ${r.path}`);
+      const auth = d?.auth ?? (r.access === 'public' ? (r.path.startsWith('/public/') ? 'key' : 'none') : 'session');
+      const op: Record<string, any> = {
         summary: r.summary,
-        security: r.access === 'public' ? [] : [{ session: [] }],
+        security: auth === 'key' ? [{ bearerKey: [] }] : auth === 'none' ? [] : [{ session: [] }, { bearerKey: [] }],
         'x-roles': r.access === 'public' ? 'public' : r.access.length ? r.access : 'any signed-in user',
-        responses: { '200': { description: 'OK' }, ...(r.access === 'public' ? {} : { '401': { description: 'Not signed in' }, '403': { description: 'Role not allowed' } }) },
+        responses: { [d?.response?.status ?? '200']: d?.response ? { description: d.response.description ?? 'OK', ...(d.response.schema ? { content: { [d.response.contentType ?? 'application/json']: { schema: d.response.schema } } } : {}) } : { description: 'OK' }, ...(auth === 'none' ? {} : { '401': error, '403': error }), ...(r.path.startsWith('/public/') ? { '400': error, '429': error } : {}) },
       };
+      const params = [...[...r.path.matchAll(/:(\w+)/g)].map((m) => ({ name: m[1], in: 'path', required: true, schema: { type: 'string' } })), ...Object.entries(d?.query ?? {}).map(([name, q]) => ({ name, in: 'query', description: q.description, schema: q.schema ?? { type: 'string' } }))];
+      if (params.length) op.parameters = params;
+      if (d?.request) op.requestBody = { required: d.request.required ?? true, content: { [d.request.contentType ?? 'application/json']: { schema: d.request.schema ?? { type: 'object' } } } };
+      (paths[key] ??= {})[r.method] = op;
     }
-    return { openapi: '3.1.0', info: { title: 'SchoolKick API', version: '0.3.0' }, paths,
-      components: { securitySchemes: { session: { type: 'apiKey', in: 'cookie', name: SESSION_COOKIE } } } };
+    for (const [path, ms] of Object.entries(extraPaths)) paths[path] = { ...(paths[path] ?? {}), ...ms };
+    return { openapi: '3.1.0', info: { title: 'SchoolKick API', version: '0.3.0', description: 'The signed-in app API uses the session cookie (or an admin-scope key). The /public routes take an API key made in Website and AI. Errors are always { error: { code, message } }.' }, paths,
+      components: { securitySchemes: { session: { type: 'apiKey', in: 'cookie', name: SESSION_COOKIE }, bearerKey: { type: 'http', scheme: 'bearer', description: 'An API key (sk_...) from Website and AI. What it may do depends on its scopes.' } },
+        schemas: { Error: { type: 'object', required: ['error'], properties: { error: { type: 'object', required: ['code', 'message'], properties: { code: { type: 'string' }, message: { type: 'string' } }, additionalProperties: true } } } } } };
   };
   pub('get', '/openapi.json', 'OpenAPI description of this API', async ({ c }) => c.json(openapi()));
 
-  return { app, routes, pub, secure };
+  return { app, routes, pub, secure, describe, document };
 }
 export type Kernel = ReturnType<typeof createKernel>;
