@@ -147,6 +147,7 @@ await session(1440, 900, '/app/', async (p) => {
   await p.type('details.import textarea', `name,external_id,guardian_email\nNew Child,D-${run}-0,nobody@demo.example\nX,N-1,\n`);
   await clickText(p, 'details.import .btn', 'Check file'); await text(p, 'problems to fix');
   await shot(p, 'import-check-desktop', true);
+  await clickText(p, '.nav-head button', 'Admin');   // later menu groups start folded
   await p.click('.nav-link[href="/app/audit"]'); await text(p, 'attendance.correct');
   await shot(p, 'audit-desktop');
   // deep link + back/forward
