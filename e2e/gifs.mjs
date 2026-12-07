@@ -129,15 +129,15 @@ const M = [390, 780], D = [1100, 640];
   await session(...D, null, async (p) => {
     await login(p, email('owner'), null);
     await p.click('.nav-link[href="/app/learners"]'); await text(p, 'Add learners'); await snap(p, 900);
-    await p.click('details.import summary'); await snap(p, 700);
+    await click(p, 'a.btn', 'Import a spreadsheet (CSV)'); await p.waitForSelector('.ibox textarea'); await snap(p, 700);
     const bad = `name,external_id,guardian_email\nNew Child,G-${run}-n1,${email("guardian")}\nX,N-1,\n`;
-    await p.type('details.import textarea', bad, { delay: 12 }); await snap(p, 1300);
-    await click(p, 'details.import .btn', 'Check file'); await text(p, 'to fix before importing'); await snap(p, 2200);
-    await p.focus('details.import textarea'); await p.keyboard.down('Control'); await p.keyboard.press('a'); await p.keyboard.up('Control');
-    await p.type('details.import textarea', `name,external_id,guardian_email\nNew Child,G-${run}-n1,${email("guardian")}\nSecond Child,G-${run}-n2,\n`, { delay: 8 }); await snap(p, 1100);
-    await click(p, 'details.import .btn', 'Check file'); await text(p, 'No problems found'); await snap(p, 1600);
-    await p.evaluate(() => [...document.querySelectorAll('details.import .btn')].find((b) => !b.disabled && !b.classList.contains('secondary')).click());
-    await text(p, 'Imported 2 learners'); await snap(p, 2200);
+    await p.type('.ibox textarea', bad, { delay: 12 }); await snap(p, 1300);
+    await click(p, '.ibox .btn', 'Check'); await text(p, 'problem'); await snap(p, 2200);
+    await p.focus('.ibox textarea'); await p.keyboard.down('Control'); await p.keyboard.press('a'); await p.keyboard.up('Control');
+    await p.type('.ibox textarea', `name,external_id,guardian_email\nNew Child,G-${run}-n1,${email("guardian")}\nSecond Child,G-${run}-n2,\n`, { delay: 8 }); await snap(p, 1100);
+    await click(p, '.ibox .btn', 'Check'); await text(p, 'look good'); await snap(p, 1600);
+    await click(p, '.ibox .btn', 'Import 2 rows');
+    await text(p, 'Imported'); await snap(p, 2200);
   }); }
 
 // 5. Overview, command palette, dark theme (owner, desktop)

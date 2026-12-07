@@ -48,40 +48,36 @@ export function Classes() {
   );
 }
 
-type Issue = { row: number; field: string; message: string };
-type Preview = { rows: number; issues: Issue[]; imported: number; dryRun: boolean };
-
 export function Learners() {
   const { data, loading, reload } = useApi<{ learners: { id: string; name: string; external_id: string | null; guardians: string[] }[] }>('/learners');
-  const [csv, setCsv] = useState('');
-  const [preview, setPreview] = useState<Preview | null>(null);
+  const classes = useApi<{ classes: { id: string; name: string }[] }>('/classes');
   const act = useAction();
-  const add = (e: FormEvent) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', '/learners', { name: val(e, 'name'), externalId: val(e, 'ext') || undefined }); f.reset(); reload(); return 'Learner added.'; }); };
-  const post = (dry: boolean) => act.run(async () => {
-    const r = await api<Preview>('POST', `/learners/import?dryRun=${dry ? 1 : 0}`, csv, 'text/csv');
-    setPreview(r);
-    if (!dry && r.imported) { setCsv(''); setPreview(null); reload(); return `Imported ${r.imported} learners.`; }
-    return dry ? (r.issues.length ? '' : `Checked ${r.rows} rows. No problems found.`) : '';
-  });
+  // One student with their class and parent goes through the same checked import as a whole spreadsheet, so a missing parent account is created and nothing is half-saved.
+  const add = (e: FormEvent) => {
+    e.preventDefault(); const f = e.currentTarget as HTMLFormElement;
+    const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    act.run(async () => {
+      const csv = `name,external_id,class,guardian_name,guardian_email\n${[val(e, 'name'), val(e, 'ext'), val(e, 'class'), '', val(e, 'parent')].map(q).join(',')}`;
+      const pre = await api<{ batchId: string; canApply: boolean; issues: { field: string; message: string }[] }>('POST', '/imports/preview?kind=learners', csv, 'text/csv');
+      if (!pre.canApply) throw new Error(pre.issues.map((i) => i.message).join('. '));
+      await api('POST', `/imports/${pre.batchId}/apply`);
+      f.reset(); reload(); classes.reload(); return 'Learner added.';
+    });
+  };
   return (
     <>
       <PageHead title="Learners" sub="Add learners one at a time or import a CSV." />
-      <form className="row" onSubmit={add}><Field label="Name" name="name" required maxLength={120} /><Field label="Student ID (optional)" name="ext" maxLength={64} /><button className="btn" disabled={act.busy}>Add learner</button></form>
-      <details className="import">
-        <summary>Import from CSV</summary>
-        <p className="muted">Columns: <code>name</code> (required), <code>external_id</code>, <code>guardian_email</code> (must already have a guardian account). Check first. Nothing is saved until every row is clean.</p>
-        <input type="file" accept=".csv,text/csv" aria-label="Choose a CSV file" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setCsv(await f.text()); setPreview(null); } }} />
-        <textarea aria-label="CSV contents" rows={5} value={csv} onChange={(e) => { setCsv(e.target.value); setPreview(null); }} placeholder={'name,external_id,guardian_email\nAsha Rao,A-1,parent@example.com'} />
-        <div className="row"><button className="btn secondary" disabled={!csv || act.busy} onClick={() => post(true)}>Check file</button><button className="btn" disabled={!csv || act.busy || !preview || preview.issues.length > 0} onClick={() => post(false)}>Import {preview?.rows ?? ''} rows</button></div>
-        {preview && preview.issues.length > 0 && (
-          <table className="table"><caption>{preview.issues.length} problem{preview.issues.length === 1 ? '' : 's'} to fix before importing</caption><thead><tr><th>Row</th><th>Column</th><th>Problem</th></tr></thead>
-            <tbody>{preview.issues.map((i, k) => <tr key={k}><td>{i.row}</td><td>{i.field}</td><td>{i.message}</td></tr>)}</tbody></table>
-        )}
-      </details>
+      <form className="row" onSubmit={add}>
+        <Field label="Name" name="name" required maxLength={120} /><Field label="Student ID (optional)" name="ext" maxLength={64} />
+        <label>Class (optional)<input name="class" list="class-names" maxLength={120} autoComplete="off" /><datalist id="class-names">{classes.data?.classes.map((c) => <option key={c.id} value={c.name} />)}</datalist></label>
+        <Field label="Parent’s email (optional)" name="parent" type="email" maxLength={200} />
+        <button className="btn" disabled={act.busy}>Add learner</button>
+      </form>
+      <p><Link className="btn secondary" to="/imports">Import a spreadsheet (CSV)</Link></p>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      {loading ? <Loading /> : !data?.learners.length ? <Empty title="No learners yet" hint="Add one above or import a CSV." /> : (
-        <table className="table"><thead><tr><th>Name</th><th>Student ID</th><th>Guardians</th></tr></thead>
-          <tbody>{data.learners.map((l) => <tr key={l.id}><td><Link className="link" to={`/learners/${l.id}`}>{l.name}</Link></td><td>{l.external_id ?? '—'}</td><td>{l.guardians.join(', ') || '—'}</td></tr>)}</tbody></table>
+      {loading ? <Loading /> : !data?.learners.length ? <Empty title="No learners yet" hint="Add one above, or import a spreadsheet." /> : (
+        <div className="scroll"><table className="table"><thead><tr><th>Name</th><th>Student ID</th><th>Guardians</th></tr></thead>
+          <tbody>{data.learners.map((l) => <tr key={l.id}><td><Link className="link" to={`/learners/${l.id}`}>{l.name}</Link></td><td>{l.external_id ?? '—'}</td><td>{l.guardians.join(', ') || '—'}</td></tr>)}</tbody></table></div>
       )}
     </>
   );
@@ -114,8 +110,8 @@ export function People({ canAdd }: { canAdd: boolean }) {
       </form>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {loading ? <Loading /> : (
-        <table className="table"><thead><tr><th>Name</th><th>Email</th><th>Roles</th></tr></thead>
-          <tbody>{data?.users.map((u) => <tr key={u.id}><td>{u.name}</td><td>{u.email}</td><td>{u.roles.join(', ')}</td></tr>)}</tbody></table>
+        <div className="scroll"><table className="table"><thead><tr><th>Name</th><th>Email</th><th>Roles</th></tr></thead>
+          <tbody>{data?.users.map((u) => <tr key={u.id}><td>{u.name}</td><td>{u.email}</td><td>{u.roles.join(', ')}</td></tr>)}</tbody></table></div>
       )}
     </>
   );
@@ -127,8 +123,8 @@ export function Audit() {
     <>
       <PageHead title="Audit log" sub="The latest 200 events. Entries cannot be edited or deleted." />
       {loading ? <Loading /> : (
-        <table className="table"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr></thead>
-          <tbody>{data?.events.map((e) => <tr key={e.id}><td>{fmtTime(e.at)}</td><td>{e.actor ?? 'System'}</td><td>{e.action}</td><td>{Object.keys(e.meta).length ? JSON.stringify(e.meta) : '—'}</td></tr>)}</tbody></table>
+        <div className="scroll"><table className="table"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr></thead>
+          <tbody>{data?.events.map((e) => <tr key={e.id}><td>{fmtTime(e.at)}</td><td>{e.actor ?? 'System'}</td><td>{e.action}</td><td>{Object.keys(e.meta).length ? JSON.stringify(e.meta) : '—'}</td></tr>)}</tbody></table></div>
       )}
     </>
   );
