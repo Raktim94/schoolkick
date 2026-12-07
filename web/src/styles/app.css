@@ -66,6 +66,22 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
   .dash .panel { border: 1px solid var(--line); padding: 1.1rem 1.25rem; }
   .dash + div .context, .dash ~ div .context { margin-top: 1.5rem; }
   @media (max-width: 560px) { .seg-ctl button { padding: 0 .6rem; } .dash .panel { padding: 1rem; } }
+  /* list-first screens: quick-add forms, searchable people list, class cards */
+  .page-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  .quick-add { padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; margin: 0 0 1rem; align-items: end; }
+  .btn.sm { min-height: 40px; padding: .35rem .9rem; font-size: .875rem; white-space: nowrap; }
+  .list-tools { display: flex; align-items: center; gap: 1rem; margin: 0 0 .75rem; }
+  .list-tools input { flex: 1; max-width: 26rem; } .list-tools .muted { white-space: nowrap; font-size: .875rem; }
+  .people-list { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .people-list li + li { border-top: 1px solid var(--line); }
+  .people-list a { display: flex; align-items: center; gap: .85rem; padding: .7rem 1rem; min-height: 56px; text-decoration: none; color: var(--ink); }
+  .people-list a:hover { background: var(--muted-bg); }
+  .people-list .who { display: grid; min-width: 0; } .people-list .who b { font-weight: 600; } .people-list .who .muted { font-size: .8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--info-bg); color: var(--brand); font-weight: 700; }
+  .class-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+  .class-name { font-size: 1.0625rem; font-weight: 700; color: var(--ink); text-decoration: none; } .class-name:hover { text-decoration: underline; }
+  .manage { border-top: 1px solid var(--line); margin-top: .5rem; padding-top: .25rem; }
+  .manage summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--brand); font-weight: 600; font-size: .875rem; }
   .auth-card { border-radius: 20px; box-shadow: var(--shadow-lg); padding: 2rem; }
   .status { border-radius: 12px; }
 

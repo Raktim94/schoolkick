@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
 import type { Me } from './api';
@@ -13,35 +13,49 @@ export function Classes() {
   const users = useApi<{ users: { id: string; name: string; email: string; roles: string[] }[] }>('/users');
   const learners = useApi<{ learners: { id: string; name: string }[] }>('/learners');
   const act = useAction();
-  const create = (e: FormEvent) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', '/classes', { name: val(e, 'name') }); f.reset(); classes.reload(); return 'Class created.'; }); };
+  const [adding, setAdding] = useState(false);
+  const none = !classes.loading && !classes.data?.classes.length;
+  const create = (e: FormEvent) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', '/classes', { name: val(e, 'name') }); f.reset(); classes.reload(); setAdding(false); return 'Class created.'; }); };
   const link = (e: FormEvent, id: string, path: 'teachers' | 'enrollments', field: 'userId' | 'learnerId') => {
-    e.preventDefault();
-    act.run(async () => { await api('POST', `/classes/${id}/${path}`, { [field]: val(e, 'pick') }); classes.reload(); return path === 'teachers' ? 'Teacher assigned.' : 'Learner enrolled.'; });
+    e.preventDefault(); const f = e.currentTarget as HTMLFormElement;
+    act.run(async () => { await api('POST', `/classes/${id}/${path}`, { [field]: val(e, 'pick') }); f.reset(); classes.reload(); return path === 'teachers' ? 'Teacher assigned.' : 'Learner enrolled.'; });
   };
   const teachers = users.data?.users.filter((u) => u.roles.includes('teacher')) ?? [];
   return (
     <>
-      <PageHead title="Classes" sub="Create classes, assign teachers and enrol learners." />
-      <form className="row" onSubmit={create}><Field label="New class name" name="name" required maxLength={120} /><button className="btn" disabled={act.busy}>Create class</button></form>
+      <PageHead title="Classes" sub="Create classes, assign teachers and enrol learners.">
+        <button className="btn" aria-expanded={adding || none} onClick={() => setAdding((v) => !v)}>New class</button>
+      </PageHead>
+      {(adding || none) && (
+        <form className="row quick-add" onSubmit={create}>
+          <label>Class name<input name="name" required maxLength={120} autoFocus={adding} placeholder="Class 6A" autoComplete="off" /></label>
+          <button className="btn" disabled={act.busy}>Create class</button>
+          {adding && <button type="button" className="btn secondary" onClick={() => setAdding(false)}>Cancel</button>}
+        </form>
+      )}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      {classes.loading ? <Loading /> : !classes.data?.classes.length ? <Empty title="No classes yet" hint="Create a class, then assign a teacher and enrol learners." /> : (
+      {classes.loading ? <Loading /> : none ? <Empty title="No classes yet" hint="Create a class, then assign a teacher and enrol learners." /> : (
         <ul className="cards wide">
-          {classes.data.classes.map((c) => (
-            <li key={c.id} className="card static">
-              <b>{c.name}</b>
-              <span className="muted">{c.learners} learner{c.learners === 1 ? '' : 's'}. Teachers: {c.teachers.join(', ') || 'none yet'}</span>
-              <Meter value={c.markedToday} max={c.learners} label={`${c.name} attendance today`} />
-              <Link className="link" to={`/classes/${c.id}`}>Attendance today: {c.markedToday} of {c.learners} marked</Link>
-              <form className="row" onSubmit={(e) => link(e, c.id, 'teachers', 'userId')}>
-                <label>Assign teacher<select name="pick" required defaultValue=""><option value="" disabled>Choose…</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-                <button className="btn secondary">Assign</button>
-              </form>
-              <form className="row" onSubmit={(e) => link(e, c.id, 'enrollments', 'learnerId')}>
-                <label>Enrol learner<select name="pick" required defaultValue=""><option value="" disabled>Choose…</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-                <button className="btn secondary">Enrol</button>
-              </form>
-            </li>
-          ))}
+          {classes.data!.classes.map((c) => {
+            const done = c.learners > 0 && c.markedToday >= c.learners;
+            return (
+              <li key={c.id} className="card static class-card">
+                <div className="class-top"><Link className="class-name" to={`/classes/${c.id}`}>{c.name}</Link>
+                  <Link className={done ? 'btn secondary sm' : 'btn sm'} to={`/classes/${c.id}`}>{done ? 'View attendance' : c.learners ? 'Take attendance' : 'Open'}</Link></div>
+                <span className="muted">{c.learners} learner{c.learners === 1 ? '' : 's'} · {c.teachers.join(', ') || 'No teacher yet'}</span>
+                {c.learners > 0 && <><Meter value={c.markedToday} max={c.learners} label={`${c.name} attendance today`} /><small className="muted">{done ? 'Attendance done today' : `${c.markedToday} of ${c.learners} marked today`}</small></>}
+                <details className="manage"><summary>Teachers and learners</summary>
+                  <form className="row" onSubmit={(e) => link(e, c.id, 'teachers', 'userId')}>
+                    <label>Assign teacher<select name="pick" required defaultValue=""><option value="" disabled>Choose…</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+                    <button className="btn secondary">Assign</button>
+                  </form>
+                  <form className="row" onSubmit={(e) => link(e, c.id, 'enrollments', 'learnerId')}>
+                    <label>Enrol learner<select name="pick" required defaultValue=""><option value="" disabled>Choose…</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+                    <button className="btn secondary">Enrol</button>
+                  </form>
+                </details>
+              </li>);
+          })}
         </ul>
       )}
     </>
@@ -52,32 +66,52 @@ export function Learners() {
   const { data, loading, reload } = useApi<{ learners: { id: string; name: string; external_id: string | null; guardians: string[] }[] }>('/learners');
   const classes = useApi<{ classes: { id: string; name: string }[] }>('/classes');
   const act = useAction();
+  const [adding, setAdding] = useState(false);
+  const [q, setQ] = useState('');
+  const nameRef = useRef<HTMLInputElement>(null);
+  const none = !loading && !data?.learners.length;
   // One student with their class and parent goes through the same checked import as a whole spreadsheet, so a missing parent account is created and nothing is half-saved.
   const add = (e: FormEvent) => {
     e.preventDefault(); const f = e.currentTarget as HTMLFormElement;
-    const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const qt = (v: string) => `"${v.replace(/"/g, '""')}"`;
     act.run(async () => {
-      const csv = `name,external_id,class,guardian_name,guardian_email\n${[val(e, 'name'), val(e, 'ext'), val(e, 'class'), '', val(e, 'parent')].map(q).join(',')}`;
+      const csv = `name,external_id,class,guardian_name,guardian_email\n${[val(e, 'name'), val(e, 'ext'), val(e, 'class'), '', val(e, 'parent')].map(qt).join(',')}`;
       const pre = await api<{ batchId: string; canApply: boolean; issues: { field: string; message: string }[] }>('POST', '/imports/preview?kind=learners', csv, 'text/csv');
       if (!pre.canApply) throw new Error(pre.issues.map((i) => i.message).join('. '));
       await api('POST', `/imports/${pre.batchId}/apply`);
-      f.reset(); reload(); classes.reload(); return 'Learner added.';
+      f.reset(); setAdding(true); reload(); classes.reload(); nameRef.current?.focus(); return 'Learner added. The form is ready for the next one.';
     });
   };
+  const needle = q.trim().toLowerCase();
+  const shown = (data?.learners ?? []).filter((l) => !needle || `${l.name} ${l.external_id ?? ''} ${l.guardians.join(' ')}`.toLowerCase().includes(needle));
   return (
     <>
-      <PageHead title="Learners" sub="Add learners one at a time or import a CSV." />
-      <form className="row" onSubmit={add}>
-        <Field label="Name" name="name" required maxLength={120} /><Field label="Student ID (optional)" name="ext" maxLength={64} />
-        <label>Class (optional)<input name="class" list="class-names" maxLength={120} autoComplete="off" /><datalist id="class-names">{classes.data?.classes.map((c) => <option key={c.id} value={c.name} />)}</datalist></label>
-        <Field label="Parent’s email (optional)" name="parent" type="email" maxLength={200} />
-        <button className="btn" disabled={act.busy}>Add learner</button>
-      </form>
-      <p><Link className="btn secondary" to="/imports">Import a spreadsheet (CSV)</Link></p>
+      <PageHead title="Learners" sub="Add learners one at a time or import a CSV.">
+        <button className="btn" aria-expanded={adding || none} onClick={() => setAdding((v) => !v)}>Add learner</button>
+        <Link className="btn secondary" to="/imports">Import CSV</Link>
+      </PageHead>
+      {(adding || none) && (
+        <form className="row quick-add" onSubmit={add}>
+          <label>Name<input ref={nameRef} name="name" required maxLength={120} autoFocus={adding} autoComplete="off" /></label>
+          <Field label="Student ID (optional)" name="ext" maxLength={64} />
+          <label>Class (optional)<input name="class" list="class-names" maxLength={120} autoComplete="off" /><datalist id="class-names">{classes.data?.classes.map((c) => <option key={c.id} value={c.name} />)}</datalist></label>
+          <Field label="Parent’s email (optional)" name="parent" type="email" maxLength={200} />
+          <button className="btn" disabled={act.busy}>Save learner</button>
+          {adding && <button type="button" className="btn secondary" onClick={() => setAdding(false)}>Done</button>}
+        </form>
+      )}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      {loading ? <Loading /> : !data?.learners.length ? <Empty title="No learners yet" hint="Add one above, or import a spreadsheet." /> : (
-        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>Name</th><th>Student ID</th><th>Guardians</th></tr></thead>
-          <tbody>{data.learners.map((l) => <tr key={l.id}><td><Link className="link" to={`/learners/${l.id}`}>{l.name}</Link></td><td>{l.external_id ?? '—'}</td><td>{l.guardians.join(', ') || '—'}</td></tr>)}</tbody></table></div>
+      {loading ? <Loading /> : none ? <Empty title="No learners yet" hint="Add the first one above, or import a spreadsheet." /> : (
+        <>
+          <div className="list-tools"><label className="sr" htmlFor="lq">Search learners</label>
+            <input id="lq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search learners" autoComplete="off" />
+            <span className="muted" role="status">{needle ? `${shown.length} of ${data!.learners.length}` : `${data!.learners.length} learner${data!.learners.length === 1 ? '' : 's'}`}</span></div>
+          {!shown.length ? <p className="muted">No learner matches “{q}”.</p> : (
+            <ul className="people-list">{shown.map((l) => (
+              <li key={l.id}><Link to={`/learners/${l.id}`}><span className="avatar" aria-hidden="true">{l.name.trim().charAt(0).toUpperCase()}</span>
+                <span className="who"><b>{l.name}</b><span className="muted">{[l.external_id, l.guardians.join(', ') || 'No parent linked'].filter(Boolean).join(' · ')}</span></span></Link></li>))}
+            </ul>)}
+        </>
       )}
     </>
   );
