@@ -253,3 +253,8 @@ main p a:not(.btn), main .status a { text-decoration: underline; text-underline-
   .class-rows li .meter { width: 100%; }
 }
 .greet { color: var(--ink-2); }
+/* Pasteable snippets (Integrations, Connect) scroll inside their own box instead of widening the page. */
+main pre { max-width: 100%; min-width: 0; overflow-x: auto; white-space: pre; }
+.connect { max-width: 100%; min-width: 0; }
+.connect-card select, .connect-card input { max-width: 100%; }
+.connect-card { grid-template-columns: minmax(0, 1fr); } .connect-card select { width: 100%; }
