@@ -110,3 +110,28 @@ describe('import centre', () => {
     assert.equal(await q(`select count(*)::int n from learners where external_id in ('P1','P2','P3')`), 0);
   });
 });
+
+describe('setup guide', () => {
+  it('reports what is missing and invites only accounts that have not chosen a password', async () => {
+    const o = await school('setup1');
+    const empty = (await o.get(`${A}/setup/status`)).data;
+    assert.deepEqual(empty.steps.map((s: any) => s.done), [false, false, false, false, false]);
+    await o.post(`${A}/imports/${(await o.post(`${A}/imports/preview?kind=staff`, 'name,email,role,classes\nMr Rao,rao@setup1.test,teacher,4A')).data.batchId}/apply`);
+    const lp = await o.post(`${A}/imports/preview?kind=learners`, 'name,external_id,class,guardian_email\nAsha,Z1,4A,mom@setup1.test\nBen,Z2,,');
+    await o.post(`${A}/imports/${lp.data.batchId}/apply`);
+    const s = (await o.get(`${A}/setup/status`)).data;
+    assert.equal(s.counts.learnersWithoutClass, 1); assert.equal(s.counts.learnersWithoutParent, 1); assert.equal(s.counts.pending, 2);
+    assert.deepEqual(s.steps.map((x: any) => x.done), [true, true, false, false, false]);
+    assert.equal(s.mailConfigured, false);
+    const sent: string[] = [];
+    (env.app.mailer as any).configured = true; (env.app.mailer as any).send = async (to: string) => { sent.push(to); };
+    const inv = (await o.post(`${A}/setup/invite`)).data;
+    assert.equal(inv.invited, 2);
+    await new Promise((r) => setTimeout(r, 200));
+    assert.deepEqual(sent.sort(), ['mom@setup1.test', 'rao@setup1.test']);
+    const tok = (await env.db.query(`select count(*)::int n from password_resets r join users u on u.id = r.user_id where u.email = 'mom@setup1.test'`)).rows[0].n;
+    assert.equal(tok, 1);
+    await env.db.query(`update users set setup_pending = false where email = 'mom@setup1.test'`);
+    assert.equal((await o.get(`${A}/setup/status`)).data.counts.pending, 1);
+  });
+});

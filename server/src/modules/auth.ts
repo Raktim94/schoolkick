@@ -112,7 +112,7 @@ export function authModule(k: Kernel, db: Db, opts: { allowSignup: boolean; mail
     const used = await db.query(`update password_resets set used_at = now() where token_hash = $1 and used_at is null and expires_at > now() returning user_id`, [sha(token)]);
     if (!used.rowCount) throw new ApiError(400, 'invalid_token', 'This reset link is invalid, expired or already used. Ask for a new one.');
     const uid = used.rows[0].user_id;
-    await db.query('update users set pw_hash = $2, pw_changed_at = now() where id = $1', [uid, hash]);
+    await db.query('update users set pw_hash = $2, pw_changed_at = now(), setup_pending = false where id = $1', [uid, hash]);
     await db.query('delete from sessions where user_id = $1', [uid]);
     await db.query('delete from password_resets where user_id = $1', [uid]);
     return { ok: true };
@@ -142,7 +142,7 @@ export function authModule(k: Kernel, db: Db, opts: { allowSignup: boolean; mail
     const b = await body();
     const cur = (await db.query('select pw_hash from users where id = $1', [p.userId])).rows[0];
     if (!(await verifyPassword(str(b.current, 'current', 1, 200), cur.pw_hash))) throw new ApiError(403, 'bad_credentials', 'Your current password is not correct');
-    await db.query('update users set pw_hash = $2, pw_changed_at = now() where id = $1', [p.userId, await hashPassword(password(b.next))]);
+    await db.query('update users set pw_hash = $2, pw_changed_at = now(), setup_pending = false where id = $1', [p.userId, await hashPassword(password(b.next))]);
     await db.query('delete from sessions where user_id = $1 and id <> $2', [p.userId, p.sessionId]);
     await audited(q, p.tenantId, p.userId, 'password.change', p.userId);
     return { ok: true };

@@ -168,7 +168,7 @@ export async function applyBatch(a: Actor, batchId: string): Promise<{ created: 
   const createUser = async (email: string, name: string, role: string) => {
     // Nobody knows these passwords: people choose their own through the invite or "forgot password" link.
     const hash = await hashPassword(randomBytes(18).toString('base64url'));
-    const id = (await q.query('insert into users (tenant_id, email, name, pw_hash, roles) values ($1,$2,$3,$4,$5) returning id', [t, email, name, hash, [role]])).rows[0].id as string;
+    const id = (await q.query('insert into users (tenant_id, email, name, pw_hash, roles, setup_pending) values ($1,$2,$3,$4,$5,true) returning id', [t, email, name, hash, [role]])).rows[0].id as string;
     items.push(['users', id, null]); newAccounts.push({ id, email, name });
     return id;
   };
