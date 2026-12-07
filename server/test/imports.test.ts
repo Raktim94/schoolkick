@@ -63,4 +63,50 @@ describe('import centre', () => {
     assert.equal((await r.post(`${A}/imports/${gb}/apply`)).data.created, 1);
     assert.equal((await r.post(`${A}/imports/${gb}/rollback`)).data.removed, 1);
   });
+  it('enrols students, links parents and assigns teachers from plain CSV, then undoes it', async () => {
+    const o = await school('imp4');
+    const cls = (n: string) => env.db.query(`select count(*)::int n from classes where name = $1`, [n]).then((r) => r.rows[0].n);
+    const st = await o.post(`${A}/imports/preview?kind=staff`, 'name,email,role,classes\nMr Rao,rao@imp4.test,teacher,5A;5B\nMs Lee,lee@imp4.test,finance,');
+    assert.equal(st.data.summary.newClasses, 2);
+    const apS = await o.post(`${A}/imports/${st.data.batchId}/apply`);
+    assert.equal(apS.data.newAccounts, 2);
+    assert.equal(apS.data.invited, 0, 'no mail server, no invites');
+    assert.equal((await env.db.query(`select count(*)::int n from class_teachers ct join classes c on c.id = ct.class_id where c.name in ('5A','5B')`)).rows[0].n, 2);
+
+    const badTeacher = await o.post(`${A}/imports/preview?kind=staff`, 'name,email,role,classes\nMs Fin,fin@imp4.test,finance,5A');
+    assert.ok(badTeacher.data.issues.some((i: any) => i.field === 'classes'));
+
+    const ln = await o.post(`${A}/imports/preview?kind=learners`, 'name,external_id,class,guardian_name,guardian_email\nAsha Rao,P1,5A,Meera Rao,meera@imp4.test\nBen Roy,P2,5A;5C,,meera@imp4.test;dad@imp4.test\nCara Das,P3,,,');
+    assert.equal(ln.data.canApply, true);
+    assert.deepEqual(ln.data.summary, { newClasses: 1, newGuardians: 2, links: 3, enrolments: 3 });
+    const ap = await o.post(`${A}/imports/${ln.data.batchId}/apply`);
+    assert.equal(ap.data.newAccounts, 2);
+    const q = async (sql: string) => (await env.db.query(sql)).rows[0].n;
+    assert.equal(await q(`select count(*)::int n from guardianships g join learners l on l.id = g.learner_id where l.external_id in ('P1','P2')`), 3);
+    assert.equal(await q(`select count(*)::int n from enrollments e join classes c on c.id = e.class_id where c.name = '5A'`), 2);
+    assert.equal(await cls('5C'), 1, 'a missing class is created');
+    assert.equal(await q(`select count(*)::int n from users where email = 'dad@imp4.test' and 'guardian' = any(roles)`), 1);
+    assert.equal(await q(`select count(*)::int n from users where email = 'meera@imp4.test' and name = 'Meera Rao'`), 1);
+
+    // links and enrolments for students that already exist
+    const lk = await o.post(`${A}/imports/preview?kind=links`, 'student_id,guardian_email,guardian_name\nP3,meera@imp4.test,\nP3,gran@imp4.test,Granny Das\nP9,x@imp4.test,');
+    assert.equal(lk.data.issues.length, 1, JSON.stringify(lk.data.issues));
+    assert.equal(lk.data.issues[0].field, 'student_id');
+    const lk2 = await o.post(`${A}/imports/preview?kind=links`, 'student_id,guardian_email,guardian_name\nP3,meera@imp4.test,\nP3,gran@imp4.test,Granny Das');
+    assert.equal((await o.post(`${A}/imports/${lk2.data.batchId}/apply`)).data.newAccounts, 1);
+    const en = await o.post(`${A}/imports/preview?kind=enrolments`, 'student_id,class\nP3,5A\nP1,5A');
+    await o.post(`${A}/imports/${en.data.batchId}/apply`);
+    assert.equal(await q(`select count(*)::int n from enrollments e join learners l on l.id = e.learner_id where l.external_id = 'P3'`), 1, 'P1 was already in 5A, so only P3 is new');
+    assert.equal((await o.post(`${A}/imports/${en.data.batchId}/rollback`)).data.removed, 1);
+    assert.equal(await q(`select count(*)::int n from enrollments e join learners l on l.id = e.learner_id where l.external_id = 'P3'`), 0);
+    assert.equal((await o.post(`${A}/imports/${lk2.data.batchId}/rollback`)).data.removed, 3, 'two links and one new account');
+
+    // a staff email cannot be used as a parent
+    const clash = await o.post(`${A}/imports/preview?kind=learners`, 'name,guardian_email\nZed Zee,rao@imp4.test');
+    assert.ok(clash.data.issues[0].message.includes('staff account'));
+    // whole import undone: learners, parents, classes it created
+    assert.equal((await o.post(`${A}/imports/${ln.data.batchId}/rollback`)).status, 200);
+    assert.equal(await cls('5C'), 0);
+    assert.equal(await q(`select count(*)::int n from learners where external_id in ('P1','P2','P3')`), 0);
+  });
 });

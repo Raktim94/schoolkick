@@ -71,7 +71,7 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   transportModule(k);
   libraryModule(k);
   hostelModule(k);
-  importsModule(k);
+  importsModule(k, { db, mailer, siteUrl: opts.siteUrl ?? 'http://localhost:3847' });
   facultyModule(k);
   placementsModule(k);
   payrollModule(k);

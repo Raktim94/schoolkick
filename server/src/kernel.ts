@@ -32,6 +32,8 @@ export type Ctx = Omit<PublicCtx, 'db'> & {
   param: (n: string) => string;
   qs: (n: string) => string | undefined;
   audit: (action: string, entity?: string, id?: string, meta?: object) => Promise<unknown>;
+  /** Run something after this request's transaction has committed (for example sending email about rows it created). Failures are logged, never raised. */
+  after: (fn: () => Promise<unknown>) => void;
 };
 type Out = Response | object | void;
 export type RouteMeta = { method: string; path: string; summary: string; access: 'public' | Role[] };
@@ -111,12 +113,15 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
       if (opts.requireStaffMfa && !p.mfaEnabled && p.roles.some((r) => r !== 'guardian' && r !== 'teacher' && r !== 'learner') && !c.req.path.startsWith('/api/v1/auth/'))
         throw new ApiError(403, 'mfa_setup_required', 'Set up two-step sign-in (Account > Security) to continue');
       // One transaction per request: the action and its audit entry commit or roll back together.
-      return scoped(db, p.tenantId, async (q) => {
+      const later: (() => Promise<unknown>)[] = [];
+      const out = await scoped(db, p.tenantId, async (q) => {
         const staff = p.roles.includes('owner') || p.roles.includes('registrar');
         const audit: Ctx['audit'] = (action, entity, id, meta = {}) =>
           q.query('insert into audit_events (tenant_id, actor_id, action, entity, entity_id, meta) values ($1,$2,$3,$4,$5,$6)', [p.tenantId, p.userId, action, entity ?? null, id ?? null, meta]);
-        return reply(c, await h({ c, ip: ip(c), body: body(c), p, q, staff, audit, param: (n) => c.req.param(n) ?? '', qs: (n) => c.req.query(n) }));
+        return reply(c, await h({ c, ip: ip(c), body: body(c), p, q, staff, audit, param: (n) => c.req.param(n) ?? '', qs: (n) => c.req.query(n), after: (fn) => { later.push(fn); } }));
       }, p.campusId);
+      for (const fn of later) void fn().catch((e) => console.error(JSON.stringify({ level: 'error', path: c.req.path, msg: String(e?.message ?? e).slice(0, 200) })));
+      return out;
     });
   };
 
