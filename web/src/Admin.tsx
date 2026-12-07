@@ -76,7 +76,7 @@ export function Learners() {
       <p><Link className="btn secondary" to="/imports">Import a spreadsheet (CSV)</Link></p>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {loading ? <Loading /> : !data?.learners.length ? <Empty title="No learners yet" hint="Add one above, or import a spreadsheet." /> : (
-        <div className="scroll"><table className="table"><thead><tr><th>Name</th><th>Student ID</th><th>Guardians</th></tr></thead>
+        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>Name</th><th>Student ID</th><th>Guardians</th></tr></thead>
           <tbody>{data.learners.map((l) => <tr key={l.id}><td><Link className="link" to={`/learners/${l.id}`}>{l.name}</Link></td><td>{l.external_id ?? '—'}</td><td>{l.guardians.join(', ') || '—'}</td></tr>)}</tbody></table></div>
       )}
     </>
@@ -110,7 +110,7 @@ export function People({ canAdd }: { canAdd: boolean }) {
       </form>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {loading ? <Loading /> : (
-        <div className="scroll"><table className="table"><thead><tr><th>Name</th><th>Email</th><th>Roles</th></tr></thead>
+        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>Name</th><th>Email</th><th>Roles</th></tr></thead>
           <tbody>{data?.users.map((u) => <tr key={u.id}><td>{u.name}</td><td>{u.email}</td><td>{u.roles.join(', ')}</td></tr>)}</tbody></table></div>
       )}
     </>
@@ -123,7 +123,7 @@ export function Audit() {
     <>
       <PageHead title="Audit log" sub="The latest 200 events. Entries cannot be edited or deleted." />
       {loading ? <Loading /> : (
-        <div className="scroll"><table className="table"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr></thead>
+        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr></thead>
           <tbody>{data?.events.map((e) => <tr key={e.id}><td>{fmtTime(e.at)}</td><td>{e.actor ?? 'System'}</td><td>{e.action}</td><td>{Object.keys(e.meta).length ? JSON.stringify(e.meta) : '—'}</td></tr>)}</tbody></table></div>
       )}
     </>

@@ -226,7 +226,7 @@ export function StaffFees({ canEdit, currency }: { canEdit: boolean; currency: s
         {FILTERS.map((f) => <button key={f} className={`chip${filter === f ? ' on' : ''}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'all' ? 'All' : INV[f].word} <span className="muted">{f === 'all' ? data?.total ?? 0 : data?.counts[f] ?? 0}</span></button>)}
       </div>
       {loading && !data ? <Loading /> : error && !data ? <Status kind="error">{error}</Status> : !rows.length ? <Empty title={data?.total ? 'No invoices match this filter' : 'No invoices yet'} hint={canEdit && !data?.total ? 'Create the first invoice above.' : undefined} /> : (
-        <div className="scroll">
+        <div className="scroll" tabIndex={0}>
           <table className="table">
             <caption>{rows.length} invoice{rows.length === 1 ? '' : 's'}</caption>
             <thead><tr><th>Invoice</th><th>Learner</th><th>Due</th><th className="num">Amount</th><th className="num">Paid</th><th>Status</th><th><span className="sr">Actions</span></th></tr></thead>

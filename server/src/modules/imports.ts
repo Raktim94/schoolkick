@@ -230,8 +230,13 @@ export async function sendInvites(db: { query: (s: string, v?: unknown[]) => Pro
     await db.query(`insert into password_resets (token_hash, user_id, expires_at) values ($1,$2, now() + interval '7 days')`, [sha(token), u.id]);
     try {
       await mailer.send(u.email, `Your ${institution} account on SchoolKick`, `Hello ${u.name},\n\n${institution} has set up an account for you. Choose your password here (the link works for 7 days):\n${siteUrl.replace(/\/$/, '')}/app/?reset=${token}\n\nAfter that, sign in at ${siteUrl.replace(/\/$/, '')}/app/ with this email address.`);
+      await db.query(`update users set invited_at = now(), invite_expires_at = now() + interval '7 days', invite_error = null where id = $1`, [u.id]);
       sent++;
-    } catch (e: any) { console.error(JSON.stringify({ level: 'error', msg: 'invite mail failed', err: String(e?.message ?? e).slice(0, 120) })); }
+    } catch (e: any) {
+      const why = String(e?.message ?? e).slice(0, 200);
+      console.error(JSON.stringify({ level: 'error', msg: 'invite mail failed', err: why.slice(0, 120) }));
+      await db.query(`update users set invited_at = now(), invite_expires_at = null, invite_error = $2 where id = $1`, [u.id, why]).catch(() => {});
+    }
   }
   return sent;
 }

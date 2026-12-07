@@ -135,3 +135,36 @@ describe('setup guide', () => {
     assert.equal((await o.get(`${A}/setup/status`)).data.counts.pending, 1);
   });
 });
+
+describe('invitation tracking', () => {
+  it('shows who was invited, resends one, reports a failed mail and prints single-use links for schools without email', async () => {
+    const o = await school('inv1');
+    await o.post(`${A}/imports/${(await o.post(`${A}/imports/preview?kind=staff`, 'name,email,role,classes\nMs Sen,sen@inv1.test,teacher,4A\nMr Das,das@inv1.test,teacher,4A')).data.batchId}/apply`);
+    const m = env.app.mailer as any, sent: string[] = [];
+    m.configured = true; m.send = async (to: string) => { if (to.startsWith('das')) throw new Error('mailbox full'); sent.push(to); };
+    const before = (await o.get(`${A}/setup/invitations`)).data.people;
+    assert.deepEqual(before.map((p: any) => p.status), ['not_sent', 'not_sent']);
+    await o.post(`${A}/setup/invite`); await new Promise((r) => setTimeout(r, 300));
+    const after = (await o.get(`${A}/setup/invitations`)).data.people as any[];
+    const sen = after.find((p) => p.email === 'sen@inv1.test'), das = after.find((p) => p.email === 'das@inv1.test');
+    assert.equal(sen.status, 'sent'); assert.ok(sen.expiresAt && new Date(sen.expiresAt).getTime() > Date.now() + 6 * 86400_000, 'the link runs for 7 days');
+    assert.equal(das.status, 'failed'); assert.match(das.error, /mailbox full/);
+    // resend: refused in the first minute, works after, and reports the mail server's refusal instead of hiding it
+    assert.equal((await o.post(`${A}/setup/invite/${sen.id}`)).status, 429);
+    await env.db.query(`update users set invited_at = now() - interval '2 minutes'`);
+    assert.equal((await o.post(`${A}/setup/invite/${sen.id}`)).status, 200);
+    assert.equal(sent.filter((t) => t.startsWith('sen')).length, 2);
+    assert.equal((await o.post(`${A}/setup/invite/${das.id}`)).status, 503);
+    assert.equal((await o.post(`${A}/setup/invite/${'0'.repeat(8)}-0000-4000-8000-000000000000`)).status, 404);
+    // the printable sheet works with no mail server and each link is a real reset link
+    m.configured = false;
+    assert.equal((await o.post(`${A}/setup/invite/${das.id}`)).status, 409);
+    const sheet = (await o.post(`${A}/setup/sheet`, { ids: [das.id] })).data;
+    assert.equal(sheet.people.length, 1); assert.match(sheet.people[0].link, /\/app\/\?reset=[\w-]{20,}$/);
+    const token = sheet.people[0].link.split('reset=')[1];
+    const set = await client(env.app).post(`${A}/auth/password/reset`, { token, password: 'a brand new passphrase' });
+    assert.equal(set.status, 200);
+    assert.equal((await client(env.app).post(`${A}/auth/password/reset`, { token, password: 'another passphrase here' })).status === 200, false, 'a sheet link works once');
+    assert.equal(((await o.get(`${A}/setup/invitations`)).data.people as any[]).some((p) => p.id === das.id), false, 'once they chose a password they leave the list');
+  });
+});

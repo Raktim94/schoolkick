@@ -44,3 +44,6 @@ const tag = () => (current === 'en' ? undefined : LOCALES.find((x) => x.id === c
 export const fmtDateLocale = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString(tag(), o);
 export const fmtNumber = (n: number, o?: Intl.NumberFormatOptions) => new Intl.NumberFormat(tag(), o).format(n);
 export const localeTag = tag;
+
+/** Pick the singular or plural English text by count, then translate it. Both texts carry {n}; languages without plurals can use the same string for both. */
+export const pl = (one: string, other: string, n: number) => t(n === 1 ? one : other, { n });

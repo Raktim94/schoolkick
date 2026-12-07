@@ -220,3 +220,163 @@
 220|Buenas tardes
 221|Buenas noches
 222|Termina de configurar tu escuela
+223|Invitado, enlace válido hasta {when}
+224|Enlace caducado el {when}
+225|Error de correo: {why}
+226|Aún sin invitar
+227|Invitación enviada a {name}.
+228|Hoja de acceso
+229|Cerrar
+230|Cada persona escanea su propio código o abre su propio enlace para elegir una contraseña. Un enlace funciona una sola vez y deja de funcionar tras {n} días. Guarda esta hoja con cuidado: quien tenga un enlace puede establecer la contraseña de esa persona.
+231|Código de acceso de {name}
+232|Todos han elegido una contraseña.
+233|Persona
+234|Invitación
+235|Acciones
+236|Enviada
+237|No enviada
+238|Caducada
+239|Fallida
+240|Enviar
+241|Reenviar
+242|Imprimir una hoja de acceso con QR para todos
+243|Para colegios sin correo electrónico, o para quienes no recibieron el suyo.
+244|{n} clase lista
+245|{n} clases listas
+246|Aún no hay clases
+247|{n} docente
+248|{n} docentes
+249|{n} sin clase
+250|todos tienen clases
+251|Aún no hay docentes
+252|{n} estudiante
+253|{n} estudiantes
+254|{n} sin clase
+255|todos están en una clase
+256|Aún no hay estudiantes
+257|{n} estudiante sin un padre o madre vinculado
+258|{n} estudiantes sin un padre o madre vinculado
+259|{n} padre o madre vinculado
+260|{n} padres o madres vinculados
+261|Primero añade estudiantes
+262|Queda {n} persona por invitar
+263|Quedan {n} personas por invitar
+264|Todos han sido invitados
+265|Aún no hay nada que enviar
+266|Hecho
+267|Abrir
+268|Progreso de la configuración
+269|{done} de {total} hechos
+270|Solo el propietario del colegio puede añadir personal. Pídele que abra esta página.
+271|{n} estudiante aún no tiene un padre o madre vinculado.
+272|{n} estudiantes aún no tienen un padre o madre vinculado.
+273|Ver quiénes
+274|Poner a estudiantes existentes en más clases
+275|Las cuentas nuevas reciben una contraseña aleatoria que nadie conoce. Cada persona elige la suya la primera vez, desde un enlace en un correo o con «¿Olvidaste tu contraseña?» en la página de acceso.
+276|{n} invitación en camino.
+277|{n} invitaciones en camino.
+278|Enviar {n} invitación por correo
+279|Enviar {n} invitaciones por correo
+280|Nadie está esperando
+281|Este servidor aún no puede enviar correo (la opción SMTP_URL). Usa la hoja de acceso con QR de abajo, o pide a las personas que abran {url}, elijan «¿Olvidaste tu contraseña?» y escriban su correo electrónico.
+282|Dirección de acceso para compartir:
+283|Ir al panel
+284|¿Quieres hacerlo desde tu propio sitio web o con un asistente de IA? Mira
+285|Clases o secciones, por ejemplo 6.º A. También puedes omitir esto: los pasos siguientes crean cualquier clase que mencionen.
+286|Una fila por docente. En la columna classes pon las clases que imparte, separadas por punto y coma. Cada docente solo ve esas clases.
+287|Una fila por estudiante: nombre, ID de estudiante, clase, y el nombre y correo del padre o madre. Las cuentas de padres se crean y se vinculan por ti. Varios padres van en una celda, separados por punto y coma.
+288|Vincula a los estudiantes que ya añadiste con sus padres: una fila por estudiante y padre o madre. Dos hermanos comparten un padre usando el mismo correo en ambas filas.
+289|Añade tus clases
+290|Añade docentes y asígnales sus clases
+291|Añade estudiantes, su clase y sus padres
+292|Vincula a los padres que aún faltan
+293|Invita a todos
+294|{n} registro importado
+295|{n} registros importados
+296|{n} acceso nuevo
+297|{n} accesos nuevos
+298|{n} invitación en camino
+299|{n} invitaciones en camino
+300|{n} clase nueva
+301|{n} clases nuevas
+302|{n} cuenta de padre o madre nueva
+303|{n} cuentas de padres nuevas
+304|{n} vínculo con padres
+305|{n} vínculos con padres
+306|{n} plaza en clase
+307|{n} plazas en clase
+308|Descargar ejemplo
+309|Elegir un archivo
+310|Primera fila:
+311|Solo las primeras columnas marcadas en el ejemplo son obligatorias.
+312|Escribe una clase por línea, o pega un archivo
+313|O pega las filas aquí
+314|Comprobar
+315|{problems} en {rows}. No se ha creado nada. Corrige el archivo y comprueba de nuevo.
+316|{n} problema
+317|{n} problemas
+318|{n} fila
+319|{n} filas
+320|Fila
+321|Columna
+322|Problema
+323|{n} fila está bien.
+324|{n} filas están bien.
+325|Esto añadirá {what}.
+326|Enviar por correo a las personas nuevas un enlace para elegir su contraseña
+327|Importar {n} fila
+328|Importar {n} filas
+329|Copiado
+330|Copiar
+331|En TU servidor web (nunca en el navegador): comprueba a un docente, estudiante o padre y envíalo a la aplicación.
+332|añade code: '123456' cuando la persona use verificación en dos pasos
+333|user.roles indica si es docente, tutor, estudiante, propietario...
+334|Redirige al visitante a appUrl. Abre una página con un botón Continuar; al pulsarlo inicia sesión una vez, y el enlace caduca en 5 minutos.
+335|¿Ya lo identificaste tú? Omite la contraseña y respalda a la persona:
+336|solo docentes, padres y estudiantes
+337|Añade un estudiante con su clase y su padre o madre en una sola llamada
+338|O sube un CSV completo (añade &dryRun=1 para solo comprobarlo)
+339|Conecta el sitio web de tu colegio
+340|Permite que docentes, estudiantes, padres y administradores inicien sesión desde tu sitio web, y que desde él se añadan estudiantes y padres. Tu sitio habla con SchoolKick mediante una clave; las personas nunca ven la clave.
+341|Crear una clave para el sitio web
+342|Cópiala ahora. Solo se muestra una vez y pertenece únicamente a tu servidor web.
+343|Copiar clave
+344|Inicio de sesión
+345|Ejemplo de inicio de sesión
+346|Matrícula
+347|Ejemplo de matrícula
+348|Para abrir la cuenta de un administrador desde tu sitio, comprueba la contraseña con {path}; los enlaces sin contraseña se rechazan para el personal salvo que la clave tenga el permiso admin.
+349|Gestiona el colegio con un asistente de IA
+350|Conecta Claude, Cursor o cualquier asistente compatible con MCP. Puede añadir clases, docentes, estudiantes y padres, leer la asistencia y usar toda la aplicación, como si fueras tú. Cada cambio queda en el registro de auditoría. Revoca la clave para cortarle el acceso.
+351|Crear una clave de asistente
+352|Esta clave tiene control total de tu colegio. Cópiala ahora; solo se muestra una vez.
+353|Comando de Claude Code
+354|Otros asistentes (archivo de ajustes)
+355|Ajustes de MCP
+356|Los asistentes que solo inician programas locales pueden usar {file} del repositorio de SchoolKick con {url} y {key} configurados.
+357|Deshecho: {n} registro eliminado.
+358|Deshecho: {n} registros eliminados.
+359|¿Qué vas a importar?
+360|Importaciones anteriores
+361|Aún no hay importaciones
+362|Cuándo
+363|Tipo
+364|Filas
+365|Por
+366|¿Deshacer esta importación? Solo funciona mientras no se haya usado ninguno de sus registros.
+367|Deshacer
+368|Estudiantes (con clase y padres)
+369|Padres
+370|Docentes y personal
+371|Vincular estudiantes con padres
+372|Poner estudiantes en clases
+373|Importada
+374|Deshecha
+375|Solo comprobada
+376|Añade estudiantes. Opcionalmente pon a cada uno en una clase y vincula a sus padres en la misma fila; las clases y cuentas de padres que falten se crean por ti. Usa ; entre varias clases o varios padres.
+377|Añade cuentas de padres o tutores. Opcionalmente indica los ID de los estudiantes a los que pertenecen (usa ; entre varios).
+378|Añade docentes, secretarios o personal de finanzas. Se puede asignar a los docentes sus clases en la misma fila (usa ; entre varias).
+379|Añade clases o secciones.
+380|Añade una factura de tasas por fila para estudiantes que ya existen.
+381|Vincula estudiantes existentes con sus padres. Las cuentas de padres que falten se crean. Una fila por estudiante y padre o madre.
+382|Pon a estudiantes existentes en clases. Una fila por estudiante y clase.

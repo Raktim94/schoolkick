@@ -220,3 +220,163 @@
 220|Selamat siang
 221|Selamat malam
 222|Selesaikan pengaturan sekolah Anda
+223|Diundang, tautan berlaku sampai {when}
+224|Tautan kedaluwarsa pada {when}
+225|Email gagal: {why}
+226|Belum diundang
+227|Undangan dikirim ke {name}.
+228|Lembar masuk
+229|Tutup
+230|Setiap orang memindai kodenya sendiri atau membuka tautannya sendiri untuk memilih kata sandi. Tautan hanya bisa dipakai sekali dan tidak berlaku lagi setelah {n} hari. Simpan lembar ini dengan aman: siapa pun yang memegang tautan dapat menetapkan kata sandi orang itu.
+231|Kode masuk untuk {name}
+232|Semua orang sudah memilih kata sandi.
+233|Orang
+234|Undangan
+235|Tindakan
+236|Terkirim
+237|Belum dikirim
+238|Kedaluwarsa
+239|Gagal
+240|Kirim
+241|Kirim ulang
+242|Cetak lembar masuk QR untuk semua orang
+243|Untuk sekolah tanpa email, atau orang yang tidak menerima undangannya.
+244|{n} kelas siap
+245|{n} kelas siap
+246|Belum ada kelas
+247|{n} guru
+248|{n} guru
+249|{n} tanpa kelas
+250|semua punya kelas
+251|Belum ada guru
+252|{n} siswa
+253|{n} siswa
+254|{n} belum masuk kelas
+255|semua sudah masuk kelas
+256|Belum ada siswa
+257|{n} siswa tanpa orang tua yang terhubung
+258|{n} siswa tanpa orang tua yang terhubung
+259|{n} orang tua terhubung
+260|{n} orang tua terhubung
+261|Tambahkan siswa dulu
+262|{n} orang lagi yang perlu diundang
+263|{n} orang lagi yang perlu diundang
+264|Semua orang sudah diundang
+265|Belum ada yang perlu dikirim
+266|Selesai
+267|Buka
+268|Kemajuan pengaturan
+269|{done} dari {total} selesai
+270|Hanya pemilik sekolah yang dapat menambahkan staf. Minta mereka membuka halaman ini.
+271|{n} siswa belum punya orang tua yang terhubung.
+272|{n} siswa belum punya orang tua yang terhubung.
+273|Lihat siapa saja
+274|Masukkan siswa yang sudah ada ke lebih banyak kelas
+275|Akun baru mendapat kata sandi acak yang tidak diketahui siapa pun. Setiap orang memilih sendiri saat pertama kali, lewat tautan di email atau dengan “Lupa kata sandi?” di halaman masuk.
+276|{n} undangan sedang dikirim.
+277|{n} undangan sedang dikirim.
+278|Kirim {n} undangan lewat email
+279|Kirim {n} undangan lewat email
+280|Tidak ada yang menunggu
+281|Server ini belum dapat mengirim email (pengaturan SMTP_URL). Gunakan lembar masuk QR di bawah, atau minta orang membuka {url}, memilih “Lupa kata sandi?”, lalu mengetik alamat email mereka.
+282|Alamat masuk untuk dibagikan:
+283|Ke dasbor
+284|Ingin melakukannya dari situs web Anda sendiri atau dengan asisten AI? Lihat
+285|Kelas atau rombel, misalnya Kelas 6A. Langkah ini boleh dilewati: langkah berikutnya membuat kelas apa pun yang disebut.
+286|Satu baris per guru. Di kolom classes isi kelas yang diajarnya, dipisahkan titik koma. Guru hanya melihat kelas-kelas itu.
+287|Satu baris per siswa: nama, ID siswa, kelas, serta nama dan email orang tua. Akun orang tua dibuat dan dihubungkan untuk Anda. Beberapa orang tua ditulis dalam satu sel, dipisahkan titik koma.
+288|Hubungkan siswa yang sudah ditambahkan dengan orang tua: satu baris per siswa dan orang tua. Kakak dan adik berbagi orang tua dengan memakai email yang sama di kedua baris.
+289|Tambahkan kelas Anda
+290|Tambahkan guru dan berikan kelas mereka
+291|Tambahkan siswa, kelas, dan orang tua mereka
+292|Hubungkan orang tua yang masih kurang
+293|Undang semua orang
+294|{n} data diimpor
+295|{n} data diimpor
+296|{n} akun masuk baru
+297|{n} akun masuk baru
+298|{n} undangan sedang dikirim
+299|{n} undangan sedang dikirim
+300|{n} kelas baru
+301|{n} kelas baru
+302|{n} akun orang tua baru
+303|{n} akun orang tua baru
+304|{n} tautan orang tua
+305|{n} tautan orang tua
+306|{n} tempat di kelas
+307|{n} tempat di kelas
+308|Unduh contoh
+309|Pilih berkas
+310|Baris pertama:
+311|Hanya kolom pertama yang ditandai pada contoh yang wajib.
+312|Ketik satu kelas per baris, atau tempel berkas
+313|Atau tempel baris di sini
+314|Periksa
+315|{problems} dalam {rows}. Belum ada yang dibuat. Perbaiki berkas lalu periksa lagi.
+316|{n} masalah
+317|{n} masalah
+318|{n} baris
+319|{n} baris
+320|Baris
+321|Kolom
+322|Masalah
+323|{n} baris sudah benar.
+324|{n} baris sudah benar.
+325|Ini akan menambahkan {what}.
+326|Kirim email tautan untuk memilih kata sandi kepada orang baru
+327|Impor {n} baris
+328|Impor {n} baris
+329|Disalin
+330|Salin
+331|Di server web ANDA (jangan pernah di browser): periksa guru, siswa, atau orang tua lalu arahkan mereka ke aplikasi.
+332|tambahkan code: '123456' jika orang tersebut memakai masuk dua langkah
+333|user.roles memberi tahu guru, wali, siswa, pemilik...
+334|Arahkan pengunjung ke appUrl. Halaman dengan tombol Lanjutkan akan terbuka; menekannya akan memasukkan mereka sekali, dan tautan kedaluwarsa dalam 5 menit.
+335|Sudah memasukkan mereka sendiri? Lewati kata sandi dan jaminkan mereka:
+336|hanya guru, orang tua, dan siswa
+337|Tambahkan siswa beserta kelas dan orang tuanya dalam satu panggilan
+338|Atau unggah seluruh CSV (tambahkan &dryRun=1 untuk hanya memeriksa)
+339|Hubungkan situs web sekolah Anda
+340|Biarkan guru, siswa, orang tua, dan administrator masuk dari situs web Anda, serta menambahkan siswa dan orang tua dari sana. Situs web Anda berbicara dengan SchoolKick memakai kunci; orang tidak pernah melihat kuncinya.
+341|Buat kunci situs web
+342|Salin sekarang. Kunci hanya ditampilkan sekali dan hanya untuk server web Anda.
+343|Salin kunci
+344|Masuk
+345|Contoh masuk
+346|Pendaftaran
+347|Contoh pendaftaran
+348|Untuk membuka akun administrator dari situs Anda, periksa kata sandi dengan {path}; tautan tanpa kata sandi ditolak untuk staf kecuali kunci memiliki cakupan admin.
+349|Jalankan sekolah dengan asisten AI
+350|Hubungkan Claude, Cursor, atau asisten apa pun yang kompatibel dengan MCP. Asisten dapat menambah kelas, guru, siswa, dan orang tua, membaca absensi, dan memakai setiap bagian aplikasi atas nama Anda. Setiap perubahan tercatat di log audit. Cabut kunci untuk memutusnya.
+351|Buat kunci asisten
+352|Kunci ini memegang kendali penuh atas sekolah Anda. Salin sekarang; kunci hanya ditampilkan sekali.
+353|Perintah Claude Code
+354|Asisten lain (berkas pengaturan)
+355|Pengaturan MCP
+356|Asisten yang hanya menjalankan program lokal dapat memakai {file} dari repositori SchoolKick dengan {url} dan {key} diatur.
+357|Dibatalkan: {n} data dihapus.
+358|Dibatalkan: {n} data dihapus.
+359|Apa yang ingin Anda impor?
+360|Impor sebelumnya
+361|Belum ada impor
+362|Kapan
+363|Jenis
+364|Baris
+365|Oleh
+366|Batalkan impor ini? Hanya bisa selama belum ada datanya yang dipakai.
+367|Batalkan
+368|Siswa (dengan kelas dan orang tua)
+369|Orang tua
+370|Guru dan staf
+371|Hubungkan siswa ke orang tua
+372|Masukkan siswa ke kelas
+373|Diimpor
+374|Dibatalkan
+375|Hanya diperiksa
+376|Tambahkan siswa. Secara opsional masukkan tiap siswa ke kelas dan hubungkan orang tuanya pada baris yang sama; kelas dan akun orang tua yang belum ada dibuat untuk Anda. Pakai ; di antara beberapa kelas atau orang tua.
+377|Tambahkan akun orang tua atau wali. Secara opsional cantumkan ID siswa yang menjadi tanggungannya (pakai ; di antara beberapa).
+378|Tambahkan guru, petugas administrasi, atau staf keuangan. Guru dapat diberi kelasnya pada baris yang sama (pakai ; di antara beberapa).
+379|Tambahkan kelas atau rombel.
+380|Tambahkan satu faktur biaya per baris untuk siswa yang sudah ada.
+381|Hubungkan siswa yang sudah ada ke orang tuanya. Akun orang tua yang belum ada dibuat. Satu baris per siswa dan orang tua.
+382|Masukkan siswa yang sudah ada ke kelas. Satu baris per siswa dan kelas.

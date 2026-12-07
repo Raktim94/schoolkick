@@ -45,6 +45,10 @@ await see('1 student without a parent linked');
 await paste('.step.open textarea', `student_id,guardian_email,guardian_name\nS3,cara.mum.${run}@setup.example,Cara Mum`); await click('Check'); await see('1 row looks good'); await click('Import 1 row'); await see('3 parents linked');
 await see('4 of 5 done'); // the invitation step stays open until people are invited
 await see('cannot send email yet');   // the next unfinished step opens by itself
+// nobody has email here, so the owner prints a QR sign-in sheet: one single-use link per person who has not chosen a password
+await see('Not invited yet'); await click('Print a QR sign-in sheet for everyone', 'button'); await see('Each person scans their own code');
+await page.waitForFunction(() => document.querySelectorAll('.sheet img.qr').length >= 4, { timeout: 8000 });
+await click('Close', 'button'); await see('Not invited yet');
 await page.screenshot({ path: '/tmp/setup-done.png' });
 
 // 5. connect a website and an AI assistant

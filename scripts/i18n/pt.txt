@@ -220,3 +220,163 @@
 220|Boa tarde
 221|Boa noite
 222|Conclua a configuração da sua escola
+223|Convidado, link válido até {when}
+224|Link expirou em {when}
+225|Falha no e-mail: {why}
+226|Ainda não convidado
+227|Convite enviado para {name}.
+228|Folha de acesso
+229|Fechar
+230|Cada pessoa lê o próprio código ou abre o próprio link para escolher uma senha. Um link funciona uma vez e deixa de funcionar após {n} dias. Guarde esta folha em segurança: quem tiver um link pode definir a senha dessa pessoa.
+231|Código de acesso de {name}
+232|Todos escolheram uma senha.
+233|Pessoa
+234|Convite
+235|Ações
+236|Enviado
+237|Não enviado
+238|Expirado
+239|Falhou
+240|Enviar
+241|Reenviar
+242|Imprimir uma folha de acesso com QR para todos
+243|Para escolas sem e-mail, ou pessoas que não receberam o seu.
+244|{n} turma pronta
+245|{n} turmas prontas
+246|Ainda não há turmas
+247|{n} professor
+248|{n} professores
+249|{n} sem turma
+250|todos têm turmas
+251|Ainda não há professores
+252|{n} aluno
+253|{n} alunos
+254|{n} fora de uma turma
+255|todos estão em uma turma
+256|Ainda não há alunos
+257|{n} aluno sem responsável vinculado
+258|{n} alunos sem responsável vinculado
+259|{n} responsável vinculado
+260|{n} responsáveis vinculados
+261|Adicione alunos primeiro
+262|{n} pessoa ainda para convidar
+263|{n} pessoas ainda para convidar
+264|Todos foram convidados
+265|Nada para enviar ainda
+266|Concluído
+267|Abrir
+268|Progresso da configuração
+269|{done} de {total} concluídos
+270|Só o proprietário da escola pode adicionar funcionários. Peça a ele que abra esta página.
+271|{n} aluno ainda não tem responsável vinculado.
+272|{n} alunos ainda não têm responsável vinculado.
+273|Ver quais
+274|Colocar alunos existentes em mais turmas
+275|Contas novas recebem uma senha aleatória que ninguém conhece. Cada pessoa escolhe a sua na primeira vez, por um link em um e-mail ou com “Esqueceu a senha?” na página de entrada.
+276|{n} convite a caminho.
+277|{n} convites a caminho.
+278|Enviar {n} convite por e-mail
+279|Enviar {n} convites por e-mail
+280|Ninguém está esperando
+281|Este servidor ainda não consegue enviar e-mails (a configuração SMTP_URL). Use a folha de acesso com QR abaixo, ou peça que as pessoas abram {url}, escolham “Esqueceu a senha?” e digitem o e-mail.
+282|Endereço de acesso para compartilhar:
+283|Ir para o painel
+284|Quer fazer isso pelo seu próprio site ou com um assistente de IA? Veja
+285|Turmas ou seções, por exemplo 6A. Você também pode pular esta etapa: as próximas criam qualquer turma mencionada.
+286|Uma linha por professor. Na coluna classes coloque as turmas que ele leciona, separadas por ponto e vírgula. O professor vê só essas turmas.
+287|Uma linha por aluno: nome, ID do aluno, turma e nome e e-mail do responsável. As contas de responsáveis são criadas e vinculadas para você. Vários responsáveis vão em uma célula, separados por ponto e vírgula.
+288|Vincule alunos já adicionados aos responsáveis: uma linha por aluno e responsável. Dois irmãos compartilham um responsável usando o mesmo e-mail nas duas linhas.
+289|Adicione suas turmas
+290|Adicione professores e dê a eles suas turmas
+291|Adicione alunos, a turma e os responsáveis
+292|Vincule os responsáveis que ainda faltam
+293|Convide todos
+294|{n} registro importado
+295|{n} registros importados
+296|{n} novo acesso
+297|{n} novos acessos
+298|{n} convite a caminho
+299|{n} convites a caminho
+300|{n} nova turma
+301|{n} novas turmas
+302|{n} nova conta de responsável
+303|{n} novas contas de responsáveis
+304|{n} vínculo com responsável
+305|{n} vínculos com responsáveis
+306|{n} vaga em turma
+307|{n} vagas em turmas
+308|Baixar exemplo
+309|Escolher um arquivo
+310|Primeira linha:
+311|Só as primeiras colunas marcadas no exemplo são obrigatórias.
+312|Digite uma turma por linha, ou cole um arquivo
+313|Ou cole as linhas aqui
+314|Verificar
+315|{problems} em {rows}. Nada foi criado. Corrija o arquivo e verifique de novo.
+316|{n} problema
+317|{n} problemas
+318|{n} linha
+319|{n} linhas
+320|Linha
+321|Coluna
+322|Problema
+323|{n} linha está certa.
+324|{n} linhas estão certas.
+325|Isto vai adicionar {what}.
+326|Enviar por e-mail às pessoas novas um link para escolher a senha
+327|Importar {n} linha
+328|Importar {n} linhas
+329|Copiado
+330|Copiar
+331|No SEU servidor web (nunca no navegador): verifique um professor, aluno ou responsável e envie-o ao aplicativo.
+332|adicione code: '123456' quando a pessoa usar verificação em duas etapas
+333|user.roles diz se é professor, responsável, aluno, proprietário...
+334|Redirecione o visitante para appUrl. Abre-se uma página com um botão Continuar; ao tocá-lo a pessoa entra uma vez, e o link expira em 5 minutos.
+335|Já fez a pessoa entrar você mesmo? Pule a senha e garanta por ela:
+336|somente professores, responsáveis e alunos
+337|Adicione um aluno com turma e responsável em uma única chamada
+338|Ou envie um CSV inteiro (adicione &dryRun=1 para só verificar)
+339|Conecte o site da sua escola
+340|Deixe professores, alunos, responsáveis e administradores entrarem pelo seu site e adicionarem alunos e responsáveis por ele. Seu site fala com o SchoolKick por uma chave; as pessoas nunca veem a chave.
+341|Criar uma chave do site
+342|Copie agora. Ela é mostrada só uma vez e pertence apenas ao seu servidor web.
+343|Copiar chave
+344|Entrada
+345|Exemplo de entrada
+346|Matrícula
+347|Exemplo de matrícula
+348|Para abrir a conta de um administrador pelo seu site, verifique a senha com {path}; links sem senha são recusados para funcionários, a menos que a chave tenha o escopo admin.
+349|Gerencie a escola com um assistente de IA
+350|Conecte o Claude, o Cursor ou qualquer assistente compatível com MCP. Ele pode adicionar turmas, professores, alunos e responsáveis, ler a frequência e usar todo o aplicativo, como você. Toda alteração fica no registro de auditoria. Revogue a chave para cortá-lo.
+351|Criar uma chave de assistente
+352|Esta chave tem controle total da sua escola. Copie agora; ela é mostrada só uma vez.
+353|Comando do Claude Code
+354|Outros assistentes (arquivo de configurações)
+355|Configurações do MCP
+356|Assistentes que só iniciam programas locais podem usar {file} do repositório do SchoolKick com {url} e {key} definidos.
+357|Desfeito: {n} registro removido.
+358|Desfeito: {n} registros removidos.
+359|O que você vai importar?
+360|Importações anteriores
+361|Nenhuma importação ainda
+362|Quando
+363|Tipo
+364|Linhas
+365|Por
+366|Desfazer esta importação? Só funciona enquanto nenhum dos registros tiver sido usado.
+367|Desfazer
+368|Alunos (com turma e responsáveis)
+369|Responsáveis
+370|Professores e funcionários
+371|Vincular alunos a responsáveis
+372|Colocar alunos em turmas
+373|Importada
+374|Desfeita
+375|Só verificada
+376|Adicione alunos. Se quiser, coloque cada um em uma turma e vincule os responsáveis na mesma linha; turmas e contas de responsáveis que faltarem são criadas para você. Use ; entre várias turmas ou responsáveis.
+377|Adicione contas de responsáveis. Se quiser, liste os IDs dos alunos a que pertencem (use ; entre vários).
+378|Adicione professores, secretários ou equipe financeira. Os professores podem receber suas turmas na mesma linha (use ; entre várias).
+379|Adicione turmas ou seções.
+380|Adicione uma fatura de taxas por linha para alunos que já existem.
+381|Vincule alunos existentes aos responsáveis. Contas de responsáveis que faltarem são criadas. Uma linha por aluno e responsável.
+382|Coloque alunos existentes em turmas. Uma linha por aluno e turma.

@@ -12,5 +12,12 @@ for (const f of readdirSync(dir).filter((n) => n.endsWith('.tsx'))) {
     for (const s of [m[1] ?? m[2], m[3] ?? m[4]]) if (s) for (const [l, d] of dicts) if (!has(d, s)) missing.push(`${l} ${f}: ${s}`);
   }
 }
+// The setup, import and connect screens translate their whole body, so every literal passed to t() or pl() must exist too.
+const lit = String.raw`'((?:[^'\\]|\\.)*)'`;
+for (const f of ['Setup.tsx', 'ImportBox.tsx', 'Connect.tsx', 'ImportCentre.tsx']) {
+  const src = readFileSync(new URL(f, dir), 'utf8');
+  for (const m of src.matchAll(new RegExp(String.raw`\b(?:t|pl)\(\s*${lit}(?:\s*,\s*${lit})?`, 'g')))
+    for (const raw of [m[1], m[2]]) { if (!raw) continue; const s = raw.replace(/\\'/g, "'"); for (const [l, d] of dicts) if (!has(d, s)) missing.push(`${l} ${f}: ${s}`); }
+}
 if (missing.length) { console.error(`Missing translations (${missing.length}):\n${missing.join('\n')}`); process.exit(1); }
-console.log('i18n ok: every literal page title and subtitle has an entry in all 10 languages');
+console.log('i18n ok: every literal page title, subtitle and setup/import/connect string has an entry in all 10 languages');

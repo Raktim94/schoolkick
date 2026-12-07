@@ -16,7 +16,7 @@ for (const l of LANGS) {
     let v = m[2]; const k = keys[i];
     if (/^\s/.test(k) && !/^\s/.test(v)) v = ' ' + v;
     if (/\s$/.test(k) && !/\s$/.test(v)) v += ' ';
-    if ((k.match(/\{\w+\}/g) ?? []).join() !== (v.match(/\{\w+\}/g) ?? []).join()) { console.error(`${l}: placeholder mismatch on line ${i + 1}`); bad++; }
+    if ((k.match(/\{\w+\}/g) ?? []).sort().join() !== (v.match(/\{\w+\}/g) ?? []).sort().join()) { console.error(`${l}: placeholder mismatch on line ${i + 1}`); bad++; }
     if (!v.trim()) { console.error(`${l}: empty line ${i + 1}`); bad++; }
     rows.push(`  ${q(k)}: ${q(v)},`);
   });

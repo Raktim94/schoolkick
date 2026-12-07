@@ -220,3 +220,163 @@
 220|Bon après-midi
 221|Bonsoir
 222|Terminez la configuration de votre école
+223|Invité, lien valable jusqu’au {when}
+224|Lien expiré le {when}
+225|Échec de l’e-mail : {why}
+226|Pas encore invité
+227|Invitation envoyée à {name}.
+228|Feuille de connexion
+229|Fermer
+230|Chaque personne scanne son propre code ou ouvre son propre lien pour choisir un mot de passe. Un lien ne fonctionne qu’une fois et cesse de fonctionner après {n} jours. Gardez cette feuille en lieu sûr : toute personne détenant un lien peut définir le mot de passe de ce compte.
+231|Code de connexion de {name}
+232|Tout le monde a choisi un mot de passe.
+233|Personne
+234|Invitation
+235|Actions
+236|Envoyée
+237|Non envoyée
+238|Expirée
+239|Échec
+240|Envoyer
+241|Renvoyer
+242|Imprimer une feuille de connexion avec QR pour tous
+243|Pour les écoles sans e-mail, ou les personnes qui n’ont pas reçu le leur.
+244|{n} classe prête
+245|{n} classes prêtes
+246|Pas encore de classes
+247|{n} enseignant
+248|{n} enseignants
+249|{n} sans classe
+250|tous ont des classes
+251|Pas encore d’enseignants
+252|{n} élève
+253|{n} élèves
+254|{n} sans classe
+255|tous sont dans une classe
+256|Pas encore d’élèves
+257|{n} élève sans parent rattaché
+258|{n} élèves sans parent rattaché
+259|{n} parent rattaché
+260|{n} parents rattachés
+261|Ajoutez d’abord des élèves
+262|{n} personne reste à inviter
+263|{n} personnes restent à inviter
+264|Tout le monde a été invité
+265|Rien à envoyer pour l’instant
+266|Terminé
+267|Ouvrir
+268|Progression de la configuration
+269|{done} sur {total} terminés
+270|Seul le propriétaire de l’école peut ajouter du personnel. Demandez-lui d’ouvrir cette page.
+271|{n} élève n’a pas encore de parent rattaché.
+272|{n} élèves n’ont pas encore de parent rattaché.
+273|Voir lesquels
+274|Placer des élèves existants dans d’autres classes
+275|Les nouveaux comptes reçoivent un mot de passe aléatoire que personne ne connaît. Chacun choisit le sien la première fois, via un lien dans un e-mail ou avec « Mot de passe oublié ? » sur la page de connexion.
+276|{n} invitation en route.
+277|{n} invitations en route.
+278|Envoyer {n} invitation par e-mail
+279|Envoyer {n} invitations par e-mail
+280|Personne n’attend
+281|Ce serveur ne peut pas encore envoyer d’e-mails (le paramètre SMTP_URL). Utilisez la feuille de connexion avec QR ci-dessous, ou demandez aux gens d’ouvrir {url}, de choisir « Mot de passe oublié ? » et de saisir leur adresse e-mail.
+282|Adresse de connexion à partager :
+283|Aller au tableau de bord
+284|Vous voulez le faire depuis votre propre site web ou avec un assistant IA ? Voir
+285|Des classes ou sections, par exemple 6A. Vous pouvez aussi passer cette étape : les suivantes créent toute classe mentionnée.
+286|Une ligne par enseignant. Dans la colonne classes, indiquez les classes qu’il enseigne, séparées par un point-virgule. Un enseignant ne voit que ces classes.
+287|Une ligne par élève : nom, identifiant d’élève, classe, ainsi que le nom et l’e-mail du parent. Les comptes parents sont créés et rattachés pour vous. Plusieurs parents se mettent dans une même cellule, séparés par un point-virgule.
+288|Reliez les élèves déjà ajoutés à leurs parents : une ligne par élève et par parent. Un frère et une sœur partagent un parent en utilisant le même e-mail sur les deux lignes.
+289|Ajoutez vos classes
+290|Ajoutez les enseignants et donnez-leur leurs classes
+291|Ajoutez les élèves, leur classe et leurs parents
+292|Rattachez les parents encore manquants
+293|Invitez tout le monde
+294|{n} enregistrement importé
+295|{n} enregistrements importés
+296|{n} nouvelle connexion
+297|{n} nouvelles connexions
+298|{n} invitation en route
+299|{n} invitations en route
+300|{n} nouvelle classe
+301|{n} nouvelles classes
+302|{n} nouveau compte parent
+303|{n} nouveaux comptes parents
+304|{n} lien parent
+305|{n} liens parents
+306|{n} place en classe
+307|{n} places en classe
+308|Télécharger un exemple
+309|Choisir un fichier
+310|Première ligne :
+311|Seules les premières colonnes marquées dans l’exemple sont obligatoires.
+312|Saisissez une classe par ligne, ou collez un fichier
+313|Ou collez les lignes ici
+314|Vérifier
+315|{problems} dans {rows}. Rien n’a été créé. Corrigez le fichier et vérifiez à nouveau.
+316|{n} problème
+317|{n} problèmes
+318|{n} ligne
+319|{n} lignes
+320|Ligne
+321|Colonne
+322|Problème
+323|{n} ligne est correcte.
+324|{n} lignes sont correctes.
+325|Cela ajoutera {what}.
+326|Envoyer aux nouvelles personnes un lien pour choisir leur mot de passe
+327|Importer {n} ligne
+328|Importer {n} lignes
+329|Copié
+330|Copier
+331|Sur VOTRE serveur web (jamais dans le navigateur) : vérifiez un enseignant, un élève ou un parent et envoyez-le dans l’application.
+332|ajoutez code: '123456' si la personne utilise la double authentification
+333|user.roles indique s’il s’agit d’un enseignant, d’un tuteur, d’un élève, d’un propriétaire…
+334|Redirigez le visiteur vers appUrl. Cela ouvre une page avec un bouton Continuer ; en l’appuyant, la personne est connectée une seule fois, et le lien expire au bout de 5 minutes.
+335|Vous l’avez déjà connecté vous-même ? Passez le mot de passe et portez-vous garant :
+336|enseignants, parents et élèves uniquement
+337|Ajouter un élève avec sa classe et son parent en un seul appel
+338|Ou envoyez un CSV entier (ajoutez &dryRun=1 pour seulement le vérifier)
+339|Connectez le site web de votre école
+340|Permettez aux enseignants, élèves, parents et administrateurs de se connecter depuis votre site web, et d’y ajouter des élèves et des parents. Votre site parle à SchoolKick avec une clé ; les gens ne voient jamais la clé.
+341|Créer une clé pour le site web
+342|Copiez-la maintenant. Elle n’est affichée qu’une fois et ne doit rester que sur votre serveur web.
+343|Copier la clé
+344|Connexion
+345|Exemple de connexion
+346|Inscription
+347|Exemple d’inscription
+348|Pour ouvrir le compte d’un administrateur depuis votre site, vérifiez le mot de passe avec {path} ; les liens sans mot de passe sont refusés pour le personnel, sauf si la clé a la portée admin.
+349|Gérez l’école avec un assistant IA
+350|Connectez Claude, Cursor ou tout assistant compatible MCP. Il peut ajouter des classes, des enseignants, des élèves et des parents, lire les présences et utiliser toute l’application, en votre nom. Chaque changement figure dans le journal d’audit. Révoquez la clé pour lui couper l’accès.
+351|Créer une clé d’assistant
+352|Cette clé a le contrôle total de votre école. Copiez-la maintenant ; elle n’est affichée qu’une fois.
+353|Commande Claude Code
+354|Autres assistants (fichier de paramètres)
+355|Paramètres MCP
+356|Les assistants qui ne lancent que des programmes locaux peuvent utiliser {file} du dépôt SchoolKick avec {url} et {key} définis.
+357|Annulé : {n} enregistrement supprimé.
+358|Annulé : {n} enregistrements supprimés.
+359|Que voulez-vous importer ?
+360|Importations passées
+361|Aucune importation pour l’instant
+362|Quand
+363|Type
+364|Lignes
+365|Par
+366|Annuler cette importation ? Cela ne fonctionne que tant qu’aucun de ses enregistrements n’a été utilisé.
+367|Annuler
+368|Élèves (avec classe et parents)
+369|Parents
+370|Enseignants et personnel
+371|Relier les élèves aux parents
+372|Placer les élèves dans des classes
+373|Importé
+374|Annulé
+375|Vérifié seulement
+376|Ajoutez des élèves. Vous pouvez placer chacun dans une classe et rattacher ses parents sur la même ligne ; les classes et comptes parents manquants sont créés pour vous. Utilisez ; entre plusieurs classes ou parents.
+377|Ajoutez des comptes de parents ou tuteurs. Vous pouvez indiquer les identifiants des élèves auxquels ils sont liés (utilisez ; entre plusieurs).
+378|Ajoutez des enseignants, des secrétaires ou du personnel financier. Les enseignants peuvent recevoir leurs classes sur la même ligne (utilisez ; entre plusieurs).
+379|Ajoutez des classes ou sections.
+380|Ajoutez une facture de frais par ligne pour des élèves qui existent déjà.
+381|Reliez des élèves existants à leurs parents. Les comptes parents manquants sont créés. Une ligne par élève et par parent.
+382|Placez des élèves existants dans des classes. Une ligne par élève et par classe.

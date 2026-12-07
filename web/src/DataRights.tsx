@@ -47,7 +47,7 @@ export function DataRightsScreen({ owner }: { owner: boolean }) {
         <label>By<input name="givenBy" required maxLength={120} placeholder="Parent name" /></label>
         <button className="btn secondary">Record</button></form>
       {consents.loading && !consents.data ? <Loading /> : !consents.data?.consents.length ? <Empty title="No consent recorded" /> : (
-        <div className="scroll"><table className="table"><thead><tr><th>Learner</th><th>For</th><th>Answer</th><th>By</th><th>When</th></tr></thead>
+        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>Learner</th><th>For</th><th>Answer</th><th>By</th><th>When</th></tr></thead>
           <tbody>{consents.data.consents.map((c) => <tr key={c.learnerId + c.purpose}><td>{c.learner}</td><td>{c.purpose}</td><td>{c.granted ? 'Given' : 'Withdrawn'}</td><td>{c.givenBy}</td><td>{fmtTime(c.recordedAt)}</td></tr>)}</tbody></table></div>)}
 
       <h2>Requests from families</h2>

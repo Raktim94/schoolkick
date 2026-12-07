@@ -73,7 +73,7 @@ export function Trend({ series }: { series: { day: string; marked: number; atten
     <div className="chart">
       <div className="chart-head"><span className="muted">Share of marked learners who were present or late. Days with attendance recorded.</span><ViewToggle table={table} set={setTable} /></div>
       {table ? (
-        <div className="scroll"><table className="table"><thead><tr><th>Day</th><th>Marked</th><th>Present or late</th><th>Rate</th></tr></thead>
+        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>Day</th><th>Marked</th><th>Present or late</th><th>Rate</th></tr></thead>
           <tbody>{pts.map((p) => <tr key={p.day}><td>{fmtDay(p.day, { weekday: 'short', month: 'short', day: 'numeric' })}</td><td>{p.marked}</td><td>{p.attended}</td><td>{p.rate}%</td></tr>)}</tbody></table></div>
       ) : (
         <div ref={ref} className="plot" tabIndex={0} role="group" aria-label={summary + ' Use left and right arrow keys to read each day.'} onKeyDown={key} onBlur={() => setActive(null)} onFocus={() => setActive((v) => v ?? last)}>
@@ -113,7 +113,7 @@ export function Register({ days, rows, today, onOpen }: { days: string[]; rows: 
     <div className="chart">
       <div className="chart-head"><span className="muted">Each cell is one class on one day. Darker means higher attendance. An empty cell means nothing was recorded.</span><ViewToggle table={table} set={setTable} /></div>
       {table ? (
-        <div className="scroll"><table className="table"><thead><tr><th>Class</th>{days.map((d) => <th key={d}>{fmtDay(d)}</th>)}</tr></thead>
+        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>Class</th>{days.map((d) => <th key={d}>{fmtDay(d)}</th>)}</tr></thead>
           <tbody>{rows.map((r) => <tr key={r.classId}><td>{r.name}</td>{r.cells.map((c, i) => <td key={i}>{c ? `${pct(c.attended, c.marked)}% (${c.attended}/${c.marked})` : '—'}</td>)}</tr>)}</tbody></table></div>
       ) : (
         <div className="reg-wrap" ref={wrap} onPointerLeave={() => setTip(null)}>

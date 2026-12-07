@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from './api';
+import { pl, t } from './i18n';
 import { Status, useAction } from './ui';
 
 type Issue = { row: number; field: string; message: string };
@@ -31,31 +32,31 @@ export function ImportBox({ kind, help, header, mailConfigured, onDone, lines }:
   const apply = () => act.run(async () => {
     const r = await api<{ created: number; newAccounts: number; invited: number }>('POST', `/imports/${prev!.batchId}/apply${invite && mailConfigured ? '?invite=1' : ''}`);
     setPrev(null); setText(''); onDone?.();
-    return `Imported ${r.created} records${r.newAccounts ? `, ${r.newAccounts} new sign-in${r.newAccounts === 1 ? '' : 's'}` : ''}${r.invited ? `, ${r.invited} invitation${r.invited === 1 ? '' : 's'} on the way` : ''}.`;
+    return [pl('Imported {n} record', 'Imported {n} records', r.created), r.newAccounts ? pl('{n} new sign-in', '{n} new sign-ins', r.newAccounts) : '', r.invited ? pl('{n} invitation on the way', '{n} invitations on the way', r.invited) : ''].filter(Boolean).join(', ') + '.';
   });
   const s = prev?.summary;
-  const will = s && [s.newClasses && `${s.newClasses} new class${s.newClasses === 1 ? '' : 'es'}`, s.newGuardians && `${s.newGuardians} new parent account${s.newGuardians === 1 ? '' : 's'}`, s.links && `${s.links} parent link${s.links === 1 ? '' : 's'}`, s.enrolments && `${s.enrolments} class place${s.enrolments === 1 ? '' : 's'}`].filter(Boolean).join(', ');
+  const will = s && [s.newClasses && pl('{n} new class', '{n} new classes', s.newClasses), s.newGuardians && pl('{n} new parent account', '{n} new parent accounts', s.newGuardians), s.links && pl('{n} parent link', '{n} parent links', s.links), s.enrolments && pl('{n} class place', '{n} class places', s.enrolments)].filter(Boolean).join(', ');
   return (
     <div className="ibox">
-      {help && <p className="muted">{help}</p>}
+      {help && <p className="muted">{t(help)}</p>}
       <div className="ibox-actions">
-        <button type="button" className="btn secondary" onClick={() => download(`schoolkick-${kind}-template.csv`, SAMPLES[kind] ?? `${header}\n`)}>Download example</button>
-        <label className="file-btn btn secondary">Choose a file<input type="file" accept=".csv,text/csv,text/plain" onChange={(e) => { const f = e.target.files?.[0]; if (f) f.text().then((x) => { setText(x); setPrev(null); }); e.target.value = ''; }} /></label>
+        <button type="button" className="btn secondary" onClick={() => download(`schoolkick-${kind}-template.csv`, SAMPLES[kind] ?? `${header}\n`)}>{t('Download example')}</button>
+        <label className="file-btn btn secondary">{t('Choose a file')}<input type="file" accept=".csv,text/csv,text/plain" onChange={(e) => { const f = e.target.files?.[0]; if (f) f.text().then((x) => { setText(x); setPrev(null); }); e.target.value = ''; }} /></label>
       </div>
-      {header && !lines && <p className="muted small">First row: <code>{header}</code>. Only the first columns marked in the example are required.</p>}
-      <label>{lines ? 'Type one class per line, or paste a file' : 'Or paste the rows here'}
+      {header && !lines && <p className="muted small">{t('First row:')} <code>{header}</code>. {t('Only the first columns marked in the example are required.')}</p>}
+      <label>{lines ? t('Type one class per line, or paste a file') : t('Or paste the rows here')}
         <textarea value={text} onChange={(e) => { setText(e.target.value); setPrev(null); }} rows={5} spellCheck={false} placeholder={lines ? 'Class 6A\nClass 6B' : (SAMPLES[kind] ?? '').trim()} /></label>
-      <p><button className="btn" disabled={act.busy || !text.trim()} onClick={preview}>Check</button></p>
+      <p><button className="btn" disabled={act.busy || !text.trim()} onClick={preview}>{t('Check')}</button></p>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {prev && (
         <section aria-live="polite" className="ibox-result">
           {prev.issues.length ? (
-            <><Status kind="error">{prev.issues.length} problem{prev.issues.length === 1 ? '' : 's'} in {prev.rows} rows. Nothing has been created. Fix the file and check again.</Status>
-              <div className="scroll"><table className="table"><thead><tr><th>Row</th><th>Column</th><th>Problem</th></tr></thead><tbody>{prev.issues.slice(0, 100).map((i, n) => <tr key={n}><td>{i.row}</td><td>{i.field}</td><td>{i.message}</td></tr>)}</tbody></table></div></>
+            <><Status kind="error">{t('{problems} in {rows}. Nothing has been created. Fix the file and check again.', { problems: pl('{n} problem', '{n} problems', prev.issues.length), rows: pl('{n} row', '{n} rows', prev.rows) })}</Status>
+              <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>{t('Row')}</th><th>{t('Column')}</th><th>{t('Problem')}</th></tr></thead><tbody>{prev.issues.slice(0, 100).map((i, n) => <tr key={n}><td>{i.row}</td><td>{i.field}</td><td>{i.message}</td></tr>)}</tbody></table></div></>
           ) : (
-            <><Status kind="ok">{prev.rows} row{prev.rows === 1 ? ' looks' : 's look'} good.{will ? ` This will add ${will}.` : ''}</Status>
-              {mailConfigured && !!s?.newGuardians && <label className="check"><input type="checkbox" checked={invite} onChange={(e) => setInvite(e.target.checked)} /> Email new people a link to choose their password</label>}
-              <p><button className="btn" disabled={act.busy} onClick={apply}>Import {prev.rows} row{prev.rows === 1 ? '' : 's'}</button></p></>)}
+            <><Status kind="ok">{pl('{n} row looks good.', '{n} rows look good.', prev.rows)}{will ? ` ${t('This will add {what}.', { what: will })}` : ''}</Status>
+              {mailConfigured && !!s?.newGuardians && <label className="check"><input type="checkbox" checked={invite} onChange={(e) => setInvite(e.target.checked)} /> {t('Email new people a link to choose their password')}</label>}
+              <p><button className="btn" disabled={act.busy} onClick={apply}>{pl('Import {n} row', 'Import {n} rows', prev.rows)}</button></p></>)}
         </section>)}
     </div>
   );
