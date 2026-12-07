@@ -212,4 +212,10 @@ export const ru: Record<string, string> = {
   'Install app': 'Установить приложение',
   'Turn on notifications on this browser': 'Включить уведомления в этом браузере',
   'Turn off notifications on this browser': 'Выключить уведомления в этом браузере',
+  'Set up your school': 'Настройте школу',
+  'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': 'Пять коротких шагов. Каждый шаг — это таблица, сохранённая в CSV. Можно остановиться в любой момент и продолжить позже.',
+  'Website and AI': 'Сайт и ИИ',
+  'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'Подключите сайт или ИИ-ассистента, смотрите обращения, управляйте ключами и подписанными вебхуками.',
+  'Bring in students, parents, teachers, classes and fees from a spreadsheet saved as CSV. New to this? The Set up page walks you through it.': 'Загрузите учеников, родителей, учителей, классы и оплату из таблицы, сохранённой в CSV. Впервые? Страница «Настройка» проведёт вас по шагам.',
+  'Set up': 'Настройка',
 };

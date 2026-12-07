@@ -212,4 +212,10 @@ export const es: Record<string, string> = {
   'Install app': 'Instalar la app',
   'Turn on notifications on this browser': 'Activar notificaciones en este navegador',
   'Turn off notifications on this browser': 'Desactivar notificaciones en este navegador',
+  'Set up your school': 'Configura tu escuela',
+  'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': 'Cinco pasos cortos. Cada uno es una hoja de cálculo guardada como CSV. Puedes parar cuando quieras y volver después.',
+  'Website and AI': 'Sitio web e IA',
+  'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'Conecta tu sitio web o un asistente de IA, mira las consultas, gestiona claves y webhooks firmados.',
+  'Bring in students, parents, teachers, classes and fees from a spreadsheet saved as CSV. New to this? The Set up page walks you through it.': 'Importa estudiantes, familias, docentes, clases y cuotas desde una hoja de cálculo guardada como CSV. ¿Primera vez? La página Configurar te guía paso a paso.',
+  'Set up': 'Configurar',
 };

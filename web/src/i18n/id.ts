@@ -212,4 +212,10 @@ export const id: Record<string, string> = {
   'Install app': 'Pasang aplikasi',
   'Turn on notifications on this browser': 'Aktifkan notifikasi di peramban ini',
   'Turn off notifications on this browser': 'Matikan notifikasi di peramban ini',
+  'Set up your school': 'Siapkan sekolah Anda',
+  'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': 'Lima langkah singkat. Setiap langkah adalah spreadsheet yang disimpan sebagai CSV. Anda bisa berhenti kapan saja dan melanjutkan nanti.',
+  'Website and AI': 'Situs web dan AI',
+  'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'Hubungkan situs web atau asisten AI, lihat pertanyaan masuk, kelola kunci dan webhook bertanda tangan.',
+  'Bring in students, parents, teachers, classes and fees from a spreadsheet saved as CSV. New to this? The Set up page walks you through it.': 'Impor siswa, orang tua, guru, kelas, dan biaya dari spreadsheet yang disimpan sebagai CSV. Baru pertama kali? Halaman Pengaturan memandu Anda langkah demi langkah.',
+  'Set up': 'Pengaturan',
 };

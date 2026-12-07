@@ -210,3 +210,9 @@
 210|Installer l'application
 211|Activer les notifications sur ce navigateur
 212|Désactiver les notifications sur ce navigateur
+213|Configurez votre école
+214|Cinq étapes courtes. Chacune est un tableur enregistré en CSV. Vous pouvez vous arrêter à tout moment et reprendre plus tard.
+215|Site web et IA
+216|Connectez votre site web ou un assistant IA, consultez les demandes, gérez les clés et les webhooks signés.
+217|Importez élèves, parents, enseignants, classes et frais depuis un tableur enregistré en CSV. Première fois ? La page Configurer vous guide pas à pas.
+218|Configurer

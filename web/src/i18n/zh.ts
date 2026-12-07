@@ -212,4 +212,10 @@ export const zh: Record<string, string> = {
   'Install app': '安装应用',
   'Turn on notifications on this browser': '在此浏览器上开启通知',
   'Turn off notifications on this browser': '在此浏览器上关闭通知',
+  'Set up your school': '设置你的学校',
+  'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': '共五个简短步骤，每一步都是一个保存为 CSV 的电子表格。你可以随时停下，之后再继续。',
+  'Website and AI': '网站与 AI',
+  'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': '连接你的网站或 AI 助手，查看咨询、管理密钥和已签名的 Webhook。',
+  'Bring in students, parents, teachers, classes and fees from a spreadsheet saved as CSV. New to this? The Set up page walks you through it.': '从保存为 CSV 的电子表格导入学生、家长、教师、班级和费用。第一次使用？“设置”页面会一步步带你完成。',
+  'Set up': '设置',
 };

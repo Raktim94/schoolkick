@@ -212,4 +212,10 @@ export const ur: Record<string, string> = {
   'Install app': 'ایپ انسٹال کریں',
   'Turn on notifications on this browser': 'اس براؤزر پر اطلاعات آن کریں',
   'Turn off notifications on this browser': 'اس براؤزر پر اطلاعات بند کریں',
+  'Set up your school': 'اپنا اسکول سیٹ اپ کریں',
+  'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': 'پانچ مختصر مراحل۔ ہر مرحلہ CSV کے طور پر محفوظ ایک اسپریڈشیٹ ہے۔ آپ کسی بھی وقت رک کر بعد میں دوبارہ شروع کر سکتے ہیں۔',
+  'Website and AI': 'ویب سائٹ اور AI',
+  'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'اپنی ویب سائٹ یا AI اسسٹنٹ کو جوڑیں، استفسارات دیکھیں، کلیدیں اور دستخط شدہ ویب ہُکس سنبھالیں۔',
+  'Bring in students, parents, teachers, classes and fees from a spreadsheet saved as CSV. New to this? The Set up page walks you through it.': 'CSV کے طور پر محفوظ اسپریڈشیٹ سے طلبہ، والدین، اساتذہ، کلاسیں اور فیس درآمد کریں۔ پہلی بار؟ سیٹ اپ صفحہ قدم بہ قدم رہنمائی کرتا ہے۔',
+  'Set up': 'سیٹ اپ',
 };

@@ -212,4 +212,10 @@ export const fr: Record<string, string> = {
   'Install app': 'Installer l\'application',
   'Turn on notifications on this browser': 'Activer les notifications sur ce navigateur',
   'Turn off notifications on this browser': 'Désactiver les notifications sur ce navigateur',
+  'Set up your school': 'Configurez votre école',
+  'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': 'Cinq étapes courtes. Chacune est un tableur enregistré en CSV. Vous pouvez vous arrêter à tout moment et reprendre plus tard.',
+  'Website and AI': 'Site web et IA',
+  'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'Connectez votre site web ou un assistant IA, consultez les demandes, gérez les clés et les webhooks signés.',
+  'Bring in students, parents, teachers, classes and fees from a spreadsheet saved as CSV. New to this? The Set up page walks you through it.': 'Importez élèves, parents, enseignants, classes et frais depuis un tableur enregistré en CSV. Première fois ? La page Configurer vous guide pas à pas.',
+  'Set up': 'Configurer',
 };

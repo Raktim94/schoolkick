@@ -210,3 +210,9 @@
 210|Instalar la app
 211|Activar notificaciones en este navegador
 212|Desactivar notificaciones en este navegador
+213|Configura tu escuela
+214|Cinco pasos cortos. Cada uno es una hoja de cálculo guardada como CSV. Puedes parar cuando quieras y volver después.
+215|Sitio web e IA
+216|Conecta tu sitio web o un asistente de IA, mira las consultas, gestiona claves y webhooks firmados.
+217|Importa estudiantes, familias, docentes, clases y cuotas desde una hoja de cálculo guardada como CSV. ¿Primera vez? La página Configurar te guía paso a paso.
+218|Configurar

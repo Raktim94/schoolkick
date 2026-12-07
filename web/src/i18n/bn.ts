@@ -212,4 +212,10 @@ export const bn: Record<string, string> = {
   'Install app': 'অ্যাপ ইনস্টল করুন',
   'Turn on notifications on this browser': 'এই ব্রাউজারে বিজ্ঞপ্তি চালু করুন',
   'Turn off notifications on this browser': 'এই ব্রাউজারে বিজ্ঞপ্তি বন্ধ করুন',
+  'Set up your school': 'আপনার স্কুল সেট আপ করুন',
+  'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': 'পাঁচটি ছোট ধাপ। প্রতিটি ধাপ CSV হিসেবে সংরক্ষিত একটি স্প্রেডশিট। যেকোনো সময় থামতে পারেন, পরে আবার শুরু করতে পারেন।',
+  'Website and AI': 'ওয়েবসাইট ও AI',
+  'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'আপনার ওয়েবসাইট বা AI সহকারী যুক্ত করুন, জিজ্ঞাসা দেখুন, কী ও সাইন করা ওয়েবহুক পরিচালনা করুন।',
+  'Bring in students, parents, teachers, classes and fees from a spreadsheet saved as CSV. New to this? The Set up page walks you through it.': 'CSV হিসেবে সংরক্ষিত স্প্রেডশিট থেকে শিক্ষার্থী, অভিভাবক, শিক্ষক, ক্লাস ও ফি আনুন। নতুন? সেট আপ পাতা ধাপে ধাপে দেখিয়ে দেবে।',
+  'Set up': 'সেট আপ',
 };

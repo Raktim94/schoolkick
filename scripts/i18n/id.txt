@@ -210,3 +210,9 @@
 210|Pasang aplikasi
 211|Aktifkan notifikasi di peramban ini
 212|Matikan notifikasi di peramban ini
+213|Siapkan sekolah Anda
+214|Lima langkah singkat. Setiap langkah adalah spreadsheet yang disimpan sebagai CSV. Anda bisa berhenti kapan saja dan melanjutkan nanti.
+215|Situs web dan AI
+216|Hubungkan situs web atau asisten AI, lihat pertanyaan masuk, kelola kunci dan webhook bertanda tangan.
+217|Impor siswa, orang tua, guru, kelas, dan biaya dari spreadsheet yang disimpan sebagai CSV. Baru pertama kali? Halaman Pengaturan memandu Anda langkah demi langkah.
+218|Pengaturan
