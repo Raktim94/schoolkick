@@ -9,8 +9,8 @@ export function dashboardModule(k: Kernel, mailer: Mailer) {
   const money = async (x: Ctx) => {
     const today = todayIn(x.p.timezone), month = today.slice(0, 8) + '01';
     return {
-      collectedToday: await n(x, `select coalesce(sum(amount_minor),0)::float8 as n from payments where tenant_id = $1 and status = 'settled' and updated_at::date = $2`, [today]),
-      collectedMonth: await n(x, `select coalesce(sum(amount_minor),0)::float8 as n from payments where tenant_id = $1 and status = 'settled' and updated_at::date >= $2`, [month]),
+      collectedToday: await n(x, `select coalesce(sum(amount_minor),0)::float8 as n from payments where tenant_id = $1 and status = 'settled' and (updated_at at time zone $3)::date = $2`, [today, x.p.timezone]),
+      collectedMonth: await n(x, `select coalesce(sum(amount_minor),0)::float8 as n from payments where tenant_id = $1 and status = 'settled' and (updated_at at time zone $3)::date >= $2`, [month, x.p.timezone]),
       overdueCount: await n(x, `select count(*)::int as n from invoices i where i.tenant_id = $1 and i.due_date < $2 and not exists (select 1 from invoice_voids v where v.invoice_id = i.id)
           and i.amount_minor > coalesce((select sum(p.amount_minor) from payments p where p.invoice_id = i.id and p.status = 'settled'),0)`, [today]),
       overdueMinor: await n(x, `select coalesce(sum(i.amount_minor - coalesce((select sum(p.amount_minor) from payments p where p.invoice_id = i.id and p.status = 'settled'),0)),0)::float8 as n from invoices i

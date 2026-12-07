@@ -34,8 +34,10 @@ describe('timetable', () => {
     assert.equal((await mon({ classId: a, teacherId: id('t2@t.test') })).status, 409, 'class double booking');
     assert.equal((await mon({ classId: b, teacherId: id('t2@t.test') })).status, 201);
 
-    // a Monday that is inside the year; pick the next Monday on/after 2026-12-07 (a Monday)
-    const day = '2026-12-07', week = '2026-12-09';
+    // The next Monday after today in the school's time zone (new slots only start counting from today), so this never goes stale.
+    const todayIst = new Date(Date.now() + 5.5 * 3_600_000);
+    const shift = (n: number) => { const d = new Date(Date.UTC(todayIst.getUTCFullYear(), todayIst.getUTCMonth(), todayIst.getUTCDate() + ((8 - todayIst.getUTCDay()) % 7 || 7) + n)); return d.toISOString().slice(0, 10); };
+    const day = shift(0), week = shift(2), tue = shift(1), mon2 = shift(7), mon3 = shift(14);
     const wk = (c: ReturnType<typeof client>, path: string) => c.get(`/api/v1/timetable/${path}?week=${week}`);
     assert.equal((await wk(t1, 'mine')).data.days[0].lessons.length, 1);
     assert.equal((await wk(t3, 'mine')).data.days[0].lessons.length, 0);
@@ -44,7 +46,7 @@ describe('timetable', () => {
 
     // substitution: t2 already teaches Period 1 on Monday, t3 is free; both teachers are told, nobody sees details
     assert.equal((await o.post(`/api/v1/timetable/slots/${s1.data.id}/substitute`, { day, substituteId: id('t2@t.test'), reason: 'Sick leave' })).status, 409);
-    assert.equal((await o.post(`/api/v1/timetable/slots/${s1.data.id}/substitute`, { day: '2026-12-08', substituteId: id('t3@t.test'), reason: 'Sick leave' })).status, 400, 'not a Monday');
+    assert.equal((await o.post(`/api/v1/timetable/slots/${s1.data.id}/substitute`, { day: tue, substituteId: id('t3@t.test'), reason: 'Sick leave' })).status, 400, 'not a Monday');
     const sub = await o.post(`/api/v1/timetable/slots/${s1.data.id}/substitute`, { day, substituteId: id('t3@t.test'), reason: 'Sick leave' });
     assert.equal(sub.status, 201);
     assert.equal((await o.post(`/api/v1/timetable/slots/${s1.data.id}/substitute`, { day, substituteId: id('t3@t.test'), reason: 'again' })).status, 409);
@@ -61,12 +63,12 @@ describe('timetable', () => {
     assert.equal(Number((await env.db.query('select count(*) from attendance_events')).rows[0].count), 0);
 
     // holidays override lessons; cancelling shows as cancelled
-    await o.post(`/api/v1/academic/years/${year}/holidays`, { day: '2026-12-14', name: 'School closed' });
-    const w2 = (await o.get(`/api/v1/timetable/class/${a}?week=2026-12-14`)).data.days[0].lessons[0];
+    await o.post(`/api/v1/academic/years/${year}/holidays`, { day: mon2, name: 'School closed' });
+    const w2 = (await o.get(`/api/v1/timetable/class/${a}?week=${mon2}`)).data.days[0].lessons[0];
     assert.equal(w2.status, 'holiday'); assert.equal(w2.holiday, 'School closed');
-    assert.equal((await o.post(`/api/v1/timetable/slots/${s1.data.id}/substitute`, { day: '2026-12-14', reason: 'x1x' })).status, 400);
-    assert.equal((await o.post(`/api/v1/timetable/slots/${s1.data.id}/substitute`, { day: '2026-12-21', reason: 'Trip' })).status, 201);
-    assert.equal((await o.get(`/api/v1/timetable/class/${a}?week=2026-12-21`)).data.days[0].lessons[0].status, 'cancelled');
+    assert.equal((await o.post(`/api/v1/timetable/slots/${s1.data.id}/substitute`, { day: mon2, reason: 'x1x' })).status, 400);
+    assert.equal((await o.post(`/api/v1/timetable/slots/${s1.data.id}/substitute`, { day: mon3, reason: 'Trip' })).status, 201);
+    assert.equal((await o.get(`/api/v1/timetable/class/${a}?week=${mon3}`)).data.days[0].lessons[0].status, 'cancelled');
 
     // changing a lesson keeps the old slot as history and the conflict rules still apply to the new one
     assert.equal((await o.post(`/api/v1/timetable/slots/${s1.data.id}/replace`, { teacherId: id('t2@t.test') })).status, 409, 't2 is busy in that period');
