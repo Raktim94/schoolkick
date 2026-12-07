@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { hashPassword } from '../src/auth.ts';
+import { notifyConsentParents } from '../src/modules/learnerconsent.ts';
 import { client, freshApp } from './helpers.ts';
 
 const PW = 'correct horse battery';
@@ -230,6 +231,45 @@ describe('student sign-ins from CSV, with parent consent', () => {
     await o.post(`${A}/imports/${lone.data.batchId}/apply`);
     assert.equal((await o.post(`${A}/imports/${lone.data.batchId}/rollback`)).status, 200);
     assert.equal((await env.db.query(`select count(*)::int n from learner_account_requests where status = 'pending'`)).rows[0].n, 0);
+  });
+
+  it('emails each parent once about waiting requests (not once per child), reminds after 7 days, and shows staff what happened', async () => {
+    const o = await school('lmail');
+    const lp = await o.post(`${A}/imports/preview?kind=learners`, 'name,external_id,class,guardian_name,guardian_email\nSib One,M1,5A,Shared Mum,mum@lmail.test\nSib Two,M2,5A,Shared Mum,mum@lmail.test\nSolo Sam,M3,5A,Other Dad,dad@lmail.test\nOrphan Olu,M4,5A,,');
+    await o.post(`${A}/imports/${lp.data.batchId}/apply`);
+    const pv = await o.post(`${A}/imports/preview?kind=learner_accounts`, 'student_id,email,date_of_birth\nM1,m1@lmail.test,\nM2,m2@lmail.test,\nM3,m3@lmail.test,\nM4,m4@lmail.test,');
+    assert.equal((await o.post(`${A}/imports/${pv.data.batchId}/apply`)).status, 200);
+    const mails: { to: string; subject: string; text: string }[] = [];
+    const mailer = { configured: true, send: async (to: string, subject: string, text: string) => { mails.push({ to, subject, text }); } };
+    const t0 = new Date();
+    assert.deepEqual(await notifyConsentParents(env.db, { configured: false, send: async () => {} }, 'https://s.test', t0), { parents: 0, failed: 0, noParent: 0 }, 'no mail server, nothing marked as sent');
+    const r = await notifyConsentParents(env.db, mailer, 'https://s.test/', t0);
+    assert.deepEqual(r, { parents: 2, failed: 0, noParent: 1 });
+    assert.deepEqual(mails.map((m) => m.to).sort(), ['dad@lmail.test', 'mum@lmail.test'], 'one email per parent');
+    const mum = mails.find((m) => m.to === 'mum@lmail.test')!;
+    assert.match(mum.text, /Sib One and Sib Two/); assert.match(mum.text, /https:\/\/s\.test\/app\//); assert.doesNotMatch(mum.subject, /Reminder/);
+    assert.equal((await notifyConsentParents(env.db, mailer, 'https://s.test', t0)).parents, 0, 'not sent twice');
+    assert.equal(mails.length, 2);
+
+    const view = (await o.get(`${A}/learner-consents`)).data.requests as any[];
+    const by = (n: string) => view.find((x) => x.learner === n);
+    assert.ok(by('Sib One').parentEmailedAt && !by('Sib One').notifyError);
+    assert.match(by('Orphan Olu').notifyError, /No parent with an email/, 'staff can see who nobody could be told about');
+
+    // a week later: one reminder, then no more
+    const later = new Date(t0.getTime() + 8 * 86_400_000);
+    assert.equal((await notifyConsentParents(env.db, mailer, 'https://s.test', later)).parents, 2);
+    assert.equal(mails.length, 4); assert.match(mails[2].subject, /^Reminder: /);
+    assert.equal((await notifyConsentParents(env.db, mailer, 'https://s.test', new Date(later.getTime() + 8 * 86_400_000))).parents, 0, 'only one reminder');
+    assert.ok((await o.get(`${A}/learner-consents`)).data.requests.find((x: any) => x.learner === 'Solo Sam').parentRemindedAt);
+
+    // an answered request is never chased; a failing mail server is recorded, not thrown
+    await env.db.query(`update learner_account_requests set status = 'declined' where learner_id = (select id from learners where external_id = 'M3')`);
+    await env.db.query(`update learner_account_requests set parent_emailed_at = null, parent_reminded_at = null, notify_error = null`);
+    const failing = { configured: true, send: async () => { throw new Error('smtp down'); } };
+    const f = await notifyConsentParents(env.db, failing, 'https://s.test', t0);
+    assert.equal(f.failed, 1, 'only the one parent still waiting (M3 was answered, M4 has no parent)');
+    assert.match((await o.get(`${A}/learner-consents`)).data.requests.find((x: any) => x.learner === 'Sib One').notifyError, /smtp down/);
   });
 
   it('needs its own API scope, and the website API reports who is waiting for a parent', async () => {
