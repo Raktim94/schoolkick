@@ -3,7 +3,7 @@ import type { Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { getCookie } from 'hono/cookie';
 import { randomUUID } from 'node:crypto';
-import { principalFor } from './auth.ts';
+import { limiter, principalFor, principalForKey } from './auth.ts';
 import type { Principal, Role } from './auth.ts';
 import { scoped } from './db.ts';
 import type { Db, Tx } from './db.ts';
@@ -49,6 +49,7 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
   // Client address for rate limits and the session list. Behind a reverse proxy (the default) the first X-Forwarded-For entry is used;
   // with TRUST_PROXY=0 (direct exposure) that header is ignored, because any client could forge it to dodge limits.
   const trust = opts.trustProxy !== false;
+  const keyLimit = limiter(600, 60_000);
   const ip = (c: Context) => (trust ? c.req.header('x-forwarded-for')?.split(',')[0]?.trim() : undefined)
     ?? (c.env as { incoming?: { socket?: { remoteAddress?: string } } } | undefined)?.incoming?.socket?.remoteAddress ?? 'local';
   const body = (c: Context) => async (): Promise<Rec> => {
@@ -85,7 +86,9 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
     // Provider webhooks are server-to-server and authenticated by signature instead of a browser session.
     if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && !c.req.path.startsWith('/api/v1/webhooks/') && !c.req.path.startsWith('/api/v1/public/')) {
       const origin = c.req.header('origin');
-      if (c.req.header('x-requested-with') !== 'schoolkick' || (origin && new URL(origin).host !== c.req.header('host')))
+      // A script or agent that sends its own key in the Authorization header (and no browser cookie) cannot be tricked by another site, so it needs no CSRF header.
+      const keyed = /^Bearer sk_/.test(c.req.header('authorization') ?? '') && !getCookie(c, SESSION_COOKIE);
+      if (!keyed && (c.req.header('x-requested-with') !== 'schoolkick' || (origin && new URL(origin).host !== c.req.header('host'))))
         throw new ApiError(403, 'csrf', 'Cross-site request blocked');
     }
     await next();
@@ -106,8 +109,15 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
     routes.push({ method, path, summary, access: roles });
     app[method](`/api/v1${path}`, async (c) => {
       const token = getCookie(c, SESSION_COOKIE);
-      const p = token ? await principalFor(db, token) : null;
-      if (!p) throw new ApiError(401, 'unauthenticated', 'Sign in to continue');
+      const bearer = /^Bearer (sk_[A-Za-z0-9_-]{20,})$/.exec(c.req.header('authorization') ?? '')?.[1];
+      const viaKey = !token && bearer ? await principalForKey(db, bearer) : null;
+      const p = viaKey ?? (token ? await principalFor(db, token) : null);
+      if (!p) throw new ApiError(401, 'unauthenticated', bearer && !token ? 'That API key is not valid, has been revoked, or has no admin scope' : 'Sign in to continue');
+      if (viaKey) {
+        if (!keyLimit(viaKey.keyId)) throw new ApiError(429, 'rate_limited', 'This key is sending too many requests. Slow down.');
+        // A key can run the school but cannot mint more keys or change anyone's sign-in security: those stay with a person at a screen.
+        if (/^\/api\/v1\/(api-keys|auth\/)/.test(c.req.path)) throw new ApiError(403, 'forbidden', 'API keys cannot manage keys or sign-in security. Do that in the app.');
+      }
       if (roles.length && !roles.some((r) => p.roles.includes(r))) throw new ApiError(403, 'forbidden', 'Your role cannot do this');
       // When REQUIRE_STAFF_MFA=1, staff roles must enrol a second factor before using anything except the security endpoints.
       if (opts.requireStaffMfa && !p.mfaEnabled && p.roles.some((r) => r !== 'guardian' && r !== 'teacher' && r !== 'learner') && !c.req.path.startsWith('/api/v1/auth/'))
@@ -118,7 +128,10 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
         const staff = p.roles.includes('owner') || p.roles.includes('registrar');
         const audit: Ctx['audit'] = (action, entity, id, meta = {}) =>
           q.query('insert into audit_events (tenant_id, actor_id, action, entity, entity_id, meta) values ($1,$2,$3,$4,$5,$6)', [p.tenantId, p.userId, action, entity ?? null, id ?? null, meta]);
-        return reply(c, await h({ c, ip: ip(c), body: body(c), p, q, staff, audit, param: (n) => c.req.param(n) ?? '', qs: (n) => c.req.query(n), after: (fn) => { later.push(fn); } }));
+        if (viaKey) await q.query('update api_keys set last_used_at = now(), use_count = use_count + 1 where id = $1', [viaKey.keyId]);
+        const res = reply(c, await h({ c, ip: ip(c), body: body(c), p, q, staff, audit, param: (n) => c.req.param(n) ?? '', qs: (n) => c.req.query(n), after: (fn) => { later.push(fn); } }));
+        if (viaKey) await q.query('insert into api_key_log (tenant_id, key_id, method, path, status) values ($1,$2,$3,$4,$5)', [p.tenantId, viaKey.keyId, c.req.method, c.req.path.slice(0, 200), res.status]);
+        return res;
       }, p.campusId);
       for (const fn of later) void fn().catch((e) => console.error(JSON.stringify({ level: 'error', path: c.req.path, msg: String(e?.message ?? e).slice(0, 200) })));
       return out;

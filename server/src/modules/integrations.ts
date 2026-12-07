@@ -8,7 +8,21 @@ import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, str, uuid } from '../validate.ts';
 
-export const SCOPES = ['enquiries:write', 'learners:read', 'admissions:read', 'invoices:read'] as const;
+export const SCOPES = ['enquiries:write', 'learners:read', 'admissions:read', 'invoices:read', 'people:read', 'people:write', 'imports:write', 'attendance:read', 'auth:login', 'sso:issue', 'admin'] as const;
+export type Scope = (typeof SCOPES)[number];
+export const SCOPE_HELP: Record<Scope, string> = {
+  'enquiries:write': 'Send website enquiries into the admissions inbox',
+  'learners:read': 'Read students (name and student ID)',
+  'admissions:read': 'Read application counts',
+  'invoices:read': 'Check whether an invoice is paid',
+  'people:read': 'Read classes, teachers and parents',
+  'people:write': 'Add students, parents and classes; enrol and link them',
+  'imports:write': 'Upload a CSV of students, parents, classes, links or enrolments',
+  'attendance:read': 'Read attendance summaries',
+  'auth:login': 'Check a teacher, student or parent password for your website and hand them into the app',
+  'sso:issue': 'Sign a person in to the app from your own login (not for administrators)',
+  admin: 'Everything an owner can do. Use for AI agents and back-office scripts only',
+};
 export const EVENTS = ['enquiry.created', 'admission.updated', 'payment.settled'] as const;
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const BACKOFF_MIN = [1, 5, 30, 120, 720];            // minutes before attempts 2..6
@@ -59,6 +73,31 @@ export async function deliverWebhooks(db: Db, fetcher: typeof fetch = fetch, now
   return out;
 }
 
+
+export type KeyInfo = { id: string; createdBy: string; scopes: string[] };
+/** Authenticate a request by its `sk_` key, apply the per-key and per-address limits, log the call, and run fn inside the key's tenant. A key with the `admin` scope passes every scope check. */
+export function makeKeyGuard(db: Db) {
+  const keyLimit = limiter(120, 60_000), ipLimit = limiter(30, 60_000);
+  return async function withKey<T>(c: import('hono').Context, ip: string, scope: Scope | null, fn: (q: Tx, tenantId: string, key: KeyInfo) => Promise<T>): Promise<T> {
+    if (!ipLimit(`ip:${ip}`) && !c.req.header('authorization')) throw new ApiError(429, 'rate_limited', 'Too many requests');
+    const m = /^Bearer (sk_[A-Za-z0-9_-]{20,})$/.exec(c.req.header('authorization') ?? '');
+    if (!m) throw new ApiError(401, 'unauthenticated', 'Send your key as: Authorization: Bearer sk_…');
+    const row = (await db.query('select id, tenant_id, scopes, created_by from api_keys where secret_hash = $1 and revoked_at is null', [sha(m[1]!)])).rows[0];
+    if (!row) throw new ApiError(401, 'unauthenticated', 'That key is not valid');
+    const log = (status: number) => scoped(db, row.tenant_id, (q) => q.query('insert into api_key_log (tenant_id, key_id, method, path, status) values ($1,$2,$3,$4,$5)', [row.tenant_id, row.id, c.req.method, c.req.path, status])).catch(() => {});
+    if (!keyLimit(row.id)) { await log(429); throw new ApiError(429, 'rate_limited', 'This key is sending too many requests. Slow down.'); }
+    if (scope && !row.scopes.includes(scope) && !row.scopes.includes('admin')) { await log(403); throw new ApiError(403, 'forbidden', `This key does not have the ${scope} scope`); }
+    try {
+      const res = await scoped(db, row.tenant_id, async (q) => {
+        await q.query('update api_keys set last_used_at = now(), use_count = use_count + 1 where id = $1', [row.id]);
+        return fn(q, row.tenant_id, { id: row.id, createdBy: row.created_by, scopes: row.scopes });
+      });
+      await log(200);
+      return res;
+    } catch (e: any) { await log(e instanceof ApiError ? e.status : 500); throw e; }
+  };
+}
+
 export function integrationsModule(k: Kernel, db: Db) {
   const OWNER = ['owner'] as const, ADMIN = ['owner', 'registrar'] as const;
 
@@ -89,26 +128,7 @@ export function integrationsModule(k: Kernel, db: Db) {
   k.secure('get', '/api-keys/:id/log', [...OWNER], 'The last 100 calls made with one key', async (x) => ({
     calls: (await x.q.query(`select method, path, status, at from api_key_log where key_id::text = $1 and tenant_id = $2 order by id desc limit 100`, [uuid(x.param('id'), 'id'), x.p.tenantId])).rows }));
 
-  // ---------- the public API, authenticated by a key and cut down by its scopes ----------
-  const keyLimit = limiter(120, 60_000), ipLimit = limiter(30, 60_000);
-  async function withKey<T>(c: import('hono').Context, ip: string, scope: (typeof SCOPES)[number], fn: (q: Tx, tenantId: string) => Promise<T>): Promise<T> {
-    if (!ipLimit(`ip:${ip}`) && !c.req.header('authorization')) throw new ApiError(429, 'rate_limited', 'Too many requests');
-    const m = /^Bearer (sk_[A-Za-z0-9_-]{20,})$/.exec(c.req.header('authorization') ?? '');
-    if (!m) throw new ApiError(401, 'unauthenticated', 'Send your key as: Authorization: Bearer sk_…');
-    const row = (await db.query('select id, tenant_id, scopes from api_keys where secret_hash = $1 and revoked_at is null', [sha(m[1]!)])).rows[0];
-    if (!row) throw new ApiError(401, 'unauthenticated', 'That key is not valid');
-    const log = (status: number) => scoped(db, row.tenant_id, (q) => q.query('insert into api_key_log (tenant_id, key_id, method, path, status) values ($1,$2,$3,$4,$5)', [row.tenant_id, row.id, c.req.method, c.req.path, status])).catch(() => {});
-    if (!keyLimit(row.id)) { await log(429); throw new ApiError(429, 'rate_limited', 'This key is sending too many requests. Slow down.'); }
-    if (!row.scopes.includes(scope)) { await log(403); throw new ApiError(403, 'forbidden', `This key does not have the ${scope} scope`); }
-    try {
-      const res = await scoped(db, row.tenant_id, async (q) => {
-        await q.query('update api_keys set last_used_at = now(), use_count = use_count + 1 where id = $1', [row.id]);
-        return fn(q, row.tenant_id);
-      });
-      await log(200);
-      return res;
-    } catch (e: any) { await log(e instanceof ApiError ? e.status : 500); throw e; }
-  }
+  const withKey = makeKeyGuard(db);
   k.pub('get', '/public/learners', 'Learners (id, name, student ID). Needs the learners:read scope', async ({ c, ip }) => ({
     learners: await withKey(c, ip, 'learners:read', async (q, t) => (await q.query(`select id, name, external_id as "externalId" from learners where tenant_id = $1 and not archived order by name limit 1000`, [t])).rows) }));
   k.pub('get', '/public/admissions', 'Application counts by state. Needs the admissions:read scope', async ({ c, ip }) => ({
@@ -185,6 +205,7 @@ export function integrationsModule(k: Kernel, db: Db) {
     return { ok: true };
   });
 }
+export const sha256 = sha;
 export const verifySignature = (secret: string, header: string, body: string) => {
   const m = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(header); if (!m) return false;
   const want = createHmac('sha256', secret).update(`${m[1]}.${body}`).digest();

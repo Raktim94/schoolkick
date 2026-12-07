@@ -63,3 +63,19 @@ export function limiter(max: number, windowMs: number) {
     return ++h.n <= max;
   };
 }
+
+/**
+ * Resolve an `sk_` API key that carries the `admin` scope to the owner who created it, so an AI agent or a back-office script can use
+ * every signed-in route. Roles always come from the DB: if the creator was demoted or deactivated, the key stops working.
+ */
+export async function principalForKey(db: Db, secret: string): Promise<(Principal & { keyId: string }) | null> {
+  const { rows } = await db.query(
+    `select k.id as kid, u.id, u.tenant_id, u.roles, u.name, t.timezone, t.currency from api_keys k
+       join users u on u.id = k.created_by and u.tenant_id = k.tenant_id and u.active and 'owner' = any(u.roles)
+       join tenants t on t.id = u.tenant_id
+      where k.secret_hash = $1 and k.revoked_at is null and 'admin' = any(k.scopes)`,
+    [sha(secret)],
+  );
+  const r = rows[0];
+  return r ? { keyId: r.kid, sessionId: `key:${r.kid}`, mfaEnabled: true, userId: r.id, tenantId: r.tenant_id, roles: r.roles, name: r.name, timezone: r.timezone, currency: r.currency, campusId: null } : null;
+}
