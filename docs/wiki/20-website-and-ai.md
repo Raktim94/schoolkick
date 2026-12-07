@@ -1,0 +1,86 @@
+# 20. Connect a website or an AI assistant
+
+SchoolKick has three ways in besides the app itself. All of them use an **API key** that an owner creates under *Website and AI* in the app. A key has *scopes*: it reaches only what its scopes name. Secrets are shown once, can be rotated or revoked, and every call is logged per key.
+
+| Scope | What it allows |
+|---|---|
+| `people:read` | List classes, teachers and staff, parents with their student IDs |
+| `people:write` | Add students, parents and classes; enrol students; link parents |
+| `imports:write` | Upload a CSV (students, parents, classes, links, enrolments) |
+| `attendance:read` | Attendance counts per class for a day |
+| `auth:login` | Check a person's password (and two-step code) for your website |
+| `sso:issue` | Sign a **teacher, parent or learner** in to the app from your own login |
+| `enquiries:write`, `learners:read`, `admissions:read`, `invoices:read` | The original website scopes |
+| `admin` | Everything an owner can do. For AI assistants and back-office scripts only |
+
+Keys never go in browser code. Keep them on your web server.
+
+## 1. Easy setup by CSV
+
+*Set up* in the sidebar walks an administrator through five steps; each one is a CSV (or a few typed lines). The same files work in the **Import centre** and through the API. Every import is checked first: nothing is created if any row is wrong, and the check says in plain words what applying will do. An applied import can be undone while none of its records have been used.
+
+| Kind | First row | Notes |
+|---|---|---|
+| `classes` | `name` | |
+| `staff` | `name,email,role,employee_no,designation,classes` | Owner only. `classes` lists a teacher's classes, separated by `;` |
+| `learners` | `name,external_id,class,guardian_name,guardian_email` | Missing classes and parent accounts are created. Several classes or parents in one cell, separated by `;` |
+| `guardians` | `name,email,student_id` | |
+| `links` | `student_id,guardian_email,guardian_name` | One row per student and parent. Existing links are left alone |
+| `enrolments` | `student_id,class` | |
+| `fees` | `external_id,kind,description,amount_minor,due_date` | Owner only |
+
+Accounts created this way get a random password nobody knows. People choose their own from an invitation email (`?invite=1` on apply, or *Invite everyone* in *Set up*) or with *Forgot your password?*. Email needs `SMTP_URL`.
+
+## 2. Website API
+
+Base: `https://your-school.example/api/v1`. Send `Authorization: Bearer sk_...`. JSON in, JSON out. The full route list is in `/api/v1/openapi.json`.
+
+```
+GET  /public/key                  which school this key belongs to, and its scopes
+GET  /public/classes              people:read
+GET  /public/staff                people:read
+GET  /public/guardians            people:read
+GET  /public/attendance?day=      attendance:read
+POST /public/learners             people:write    {name, externalId, classes:[], guardians:[{email,name}]}  or  {rows:[...]}
+POST /public/guardians            people:write    {name, email, studentIds:[]}
+POST /public/classes              people:write    {name}
+POST /public/links                people:write    {studentId, guardianEmail, guardianName}
+POST /public/enrolments           people:write    {studentId, classes:[]}
+POST /public/staff                admin           {name, email, role, classes:[]}
+POST /public/imports?kind=        imports:write   body is the CSV
+```
+
+Add `?dryRun=1` to any write to check it without creating anything. Up to 500 rows per call; a bad row fails the whole call with `error.issues` listing every problem.
+
+### Teacher, student, parent and administrator login from your website
+
+Your **server** (not the browser) calls SchoolKick:
+
+```js
+const r = await fetch(`${SCHOOLKICK}/api/v1/public/auth/login`, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` },
+  body: JSON.stringify({ email, password /*, code: '123456' */ }),
+});
+const { user, appUrl } = await r.json();   // user.roles: teacher, guardian, learner, owner...
+// Redirect the visitor to appUrl: it signs them in once and expires in 5 minutes.
+```
+
+- `auth:login` checks the real password (and the two-step code if the person uses one: you get `mfa_required` and send `code`). It works for every role, including administrators. It is rate limited per address and email.
+- Already signed them in yourself? `POST /public/sso/link {email, next}` (scope `sso:issue`) returns the same one-time `appUrl`. For safety it refuses staff and administrator accounts unless the key also has the `admin` scope.
+- Links are single use, last five minutes, and `next` can only be a path inside the app (no open redirects).
+- People can also just open `https://your-school.example/app/` and sign in there.
+
+## 3. AI assistants (MCP)
+
+SchoolKick is an MCP server at `POST /mcp` (Streamable HTTP, JSON responses). Create an *assistant key* (scope `admin`) in *Website and AI* and add it to your assistant:
+
+```
+claude mcp add --transport http schoolkick https://your-school.example/mcp --header "Authorization: Bearer sk_..."
+```
+
+Other assistants take the same URL and header in their MCP settings. Assistants that can only start a local program can run `mcp/schoolkick-mcp.mjs` (no packages to install) with `SCHOOLKICK_URL` and `SCHOOLKICK_API_KEY` set.
+
+Tools: `whoami`, `list_classes`, `list_students`, `list_teachers_and_staff`, `list_parents`, `attendance_summary`, `add_students`, `add_parents`, `add_teachers`, `add_classes`, `link_parents_to_students`, `enrol_students_in_classes`, `import_csv`, `sign_in_link`, and for everything else `find_api` (search the whole API by keyword) and `call_api` (GET/POST/PUT any signed-in route as the owner). A narrower key gives an assistant a narrower toolset: the tools are the same API calls, made with the same key.
+
+An `admin` key acts as the owner who created it. It is recorded in the audit log, stops working if that owner is demoted or deactivated, and **cannot** create keys or change anyone's sign-in security: those stay with a person at a screen. Revoke the key to cut the assistant off.

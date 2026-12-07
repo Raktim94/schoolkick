@@ -3,7 +3,7 @@ import { api } from './api';
 import { cacheRoster, cachedRoster, useOnline } from './offline';
 import { TeacherDay } from './Dashboard';
 import { Link } from './router';
-import { Empty, fmtTime, Loading, Meter, PageHead, Status, useAction, useApi } from './ui';
+import { Empty, fmtTime, greeting, Loading, Meter, PageHead, Status, useAction, useApi } from './ui';
 
 const STATUSES = ['present', 'absent', 'late', 'excused'] as const;
 type St = (typeof STATUSES)[number];
@@ -161,7 +161,7 @@ export function Today() {
   if (error && !data) return <Status kind="error">{error}</Status>;
   return (
     <>
-      <PageHead title="Today" sub="Your lessons, classes to mark and work to enter." />
+      <PageHead title={greeting()} sub="Your lessons, classes to mark and work to enter." />
       <TeacherDay />
       <h2>Take attendance</h2>
       {!data?.classes.length ? <Empty title="No classes are assigned to you" hint="An administrator can assign you to a class." /> : (

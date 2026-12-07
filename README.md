@@ -215,11 +215,14 @@ Then open `http://localhost:3847/app/`. Database migrations run when the server 
 ## First day setup
 
 1. Create the school owner account during first sign-in.
-2. Create classes, teacher accounts and guardian accounts.
-3. Add learners individually or prepare a CSV with `name`, `external_id` and `guardian_email` columns.
-4. Use the import preview to resolve all validation issues before saving.
-5. Assign teachers, enrol learners and link each learner to a guardian.
-6. Take attendance as a teacher, then sign in as a guardian to review the linked learner view.
+2. Open **Set up** in the sidebar. Five short steps, each one a CSV saved from a spreadsheet (or a few typed lines):
+   classes, teachers with their classes, students with their class and parents, any parents still missing, invitations.
+   Every file is checked first and says in plain words what it will create; nothing is saved if any row is wrong.
+3. People choose their own passwords from an invitation email (set `SMTP_URL`) or with *Forgot your password?*.
+4. Take attendance as a teacher, then sign in as a parent to review the linked student view.
+
+Connecting your own website (teacher, student, parent and administrator sign-in, enrolment by API) or an AI assistant (MCP server at `/mcp`)
+is covered in [docs/wiki/20-website-and-ai.md](docs/wiki/20-website-and-ai.md).
 
 The [full documentation](https://schoolkick.nodedr.com/docs) covers operations, hosting and API details.
 
@@ -231,7 +234,7 @@ The app uses a protected session cookie and includes no advertising trackers or 
 
 ## Documentation
 
-[Wiki index](docs/wiki/README.md) · [Roadmap](docs/roadmap.md) · [Status ledger](docs/traceability.md) · [Architecture](docs/architecture.md) · [Design system](docs/design.md) · [API and integrations](docs/wiki/09-api-and-integrations.md) · [Research sources](docs/wiki/14-research-sources.md) · [AI implementation brief](docs/AI-IMPLEMENTATION-BRIEF.md) · [Changelog](CHANGELOG.md) · [Website](https://schoolkick.nodedr.com/)
+[Wiki index](docs/wiki/README.md) · [Roadmap](docs/roadmap.md) · [Status ledger](docs/traceability.md) · [Architecture](docs/architecture.md) · [Design system](docs/design.md) · [API and integrations](docs/wiki/09-api-and-integrations.md) · [Website and AI](docs/wiki/20-website-and-ai.md) · [Research sources](docs/wiki/14-research-sources.md) · [AI implementation brief](docs/AI-IMPLEMENTATION-BRIEF.md) · [Changelog](CHANGELOG.md) · [Website](https://schoolkick.nodedr.com/)
 
 ## Support
 

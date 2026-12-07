@@ -10,7 +10,7 @@ import { RiSearchLine, RiMoonLine, RiSunLine, RiComputerLine, RiLogoutBoxRLine, 
 import { SegmentedControl, SegmentedControlItem } from '@/components/base/segmented-control/segmented-control';
 import { Avatar } from '@/components/base/avatar/avatar';
 import { CommandPalette, CommandPaletteItem, CommandPaletteSection } from '@/components/base/command-palette/command-palette';
-import { Empty, Loading, PageHead, Status, useAction, useTheme } from './ui';
+import { Empty, Loading, PageHead, Status, useAction, useTheme, who } from './ui';
 import type { Theme } from './ui';
 
 // Each screen is its own chunk, so the first paint only loads the shell.
@@ -149,13 +149,14 @@ function navFor(role: Role): Item[] {
   if (role === 'finance') return [{ to: '/', label: 'Fees', icon: 'fees' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/messages', label: 'Messages', icon: 'messages' }, { to: '/reports', label: 'Reports', icon: 'reports' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/payroll', label: 'Payroll', icon: 'fees' }];
   if (role === 'learner') return [{ to: '/', label: 'Home', icon: 'today' }];
   if (role === 'guardian') return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/gate', label: 'Gate', icon: 'gate' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }];
-  return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/college', label: 'College', icon: 'college' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }];
+  return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/college', label: 'College', icon: 'college' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }];
 }
 
 function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refresh: () => void }) {
   const lang = useLocale();
   const roles = ORDER.filter((r) => me.roles.includes(r));
   const [active, setActive] = useState<Role>(() => { try { const s = localStorage.getItem('schoolkick:role') as Role; return roles.includes(s) ? s : roles[0]; } catch { return roles[0]; } });
+  who.name = me.name;
   const [theme, setTheme] = useTheme();
   const [palette, setPalette] = useState(false);
   const [folds, setFolds] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('schoolkick:nav') ?? '{}'); } catch { return {}; } });

@@ -66,6 +66,12 @@ export function useAction() {
   return { busy, msg, run, clear: () => setMsg(null) };
 }
 
+/** First name of the signed-in person, set once by the app shell so a screen can greet them. */
+export const who = { name: '' };
+export function greeting(date = new Date()) {
+  const h = date.getHours(), g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  return `${t(g)}${who.name ? `, ${who.name.split(/\s+/)[0]}` : ''}`;
+}
 export const fmtTime = (iso: string) => new Date(iso).toLocaleString(localeTag(), { dateStyle: 'medium', timeStyle: 'short' });
 
 export type Theme = 'auto' | 'light' | 'dark';

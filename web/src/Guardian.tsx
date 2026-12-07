@@ -1,7 +1,7 @@
 import { StatusMark, STATUS, fmtDay } from './charts';
 import type { Status as St } from './charts';
 import { FamilyMoney } from './Dashboard';
-import { Empty, Loading, PageHead, Status, useApi } from './ui';
+import { Empty, greeting, Loading, PageHead, Status, useApi } from './ui';
 
 type Learner = { id: string; name: string; today: { class: string; status: St; corrected: boolean }[]; recent: { day: string; status: St }[] };
 
@@ -12,7 +12,7 @@ export function Guardian() {
   if (!data?.learners.length) return <Empty title="No learners are linked to your account yet" hint="Ask the school office to link your email address to your child’s record." />;
   return (
     <>
-      <PageHead title="Today" sub={fmtDay(data.day, { weekday: 'long', month: 'long', day: 'numeric' })} />
+      <PageHead title={greeting()} sub={fmtDay(data.day, { weekday: 'long', month: 'long', day: 'numeric' })} />
       <FamilyMoney />
       <div className="kids">
         {data.learners.map((l) => (

@@ -5,7 +5,7 @@ import type { Part } from './charts';
 import { StaffBrief } from './Dashboard';
 import { Link, navigate } from './router';
 import { t, useLocale } from './i18n';
-import { Empty, fmtTime, Loading, PageHead, Status, useApi } from './ui';
+import { Empty, fmtTime, greeting, Loading, Meter, PageHead, Status, useApi } from './ui';
 
 type Data = {
   range: { from: string; to: string; days: number };
@@ -16,12 +16,28 @@ type Data = {
 };
 const RANGES = [7, 14, 30];
 
+type Setup = { steps: { id: string; done: boolean }[] };
+const NEXT: Record<string, string> = { classes: 'Add your classes', teachers: 'Add teachers and give them their classes', students: 'Add students, their class and their parents', parents: 'Link the parents who are still missing', invite: 'Invite everyone' };
+/** Shown until the first four setup steps are done; says what to do next and goes straight there. */
+function SetupBanner() {
+  const { data } = useApi<Setup>('/setup/status');
+  const core = data?.steps.filter((s) => s.id !== 'invite') ?? [], left = core.filter((s) => !s.done);
+  if (!data || !left.length) return null;
+  const done = data.steps.filter((s) => s.done).length;
+  return (
+    <section className="setup-banner" aria-labelledby="sb-h">
+      <div><h2 id="sb-h">{t('Finish setting up your school')}</h2><p className="muted">{done} of {data.steps.length} steps done. Next: <b>{NEXT[left[0]!.id]}</b></p></div>
+      <Link className="btn" to="/setup">{done ? 'Continue setup' : 'Start setup'}</Link>
+      <Meter value={done} max={data.steps.length} label="Setup progress" />
+    </section>
+  );
+}
+
 export function Overview({ canAudit = false }: { canAudit?: boolean }) {
   useLocale();
   const [days, setDays] = useState(14);
   const { data, error, loading, reload } = useApi<Data>(`/insights/overview?days=${days}`);
-  const shortcuts = <nav className="dashboard-links" aria-label={t('Workspace shortcuts')}><span>{t('Go to')}</span><Link to="/classes">{t('Classes')}</Link><Link to="/learners">{t('Learners')}</Link><Link to="/people">{t('People')}</Link>{canAudit && <Link to="/audit">{t('Audit log')}</Link>}</nav>;
-  if (!data) return <><PageHead title="Overview" />{shortcuts}{error ? <Status kind="error">{error}</Status> : <Loading />}</>;
+  if (!data) return <><PageHead title="Overview" />{error ? <Status kind="error">{error}</Status> : <Loading />}</>;
   const td = data.today, marked = td.expected - td.unmarked, attended = td.present + td.late;
   const parts: Part[] = [
     { key: 'present', label: t('Present'), n: td.present, css: 'c-present' }, { key: 'absent', label: t('Absent'), n: td.absent, css: 'c-absent' },
@@ -30,17 +46,17 @@ export function Overview({ canAudit = false }: { canAudit?: boolean }) {
   ];
   const a = data.attention, nothing = !a.unmarkedClasses.length && !a.corrections.length && !a.learnersWithoutGuardian;
   const empty = td.expected === 0;
+  void canAudit;
 
   return (
     <div className={loading ? 'dim' : ''}>
-      <PageHead title="Overview" sub={fmtDay(data.range.to, { weekday: 'long', month: 'long', day: 'numeric' })}>
+      <PageHead title={greeting()} sub={fmtDay(data.range.to, { weekday: 'long', month: 'long', day: 'numeric' })}>
         <div className="seg-ctl" role="group" aria-label={t('Date range')}>
           {RANGES.map((r) => <button key={r} aria-pressed={days === r} className={days === r ? 'on' : ''} onClick={() => setDays(r)}>{t(`${r} days`)}</button>)}
         </div>
         <button className="btn secondary" onClick={reload}>{t('Refresh')}</button>
       </PageHead>
-      <StaffBrief role={canAudit ? 'owner' : 'registrar'} />
-      {shortcuts}
+      <SetupBanner />
 
       {empty ? (
         <Empty title="Add your classes and students to get started" hint="The setup guide takes you from an empty school to teachers taking attendance in five short steps, each one a spreadsheet.">
@@ -72,6 +88,7 @@ export function Overview({ canAudit = false }: { canAudit?: boolean }) {
           </aside>
         </div>
       )}
+      <StaffBrief role={canAudit ? 'owner' : 'registrar'} />
     </div>
   );
 }

@@ -235,3 +235,21 @@ label.check input { width: auto; }
 .code-block pre { margin: 0; padding: .9rem 1rem; background: var(--muted-bg); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; font-size: .78rem; line-height: 1.5; white-space: pre; }
 .code-block .btn { position: absolute; top: .5rem; right: .5rem; }
 .secret { display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: .25rem .5rem; background: var(--muted-bg); border-radius: 8px; }
+
+/* Links inside a sentence must not rely on colour alone */
+main p a:not(.btn), main .status a { text-decoration: underline; text-underline-offset: .15em; }
+
+/* ---- Setup banner on the overview ---- */
+.setup-banner { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1.25rem; align-items: center; margin: 0 0 1.25rem; padding: 1rem 1.25rem; border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line)); border-radius: 16px; background: var(--info-bg); }
+.setup-banner h2 { margin: 0; font-size: 1.0625rem; }
+.setup-banner p { margin: .15rem 0 0; }
+.setup-banner .meter { grid-column: 1 / -1; max-width: 26rem; }
+@media (max-width: 640px) { .setup-banner { grid-template-columns: 1fr; } }
+
+/* ---- Teacher class cards: a whole row is one thing to tap, stacked on a phone ---- */
+@media (max-width: 640px) {
+  .class-rows li { display: grid; grid-template-columns: 1fr; gap: .6rem; padding: 1rem; margin: 0 0 .75rem; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-card); }
+  .class-rows li .btn { width: 100%; justify-content: center; min-height: 48px; font-size: 1rem; }
+  .class-rows li .meter { width: 100%; }
+}
+.greet { color: var(--ink-2); }
