@@ -56,6 +56,7 @@ function Setup({ items }: { items: { key: string; label: string }[] }) {
     <section className="setup" aria-labelledby="set-h">
       <h2 id="set-h">Finish setting up</h2>
       <ul>{items.map((i) => <li key={i.key}>{i.label}</li>)}</ul>
+      <p><Link className="btn" to="/setup">Open the setup guide</Link></p>
     </section>
   );
 }

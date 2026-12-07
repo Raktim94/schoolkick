@@ -2,14 +2,16 @@ import { useState } from 'react';
 import { api } from './api';
 import { Status, useAction } from './ui';
 import { RecordsScreen } from './Records';
+import { ConnectPanel } from './Connect';
 import type { Section } from './Records';
 
-const SCOPE_OPTS: [string, string][] = [['enquiries:write', 'Receive enquiries'], ['learners:read', 'Read learners'], ['admissions:read', 'Read admission counts'], ['invoices:read', 'Check invoices']];
+const SCOPE_OPTS: [string, string][] = [['enquiries:write', 'Receive enquiries'], ['learners:read', 'Read learners'], ['admissions:read', 'Read admission counts'], ['invoices:read', 'Check invoices'], ['people:read', 'Read classes, teachers and parents'], ['people:write', 'Add students, parents and classes'], ['imports:write', 'Upload CSV files'], ['attendance:read', 'Read attendance'], ['auth:login', 'Check passwords for your website'], ['sso:issue', 'Sign people in from your website'], ['admin', 'Everything (AI assistants only)']];
 
 /** Keys, webhooks and the website form. Secrets are shown once, here, and never again. */
 export function IntegrationsScreen({ owner }: { owner: boolean }) {
   const act = useAction();
   const [snippet, setSnippet] = useState('');
+  const [keysTick, setKeysTick] = useState(0);
   const sections: Section[] = [
     { id: 'enquiries', label: 'Enquiries', list: '/enquiries', listKey: 'enquiries', cols: [{ key: 'name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'phone', label: 'Phone' }, { key: 'message', label: 'Message' }, { key: 'source', label: 'From' }, { key: 'status', label: 'Status' }, { key: 'createdAt', label: 'Received', kind: 'time' }],
       actions: [{ label: 'Contacted', path: (r) => `/enquiries/${r.id}/status`, body: () => ({ status: 'contacted' }), when: (r) => r.status === 'new' }, { label: 'Close', path: (r) => `/enquiries/${r.id}/status`, body: () => ({ status: 'closed' }), when: (r) => r.status !== 'closed' }] },
@@ -33,7 +35,8 @@ export function IntegrationsScreen({ owner }: { owner: boolean }) {
         </div>)}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {snippet && <><p className="muted">Paste this into your website. Bots that fill the hidden field are ignored.</p><pre tabIndex={0}>{snippet}</pre></>}
-      <RecordsScreen title="Website and integrations" sub="Enquiries from your site, keys for other systems, and signed webhooks." sections={sections} />
+      {owner && <ConnectPanel onCreated={() => setKeysTick((n) => n + 1)} />}
+      <RecordsScreen key={keysTick} title="Website and AI" sub="Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks." sections={sections} />
     </>
   );
 }

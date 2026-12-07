@@ -72,6 +72,7 @@ const StaffFees = lazy(() => import('./Fees').then((m) => ({ default: m.StaffFee
 const Guardian = lazy(() => import('./Guardian').then((m) => ({ default: m.Guardian })));
 const StaffBrief = lazy(() => import('./Dashboard').then((m) => ({ default: m.StaffBrief })));
 const Overview = lazy(() => import('./Overview').then((m) => ({ default: m.Overview })));
+const SetupScreen = lazy(() => import('./Setup').then((m) => ({ default: m.SetupScreen })));
 const Security = lazy(() => import('./Security').then((m) => ({ default: m.Security })));
 
 const Logo = ({ size = 28 }: { size?: number }) => <img className="app-mark" src="/app/icon-192.png" width={size} height={size} alt="" />;
@@ -101,6 +102,7 @@ const ICONS: Record<string, string> = {
   homework: 'M5 4h11l3 3v13H5V4Zm4 7h6M9 15h6',
   events: 'M5 5h14v15H5V5Zm0 5h14M9 3v4m6-4v4M12 12.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3 1-2Z',
   talk: 'M4 5h12v8H9l-3 3v-3H4V5Zm8 11h4l3 3v-3h1V9h-3',
+  setup: 'M5 12l4 4L19 6M4 4h16v16H4V4Z',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
 };
 const Icon = ({ name }: { name: string }) => <svg className="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>;
@@ -124,7 +126,7 @@ const ORDER: Role[] = ['owner', 'registrar', 'teacher', 'guardian', 'finance', '
 type Item = { to: string; label: string; icon: string };
 // The sidebar groups its links so a long menu stays scannable. A link not listed here lands in "More".
 const GROUPS: [string, string[]][] = [
-  ['Today', ['/']],
+  ['Today', ['/', '/setup']],
   ['People', ['/learners', '/classes', '/household', '/staff', '/admissions', '/people']],
   ['Teaching', ['/timetable', '/marks', '/homework', '/exams', '/exam-schedule', '/college', '/transcripts', '/report-cards', '/years']],
   ['Money', ['/fees', '/fee-plans', '/reconciliation', '/refunds']],
@@ -139,7 +141,7 @@ const groupItems = (list: Item[]) => {
 
 function navFor(role: Role): Item[] {
   if (role === 'owner' || role === 'registrar') return [
-    { to: '/', label: 'Overview', icon: 'overview' }, { to: '/classes', label: 'Classes', icon: 'classes' }, { to: '/learners', label: 'Learners', icon: 'learners' },
+    { to: '/', label: 'Overview', icon: 'overview' }, { to: '/setup', label: 'Set up', icon: 'setup' }, { to: '/classes', label: 'Classes', icon: 'classes' }, { to: '/learners', label: 'Learners', icon: 'learners' },
     { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/people', label: 'People', icon: 'people' }, { to: '/years', label: 'Years', icon: 'years' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/admissions', label: 'Admissions', icon: 'admissions' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/household', label: 'Households', icon: 'household' }, { to: '/messages', label: 'Messages', icon: 'messages' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/gate', label: 'Gate', icon: 'gate' }, { to: '/exam-schedule', label: 'Exam schedule', icon: 'exams' }, { to: '/reports', label: 'Reports', icon: 'reports' }, { to: '/college', label: 'College', icon: 'college' }, { to: '/transcripts', label: 'Transcripts', icon: 'exams' }, { to: '/staff', label: 'Staff', icon: 'staff' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/report-cards', label: 'Report cards', icon: 'exams' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }, { to: '/transport', label: 'Transport', icon: 'gate' }, { to: '/library', label: 'Library', icon: 'homework' }, { to: '/hostel', label: 'Hostel', icon: 'household' }, { to: '/welfare', label: 'Health and conduct', icon: 'staff' }, { to: '/inventory', label: 'Inventory', icon: 'people' }, { to: '/certificates', label: 'Certificates', icon: 'exams' }, { to: '/imports', label: 'Import centre', icon: 'people' }, { to: '/campuses', label: 'Campuses', icon: 'classes' }, { to: '/faculty', label: 'Faculty', icon: 'staff' }, { to: '/placements', label: 'Placements', icon: 'college' }, { to: '/integrations', label: 'Website and API', icon: 'messages' },
     ...(role === 'owner' ? [{ to: '/roles', label: 'Roles and access', icon: 'audit' }, { to: '/payroll', label: 'Payroll', icon: 'fees' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/audit', label: 'Audit log', icon: 'audit' }, { to: '/data-safety', label: 'Data safety', icon: 'audit' }, { to: '/data-rights', label: 'Data rights', icon: 'audit' }] : []),
     ...(role === 'registrar' ? [{ to: '/data-rights', label: 'Data rights', icon: 'audit' }] : []),
@@ -156,6 +158,8 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const [active, setActive] = useState<Role>(() => { try { const s = localStorage.getItem('schoolkick:role') as Role; return roles.includes(s) ? s : roles[0]; } catch { return roles[0]; } });
   const [theme, setTheme] = useTheme();
   const [palette, setPalette] = useState(false);
+  const [folds, setFolds] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('schoolkick:nav') ?? '{}'); } catch { return {}; } });
+  const fold = (name: string, open: boolean) => setFolds((f) => { const n = { ...f, [name]: open }; try { localStorage.setItem('schoolkick:nav', JSON.stringify(n)); } catch { /* ignore */ } return n; });
   const path = usePath();
   const items = navFor(active);
   const moreActive = items.slice(3).some((i) => i.to === '/' ? path === '/' : path.startsWith(i.to));
@@ -215,7 +219,8 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (staff && path === '/welfare') { page = <WelfareScreen />; title = 'Health and conduct'; }
   else if (staff && path === '/inventory') { page = <InventoryScreen />; title = 'Inventory'; }
   else if (staff && path === '/certificates') { page = <CertificatesScreen />; title = 'Certificates'; }
-  else if (staff && path === '/imports') { page = <ImportCentreScreen />; title = 'Import centre'; }
+  else if (staff && path === '/setup') { page = <SetupScreen owner={active === 'owner'} />; title = 'Set up'; }
+  else if (staff && path === '/imports') { page = <ImportCentreScreen owner={active === 'owner'} />; title = 'Import centre'; }
   else if (staff && path === '/integrations') { page = <IntegrationsScreen owner={active === 'owner'} />; title = 'Website and integrations'; }
   else if (active === 'owner' && path === '/roles') { page = <RolesScreen />; title = 'Roles and access'; }
   else if (staff && path === '/campuses') { page = <CampusScreen />; title = 'Campuses'; }
@@ -271,7 +276,13 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
         <p className="inst"><Logo /><b>{me.institution}</b></p>
         <button type="button" className="search-trigger" onClick={() => setPalette(true)}><RiSearchLine className="size-4" aria-hidden /><span>{t('Search')}</span><kbd aria-hidden="true">Ctrl K</kbd></button>
         <nav aria-label={t('Main')}>{items.length > 8
-          ? groupItems(items).map((g) => <div key={g.name}><h2 className="nav-head">{t(g.name)}</h2><ul className="nav">{links('nav-link', g.items)}</ul></div>)
+          ? groupItems(items).map((g, gi) => {
+            // The first two groups start open, the rest folded away; the group holding the current page is always open. Choices are remembered.
+            const here = g.items.some((i) => (i.to === '/' ? path === '/' : path.startsWith(i.to)));
+            const isOpen = here || (folds[g.name] ?? gi < 2);
+            return <div key={g.name} className="nav-group"><h2 className="nav-head"><button type="button" aria-expanded={isOpen} aria-controls={`ng-${gi}`} onClick={() => fold(g.name, !isOpen)}><span>{t(g.name)}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={isOpen ? 'chev open' : 'chev'}><path d="m9 6 6 6-6 6" /></svg></button></h2>
+              <ul className="nav" id={`ng-${gi}`} hidden={!isOpen}>{links('nav-link', g.items)}</ul></div>;
+          })
           : <ul className="nav">{links('nav-link')}</ul>}</nav>
         {account}
       </aside>

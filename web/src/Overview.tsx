@@ -43,8 +43,8 @@ export function Overview({ canAudit = false }: { canAudit?: boolean }) {
       {shortcuts}
 
       {empty ? (
-        <Empty title="Add learners and classes to see attendance here" hint="Create a class, enrol learners, and assign a teacher. The overview fills in as soon as attendance is taken.">
-          <p><Link className="btn" to="/classes">Set up classes</Link></p>
+        <Empty title="Add your classes and students to get started" hint="The setup guide takes you from an empty school to teachers taking attendance in five short steps, each one a spreadsheet.">
+          <p><Link className="btn" to="/setup">Set up your school</Link></p>
         </Empty>
       ) : (
         <div className="dash">

@@ -181,3 +181,57 @@ html[dir=rtl] input[type=email], html[dir=rtl] input[type=tel], html[dir=rtl] in
 
 .offline-bar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 4.5rem); transform: translateX(-50%); z-index: 40; margin: 0; max-width: min(34rem, calc(100vw - 2rem)); padding: .6rem 1rem; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: .875rem; box-shadow: var(--shadow); text-align: center; }
 @media (min-width: 900px) { .offline-bar { bottom: 1.25rem; } }
+
+/* ---- Folding sidebar groups ---- */
+.nav-head { margin: .5rem 0 .125rem; }
+.nav-head button { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: .4rem .75rem; border-radius: 8px; cursor: pointer; font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--ink-2); }
+.nav-head button:hover { background: var(--muted-bg); color: var(--ink); }
+.nav-head button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.nav-head .chev { transition: transform .15s ease; }
+.nav-head .chev.open { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .nav-head .chev { transition: none; } }
+.nav[hidden] { display: none; }
+
+/* ---- Setup guide ---- */
+.setup-progress { display: flex; align-items: center; gap: .75rem; margin: 0 0 1.25rem; max-width: 36rem; }
+.setup-progress .meter { flex: 1; }
+.setup-progress span { font-size: .875rem; color: var(--ink-2); white-space: nowrap; }
+.steps { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: .75rem; max-width: 52rem; counter-reset: none; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-card); overflow: hidden; }
+.step.open { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+.step-head { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: .875rem; width: 100%; padding: .9rem 1.1rem; cursor: pointer; }
+.step-head:hover { background: var(--muted-bg); }
+.step-head:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.step-n { flex: none; width: 2rem; height: 2rem; border-radius: 999px; display: grid; place-items: center; font-weight: 600; font-size: .9375rem; background: var(--muted-bg); color: var(--ink); }
+.step.open .step-n { background: var(--brand); color: var(--on-brand); }
+.step.done .step-n { background: var(--ok-bg); color: var(--ok); }
+.step-t { flex: 1; display: grid; gap: .1rem; min-width: 0; }
+.step-t b { font-size: 1rem; }
+.step-t .muted { font-size: .875rem; }
+.step-state { font-size: .8125rem; font-weight: 600; color: var(--brand); }
+.step.done .step-state { color: var(--ok); }
+.step-body { padding: .25rem 1.1rem 1.1rem 4rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+@media (max-width: 640px) { .step-body { padding-left: 1.1rem; } }
+.step-body .more { margin-top: 1rem; }
+.step-body .more summary { cursor: pointer; font-weight: 600; color: var(--brand); padding: .25rem 0; }
+
+/* ---- Import box ---- */
+.ibox textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8125rem; width: 100%; }
+.ibox-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .25rem 0 .75rem; }
+.file-btn { position: relative; cursor: pointer; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.file-btn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.small { font-size: .8125rem; }
+.btn.small { padding: .3rem .7rem; min-height: 32px; font-size: .8125rem; }
+label.check { display: flex; gap: .5rem; align-items: center; margin: .5rem 0; }
+label.check input { width: auto; }
+
+/* ---- Website / AI connect cards ---- */
+.connect { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); margin: 0 0 2rem; }
+.connect-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem; box-shadow: var(--shadow-card); min-width: 0; }
+.connect-card h2 { font-size: 1.125rem; margin-bottom: .35rem; }
+.connect-card h3 { margin: 1rem 0 .35rem; }
+.code-block { position: relative; margin: 0 0 .75rem; }
+.code-block pre { margin: 0; padding: .9rem 1rem; background: var(--muted-bg); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; font-size: .78rem; line-height: 1.5; white-space: pre; }
+.code-block .btn { position: absolute; top: .5rem; right: .5rem; }
+.secret { display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: .25rem .5rem; background: var(--muted-bg); border-radius: 8px; }
