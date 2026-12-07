@@ -104,3 +104,42 @@ describe('website API', () => {
     assert.equal((await call(admin, 'GET', '/classes')).status, 401);
   });
 });
+
+describe('MCP server', () => {
+  const rpc = async (k: string | null, body: unknown) => {
+    const res = await env.app.request('http://localhost/mcp', { method: 'POST', headers: { host: 'localhost', 'content-type': 'application/json', ...(k ? { authorization: `Bearer ${k}` } : {}) }, body: JSON.stringify(body) });
+    return { status: res.status, data: await res.json().catch(() => null) as any };
+  };
+  const tool = async (k: string, name: string, args: unknown = {}) => { const r = await rpc(k, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }); return { ...r.data.result, text: r.data.result.content[0].text as string }; };
+  it('speaks MCP, needs a key, and gives an agent exactly the reach of that key', async () => {
+    const o = await school('mcp1');
+    assert.equal((await rpc(null, { jsonrpc: '2.0', id: 1, method: 'initialize' })).status, 401);
+    const admin = await key(o, ['admin']);
+    const init = await rpc(admin, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } });
+    assert.equal(init.data.result.serverInfo.name, 'schoolkick');
+    assert.equal((await rpc(admin, { jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
+    const tools = (await rpc(admin, { jsonrpc: '2.0', id: 2, method: 'tools/list' })).data.result.tools;
+    assert.ok(tools.length >= 12 && tools.every((t: any) => t.inputSchema.type === 'object'));
+    assert.match((await tool(admin, 'whoami')).text, /mcp1/);
+    const bad = await tool(admin, 'add_students', { rows: [{ name: 'A' }] });
+    assert.equal(bad.isError, true);
+    assert.match(bad.text, /invalid_rows/);
+    const added = await tool(admin, 'add_students', { rows: [{ name: 'Asha Rao', externalId: 'M1', classes: ['7A'], guardians: [{ email: 'mom@mcp1.test', name: 'Mom' }] }] });
+    assert.ok(!added.isError, added.text);
+    await tool(admin, 'add_teachers', { rows: [{ name: 'Mr Rao', email: 'rao@mcp1.test', classes: ['7A'] }] });
+    assert.match((await tool(admin, 'list_classes')).text, /rao@mcp1.test/);
+    const csv = await tool(admin, 'import_csv', { kind: 'enrolments', csv: 'student_id,class\nM1,7B', dryRun: true });
+    assert.match(csv.text, /dryRun/);
+    assert.match((await tool(admin, 'find_api', { query: 'attendance' })).text, /\/classes\/\{id\}\/attendance/);
+    const cls = JSON.parse((await tool(admin, 'call_api', { method: 'GET', path: '/api/v1/classes' })).text).classes;
+    assert.equal(cls[0].name, '7A');
+    assert.equal((await tool(admin, 'call_api', { method: 'GET', path: 'https://evil.example/x' })).isError, true);
+    assert.equal((await tool(admin, 'call_api', { method: 'GET', path: '/api/v1/api-keys' })).isError, true, 'a key still cannot reach key management');
+    const narrow = await key(o, ['people:read']);
+    assert.ok(!(await tool(narrow, 'list_classes')).isError);
+    const denied = await tool(narrow, 'add_classes', { rows: [{ name: 'Nope' }] });
+    assert.equal(denied.isError, true); assert.match(denied.text, /people:write/);
+    assert.equal((await tool(narrow, 'call_api', { method: 'GET', path: '/api/v1/classes' })).isError, true);
+    assert.equal((await rpc(admin, { jsonrpc: '2.0', id: 3, method: 'nope' })).data.error.code, -32601);
+  });
+});

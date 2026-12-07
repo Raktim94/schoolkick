@@ -42,6 +42,7 @@ const demoUrl = (process.env.DEMO_URL ?? '').replace(/\/$/, '');
 const fetchHandler: typeof app.fetch = siteOnly
   ? (req, ...rest) => {
       const u = new URL(req.url);
+      if (/^\/mcp$/.test(u.pathname)) return new Response(JSON.stringify({ error: 'not_found', message: `This site only describes SchoolKick. Point your agent at ${demoUrl}/mcp` }), { status: 404, headers: { 'content-type': 'application/json' } });
       if (/^\/app(\/|$)/.test(u.pathname)) return Response.redirect(demoUrl + u.pathname + u.search, 302);
       if (/^\/api(\/|$)/.test(u.pathname) && u.pathname !== '/api/v1/openapi.json') return new Response(JSON.stringify({ error: 'not_found', message: `This site only describes SchoolKick. The running app is at ${demoUrl}/app/` }), { status: 404, headers: { 'content-type': 'application/json' } });
       return app.fetch(req, ...rest);
