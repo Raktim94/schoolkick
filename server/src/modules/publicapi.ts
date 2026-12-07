@@ -21,7 +21,7 @@ const MAX_ROWS = 500;
 
 export function publicApiModule(k: Kernel, db: Db) {
   const withKey = makeKeyGuard(db);
-  const loginLimit = limiter(10, 15 * 60_000);
+  const loginLimit = limiter(10, 15 * 60_000), mailLimit = limiter(30, 15 * 60_000);   // per address and email, and per email alone so a spread-out guesser is still slowed
   const base = (c: import('hono').Context) => `${c.req.header('x-forwarded-proto')?.split(',')[0]?.trim() ?? new URL(c.req.url).protocol.replace(':', '')}://${c.req.header('host') ?? 'localhost'}`;
 
   const actor = (q: Tx, t: string, key: KeyInfo): Actor => ({
@@ -99,7 +99,7 @@ export function publicApiModule(k: Kernel, db: Db) {
   };
   k.pub('post', '/public/auth/login', 'Check an email and password (and a two-step code if the person uses one) and return their role and a one-time link into the app. Needs auth:login', async ({ c, ip, body }) => {
     const b = await body(), mail = email(b.email), pw = str(b.password, 'password', 1, 200);
-    if (!loginLimit(`${ip}|${mail}`)) throw new ApiError(429, 'rate_limited', 'Too many attempts. Wait 15 minutes.');
+    if (!loginLimit(`${ip}|${mail}`) || !mailLimit(mail)) throw new ApiError(429, 'rate_limited', 'Too many attempts. Wait 15 minutes.');
     return withKey(c, ip, 'auth:login', async (q, t, key) => {
       const u = (await q.query('select id, name, email, roles, pw_hash, mfa_enabled, totp_secret, totp_last_step from users where tenant_id = $1 and lower(email) = $2 and active', [t, mail])).rows[0];
       const ok = u ? await verifyPassword(pw, u.pw_hash) : await verifyPassword(pw, 'scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAA').then(() => false);
