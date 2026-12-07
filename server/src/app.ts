@@ -86,7 +86,7 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   setupModule(k, db, { mailer, siteUrl: opts.siteUrl ?? 'http://localhost:3847' });
   welfareModule(k);
   inventoryModule(k);
-  certificatesModule(k);
+  certificatesModule(k, db);
   examScheduleModule(k);
   collegeModule(k);
   reportsModule(k);

@@ -11,9 +11,9 @@ import type { Kernel } from '../kernel.ts';
 import { bad, currency, email, password, str } from '../validate.ts';
 
 export function authModule(k: Kernel, db: Db, opts: { allowSignup: boolean; mailer: Mailer; siteUrl: string; requireStaffMfa: boolean }) {
-  const loginLimit = limiter(10, 15 * 60_000);
-  const signupLimit = limiter(5, 60 * 60_000);
-  const forgotIpLimit = limiter(10, 60 * 60_000), forgotMailLimit = limiter(3, 60 * 60_000), resetLimit = limiter(10, 15 * 60_000);
+  const loginLimit = limiter(db, 'login', 10, 15 * 60_000);
+  const signupLimit = limiter(db, 'signup', 5, 60 * 60_000);
+  const forgotIpLimit = limiter(db, 'forgot-ip', 10, 60 * 60_000), forgotMailLimit = limiter(db, 'forgot-mail', 3, 60 * 60_000), resetLimit = limiter(db, 'reset', 10, 15 * 60_000);
 
   const startSession = async (c: Context, userId: string, tenantId: string, ip = 'local') => {
     const secure = new URL(c.req.url).protocol === 'https:' || c.req.header('x-forwarded-proto') === 'https';
@@ -22,7 +22,7 @@ export function authModule(k: Kernel, db: Db, opts: { allowSignup: boolean; mail
 
   k.pub('post', '/tenants', 'Create an institution and its first administrator', async ({ c, ip, body }) => {
     if (!opts.allowSignup) throw new ApiError(403, 'signup_disabled', 'Institution sign-up is disabled');
-    if (!signupLimit(ip)) throw new ApiError(429, 'rate_limited', 'Too many sign-ups from this address');
+    if (!(await signupLimit(ip))) throw new ApiError(429, 'rate_limited', 'Too many sign-ups from this address');
     const b = await body();
     const tz = typeof b.timezone === 'string' ? b.timezone : 'UTC';
     try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch { throw bad('timezone is not a valid IANA zone'); }
@@ -43,7 +43,7 @@ export function authModule(k: Kernel, db: Db, opts: { allowSignup: boolean; mail
   k.pub('post', '/auth/login', 'Sign in with email and password', async ({ c, ip, body }) => {
     const b = await body();
     const mail = email(b.email), pw = str(b.password, 'password', 1, 200);
-    if (!loginLimit(`${ip}|${mail}`)) throw new ApiError(429, 'rate_limited', 'Too many attempts. Wait 15 minutes.');
+    if (!(await loginLimit(`${ip}|${mail}`))) throw new ApiError(429, 'rate_limited', 'Too many attempts. Wait 15 minutes.');
     const { rows } = await db.query('select u.id, u.tenant_id, u.pw_hash, u.mfa_enabled, u.totp_secret, u.totp_last_step, u.mfa_recovery, t.name as institution from users u join tenants t on t.id = u.tenant_id where u.email = $1 and u.active', [mail]); // an email can exist in several institutions
     // Only accounts whose password matches are candidates, so nothing about other institutions is revealed without the password.
     const matches = [];
@@ -93,8 +93,8 @@ export function authModule(k: Kernel, db: Db, opts: { allowSignup: boolean; mail
     const b = await body();
     const mail = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
     const generic = { ok: true, message: 'If that address has an account, a reset link is on its way. It expires in 30 minutes.' };
-    if (!forgotIpLimit(ip)) throw new ApiError(429, 'rate_limited', 'Too many requests. Try again later.');
-    if (!mail || !forgotMailLimit(mail) || !opts.mailer.configured) return generic;
+    if (!(await forgotIpLimit(ip))) throw new ApiError(429, 'rate_limited', 'Too many requests. Try again later.');
+    if (!mail || !(await forgotMailLimit(mail)) || !opts.mailer.configured) return generic;
     const { rows } = await db.query('select id, name from users where email = $1 and active', [mail]);
     for (const u of rows) {
       const token = randomBytes(32).toString('base64url');
@@ -106,7 +106,7 @@ export function authModule(k: Kernel, db: Db, opts: { allowSignup: boolean; mail
   });
 
   k.pub('post', '/auth/password/reset', 'Choose a new password with a reset token (single use; signs out every session)', async ({ ip, body }) => {
-    if (!resetLimit(ip)) throw new ApiError(429, 'rate_limited', 'Too many attempts. Wait 15 minutes.');
+    if (!(await resetLimit(ip))) throw new ApiError(429, 'rate_limited', 'Too many attempts. Wait 15 minutes.');
     const b = await body();
     const token = str(b.token, 'token', 20, 100), hash = await hashPassword(password(b.password));
     const used = await db.query(`update password_resets set used_at = now() where token_hash = $1 and used_at is null and expires_at > now() returning user_id`, [sha(token)]);

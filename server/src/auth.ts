@@ -49,18 +49,20 @@ export async function principalFor(db: Db, token: string): Promise<Principal | n
   return r ? { sessionId: r.sid, mfaEnabled: r.mfa_enabled, userId: r.id, tenantId: r.tenant_id, roles: r.roles, name: r.name, timezone: r.timezone, currency: r.currency, campusId: r.campus_id ?? null } : null;
 }
 
-/** Fixed-window limiter, in-memory (single node). */
-export function limiter(max: number, windowMs: number) {
-  const hits = new Map<string, { n: number; reset: number }>();
-  return (key: string): boolean => {
-    const now = Date.now();
-    const h = hits.get(key);
-    if (!h || h.reset < now) {
-      hits.set(key, { n: 1, reset: now + windowMs });
-      if (hits.size > 10_000) for (const [k, v] of hits) if (v.reset < now) hits.delete(k);
-      return true;
-    }
-    return ++h.n <= max;
+/**
+ * Fixed-window limiter kept in Postgres, so a restart does not reset it and two server processes share one count.
+ * Resolves true while the caller is within `max` hits per window. Keys are hashed before storing.
+ */
+export function limiter(db: Db, name: string, max: number, windowMs: number) {
+  return async (key: string): Promise<boolean> => {
+    const k = sha(`${name}|${key}`);
+    const r = await db.query(
+      `insert into rate_limits (key, n, reset_at) values ($1, 1, now() + make_interval(secs => $2))
+       on conflict (key) do update set n = case when rate_limits.reset_at <= now() then 1 else rate_limits.n + 1 end,
+                                       reset_at = case when rate_limits.reset_at <= now() then now() + make_interval(secs => $2) else rate_limits.reset_at end
+       returning n`, [k, windowMs / 1000]);
+    if (Math.random() < 0.01) void db.query('delete from rate_limits where reset_at < now() - interval \'1 hour\'').catch(() => {});
+    return r.rows[0].n <= max;
   };
 }
 

@@ -21,7 +21,7 @@ const MAX_ROWS = 500;
 
 export function publicApiModule(k: Kernel, db: Db) {
   const withKey = makeKeyGuard(db);
-  const loginLimit = limiter(10, 15 * 60_000), mailLimit = limiter(30, 15 * 60_000);   // per address and email, and per email alone so a spread-out guesser is still slowed
+  const loginLimit = limiter(db, 'pub-login', 10, 15 * 60_000), mailLimit = limiter(db, 'pub-mail', 30, 15 * 60_000);   // per address and email, and per email alone so a spread-out guesser is still slowed
   const base = (c: import('hono').Context) => `${c.req.header('x-forwarded-proto')?.split(',')[0]?.trim() ?? new URL(c.req.url).protocol.replace(':', '')}://${c.req.header('host') ?? 'localhost'}`;
 
   const actor = (q: Tx, t: string, key: KeyInfo): Actor => ({
@@ -99,7 +99,7 @@ export function publicApiModule(k: Kernel, db: Db) {
   };
   k.pub('post', '/public/auth/login', 'Check an email and password (and a two-step code if the person uses one) and return their role and a one-time link into the app. Needs auth:login', async ({ c, ip, body }) => {
     const b = await body(), mail = email(b.email), pw = str(b.password, 'password', 1, 200);
-    if (!loginLimit(`${ip}|${mail}`) || !mailLimit(mail)) throw new ApiError(429, 'rate_limited', 'Too many attempts. Wait 15 minutes.');
+    if (!(await loginLimit(`${ip}|${mail}`)) || !(await mailLimit(mail))) throw new ApiError(429, 'rate_limited', 'Too many attempts. Wait 15 minutes.');
     return withKey(c, ip, 'auth:login', async (q, t, key) => {
       const u = (await q.query('select id, name, email, roles, pw_hash, mfa_enabled, totp_secret, totp_last_step from users where tenant_id = $1 and lower(email) = $2 and active', [t, mail])).rows[0];
       const ok = u ? await verifyPassword(pw, u.pw_hash) : await verifyPassword(pw, 'scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAA').then(() => false);
@@ -127,9 +127,24 @@ export function publicApiModule(k: Kernel, db: Db) {
       return { user: { id: u.id, name: u.name, email: u.email, roles: u.roles }, appUrl: link(c, await mint(t, u.id, key.id), b.next), expiresInSeconds: 300 };
     });
   });
-  k.pub('get', '/sso/consume', 'Follow a one-time sign-in link from a website (sets the session and opens the app)', async ({ c, ip }) => {
-    const bounce = (why: string) => c.redirect(`/app/?sso=${why}`, 302);
-    const token = c.req.query('token') ?? '';
+  const NEXT_OK = /^\/(?!\/)[\w\-./?=&%]{0,200}$/;
+  const html = (c: import('hono').Context, status: 200 | 400, title: string, inner: string) => {
+    c.header('Cache-Control', 'no-store'); c.header('Referrer-Policy', 'no-referrer');
+    return c.html(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title></head><body><main><h1>${title}</h1>${inner}</main></body></html>`, status);
+  };
+  const escHtml = (v: string) => v.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+  // A GET never uses the link up: mail scanners, link previews and browser prefetch only ever fetch the page. The person presses Continue, which POSTs.
+  k.pub('get', '/sso/consume', 'Open a one-time sign-in link from a website: shows a Continue button (the link is used only when it is pressed)', async ({ c }) => {
+    const token = c.req.query('token') ?? '', next = c.req.query('next') ?? '/';
+    if (!/^[A-Za-z0-9_-]{20,80}$/.test(token)) return c.redirect('/app/?sso=invalid', 302);
+    const live = (await db.query('select 1 from sso_tokens where token_hash = $1 and used_at is null and expires_at > now()', [sha(token)])).rowCount;
+    if (!live) return c.redirect('/app/?sso=expired', 302);
+    return html(c, 200, 'Continue to SchoolKick', `<p>Press the button to sign in. This link works once.</p><form method="post" action="/api/v1/sso/consume"><input type="hidden" name="token" value="${escHtml(token)}"><input type="hidden" name="next" value="${escHtml(NEXT_OK.test(next) ? next : '/')}"><button type="submit" autofocus>Continue</button></form>`);
+  });
+  k.pub('post', '/sso/consume', 'Use a one-time sign-in link: sets the session and opens the app', async ({ c, ip }) => {
+    const bounce = (why: string) => c.redirect(`/app/?sso=${why}`, 303);
+    const f = await c.req.parseBody().catch(() => ({} as Record<string, unknown>));
+    const token = typeof f.token === 'string' ? f.token : '';
     if (!/^[A-Za-z0-9_-]{20,80}$/.test(token)) return bounce('invalid');
     const row = (await db.query(`update sso_tokens set used_at = now() where token_hash = $1 and used_at is null and expires_at > now() returning user_id, tenant_id`, [sha(token)])).rows[0];
     if (!row) return bounce('expired');
@@ -137,7 +152,7 @@ export function publicApiModule(k: Kernel, db: Db) {
     if (!active) return bounce('invalid');
     const secure = new URL(c.req.url).protocol === 'https:' || c.req.header('x-forwarded-proto') === 'https';
     setCookie(c, SESSION_COOKIE, await createSession(db, row.user_id, row.tenant_id, { ip, userAgent: c.req.header('user-agent') }), { httpOnly: true, sameSite: 'Lax', path: '/', secure, maxAge: SESSION_DAYS * 86400 });
-    const next = c.req.query('next') ?? '/';
-    return c.redirect(`/app${/^\/(?!\/)[\w\-./?=&%]{0,200}$/.test(next) && next !== '/' ? next : '/'}`, 302);
+    const next = typeof f.next === 'string' ? f.next : '/';
+    return c.redirect(`/app${NEXT_OK.test(next) && next !== '/' ? next : '/'}`, 303);
   });
 }

@@ -64,6 +64,7 @@ const landing = async (email, expect) => {
   const ctx = await browser.createBrowserContext(), p = await ctx.newPage(); await p.setViewport({ width: 375, height: 800 });
   p.on('pageerror', (e) => problems.push(`exception: ${e.message}`));
   await p.goto(l.d.appUrl, { waitUntil: 'networkidle0' });
+  await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.click('button[type=submit]')]);   // the link is used only when Continue is pressed
   await p.waitForFunction((t) => document.body.innerText.includes(t), { timeout: 8000 }, expect);
   assert.ok(new URL(p.url()).pathname.startsWith('/app'), p.url());
   const other = await (await browser.createBrowserContext()).newPage();           // a used link signs nobody in, even in another browser

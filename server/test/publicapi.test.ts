@@ -58,14 +58,24 @@ describe('website API', () => {
     const ok = await call(login, 'POST', '/public/auth/login', { email: 'teach@pub3.test', password: PW, next: '/' });
     assert.equal(ok.data.user.roles[0], 'teacher');
     const url = new URL(ok.data.appUrl);
-    const go = await env.app.request(`http://localhost${url.pathname}${url.search}`, { headers: { host: 'localhost' } });
-    assert.equal(go.status, 302);
+    const open = () => env.app.request(`http://localhost${url.pathname}${url.search}`, { headers: { host: 'localhost' } });
+    const press = (page: string) => {
+      const f = (n: string) => new RegExp(`name="${n}" value="([^"]*)"`).exec(page)![1]!;
+      return env.app.request('http://localhost/api/v1/sso/consume', { method: 'POST', headers: { host: 'localhost', 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token: f('token'), next: f('next') }).toString() });
+    };
+    // a scanner or link preview that only fetches the link must not use it up, however many times it does so
+    const page1 = await open(), html = await page1.text();
+    assert.equal(page1.status, 200); assert.match(html, /Continue/); assert.equal(page1.headers.get('set-cookie'), null);
+    assert.equal((await open()).status, 200, 'fetching twice still leaves the link usable');
+    const go = await press(html);
+    assert.equal(go.status, 303);
     assert.equal(go.headers.get('location'), '/app/');
     const cookie = go.headers.get('set-cookie')!.split(';')[0]!;
     const me = await env.app.request('http://localhost/api/v1/session', { headers: { cookie, host: 'localhost' } });
     assert.equal(((await me.json()) as any).me.name, 'Tia Teacher');
-    const again = await env.app.request(`http://localhost${url.pathname}${url.search}`, { headers: { host: 'localhost' } });
+    const again = await open();
     assert.equal(again.headers.get('location'), '/app/?sso=expired', 'a link works once');
+    assert.equal((await press(html)).headers.get('location'), '/app/?sso=expired');
     assert.equal(again.headers.get('set-cookie'), null);
     // vouching for someone without a password
     const s = await call(sso, 'POST', '/public/sso/link', { email: 'teach@pub3.test', next: '/timetable' });
@@ -75,7 +85,7 @@ describe('website API', () => {
     assert.equal((await call(login, 'POST', '/public/sso/link', { email: 'teach@pub3.test' })).status, 403, 'wrong scope');
     await env.db.query(`update sso_tokens set expires_at = now() - interval '1 minute'`);
     const u2 = new URL(s.data.appUrl);
-    assert.equal((await env.app.request(`http://localhost${u2.pathname}${u2.search}`, { headers: { host: 'localhost' } })).headers.get('location'), '/app/?sso=expired');
+    assert.equal((await env.app.request(`http://localhost${u2.pathname}${u2.search}`, { headers: { host: 'localhost' } })).headers.get('location'), '/app/?sso=expired', 'an expired link is not offered');
     // an open redirect is not possible
     const evil = await call(sso, 'POST', '/public/sso/link', { email: 'teach@pub3.test', next: '//evil.example' });
     assert.equal(new URL(evil.data.appUrl).searchParams.get('next'), null);

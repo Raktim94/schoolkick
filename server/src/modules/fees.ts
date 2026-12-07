@@ -46,7 +46,7 @@ const num = (v: unknown) => Number(v);
 
 
 export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
-  const hookLimit = limiter(300, 60_000);
+  const hookLimit = limiter(db, 'hook', 300, 60_000);
   const readers = ['owner', 'registrar', 'finance'] as const;
   const onlineReady = !!(cfg.sandbox && cfg.webhookSecret);
 
@@ -366,9 +366,9 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
   });
 
   /** Public check that a receipt is genuine. Shows no learner or payer names. */
-  const verifyLimit = limiter(60, 60_000);
+  const verifyLimit = limiter(db, 'verify', 60, 60_000);
   const verify = async (id: string, sig: string, ip: string) => {
-    if (!verifyLimit(ip)) throw new ApiError(429, 'rate_limited', 'Too many requests');
+    if (!(await verifyLimit(ip))) throw new ApiError(429, 'rate_limited', 'Too many requests');
     if (!/^[0-9a-f-]{36}$/i.test(id) || !checkReceiptSig(await signingKey(db), id, sig)) return null;
     const r = (await db.query(
       `select r.number, r.amount_minor::float8 as "amountMinor", r.currency, r.issued_at as "issuedAt", t.name as institution,
@@ -392,7 +392,7 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
   // ---------- Provider webhook (signed). Tenant comes from the payment, never from the caller. ----------
   k.pub('post', '/webhooks/payments/sandbox', 'Signed provider notification: processing, settled, failed, refunded', async ({ c, ip }) => {
     if (!cfg.webhookSecret || !cfg.sandbox) throw new ApiError(503, 'not_configured', 'Online payments are not configured');
-    if (!hookLimit(ip)) throw new ApiError(429, 'rate_limited', 'Too many requests');
+    if (!(await hookLimit(ip))) throw new ApiError(429, 'rate_limited', 'Too many requests');
     const raw = await c.req.text();
     if (!safeEq(c.req.header('x-signature') ?? '', sign(cfg.webhookSecret, raw))) throw new ApiError(401, 'bad_signature', 'Signature check failed');
     return handleProviderEvent(raw);

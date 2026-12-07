@@ -77,15 +77,15 @@ export async function deliverWebhooks(db: Db, fetcher: typeof fetch = fetch, now
 export type KeyInfo = { id: string; createdBy: string; scopes: string[] };
 /** Authenticate a request by its `sk_` key, apply the per-key and per-address limits, log the call, and run fn inside the key's tenant. A key with the `admin` scope passes every scope check. */
 export function makeKeyGuard(db: Db) {
-  const keyLimit = limiter(120, 60_000), ipLimit = limiter(30, 60_000);
+  const keyLimit = limiter(db, 'wkey', 120, 60_000), ipLimit = limiter(db, 'wip', 30, 60_000);
   return async function withKey<T>(c: import('hono').Context, ip: string, scope: Scope | null, fn: (q: Tx, tenantId: string, key: KeyInfo) => Promise<T>): Promise<T> {
-    if (!ipLimit(`ip:${ip}`) && !c.req.header('authorization')) throw new ApiError(429, 'rate_limited', 'Too many requests');
+    if (!c.req.header('authorization') && !(await ipLimit(`ip:${ip}`))) throw new ApiError(429, 'rate_limited', 'Too many requests');
     const m = /^Bearer (sk_[A-Za-z0-9_-]{20,})$/.exec(c.req.header('authorization') ?? '');
     if (!m) throw new ApiError(401, 'unauthenticated', 'Send your key as: Authorization: Bearer sk_…');
     const row = (await db.query('select id, tenant_id, scopes, created_by from api_keys where secret_hash = $1 and revoked_at is null', [sha(m[1]!)])).rows[0];
     if (!row) throw new ApiError(401, 'unauthenticated', 'That key is not valid');
     const log = (status: number) => scoped(db, row.tenant_id, (q) => q.query('insert into api_key_log (tenant_id, key_id, method, path, status) values ($1,$2,$3,$4,$5)', [row.tenant_id, row.id, c.req.method, c.req.path, status])).catch(() => {});
-    if (!keyLimit(row.id)) { await log(429); throw new ApiError(429, 'rate_limited', 'This key is sending too many requests. Slow down.'); }
+    if (!(await keyLimit(row.id))) { await log(429); throw new ApiError(429, 'rate_limited', 'This key is sending too many requests. Slow down.'); }
     if (scope && !row.scopes.includes(scope) && !row.scopes.includes('admin')) { await log(403); throw new ApiError(403, 'forbidden', `This key does not have the ${scope} scope`); }
     try {
       const res = await scoped(db, row.tenant_id, async (q) => {
@@ -154,7 +154,7 @@ export function integrationsModule(k: Kernel, db: Db) {
   });
 
   // ---------- the embeddable enquiry form (spam-controlled, no key needed) ----------
-  const formLimit = limiter(5, 10 * 60_000);
+  const formLimit = limiter(db, 'form', 5, 10 * 60_000);
   k.secure('post', '/enquiry-form', [...OWNER], 'Turn on the website enquiry form; returns the HTML to paste into your site', async (x) => {
     const tok = (await x.q.query(`insert into enquiry_form_settings (tenant_id, public_token) values ($1,$2) on conflict (tenant_id) do update set enabled = true returning public_token`, [x.p.tenantId, randomBytes(12).toString('base64url')])).rows[0].public_token;
     const base = (x.c.req.header('x-forwarded-proto') ?? 'https') + '://' + (x.c.req.header('host') ?? 'localhost');
@@ -164,7 +164,7 @@ export function integrationsModule(k: Kernel, db: Db) {
   k.app.post('/embed/enquiry/:token', async (c) => {
     const ip = c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
     const page = (t: string, m: string, s = 200) => c.html(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(t)}</title></head><body><main><h1>${esc(t)}</h1><p>${esc(m)}</p></main></body></html>`, s as 200, { 'X-Robots-Tag': 'noindex, nofollow' });
-    if (!formLimit(ip)) return page('Please wait', 'Too many enquiries from this connection. Try again in a few minutes.', 429);
+    if (!(await formLimit(ip))) return page('Please wait', 'Too many enquiries from this connection. Try again in a few minutes.', 429);
     const form = await c.req.parseBody().catch(() => ({} as Record<string, unknown>)) as Record<string, string>;
     const row = (await db.query('select tenant_id from enquiry_form_settings where public_token = $1 and enabled', [c.req.param('token')])).rows[0];
     if (!row) return page('Form unavailable', 'This enquiry form is not active.', 404);

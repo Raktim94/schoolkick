@@ -49,7 +49,7 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
   // Client address for rate limits and the session list. Behind a reverse proxy (the default) the first X-Forwarded-For entry is used;
   // with TRUST_PROXY=0 (direct exposure) that header is ignored, because any client could forge it to dodge limits.
   const trust = opts.trustProxy !== false;
-  const keyLimit = limiter(600, 60_000);
+  const keyLimit = limiter(db, 'key', 600, 60_000);
   const ip = (c: Context) => (trust ? c.req.header('x-forwarded-for')?.split(',')[0]?.trim() : undefined)
     ?? (c.env as { incoming?: { socket?: { remoteAddress?: string } } } | undefined)?.incoming?.socket?.remoteAddress ?? 'local';
   const body = (c: Context) => async (): Promise<Rec> => {
@@ -84,7 +84,7 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
   app.use('/api/*', bodyLimit({ maxSize: 2 * 1024 * 1024, onError: (c) => c.json({ error: { code: 'too_large', message: 'Body too large' } }, 413) }));
   app.use('/api/*', async (c, next) => {
     // Provider webhooks are server-to-server and authenticated by signature instead of a browser session.
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && !c.req.path.startsWith('/api/v1/webhooks/') && !c.req.path.startsWith('/api/v1/public/')) {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && !c.req.path.startsWith('/api/v1/webhooks/') && !c.req.path.startsWith('/api/v1/public/') && c.req.path !== '/api/v1/sso/consume') {   // the one-time token in the form is the credential here
       const origin = c.req.header('origin');
       // A script or agent that sends its own key in the Authorization header (and no browser cookie) cannot be tricked by another site, so it needs no CSRF header.
       const keyed = /^Bearer sk_/.test(c.req.header('authorization') ?? '') && !getCookie(c, SESSION_COOKIE);
@@ -114,7 +114,7 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
       const p = viaKey ?? (token ? await principalFor(db, token) : null);
       if (!p) throw new ApiError(401, 'unauthenticated', bearer && !token ? 'That API key is not valid, has been revoked, or has no admin scope' : 'Sign in to continue');
       if (viaKey) {
-        if (!keyLimit(viaKey.keyId)) throw new ApiError(429, 'rate_limited', 'This key is sending too many requests. Slow down.');
+        if (!(await keyLimit(viaKey.keyId))) throw new ApiError(429, 'rate_limited', 'This key is sending too many requests. Slow down.');
         // A key can run the school but cannot mint more keys or change anyone's sign-in security: those stay with a person at a screen.
         if (/^\/api\/v1\/(api-keys|auth\/)/.test(c.req.path)) throw new ApiError(403, 'forbidden', 'API keys cannot manage keys or sign-in security. Do that in the app.');
       }

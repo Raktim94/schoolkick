@@ -3,6 +3,7 @@ import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, isoDay, str, uuid } from '../validate.ts';
 import { limiter } from '../auth.ts';
+import type { Db } from '../db.ts';
 import { nextNumber } from '../numbering.ts';
 
 const STAFF = ['owner', 'registrar'] as const;
@@ -14,7 +15,7 @@ const WORDING: Record<keyof typeof KINDS, (n: string, school: string, d: string)
   participation: (n, s, d) => `This is to certify that ${n} of ${s} participated in ${d || 'the stated activity'}.`,
 };
 
-export function certificatesModule(k: Kernel) {
+export function certificatesModule(k: Kernel, db: Db) {
   const learner = async (x: Ctx, id: unknown) => {
     const l = (await x.q.query('select id, name from learners where id::text = $1 and tenant_id = $2', [uuid(id, 'learnerId'), x.p.tenantId])).rows[0];
     if (!l) throw new ApiError(404, 'not_found', 'Learner not found');
@@ -34,9 +35,9 @@ export function certificatesModule(k: Kernel) {
   });
   k.secure('get', '/certificates', [...STAFF], 'Certificates issued', async ({ q, p }) => ({
     certificates: (await q.query(`select c.id, c.number, c.kind, c.code, c.body, l.name as learner, c.issued_at as "issuedAt" from certificates c join learners l on l.id = c.learner_id where c.tenant_id = $1 order by c.issued_at desc limit 300`, [p.tenantId])).rows }));
-  const limit = limiter(60, 60_000);
+  const limit = limiter(db, 'cert', 60, 60_000);
   k.pub('get', '/verify-certificate/:code', 'Check a certificate is genuine (public; shows the school, number, kind and date, not the learner’s name)', async ({ c, db, ip }) => {
-    if (!limit(ip)) throw new ApiError(429, 'rate_limited', 'Too many requests');
+    if (!(await limit(ip))) throw new ApiError(429, 'rate_limited', 'Too many requests');
     const r = (await db.query(`select c.number, c.kind, c.issued_at as "issuedAt", t.name as institution from certificates c join tenants t on t.id = c.tenant_id where c.code = $1`, [(c.req.param('code') ?? '').toUpperCase().slice(0, 20)])).rows[0];
     return r ? { valid: true, ...r } : c.json({ valid: false }, 404);
   });
