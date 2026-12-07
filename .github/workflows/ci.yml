@@ -63,3 +63,4 @@ jobs:
           node e2e/keyboard.mjs || { cat /tmp/server.log; exit 1; }
           node e2e/setup.mjs || { cat /tmp/server.log; exit 1; }
           node e2e/samples.mjs || { cat /tmp/server.log; exit 1; }
+          node e2e/learner-consent.mjs || { cat /tmp/server.log; exit 1; }

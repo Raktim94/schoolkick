@@ -14,7 +14,7 @@ for (const f of readdirSync(dir).filter((n) => n.endsWith('.tsx'))) {
 }
 // The setup, import and connect screens translate their whole body, so every literal passed to t() or pl() must exist too.
 const lit = String.raw`'((?:[^'\\]|\\.)*)'`;
-for (const f of ['Setup.tsx', 'ImportBox.tsx', 'Connect.tsx', 'ImportCentre.tsx']) {
+for (const f of ['Setup.tsx', 'ImportBox.tsx', 'Connect.tsx', 'ImportCentre.tsx', 'LearnerConsents.tsx']) {
   const src = readFileSync(new URL(f, dir), 'utf8');
   for (const m of src.matchAll(new RegExp(String.raw`\b(?:t|pl)\(\s*${lit}(?:\s*,\s*${lit})?`, 'g')))
     for (const raw of [m[1], m[2]]) { if (!raw) continue; const s = raw.replace(/\\'/g, "'"); for (const [l, d] of dicts) if (!has(d, s)) missing.push(`${l} ${f}: ${s}`); }

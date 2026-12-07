@@ -4,8 +4,9 @@ import { pl, t } from './i18n';
 import { Status, useAction } from './ui';
 
 type Issue = { row: number; field: string; message: string };
-type Summary = { newClasses: number; newGuardians: number; links: number; enrolments: number };
-type Preview = { batchId: string; kind: string; rows: number; issues: Issue[]; summary: Summary; canApply: boolean };
+type Summary = { newClasses: number; newGuardians: number; links: number; enrolments: number; newLearnerAccounts?: number; consentRequests?: number };
+type Waiting = { row: number; studentId: string; email: string; reason: string };
+type Preview = { batchId: string; kind: string; rows: number; issues: Issue[]; summary: Summary; waiting?: Waiting[]; canApply: boolean };
 
 /** Example files people can download, open in a spreadsheet and overwrite. */
 export const SAMPLES: Record<string, string> = {
@@ -16,6 +17,7 @@ export const SAMPLES: Record<string, string> = {
   links: 'student_id,guardian_email,guardian_name\nS-001,meera@example.com,Meera Rao\nS-001,grandpa@example.com,Grandpa Rao\n',
   enrolments: 'student_id,class\nS-001,Class 6B\n',
   fees: 'external_id,kind,description,amount_minor,due_date\nS-001,tuition,Term 1,500000,2027-01-10\n',
+  learner_accounts: 'student_id,email,date_of_birth\nS-001,asha@example.com,2010-04-12\n',
 };
 export const download = (name: string, text: string) => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -35,7 +37,7 @@ export function ImportBox({ kind, help, header, mailConfigured, onDone, lines }:
     return [pl('Imported {n} record', 'Imported {n} records', r.created), r.newAccounts ? pl('{n} new sign-in', '{n} new sign-ins', r.newAccounts) : '', r.invited ? pl('{n} invitation on the way', '{n} invitations on the way', r.invited) : ''].filter(Boolean).join(', ') + '.';
   });
   const s = prev?.summary;
-  const will = s && [s.newClasses && pl('{n} new class', '{n} new classes', s.newClasses), s.newGuardians && pl('{n} new parent account', '{n} new parent accounts', s.newGuardians), s.links && pl('{n} parent link', '{n} parent links', s.links), s.enrolments && pl('{n} class place', '{n} class places', s.enrolments)].filter(Boolean).join(', ');
+  const will = s && [s.newClasses && pl('{n} new class', '{n} new classes', s.newClasses), s.newGuardians && pl('{n} new parent account', '{n} new parent accounts', s.newGuardians), s.links && pl('{n} parent link', '{n} parent links', s.links), s.enrolments && pl('{n} class place', '{n} class places', s.enrolments), s.newLearnerAccounts && pl('{n} new student sign-in', '{n} new student sign-ins', s.newLearnerAccounts), s.consentRequests && pl('{n} request to a parent', '{n} requests to parents', s.consentRequests)].filter(Boolean).join(', ');
   return (
     <div className="ibox">
       {help && <p className="muted">{t(help)}</p>}
@@ -55,7 +57,9 @@ export function ImportBox({ kind, help, header, mailConfigured, onDone, lines }:
               <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>{t('Row')}</th><th>{t('Column')}</th><th>{t('Problem')}</th></tr></thead><tbody>{prev.issues.slice(0, 100).map((i, n) => <tr key={n}><td>{i.row}</td><td>{i.field}</td><td>{i.message}</td></tr>)}</tbody></table></div></>
           ) : (
             <><Status kind="ok">{pl('{n} row looks good.', '{n} rows look good.', prev.rows)}{will ? ` ${t('This will add {what}.', { what: will })}` : ''}</Status>
-              {mailConfigured && !!s?.newGuardians && <label className="check"><input type="checkbox" checked={invite} onChange={(e) => setInvite(e.target.checked)} /> {t('Email new people a link to choose their password')}</label>}
+              {!!prev.waiting?.length && <><h3>{t('Waiting for a parent')}</h3><p className="muted">{t('These students do not get a sign-in yet. A linked parent is asked to consent on their own screen.')}</p>
+                <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>{t('Row')}</th><th>{t('Student ID')}</th><th>{t('Email')}</th><th>{t('Why')}</th></tr></thead><tbody>{prev.waiting.map((w) => <tr key={w.row}><td>{w.row}</td><td>{w.studentId}</td><td>{w.email}</td><td>{t(w.reason)}</td></tr>)}</tbody></table></div></>}
+              {mailConfigured && !!(s?.newGuardians || s?.newLearnerAccounts) && <label className="check"><input type="checkbox" checked={invite} onChange={(e) => setInvite(e.target.checked)} /> {t('Email new people a link to choose their password')}</label>}
               <p><button className="btn" disabled={act.busy} onClick={apply}>{pl('Import {n} row', 'Import {n} rows', prev.rows)}</button></p></>)}
         </section>)}
     </div>

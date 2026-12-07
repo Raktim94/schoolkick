@@ -50,6 +50,7 @@ import { examScheduleModule } from './modules/examschedule.ts';
 import { collegeModule } from './modules/college.ts';
 import { reportsModule } from './modules/reports.ts';
 import { learnerPortalModule } from './modules/learnerportal.ts';
+import { learnerConsentModule } from './modules/learnerconsent.ts';
 
 /** Compose the API. Each module registers its own routes on the kernel. */
 export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; hstsMaxAge?: number; trustProxy?: boolean; requireStaffMfa?: boolean; mailer?: Mailer; pusher?: Pusher; siteUrl?: string; payments?: PaymentsConfig } = {}) {
@@ -93,6 +94,7 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   collegeModule(k);
   reportsModule(k);
   learnerPortalModule(k);
+  learnerConsentModule(k, db, { mailer, siteUrl: opts.siteUrl ?? 'http://localhost:3847' });
   academicModule(k);
   marksModule(k);
   householdModule(k);

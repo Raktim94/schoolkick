@@ -380,3 +380,37 @@
 380|Añade una factura de tasas por fila para estudiantes que ya existen.
 381|Vincula estudiantes existentes con sus padres. Las cuentas de padres que falten se crean. Una fila por estudiante y padre o madre.
 382|Pon a estudiantes existentes en clases. Una fila por estudiante y clase.
+383|{n} acceso nuevo de estudiante
+384|{n} accesos nuevos de estudiantes
+385|{n} solicitud a un padre o madre
+386|{n} solicitudes a padres
+387|Esperando a un padre o madre
+388|Estos estudiantes aún no tienen acceso. Se pide a un padre o madre vinculado que dé su consentimiento en su propia pantalla.
+389|ID de estudiante
+390|Motivo
+391|Acceso creado. Se envió a {learner} un correo con un enlace para elegir su contraseña.
+392|Acceso creado para {learner}.
+393|Solicitud rechazada. No se creó nada.
+394|Solicitudes de acceso para tus hijos
+395|El colegio ha pedido dar a {learner} su propio acceso con la dirección de correo {email}. Elegiría su propia contraseña y vería solo su horario, tareas y resultados, nunca las tasas. Puedes desactivarlo en cualquier momento.
+396|Permitir
+397|Rechazar
+398|Solicitud cancelada. No se creó nada.
+399|En espera
+400|Permitida
+401|Rechazada
+402|No hay solicitudes de acceso de estudiantes
+403|{n} estudiante espera el consentimiento de un padre o madre.
+404|{n} estudiantes esperan el consentimiento de un padre o madre.
+405|Estudiante
+406|Solicitada el
+407|Cancelar solicitud
+408|Accesos de estudiantes
+409|Da a estudiantes existentes su propio acceso. Un estudiante de 13 años o más (según la fecha de nacimiento registrada, o la de este archivo si no hay ninguna) lo recibe de inmediato; para los demás se pide antes a un padre o madre vinculado que dé su consentimiento en su propia pantalla. Las filas que esperan se enumeran.
+410|Menor de 13: se pedirá consentimiento a un padre o madre
+411|Sin fecha de nacimiento registrada: se pedirá consentimiento a un padre o madre
+412|¿Qué puede hacer el asistente?
+413|Esta clave solo puede hacer lo que elegiste arriba, nada más. Cópiala ahora; solo se muestra una vez.
+414|Solo lectura: ver clases, personas y asistencia, sin cambiar nada
+415|Gestionar personas: añadir e importar estudiantes, padres y clases, y accesos de estudiantes
+416|Todo lo que puede hacer un propietario

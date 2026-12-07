@@ -31,16 +31,17 @@ export function publicApiModule(k: Kernel, db: Db) {
   /** Validate and apply rows in one step. Any problem fails the whole call and nothing is created. */
   async function bulk(q: Tx, t: string, key: KeyInfo, kind: Kind, csv: string, dryRun = false) {
     if (kind === 'staff' || kind === 'fees') { if (!key.scopes.includes('admin')) throw new ApiError(403, 'forbidden', `Importing ${kind} needs a key with the admin scope`); }
+    if (kind === 'learner_accounts' && !key.scopes.includes('admin') && !key.scopes.includes('learner-accounts:write')) throw new ApiError(403, 'forbidden', 'Student sign-ins need a key with the learner-accounts:write scope');
     const a = actor(q, t, key);
     const pre = await previewImport(a, kind, csv);
     if (pre.issues.length) throw new ApiError(400, 'invalid_rows', `${pre.issues.length} problem${pre.issues.length === 1 ? '' : 's'} found. Nothing was created.`, { issues: pre.issues.slice(0, 100) });
-    if (dryRun) return { dryRun: true, rows: pre.rows, summary: pre.summary };
+    if (dryRun) return { dryRun: true, rows: pre.rows, summary: pre.summary, waiting: pre.waiting };
     const r = await applyBatch(a, pre.batchId);
-    return { rows: pre.rows, created: r.created, newAccounts: r.newAccounts, summary: pre.summary, batchId: pre.batchId };
+    return { rows: pre.rows, created: r.created, newAccounts: r.newAccounts, summary: pre.summary, waiting: pre.waiting, batchId: pre.batchId };
   }
   const list = async (b: Record<string, unknown>) => { const r = Array.isArray(b.rows) ? b.rows : [b]; if (!r.length || r.length > MAX_ROWS) throw bad(`Send between 1 and ${MAX_ROWS} rows`); return r as Record<string, unknown>[]; };
-  const write = (scope: 'people:write', kind: Kind, summary: string, head: string[], row: (r: Record<string, unknown>) => unknown[]) =>
-    k.pub('post', `/public/${kind === 'enrolments' ? 'enrolments' : kind}`, summary, async ({ c, ip, body }) => {
+  const write = (scope: 'people:write' | 'learner-accounts:write', kind: Kind, summary: string, head: string[], row: (r: Record<string, unknown>) => unknown[]) =>
+    k.pub('post', `/public/${kind === 'learner_accounts' ? 'learner-accounts' : kind}`, summary, async ({ c, ip, body }) => {
       const b = await body(), rows = await list(b), csv = toRows(head, rows.map(row));
       return c.json(await withKey(c, ip, scope, (q, t, key) => bulk(q, t, key, kind, csv, c.req.query('dryRun') === '1')), 201);
     });
@@ -76,6 +77,8 @@ export function publicApiModule(k: Kernel, db: Db) {
     (r) => [clean(r.studentId, 'studentId', 64), email(r.guardianEmail), clean(r.guardianName, 'guardianName')]);
   write('people:write', 'enrolments', 'Put existing students into classes. Needs people:write', ['student_id', 'class'],
     (r) => [clean(r.studentId, 'studentId', 64), many(r.classes ?? r.class, 'class').join(';')]);
+  write('learner-accounts:write', 'learner_accounts', 'Give students their own sign-in (student ID, email, optional date of birth). A student 13 or over gets it at once; a younger one, or one with no date of birth, is listed in `waiting` and a linked parent is asked to consent on their own screen. Needs learner-accounts:write',
+    ['student_id', 'email', 'date_of_birth'], (r) => [clean(r.studentId, 'studentId', 64), email(r.email), clean(r.dateOfBirth, 'dateOfBirth', 10)]);
   k.pub('post', '/public/staff', 'Add teachers or other staff, optionally with their classes. Needs the admin scope', async ({ c, ip, body }) => {
     const rows = await list(await body()), csv = toRows(['name', 'email', 'role', 'employee_no', 'designation', 'classes'],
       rows.map((r) => [clean(r.name, 'name'), email(r.email), clean(r.role, 'role', 20) || 'teacher', clean(r.employeeNo, 'employeeNo', 40), clean(r.designation, 'designation'), many(r.classes ?? r.class, 'class').join(';')]));

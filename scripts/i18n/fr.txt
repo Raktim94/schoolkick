@@ -380,3 +380,37 @@
 380|Ajoutez une facture de frais par ligne pour des élèves qui existent déjà.
 381|Reliez des élèves existants à leurs parents. Les comptes parents manquants sont créés. Une ligne par élève et par parent.
 382|Placez des élèves existants dans des classes. Une ligne par élève et par classe.
+383|{n} nouvelle connexion d’élève
+384|{n} nouvelles connexions d’élèves
+385|{n} demande à un parent
+386|{n} demandes à des parents
+387|En attente d’un parent
+388|Ces élèves n’ont pas encore de connexion. Un parent rattaché est invité à donner son accord sur son propre écran.
+389|Identifiant d’élève
+390|Raison
+391|Connexion créée. {learner} a reçu un e-mail avec un lien pour choisir son mot de passe.
+392|Connexion créée pour {learner}.
+393|Demande refusée. Rien n’a été créé.
+394|Demandes de connexion pour vos enfants
+395|L’école a demandé à donner à {learner} sa propre connexion avec l’adresse e-mail {email}. Il ou elle choisirait son mot de passe et ne verrait que son emploi du temps, ses devoirs et ses résultats, jamais les frais. Vous pouvez la désactiver à tout moment.
+396|Autoriser
+397|Refuser
+398|Demande annulée. Rien n’a été créé.
+399|En attente
+400|Autorisée
+401|Refusée
+402|Aucune demande de connexion d’élève
+403|{n} élève attend l’accord d’un parent.
+404|{n} élèves attendent l’accord d’un parent.
+405|Élève
+406|Demandée le
+407|Annuler la demande
+408|Connexions d’élèves
+409|Donnez à des élèves existants leur propre connexion. Un élève de 13 ans ou plus (d’après la date de naissance enregistrée, ou celle de ce fichier à défaut) l’obtient aussitôt ; pour les autres, un parent rattaché est d’abord invité à donner son accord sur son propre écran. Les lignes en attente sont listées.
+410|Moins de 13 ans : un parent sera invité à donner son accord
+411|Pas de date de naissance enregistrée : un parent sera invité à donner son accord
+412|Que peut faire l’assistant ?
+413|Cette clé ne peut faire que ce que vous avez choisi ci-dessus, rien de plus. Copiez-la maintenant ; elle n’est affichée qu’une fois.
+414|Lecture seule : consulter les classes, les personnes et les présences, sans rien modifier
+415|Gérer les personnes : ajouter et importer élèves, parents et classes, et les connexions d’élèves
+416|Tout ce qu’un propriétaire peut faire

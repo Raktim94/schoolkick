@@ -380,3 +380,37 @@
 380|Tambahkan satu faktur biaya per baris untuk siswa yang sudah ada.
 381|Hubungkan siswa yang sudah ada ke orang tuanya. Akun orang tua yang belum ada dibuat. Satu baris per siswa dan orang tua.
 382|Masukkan siswa yang sudah ada ke kelas. Satu baris per siswa dan kelas.
+383|{n} akun masuk siswa baru
+384|{n} akun masuk siswa baru
+385|{n} permintaan ke orang tua
+386|{n} permintaan ke orang tua
+387|Menunggu orang tua
+388|Siswa ini belum mendapat akun masuk. Orang tua yang terhubung diminta memberi persetujuan di layarnya sendiri.
+389|ID siswa
+390|Alasan
+391|Akun masuk dibuat. {learner} dikirimi email berisi tautan untuk memilih kata sandi.
+392|Akun masuk dibuat untuk {learner}.
+393|Permintaan ditolak. Tidak ada yang dibuat.
+394|Permintaan akun masuk untuk anak Anda
+395|Sekolah meminta untuk memberi {learner} akun masuk sendiri dengan alamat email {email}. Mereka akan memilih kata sandi sendiri dan hanya melihat jadwal, tugas, dan hasil mereka sendiri, tidak pernah biaya. Anda dapat menonaktifkannya kapan saja.
+396|Izinkan
+397|Tolak
+398|Permintaan dibatalkan. Tidak ada yang dibuat.
+399|Menunggu
+400|Diizinkan
+401|Ditolak
+402|Tidak ada permintaan akun masuk siswa
+403|{n} siswa menunggu persetujuan orang tua.
+404|{n} siswa menunggu persetujuan orang tua.
+405|Siswa
+406|Diminta pada
+407|Batalkan permintaan
+408|Akun masuk siswa
+409|Beri siswa yang sudah ada akun masuk sendiri. Siswa berusia 13 tahun atau lebih (menurut tanggal lahir yang tercatat, atau yang ada di berkas ini bila belum ada) langsung mendapatkannya; untuk yang lain, orang tua yang terhubung diminta memberi persetujuan di layarnya sendiri terlebih dahulu. Baris yang menunggu dicantumkan.
+410|Di bawah 13 tahun: orang tua akan diminta memberi persetujuan
+411|Tanggal lahir belum tercatat: orang tua akan diminta memberi persetujuan
+412|Apa yang boleh dilakukan asisten?
+413|Kunci ini hanya dapat melakukan apa yang Anda pilih di atas, tidak lebih. Salin sekarang; kunci hanya ditampilkan sekali.
+414|Hanya baca: melihat kelas, orang, dan absensi, tanpa mengubah apa pun
+415|Kelola orang: tambah dan impor siswa, orang tua, dan kelas, serta akun masuk siswa
+416|Semua yang dapat dilakukan pemilik

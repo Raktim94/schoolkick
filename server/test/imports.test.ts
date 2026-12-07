@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
+import { hashPassword } from '../src/auth.ts';
 import { client, freshApp } from './helpers.ts';
 
 const PW = 'correct horse battery';
@@ -168,3 +169,86 @@ describe('invitation tracking', () => {
     assert.equal(((await o.get(`${A}/setup/invitations`)).data.people as any[]).some((p) => p.id === das.id), false, 'once they chose a password they leave the list');
   });
 });
+
+describe('student sign-ins from CSV, with parent consent', () => {
+  it('creates accounts only for students old enough, asks a linked parent for the rest, and never lets a file lower the age', async () => {
+    const o = await school('lacc');
+    const lp = await o.post(`${A}/imports/preview?kind=learners`, 'name,external_id,class,guardian_name,guardian_email\nAdam Adult,L1,9A,Pa Adult,pa@lacc.test\nKid Young,L2,9A,Mum Young,mum@lacc.test\nNoDob Nina,L3,9A,Nina Mum,ninamum@lacc.test\nNoDob Noel,L4,9A,Noel Dad,noeldad@lacc.test\nLiar Leo,L5,9A,Leo Mum,leomum@lacc.test');
+    await o.post(`${A}/imports/${lp.data.batchId}/apply`);
+    const lid = async (ext: string) => (await env.db.query(`select l.id from learners l join tenants t on t.id = l.tenant_id where l.external_id = $1 and t.name = 'lacc'`, [ext])).rows[0].id as string;
+    const tenant = (await env.db.query(`select id from tenants where name = 'lacc'`)).rows[0].id as string;
+    for (const [ext, dob] of [['L1', '2005-03-04'], ['L2', '2018-06-01'], ['L5', '2018-01-01']] as const)
+      await env.db.query('insert into learner_profiles (learner_id, tenant_id, dob) values ($1,$2,$3)', [await lid(ext), tenant, dob]);
+
+    // the rule is applied per row, from what is recorded; a file cannot make a young student look old
+    const cheat = await o.post(`${A}/imports/preview?kind=learner_accounts`, 'student_id,email,date_of_birth\nL5,leo@lacc.test,1990-01-01');
+    assert.equal(cheat.data.canApply, false);
+    assert.match(cheat.data.issues[0].message, /record says 2018-01-01/);
+    const bad = await o.post(`${A}/imports/preview?kind=learner_accounts`, 'student_id,email,date_of_birth\nL1,adam@lacc.test,\nNOPE,x@lacc.test,\nL2,notanemail,');
+    assert.equal(bad.data.canApply, false); assert.equal(bad.data.issues.length, 2);
+
+    const csv = 'student_id,email,date_of_birth\nL1,adam@lacc.test,\nL2,kid@lacc.test,\nL3,nina@lacc.test,2000-02-02\nL4,noel@lacc.test,';
+    const pv = await o.post(`${A}/imports/preview?kind=learner_accounts`, csv);
+    assert.equal(pv.data.canApply, true);
+    assert.deepEqual([pv.data.summary.newLearnerAccounts, pv.data.summary.consentRequests], [2, 2]);
+    assert.deepEqual(pv.data.waiting.map((w: any) => w.studentId).sort(), ['L2', 'L4'], 'every row that waits is listed');
+    assert.equal((await env.db.query(`select count(*)::int n from learner_accounts`)).rows[0].n, 0, 'previewing creates nothing');
+    assert.equal((await o.post(`${A}/imports/${pv.data.batchId}/apply`)).status, 200);
+    const accts = (await env.db.query(`select l.external_id e, a.consent_by from learner_accounts a join learners l on l.id = a.learner_id order by 1`)).rows;
+    assert.deepEqual(accts.map((r) => r.e), ['L1', 'L3'], 'only old enough students got an account');
+    assert.equal(accts[0].consent_by, null);
+    assert.equal((await env.db.query(`select dob::text d from learner_profiles where learner_id = $1`, [await lid('L3')])).rows[0].d, '2000-02-02', 'a missing date of birth is filled from the file');
+    assert.equal((await env.db.query(`select count(*)::int n from users where roles = '{learner}' and setup_pending`)).rows[0].n, 2);
+    const reqs = (await env.db.query(`select l.external_id e from learner_account_requests r join learners l on l.id = r.learner_id where r.status = 'pending' order by 1`)).rows;
+    assert.deepEqual(reqs.map((r) => r.e), ['L2', 'L4']);
+    assert.match((await o.post(`${A}/imports/preview?kind=learner_accounts`, 'student_id,email\nL2,again@lacc.test')).data.issues[0].message, /already been asked/, 'no pile of repeat requests');
+
+    // the parent finishes it from their own screen; only a linked parent can
+    const parent = async (email: string) => { await env.db.query('update users set pw_hash = $2 where lower(email) = $1', [email, await hashPassword('parent password 123')]); const c = client(env.app); assert.equal((await c.post(`${A}/auth/login`, { email, password: 'parent password 123' })).status, 200); return c; };
+    const mum = await parent('mum@lacc.test'), stranger = await parent('pa@lacc.test');
+    const seen = (await mum.get(`${A}/learner-consents`)).data.requests;
+    assert.equal(seen.length, 1); assert.equal(seen[0].learner, 'Kid Young'); assert.equal(seen[0].status, 'pending');
+    assert.equal((await stranger.get(`${A}/learner-consents`)).data.requests.length, 0, 'other children’s requests stay hidden');
+    assert.equal((await stranger.post(`${A}/learner-consents/${seen[0].id}/approve`)).status, 404);
+    assert.equal((await o.post(`${A}/learner-consents/${seen[0].id}/approve`)).status, 403, 'staff cannot consent for a parent');
+    const sent: string[] = []; (env.app.mailer as any).configured = true; (env.app.mailer as any).send = async (to: string) => { sent.push(to); };
+    assert.equal((await mum.post(`${A}/learner-consents/${seen[0].id}/approve`)).status, 200);
+    await new Promise((r) => setTimeout(r, 200));
+    assert.deepEqual(sent, ['kid@lacc.test'], 'the student is emailed a link to choose a password');
+    const made = (await env.db.query(`select a.consent_by, u.email from learner_accounts a join users u on u.id = a.user_id where a.learner_id = $1`, [await lid('L2')])).rows[0];
+    assert.equal(made.email, 'kid@lacc.test'); assert.ok(made.consent_by, 'the parent’s consent is recorded');
+    assert.equal((await mum.post(`${A}/learner-consents/${seen[0].id}/approve`)).status, 409, 'answered once');
+    // declining creates nothing
+    const dad = await parent('noeldad@lacc.test'), dr = (await dad.get(`${A}/learner-consents`)).data.requests[0];
+    assert.equal((await dad.post(`${A}/learner-consents/${dr.id}/decline`)).status, 200);
+    assert.equal((await env.db.query(`select count(*)::int n from learner_accounts a join learners l on l.id = a.learner_id where l.external_id = 'L4'`)).rows[0].n, 0);
+
+    // undo: accounts that came from the file go; an answered request cannot be un-answered
+    assert.equal((await o.post(`${A}/imports/${pv.data.batchId}/rollback`)).status, 409);
+    const lone = await o.post(`${A}/imports/preview?kind=learner_accounts`, 'student_id,email,date_of_birth\nL5,leo@lacc.test,');
+    assert.equal(lone.data.summary.consentRequests, 1);
+    await o.post(`${A}/imports/${lone.data.batchId}/apply`);
+    assert.equal((await o.post(`${A}/imports/${lone.data.batchId}/rollback`)).status, 200);
+    assert.equal((await env.db.query(`select count(*)::int n from learner_account_requests where status = 'pending'`)).rows[0].n, 0);
+  });
+
+  it('needs its own API scope, and the website API reports who is waiting for a parent', async () => {
+    const o = await school('lacc2');
+    await o.post(`${A}/imports/${(await o.post(`${A}/imports/preview?kind=learners`, 'name,external_id,class,guardian_email\nOld Olly,M1,9A,olly@lacc2.test\nYoung Yara,M2,9A,yara@lacc2.test')).data.batchId}/apply`);
+    const tenant = (await env.db.query(`select id from tenants where name = 'lacc2'`)).rows[0].id as string;
+    await env.db.query(`insert into learner_profiles (learner_id, tenant_id, dob) select id, $1, '2004-01-01' from learners where external_id = 'M1' and tenant_id = $1`, [tenant]);
+    const key = async (scopes: string[]) => (await o.post(`${A}/api-keys`, { name: scopes.join('-').slice(0, 60), scopes })).data.secret as string;
+    const post = async (k: string, path: string, body: unknown) => { const r = await env.app.request(`http://localhost${A}${path}`, { method: 'POST', headers: { authorization: `Bearer ${k}`, host: 'localhost', 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, data: await r.json() as any }; };
+    const rows = { rows: [{ studentId: 'M1', email: 'olly@school.test' }, { studentId: 'M2', email: 'yara@school.test' }] };
+    assert.equal((await post(await key(['people:write', 'imports:write']), '/public/learner-accounts', rows)).status, 403, 'people:write is not enough');
+    assert.equal((await post(await key(['people:write', 'imports:write']), '/public/imports?kind=learner_accounts', rows)).status, 403, 'the CSV route needs the same scope');
+    const k = await key(['learner-accounts:write']);
+    const dry = await post(k, '/public/learner-accounts?dryRun=1', rows);
+    assert.equal(dry.status, 201); assert.equal(dry.data.dryRun, true); assert.deepEqual(dry.data.waiting.map((w: any) => w.studentId), ['M2']);
+    const real = await post(k, '/public/learner-accounts', rows);
+    assert.equal(real.status, 201); assert.equal(real.data.newAccounts.length, 1); assert.equal(real.data.summary.consentRequests, 1);
+    const kinds = ((await (await env.app.request('http://localhost/mcp', { method: 'POST', headers: { authorization: `Bearer ${k}`, host: 'localhost', 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) })).json()) as any).result.tools.map((t: any) => t.name);
+    assert.ok(kinds.includes('add_student_sign_ins'));
+  });
+});
+

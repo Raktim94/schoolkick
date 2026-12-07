@@ -10,6 +10,7 @@ SchoolKick has three ways in besides the app itself. All of them use an **API ke
 | `attendance:read` | Attendance counts per class for a day |
 | `auth:login` | Check a person's password (and two-step code) for your website |
 | `sso:issue` | Sign a **teacher, parent or learner** in to the app from your own login |
+| `learner-accounts:write` | Give students their own sign-in (see *Student sign-ins* below) |
 | `enquiries:write`, `learners:read`, `admissions:read`, `invoices:read` | The original website scopes |
 | `admin` | Everything an owner can do. For AI assistants and back-office scripts only |
 
@@ -28,6 +29,7 @@ Keys never go in browser code. Keep them on your web server.
 | `links` | `student_id,guardian_email,guardian_name` | One row per student and parent. Existing links are left alone |
 | `enrolments` | `student_id,class` | |
 | `fees` | `external_id,kind,description,amount_minor,due_date` | Owner only |
+| `learner_accounts` | `student_id,email,date_of_birth` | Student sign-ins, with the age and consent rule below |
 
 Accounts created this way get a random password nobody knows. People choose their own from an invitation email (`?invite=1` on apply, or *Invite everyone* in *Set up*) or with *Forgot your password?*. Email needs `SMTP_URL`.
 
@@ -46,11 +48,23 @@ POST /public/guardians            people:write    {name, email, studentIds:[]}
 POST /public/classes              people:write    {name}
 POST /public/links                people:write    {studentId, guardianEmail, guardianName}
 POST /public/enrolments           people:write    {studentId, classes:[]}
+POST /public/learner-accounts   learner-accounts:write   {studentId, email, dateOfBirth}  (see Student sign-ins)
 POST /public/staff                admin           {name, email, role, classes:[]}
 POST /public/imports?kind=        imports:write   body is the CSV
 ```
 
 Add `?dryRun=1` to any write to check it without creating anything. Up to 500 rows per call; a bad row fails the whole call with `error.issues` listing every problem.
+
+### Student sign-ins (and why some wait)
+
+`learner_accounts` (CSV, `POST /public/learner-accounts`, or the MCP tool `add_student_sign_ins`) gives existing students their own sign-in. The consent rule is never skipped:
+
+- A student **13 or older by the date of birth on record** gets the account at once, and is invited by email to choose a password.
+- A student **under 13, or with no date of birth on record**, does not. The row is listed in `waiting`, and the school's linked parent sees a request on their own home screen (*Sign-in requests for your children*). **Allow** creates the account with that parent recorded as the consent and emails the student a link; **Decline** creates nothing. Staff see who is still waiting in the Import centre and can cancel a request. Only a parent linked to that student can approve.
+- `date_of_birth` in the file only fills a **missing** date, the same thing staff can type on the student record (it is written to the audit log). A date that disagrees with the record is rejected, so a file cannot make a younger student look older.
+- A student, their email or a waiting request that already exists is reported as a problem and nothing in the file is created.
+
+Once a student has an account, your website can sign them in with `/public/auth/login` or `/public/sso/link` like anyone else.
 
 ### Teacher, student, parent and administrator login from your website
 
@@ -100,6 +114,12 @@ claude mcp add --transport http schoolkick https://your-school.example/mcp --hea
 
 Other assistants take the same URL and header in their MCP settings. Assistants that can only start a local program can run `mcp/schoolkick-mcp.mjs` (no packages to install) with `SCHOOLKICK_URL` and `SCHOOLKICK_API_KEY` set.
 
-Tools: `whoami`, `list_classes`, `list_students`, `list_teachers_and_staff`, `list_parents`, `attendance_summary`, `add_students`, `add_parents`, `add_teachers`, `add_classes`, `link_parents_to_students`, `enrol_students_in_classes`, `import_csv`, `sign_in_link`, and for everything else `find_api` (search the whole API by keyword) and `call_api` (GET/POST/PUT any signed-in route as the owner). A narrower key gives an assistant a narrower toolset: the tools are the same API calls, made with the same key.
+Tools: `whoami`, `list_classes`, `list_students`, `list_teachers_and_staff`, `list_parents`, `attendance_summary`, `add_students`, `add_parents`, `add_teachers`, `add_classes`, `link_parents_to_students`, `enrol_students_in_classes`, `import_csv`, `add_student_sign_ins`, `sign_in_link`, and for everything else `find_api` (search the whole API by keyword) and `call_api` (GET/POST/PUT any signed-in route as the owner). A narrower key gives an assistant a narrower toolset: the tools are the same API calls, made with the same key.
+
+**Narrower keys.** *Website and AI* offers three presets for an assistant key: *Read only*, *Manage people* and *Everything an owner can do*. An assistant is shown only the tools its key allows (the server still refuses anything else), and every tool carries a read-only or changes-data hint so a client can ask the person before running one. `call_api` never changes anything on its first call: it says what it would do, and runs only when called again with `confirm: true` after the person agreed.
+
+**Resources and prompts.** Besides tools the server offers two read-only resources (`schoolkick://school`, a summary with counts, and `schoolkick://classes`) and two prompts: `onboard_school_from_spreadsheet` (maps a spreadsheet to the import kinds, dry run first, never guesses missing emails) and `weekly_attendance_digest`.
+
+**What has been tried with real clients.** Claude Code connected over HTTP with a key, listed the tools and resources, and ran `whoami`, a dry-run `add_classes` and the real `add_classes` against a local server (2026-12-07). Claude Desktop and Cursor have **not** been tried. Prompts are served and covered by protocol tests but were not seen from a real client. There is no OAuth sign-in for remote clients yet: the key is pasted. Server-sent events are not offered (a `GET /mcp` answers 405, which clients accept).
 
 An `admin` key acts as the owner who created it. It is recorded in the audit log, stops working if that owner is demoted or deactivated, and **cannot** create keys or change anyone's sign-in security: those stay with a person at a screen. Revoke the key to cut the assistant off.

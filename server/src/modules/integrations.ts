@@ -8,7 +8,7 @@ import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, str, uuid } from '../validate.ts';
 
-export const SCOPES = ['enquiries:write', 'learners:read', 'admissions:read', 'invoices:read', 'people:read', 'people:write', 'imports:write', 'attendance:read', 'auth:login', 'sso:issue', 'admin'] as const;
+export const SCOPES = ['enquiries:write', 'learners:read', 'admissions:read', 'invoices:read', 'people:read', 'people:write', 'imports:write', 'attendance:read', 'auth:login', 'sso:issue', 'learner-accounts:write', 'admin'] as const;
 export type Scope = (typeof SCOPES)[number];
 export const SCOPE_HELP: Record<Scope, string> = {
   'enquiries:write': 'Send website enquiries into the admissions inbox',
@@ -21,6 +21,7 @@ export const SCOPE_HELP: Record<Scope, string> = {
   'attendance:read': 'Read attendance summaries',
   'auth:login': 'Check a teacher, student or parent password for your website and hand them into the app',
   'sso:issue': 'Sign a person in to the app from your own login (not for administrators)',
+  'learner-accounts:write': 'Give students their own sign-in. Students under 13 (or with no date of birth) wait for a parent to consent on their own screen',
   admin: 'Everything an owner can do. Use for AI agents and back-office scripts only',
 };
 export const EVENTS = ['enquiry.created', 'admission.updated', 'payment.settled'] as const;

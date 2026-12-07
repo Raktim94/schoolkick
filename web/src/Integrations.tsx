@@ -5,7 +5,7 @@ import { RecordsScreen } from './Records';
 import { ConnectPanel } from './Connect';
 import type { Section } from './Records';
 
-const SCOPE_OPTS: [string, string][] = [['enquiries:write', 'Receive enquiries'], ['learners:read', 'Read learners'], ['admissions:read', 'Read admission counts'], ['invoices:read', 'Check invoices'], ['people:read', 'Read classes, teachers and parents'], ['people:write', 'Add students, parents and classes'], ['imports:write', 'Upload CSV files'], ['attendance:read', 'Read attendance'], ['auth:login', 'Check passwords for your website'], ['sso:issue', 'Sign people in from your website'], ['admin', 'Everything (AI assistants only)']];
+const SCOPE_OPTS: [string, string][] = [['enquiries:write', 'Receive enquiries'], ['learners:read', 'Read learners'], ['admissions:read', 'Read admission counts'], ['invoices:read', 'Check invoices'], ['people:read', 'Read classes, teachers and parents'], ['people:write', 'Add students, parents and classes'], ['imports:write', 'Upload CSV files'], ['attendance:read', 'Read attendance'], ['auth:login', 'Check passwords for your website'], ['sso:issue', 'Sign people in from your website'], ['learner-accounts:write', 'Give students their own sign-in'], ['admin', 'Everything (AI assistants only)']];
 
 /** Keys, webhooks and the website form. Secrets are shown once, here, and never again. */
 export function IntegrationsScreen({ owner }: { owner: boolean }) {

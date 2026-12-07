@@ -380,3 +380,37 @@
 380|Adicione uma fatura de taxas por linha para alunos que já existem.
 381|Vincule alunos existentes aos responsáveis. Contas de responsáveis que faltarem são criadas. Uma linha por aluno e responsável.
 382|Coloque alunos existentes em turmas. Uma linha por aluno e turma.
+383|{n} novo acesso de aluno
+384|{n} novos acessos de alunos
+385|{n} pedido a um responsável
+386|{n} pedidos a responsáveis
+387|Aguardando um responsável
+388|Estes alunos ainda não têm acesso. Um responsável vinculado é convidado a dar consentimento na própria tela.
+389|ID do aluno
+390|Motivo
+391|Acesso criado. {learner} recebeu um e-mail com um link para escolher a senha.
+392|Acesso criado para {learner}.
+393|Pedido recusado. Nada foi criado.
+394|Pedidos de acesso para seus filhos
+395|A escola pediu para dar a {learner} um acesso próprio com o e-mail {email}. Escolheria a própria senha e veria só o próprio horário, tarefas e resultados, nunca as taxas. Você pode desativá-lo a qualquer momento.
+396|Permitir
+397|Recusar
+398|Pedido cancelado. Nada foi criado.
+399|Aguardando
+400|Permitido
+401|Recusado
+402|Nenhum pedido de acesso de aluno
+403|{n} aluno aguarda o consentimento de um responsável.
+404|{n} alunos aguardam o consentimento de um responsável.
+405|Aluno
+406|Pedido em
+407|Cancelar pedido
+408|Acessos de alunos
+409|Dê a alunos existentes um acesso próprio. Um aluno com 13 anos ou mais (pela data de nascimento registrada, ou a deste arquivo quando não há nenhuma) recebe na hora; para os demais, um responsável vinculado é convidado antes a dar consentimento na própria tela. As linhas que aguardam são listadas.
+410|Menos de 13 anos: um responsável será convidado a consentir
+411|Sem data de nascimento registrada: um responsável será convidado a consentir
+412|O que o assistente pode fazer?
+413|Esta chave só pode fazer o que você escolheu acima, nada mais. Copie agora; ela é mostrada só uma vez.
+414|Somente leitura: ver turmas, pessoas e frequência, sem alterar nada
+415|Gerenciar pessoas: adicionar e importar alunos, responsáveis e turmas, e acessos de alunos
+416|Tudo o que um proprietário pode fazer

@@ -1,3 +1,4 @@
+import { ConsentRequests } from './LearnerConsents';
 import { StatusMark, STATUS, fmtDay } from './charts';
 import type { Status as St } from './charts';
 import { FamilyMoney } from './Dashboard';
@@ -13,6 +14,7 @@ export function Guardian() {
   return (
     <>
       <PageHead title={greeting()} sub={fmtDay(data.day, { weekday: 'long', month: 'long', day: 'numeric' })} />
+      <ConsentRequests />
       <FamilyMoney />
       <div className="kids">
         {data.learners.map((l) => (

@@ -152,6 +152,44 @@ describe('MCP server', () => {
     assert.equal((await tool(narrow, 'call_api', { method: 'GET', path: '/api/v1/classes' })).isError, true);
     assert.equal((await rpc(admin, { jsonrpc: '2.0', id: 3, method: 'nope' })).data.error.code, -32601);
   });
+
+  it('offers resources and prompts, hides tools a key cannot use, hints which tools change data and makes call_api ask first', async () => {
+    const o = await school('mcp2');
+    const admin = await key(o, ['admin']), reader = await key(o, ['people:read', 'attendance:read']);
+    await tool(admin, 'add_students', { rows: [{ name: 'Asha Rao', externalId: 'R1', classes: ['8A'], guardians: [{ email: 'mom@mcp2.test', name: 'Mom' }] }] });
+    const init = (await rpc(reader, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } })).data.result;
+    assert.ok(init.capabilities.resources && init.capabilities.prompts && init.capabilities.tools);
+    // a read-only key sees only read-only tools; an admin key sees them all
+    const list = async (k: string) => (await rpc(k, { jsonrpc: '2.0', id: 2, method: 'tools/list' })).data.result.tools as any[];
+    const names = (await list(reader)).map((t) => t.name);
+    assert.ok(names.includes('list_classes') && names.includes('attendance_summary') && names.includes('whoami'));
+    assert.ok(!names.includes('add_students') && !names.includes('call_api') && !names.includes('add_student_sign_ins'));
+    assert.ok((await list(reader)).every((t) => t.annotations.readOnlyHint === true), 'a read-only key is offered only read-only tools');
+    const all = await list(admin), by = (n: string) => all.find((t) => t.name === n);
+    assert.equal(by('list_classes').annotations.readOnlyHint, true);
+    assert.equal(by('add_students').annotations.readOnlyHint, false); assert.equal(by('add_students').annotations.destructiveHint, false);
+    assert.equal(by('call_api').annotations.destructiveHint, true);
+    // resources
+    const res = (await rpc(reader, { jsonrpc: '2.0', id: 3, method: 'resources/list' })).data.result.resources;
+    assert.deepEqual(res.map((r: any) => r.uri).sort(), ['schoolkick://classes', 'schoolkick://school']);
+    const school1 = JSON.parse((await rpc(admin, { jsonrpc: '2.0', id: 4, method: 'resources/read', params: { uri: 'schoolkick://school' } })).data.result.contents[0].text);
+    assert.equal(school1.school.name, 'mcp2'); assert.equal(school1.counts.classes, 1); assert.equal(school1.counts.students, 1);
+    const cls = JSON.parse((await rpc(reader, { jsonrpc: '2.0', id: 5, method: 'resources/read', params: { uri: 'schoolkick://classes' } })).data.result.contents[0].text);
+    assert.equal(cls.classes[0].name, '8A');
+    assert.equal((await rpc(admin, { jsonrpc: '2.0', id: 6, method: 'resources/read', params: { uri: 'schoolkick://nope' } })).data.error.code, -32002);
+    // prompts
+    const prompts = (await rpc(admin, { jsonrpc: '2.0', id: 7, method: 'prompts/list' })).data.result.prompts;
+    assert.deepEqual(prompts.map((p: any) => p.name), ['onboard_school_from_spreadsheet', 'weekly_attendance_digest']);
+    const got = (await rpc(admin, { jsonrpc: '2.0', id: 8, method: 'prompts/get', params: { name: 'onboard_school_from_spreadsheet', arguments: { spreadsheet: 'name,class\nAsha,8A' } } })).data.result;
+    assert.equal(got.messages[0].role, 'user'); assert.match(got.messages[0].content.text, /dryRun first/); assert.match(got.messages[0].content.text, /Asha,8A/);
+    assert.equal((await rpc(admin, { jsonrpc: '2.0', id: 9, method: 'prompts/get', params: { name: 'nope' } })).data.error.code, -32602);
+    // a change through call_api only runs after the person confirmed it
+    const ask = await tool(admin, 'call_api', { method: 'POST', path: '/api/v1/classes', body: { name: 'Ask first' } });
+    assert.equal(ask.isError, true); assert.match(ask.text, /confirm: true/);
+    assert.ok(!JSON.parse((await tool(admin, 'call_api', { method: 'GET', path: '/api/v1/classes' })).text).classes.some((c: any) => c.name === 'Ask first'), 'nothing was created by the unconfirmed call');
+    const done = await tool(admin, 'call_api', { method: 'POST', path: '/api/v1/classes', body: { name: 'Ask first' }, confirm: true });
+    assert.ok(!done.isError, done.text);
+  });
 });
 
 /** A small JSON Schema check (type, required, properties, items, oneOf, enum) so the OpenAPI document cannot drift from what the API really returns. */

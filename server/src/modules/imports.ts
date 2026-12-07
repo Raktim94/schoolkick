@@ -4,11 +4,12 @@ import { parseCsv } from '../csv.ts';
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import type { Mailer } from '../mail.ts';
-import { bad, uuid } from '../validate.ts';
+import { bad, todayIn, uuid } from '../validate.ts';
+import { ageOn, MIN_AGE_WITHOUT_CONSENT } from './learnerportal.ts';
 import { nextNumber } from '../numbering.ts';
 import { sha } from '../totp.ts';
 
-export const KINDS = ['learners', 'guardians', 'staff', 'classes', 'fees', 'links', 'enrolments'] as const;
+export const KINDS = ['learners', 'guardians', 'staff', 'classes', 'fees', 'links', 'enrolments', 'learner_accounts'] as const;
 export type Kind = (typeof KINDS)[number];
 type Issue = { row: number; field: string; message: string };
 /** The minimum an import needs from a request: a tenant-scoped transaction, who is acting, and an audit hook. */
@@ -23,6 +24,7 @@ export const TEMPLATES: Record<Kind, string> = {
   fees: 'external_id,kind,description,amount_minor,due_date',
   links: 'student_id,guardian_email,guardian_name',
   enrolments: 'student_id,class',
+  learner_accounts: 'student_id,email,date_of_birth',
 };
 export const KIND_HELP: Record<Kind, string> = {
   learners: 'Add students. Optionally put each in a class and link their parents in the same row; missing classes and parent accounts are created for you. Use ; between several classes or parents.',
@@ -32,8 +34,9 @@ export const KIND_HELP: Record<Kind, string> = {
   fees: 'Add one fee invoice per row for students that already exist.',
   links: 'Connect existing students to their parents. Missing parent accounts are created. One row per student and parent.',
   enrolments: 'Put existing students into classes. One row per student and class.',
+  learner_accounts: `Give existing students their own sign-in. A student aged ${MIN_AGE_WITHOUT_CONSENT} or over (by the date of birth on record, or the one in this file when none is recorded) gets it at once; for everyone else a linked parent is asked to consent from their own screen first. Rows that wait are listed.`,
 };
-const REQUIRED: Record<Kind, string[]> = { learners: ['name'], guardians: ['name', 'email'], staff: ['name', 'email'], classes: ['name'], fees: ['external_id', 'amount_minor', 'due_date'], links: ['student_id', 'guardian_email'], enrolments: ['student_id', 'class'] };
+const REQUIRED: Record<Kind, string[]> = { learners: ['name'], guardians: ['name', 'email'], staff: ['name', 'email'], classes: ['name'], fees: ['external_id', 'amount_minor', 'due_date'], links: ['student_id', 'guardian_email'], enrolments: ['student_id', 'class'], learner_accounts: ['student_id', 'email'] };
 const STAFF_ROLES = ['teacher', 'registrar', 'finance'];
 const FEE_KINDS = ['admission', 'tuition', 'exam', 'transport', 'other'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -68,16 +71,26 @@ async function validate(a: Actor, kind: Kind, grid: string[][]) {
     if (!acc) newGuardians.add(e);
     return { email: e, name: (nm || nameFromEmail(e)).slice(0, 120) };
   };
-  if (kind === 'learners' || kind === 'links' || kind === 'enrolments' || kind === 'guardians' || kind === 'fees') {
+  if (kind === 'learners' || kind === 'links' || kind === 'enrolments' || kind === 'guardians' || kind === 'fees' || kind === 'learner_accounts') {
     const ids = [...col(kind === 'learners' ? 'external_id' : kind === 'fees' ? 'external_id' : 'student_id')];
     if (kind === 'learners') existing = await one('select external_id as v from learners where tenant_id = $1 and external_id = any($2)', [t, ids]);
     else learners = new Map((await a.q.query('select external_id e, id from learners where tenant_id = $1 and not archived and external_id = any($2)', [t, ids])).rows.map((r) => [r.e, r.id]));
   } else if (kind === 'classes') existing = knownClasses;
+  // learner sign-ins: what is recorded about each student now (date of birth, an existing account, an open consent request)
+  const waiting: { row: number; studentId: string; email: string; reason: string }[] = [], consent = { ready: 0, waiting: 0 };
+  const known = new Map<string, { name: string; dob: string | null; has: boolean; pending: boolean }>();
+  let today = '';
+  if (kind === 'learner_accounts') {
+    today = todayIn((await a.q.query('select timezone from tenants where id = $1', [t])).rows[0].timezone);
+    for (const r of (await a.q.query(`select l.id, l.name, p.dob::text as dob, exists (select 1 from learner_accounts x where x.learner_id = l.id) as has,
+        exists (select 1 from learner_account_requests q where q.learner_id = l.id and q.status = 'pending') as pending
+      from learners l left join learner_profiles p on p.learner_id = l.id where l.id = any($1)`, [[...learners.values()]])).rows) known.set(r.id, { name: r.name, dob: r.dob, has: r.has, pending: r.pending });
+  }
   const empNos = kind === 'staff' ? await one('select employee_no as v from staff_profiles where tenant_id = $1 and employee_no = any($2)', [t, col('employee_no')]) : new Set<string>();
 
   grid.forEach((r, i) => {
     const row = i + 2, name = get(r, 'name');
-    if (kind !== 'fees' && kind !== 'links' && kind !== 'enrolments' && (name.length < 2 || name.length > 120)) flag(row, 'name', 'Name must be 2-120 characters');
+    if (kind !== 'fees' && kind !== 'links' && kind !== 'enrolments' && kind !== 'learner_accounts' && (name.length < 2 || name.length > 120)) flag(row, 'name', 'Name must be 2-120 characters');
     if (kind === 'learners') {
       const ext = get(r, 'external_id'), emails = list(get(r, 'guardian_email')), gnames = list(get(r, 'guardian_name'));
       if (ext) { if (existing.has(ext.toLowerCase())) flag(row, 'external_id', `Student ID ${ext} already exists`); dupInFile(row, 'external_id', ext); }
@@ -113,6 +126,29 @@ async function validate(a: Actor, kind: Kind, grid: string[][]) {
       dupInFile(row, 'link', `${ext}|${get(r, 'guardian_email')}`);
       linkCount.n++;
       rows.push({ ext, guardian: g });
+    } else if (kind === 'learner_accounts') {
+      const ext = get(r, 'student_id'), em = get(r, 'email').toLowerCase(), csvDob = get(r, 'date_of_birth');
+      const lid = learners.get(ext), k = lid ? known.get(lid) : undefined;
+      if (!k) flag(row, 'student_id', `No student with ID ${ext || '(blank)'}`);
+      else if (k.has) flag(row, 'student_id', `${ext} already has a sign-in`);
+      else if (k.pending) flag(row, 'student_id', `A parent has already been asked to consent for ${ext}`);
+      dupInFile(row, 'student_id', ext);
+      if (!EMAIL.test(em)) flag(row, 'email', 'Not a valid email address');
+      else { if (accounts.has(em)) flag(row, 'email', `${em} already has an account`); dupInFile(row, 'email', em); }
+      let dob: string | null = null;
+      if (csvDob) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(csvDob) || isNaN(Date.parse(csvDob))) flag(row, 'date_of_birth', 'Date must be YYYY-MM-DD');
+        else if (csvDob > today) flag(row, 'date_of_birth', 'The date of birth cannot be in the future');
+        else if (k?.dob && k.dob !== csvDob) flag(row, 'date_of_birth', `The record says ${k.dob}, not ${csvDob}. Correct the student record first if this file is right`);
+        else dob = csvDob;
+      }
+      const effective = k?.dob ?? dob;
+      const needsConsent = !effective || ageOn(effective, today) < MIN_AGE_WITHOUT_CONSENT;
+      if (k && !k.has && !k.pending) {
+        if (needsConsent) { consent.waiting++; waiting.push({ row, studentId: ext, email: em, reason: effective ? `Under ${MIN_AGE_WITHOUT_CONSENT}: a parent will be asked to consent` : 'No date of birth on record: a parent will be asked to consent' }); }
+        else consent.ready++;
+      }
+      rows.push({ learnerId: lid ?? null, name: k?.name ?? '', email: em, dob: k?.dob ? null : dob, needsConsent });
     } else if (kind === 'enrolments') {
       const ext = get(r, 'student_id'), cls = classNames(row, get(r, 'class'));
       if (!learners.has(ext)) flag(row, 'student_id', `No student with ID ${ext || '(blank)'}`);
@@ -129,8 +165,8 @@ async function validate(a: Actor, kind: Kind, grid: string[][]) {
       rows.push({ learnerId: learners.get(ext) ?? null, kind: fk, description: desc.slice(0, 200), amount: amt, due });
     }
   });
-  const summary = { newClasses: newClasses.size, newGuardians: newGuardians.size, links: linkCount.n, enrolments: enrolCount.n };
-  return { rows, issues, summary };
+  const summary = { newClasses: newClasses.size, newGuardians: newGuardians.size, links: linkCount.n, enrolments: enrolCount.n, ...(kind === 'learner_accounts' ? { newLearnerAccounts: consent.ready, consentRequests: consent.waiting } : {}) };
+  return { rows, issues, summary, waiting };
 }
 
 const mustBeOwner = (a: Actor, kind: Kind) => {
@@ -140,10 +176,10 @@ const mustBeOwner = (a: Actor, kind: Kind) => {
 /** Check a CSV and store it as a batch. Nothing is created yet. */
 export async function previewImport(a: Actor, kind: Kind, csv: string) {
   mustBeOwner(a, kind);
-  const { rows, issues, summary } = await validate(a, kind, parseCsv(csv));
-  const r = await a.q.query('insert into import_batches (tenant_id, kind, row_count, issues, payload, created_by) values ($1,$2,$3,$4,$5,$6) returning id', [a.p.tenantId, kind, rows.length, JSON.stringify(issues), JSON.stringify({ rows, summary }), a.p.userId]);
+  const { rows, issues, summary, waiting } = await validate(a, kind, parseCsv(csv));
+  const r = await a.q.query('insert into import_batches (tenant_id, kind, row_count, issues, payload, created_by) values ($1,$2,$3,$4,$5,$6) returning id', [a.p.tenantId, kind, rows.length, JSON.stringify(issues), JSON.stringify({ rows, summary, waiting }), a.p.userId]);
   await a.audit('import.preview', 'import_batch', r.rows[0].id, { kind, rows: rows.length, issues: issues.length });
-  return { batchId: r.rows[0].id as string, kind, rows: rows.length, issues, summary, canApply: !issues.length && rows.length > 0 };
+  return { batchId: r.rows[0].id as string, kind, rows: rows.length, issues, summary, waiting, canApply: !issues.length && rows.length > 0 };
 }
 
 export type NewAccount = { id: string; email: string; name: string };
@@ -202,6 +238,26 @@ export async function applyBatch(a: Actor, batchId: string): Promise<{ created: 
       for (const g of r.guardians ?? []) await link(id, await guardianId(g));
       for (const c of r.classes ?? []) await enrol(id, c);
     }
+  } else if (b.kind === 'learner_accounts') {
+    // The consent rule is decided again here, from what is recorded now, so a file checked earlier cannot slip past it.
+    const today = todayIn((await q.query('select timezone from tenants where id = $1', [t])).rows[0].timezone);
+    for (const r of payload) {
+      const rec = (await q.query('select p.dob::text as dob from learners l left join learner_profiles p on p.learner_id = l.id where l.id = $1 and l.tenant_id = $2 and not l.archived', [r.learnerId, t])).rows[0];
+      if (!rec) throw bad('A student in this file no longer exists. Check the file again');
+      if (!rec.dob && r.dob) {                                   // the file supplies a missing date of birth, the same thing staff can enter on the student record
+        await q.query(`insert into learner_profiles (learner_id, tenant_id, dob, updated_by) values ($1,$2,$3,$4) on conflict (learner_id) do update set dob = $3, updated_by = $4, updated_at = now()`, [r.learnerId, t, r.dob, a.p.userId]);
+        await a.audit('learner.dob.set', 'learner', r.learnerId, { via: 'import' });
+        rec.dob = r.dob;
+      }
+      if (!rec.dob || ageOn(rec.dob, today) < MIN_AGE_WITHOUT_CONSENT) {
+        const id = (await q.query(`insert into learner_account_requests (tenant_id, learner_id, email, requested_by) values ($1,$2,$3,$4) returning id`, [t, r.learnerId, r.email, a.p.userId])).rows[0].id as string;
+        items.push(['learner_account_requests', id, null]);
+      } else {
+        const uid = await createUser(r.email, r.name, 'learner');
+        await q.query('insert into learner_accounts (user_id, learner_id, tenant_id, consent_by, consent_at, created_by) values ($1,$2,$3,null,null,$4)', [uid, r.learnerId, t, a.p.userId]);
+        items.push(['learner_accounts', uid, null]);
+      }
+    }
   } else if (b.kind === 'links') {
     for (const r of payload) await link(await learnerByExt(r.ext), await guardianId(r.guardian));
   } else if (b.kind === 'enrolments') {
@@ -253,6 +309,8 @@ export async function rollbackBatch(a: Actor, batchId: string) {
       if (i.entity === 'guardianships') await a.q.query('delete from guardianships where learner_id = $1 and user_id = $2', [i.entity_id, i.link_user]);
       else if (i.entity === 'enrollments') await a.q.query('delete from enrollments where learner_id = $1 and class_id = $2', [i.entity_id, i.link_user]);
       else if (i.entity === 'class_teachers') await a.q.query('delete from class_teachers where class_id = $1 and user_id = $2', [i.entity_id, i.link_user]);
+      else if (i.entity === 'learner_accounts') await a.q.query('delete from learner_accounts where user_id = $1', [i.entity_id]);
+      else if (i.entity === 'learner_account_requests') { if (!(await a.q.query(`delete from learner_account_requests where id = $1 and status = 'pending'`, [i.entity_id])).rowCount) throw Object.assign(new Error('in use'), { code: '23503' }); }
       else if (i.entity === 'users') { await a.q.query('delete from staff_profiles where user_id = $1', [i.entity_id]); await a.q.query('delete from users where id = $1', [i.entity_id]); }
       else if (i.entity === 'invoices') {
         // Invoices are never deleted: an untouched imported invoice is voided, a paid one blocks the rollback.

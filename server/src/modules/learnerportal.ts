@@ -3,8 +3,8 @@ import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, email, password, shiftDay, str, todayIn, uuid } from '../validate.ts';
 
-const MIN_AGE_WITHOUT_CONSENT = 13;
-const ageOn = (dob: string, today: string) => { const [y, m, d] = dob.split('-').map(Number), [ty, tm, td] = today.split('-').map(Number); return ty! - y! - (tm! < m! || (tm === m && td! < d!) ? 1 : 0); };
+export const MIN_AGE_WITHOUT_CONSENT = 13;
+export const ageOn = (dob: string, today: string) => { const [y, m, d] = dob.split('-').map(Number), [ty, tm, td] = today.split('-').map(Number); return ty! - y! - (tm! < m! || (tm === m && td! < d!) ? 1 : 0); };
 
 export function learnerPortalModule(k: Kernel) {
   /** The learner this signed-in learner account belongs to. Everything under /learner/* is scoped through it. */
