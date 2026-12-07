@@ -218,4 +218,8 @@ export const ru: Record<string, string> = {
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'Подключите сайт или ИИ-ассистента, смотрите обращения, управляйте ключами и подписанными вебхуками.',
   'Bring in students, parents, teachers, classes and fees from a spreadsheet saved as CSV. New to this? The Set up page walks you through it.': 'Загрузите учеников, родителей, учителей, классы и оплату из таблицы, сохранённой в CSV. Впервые? Страница «Настройка» проведёт вас по шагам.',
   'Set up': 'Настройка',
+  'Good morning': 'Доброе утро',
+  'Good afternoon': 'Добрый день',
+  'Good evening': 'Добрый вечер',
+  'Finish setting up your school': 'Завершите настройку школы',
 };

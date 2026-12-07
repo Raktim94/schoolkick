@@ -216,3 +216,7 @@
 216|Hubungkan situs web atau asisten AI, lihat pertanyaan masuk, kelola kunci dan webhook bertanda tangan.
 217|Impor siswa, orang tua, guru, kelas, dan biaya dari spreadsheet yang disimpan sebagai CSV. Baru pertama kali? Halaman Pengaturan memandu Anda langkah demi langkah.
 218|Pengaturan
+219|Selamat pagi
+220|Selamat siang
+221|Selamat malam
+222|Selesaikan pengaturan sekolah Anda

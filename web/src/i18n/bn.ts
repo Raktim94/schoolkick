@@ -218,4 +218,8 @@ export const bn: Record<string, string> = {
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'আপনার ওয়েবসাইট বা AI সহকারী যুক্ত করুন, জিজ্ঞাসা দেখুন, কী ও সাইন করা ওয়েবহুক পরিচালনা করুন।',
   'Bring in students, parents, teachers, classes and fees from a spreadsheet saved as CSV. New to this? The Set up page walks you through it.': 'CSV হিসেবে সংরক্ষিত স্প্রেডশিট থেকে শিক্ষার্থী, অভিভাবক, শিক্ষক, ক্লাস ও ফি আনুন। নতুন? সেট আপ পাতা ধাপে ধাপে দেখিয়ে দেবে।',
   'Set up': 'সেট আপ',
+  'Good morning': 'সুপ্রভাত',
+  'Good afternoon': 'শুভ অপরাহ্ন',
+  'Good evening': 'শুভ সন্ধ্যা',
+  'Finish setting up your school': 'আপনার স্কুলের সেট আপ শেষ করুন',
 };

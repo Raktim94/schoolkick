@@ -218,4 +218,8 @@ export const id: Record<string, string> = {
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'Hubungkan situs web atau asisten AI, lihat pertanyaan masuk, kelola kunci dan webhook bertanda tangan.',
   'Bring in students, parents, teachers, classes and fees from a spreadsheet saved as CSV. New to this? The Set up page walks you through it.': 'Impor siswa, orang tua, guru, kelas, dan biaya dari spreadsheet yang disimpan sebagai CSV. Baru pertama kali? Halaman Pengaturan memandu Anda langkah demi langkah.',
   'Set up': 'Pengaturan',
+  'Good morning': 'Selamat pagi',
+  'Good afternoon': 'Selamat siang',
+  'Good evening': 'Selamat malam',
+  'Finish setting up your school': 'Selesaikan pengaturan sekolah Anda',
 };

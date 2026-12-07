@@ -218,4 +218,8 @@ export const zh: Record<string, string> = {
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': '连接你的网站或 AI 助手，查看咨询、管理密钥和已签名的 Webhook。',
   'Bring in students, parents, teachers, classes and fees from a spreadsheet saved as CSV. New to this? The Set up page walks you through it.': '从保存为 CSV 的电子表格导入学生、家长、教师、班级和费用。第一次使用？“设置”页面会一步步带你完成。',
   'Set up': '设置',
+  'Good morning': '早上好',
+  'Good afternoon': '下午好',
+  'Good evening': '晚上好',
+  'Finish setting up your school': '完成学校设置',
 };

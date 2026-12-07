@@ -218,4 +218,8 @@ export const pt: Record<string, string> = {
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'Ligue o seu site ou um assistente de IA, veja as consultas, gira chaves e webhooks assinados.',
   'Bring in students, parents, teachers, classes and fees from a spreadsheet saved as CSV. New to this? The Set up page walks you through it.': 'Importe alunos, encarregados, professores, turmas e propinas a partir de uma folha de cálculo guardada como CSV. É a primeira vez? A página Configurar guia-o passo a passo.',
   'Set up': 'Configurar',
+  'Good morning': 'Bom dia',
+  'Good afternoon': 'Boa tarde',
+  'Good evening': 'Boa noite',
+  'Finish setting up your school': 'Conclua a configuração da sua escola',
 };

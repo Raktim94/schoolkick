@@ -216,3 +216,7 @@
 216|Connectez votre site web ou un assistant IA, consultez les demandes, gérez les clés et les webhooks signés.
 217|Importez élèves, parents, enseignants, classes et frais depuis un tableur enregistré en CSV. Première fois ? La page Configurer vous guide pas à pas.
 218|Configurer
+219|Bonjour
+220|Bon après-midi
+221|Bonsoir
+222|Terminez la configuration de votre école

@@ -218,4 +218,8 @@ export const ur: Record<string, string> = {
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'اپنی ویب سائٹ یا AI اسسٹنٹ کو جوڑیں، استفسارات دیکھیں، کلیدیں اور دستخط شدہ ویب ہُکس سنبھالیں۔',
   'Bring in students, parents, teachers, classes and fees from a spreadsheet saved as CSV. New to this? The Set up page walks you through it.': 'CSV کے طور پر محفوظ اسپریڈشیٹ سے طلبہ، والدین، اساتذہ، کلاسیں اور فیس درآمد کریں۔ پہلی بار؟ سیٹ اپ صفحہ قدم بہ قدم رہنمائی کرتا ہے۔',
   'Set up': 'سیٹ اپ',
+  'Good morning': 'صبح بخیر',
+  'Good afternoon': 'سہ پہر بخیر',
+  'Good evening': 'شام بخیر',
+  'Finish setting up your school': 'اپنے اسکول کا سیٹ اپ مکمل کریں',
 };
