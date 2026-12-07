@@ -62,8 +62,10 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
   /* surfaces */
   .panel, .card, .paper, .auth-card, .empty, .import, .dash .dash-aside .panel { border-radius: 16px; border-color: var(--line); box-shadow: var(--shadow-card); background: var(--surface); }
   .empty { border-style: dashed; box-shadow: none; }
-  .dash .panel { border-top-color: var(--line); }
-  .dash-main > .panel, .dash-main > section { }
+  /* the dashboard sections are real cards (the older flat rule in styles.css lost to the rule above and left half a card) */
+  .dash .panel { border: 1px solid var(--line); padding: 1.1rem 1.25rem; }
+  .dash + div .context, .dash ~ div .context { margin-top: 1.5rem; }
+  @media (max-width: 560px) { .seg-ctl button { padding: 0 .6rem; } .dash .panel { padding: 1rem; } }
   .auth-card { border-radius: 20px; box-shadow: var(--shadow-lg); padding: 2rem; }
   .status { border-radius: 12px; }
 

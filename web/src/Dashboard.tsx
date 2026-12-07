@@ -54,7 +54,7 @@ function Setup({ items }: { items: { key: string; label: string }[] }) {
   if (!items.length) return null;
   return (
     <section className="setup" aria-labelledby="set-h">
-      <h2 id="set-h">Finish setting up</h2>
+      <h2 id="set-h">Also to set up</h2>
       <ul>{items.map((i) => <li key={i.key}>{i.label}</li>)}</ul>
     </section>
   );
@@ -70,7 +70,7 @@ export function StaffBrief({ role }: { role: 'owner' | 'registrar' | 'finance' }
     <div className={loading ? 'dim' : ''}>
       {s.year && (
         <p className="context" aria-label="Academic context">
-          {s.year.year ? <><b>{s.year.year.name}</b>{s.year.term ? <> · {s.year.term.name}{dueDays !== null && <> · {dueDays} day{dueDays === 1 ? '' : 's'} left</>}</> : null}</> : 'No active academic year'}
+          {s.year.year ? <>Academic year <b>{s.year.year.name}</b>{s.year.term ? <> · {s.year.term.name}{dueDays !== null && <> · {dueDays} day{dueDays === 1 ? '' : 's'} left</>}</> : null}</> : 'No active academic year'}
         </p>)}
       <ul className="figs" aria-label="Key figures">
         {m && <Figure label="Collected today" value={money(m.collectedToday, cur)} note={`${money(m.collectedMonth, cur)} this month`} to="/fees" />}
