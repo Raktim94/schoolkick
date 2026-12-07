@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SchoolKick sign-in and enrolment
  * Description: A [schoolkick_login] form that checks a teacher, parent or student password with SchoolKick and sends them into the app,
- *              and schoolkick_enrol_student() to add a student with their class and parent (call it from your admission form plugin).
+ *              and schoolkick_wp_enrol_student() to add a student with their class and parent (call it from your admission form plugin).
  *
  * Install: copy this file to wp-content/mu-plugins/ (or wp-content/plugins/schoolkick-sso/ and activate it), then add two lines to wp-config.php:
  *   define('SCHOOLKICK_URL', 'https://your-school.example');
@@ -21,7 +21,7 @@ function schoolkick_wp_call(string $path, array $body): array {
 }
 
 /** Add a student with their class and parent. Returns ['ok' => true] or ['ok' => false, 'issues' => [...]]. */
-function schoolkick_enrol_student(string $name, string $studentId, string $class, string $parentName = '', string $parentEmail = ''): array {
+function schoolkick_wp_enrol_student(string $name, string $studentId, string $class, string $parentName = '', string $parentEmail = ''): array {
     [$status, $data] = schoolkick_wp_call('/public/learners', [
         'name' => $name, 'externalId' => $studentId, 'classes' => [$class],
         'guardians' => $parentEmail === '' ? [] : [['email' => $parentEmail, 'name' => $parentName]],

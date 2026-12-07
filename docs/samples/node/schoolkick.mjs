@@ -42,7 +42,7 @@ export async function enrolStudent(school, { name, studentId, className, parentN
   const { status, data } = await call(school, `/public/learners${dryRun ? '?dryRun=1' : ''}`, {
     name, externalId: studentId, classes: [className], guardians: parentEmail ? [{ email: parentEmail, name: parentName }] : [],
   }, fetchImpl);
-  if (status === 201) return { ok: true, created: data.created, newAccounts: data.newAccounts };
+  if (status === 201) return { ok: true, dryRun: data.dryRun ?? false, created: data.created ?? 0, newAccounts: data.newAccounts ?? [] };
   if (status === 400 && data?.error?.code === 'invalid_rows') return { ok: false, issues: data.error.issues };
   throw new Error(`SchoolKick answered ${status}: ${data?.error?.message ?? 'no details'}`);
 }

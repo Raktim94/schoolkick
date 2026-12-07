@@ -8,7 +8,7 @@ function check(bool $ok, string $what): void { if (!$ok) { fwrite(STDERR, "FAILE
 $bad = schoolkick_enrol_student($school, 'X', 'P1', '6A');
 check($bad['ok'] === false && count($bad['issues']) >= 1, 'a bad row is refused with its problems');
 $dry = schoolkick_enrol_student($school, 'Pia Php', 'P1', '6A', 'Pam Php', 'pam.php@samples.test', true);
-check($dry['ok'] === true, 'a dry run passes');
+check($dry['ok'] === true && $dry['dryRun'] === true, 'a dry run passes and creates nothing');
 $ok = schoolkick_enrol_student($school, 'Pia Php', 'P1', '6A', 'Pam Php', 'pam.php@samples.test');
 check($ok['ok'] === true && count($ok['newAccounts']) === 1, 'a student is enrolled with a new parent account');
 check(schoolkick_sign_in($school, getenv('TEACHER_EMAIL'), 'wrong wrong wrong')['ok'] === false, 'a wrong password is refused');
@@ -49,9 +49,9 @@ function wp_nonce_field() { return ''; }
 require dirname(__DIR__) . '/wordpress/schoolkick-sso.php';
 
 check(str_contains(($GLOBALS['sk_shortcode'])(), 'name="password"'), 'the [schoolkick_login] form renders');
-$wp = schoolkick_enrol_student('Wes Wordpress', 'W1', '6A', 'Wanda Wordpress', 'wanda.wp@samples.test');
+$wp = schoolkick_wp_enrol_student('Wes Wordpress', 'W1', '6A', 'Wanda Wordpress', 'wanda.wp@samples.test');
 check($wp['ok'] === true, 'the WordPress helper enrols a student');
-$wpBad = schoolkick_enrol_student('X', 'W2', '6A');
+$wpBad = schoolkick_wp_enrol_student('X', 'W2', '6A');
 check($wpBad['ok'] === false && !empty($wpBad['issues']), 'the WordPress helper reports problems');
 $_POST = ['email' => getenv('TEACHER_EMAIL'), 'password' => getenv('PASSWORD'), '_wpnonce' => 'x'];
 try { schoolkick_handle_login(); } catch (Exception $e) {}

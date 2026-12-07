@@ -93,7 +93,7 @@ Short, working samples live in [`docs/samples/`](../samples). They do the two jo
 |---|---|---|
 | Node 18+ (no packages) | `docs/samples/node/schoolkick.mjs` | Run unchanged against the app by the test suite on every change |
 | PHP 8 (curl) | `docs/samples/php/schoolkick.php` | Run against a live server by CI (`e2e/samples.mjs`) |
-| WordPress | `docs/samples/wordpress/schoolkick-sso.php` | A `[schoolkick_login]` form and `schoolkick_enrol_student()`. CI runs it against a live server with small stand-ins for WordPress's own functions; it has **not** been run inside a real WordPress site |
+| WordPress | `docs/samples/wordpress/schoolkick-sso.php` | A `[schoolkick_login]` form and `schoolkick_wp_enrol_student()`. CI runs it against a live server with small stand-ins for WordPress's own functions; it has **not** been run inside a real WordPress site |
 
 ```js
 import { signIn, enrolStudent } from './schoolkick.mjs';

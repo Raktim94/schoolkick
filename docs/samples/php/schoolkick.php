@@ -45,7 +45,7 @@ function schoolkick_enrol_student(array $school, string $name, string $studentId
         'name' => $name, 'externalId' => $studentId, 'classes' => [$class],
         'guardians' => $parentEmail === '' ? [] : [['email' => $parentEmail, 'name' => $parentName]],
     ]);
-    if ($status === 201) return ['ok' => true, 'created' => $data['created'], 'newAccounts' => $data['newAccounts']];
+    if ($status === 201) return ['ok' => true, 'dryRun' => $data['dryRun'] ?? false, 'created' => $data['created'] ?? 0, 'newAccounts' => $data['newAccounts'] ?? []];
     if ($status === 400 && ($data['error']['code'] ?? '') === 'invalid_rows') return ['ok' => false, 'issues' => $data['error']['issues']];
     throw new RuntimeException("SchoolKick answered $status: " . ($data['error']['message'] ?? 'no details'));
 }
