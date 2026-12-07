@@ -121,31 +121,51 @@ export function People({ canAdd }: { canAdd: boolean }) {
   const { data, loading, reload } = useApi<{ users: { id: string; name: string; email: string; roles: string[] }[] }>('/users');
   const learners = useApi<{ learners: { id: string; name: string }[] }>('/learners');
   const act = useAction();
+  const [panel, setPanel] = useState<'add' | 'link' | null>(null);
+  const [q, setQ] = useState('');
   const add = (e: FormEvent) => {
     e.preventDefault();
     const f = e.currentTarget as HTMLFormElement;
-    act.run(async () => { await api('POST', '/users', { name: val(e, 'name'), email: val(e, 'email'), password: val(e, 'pw'), roles: [val(e, 'role')] }); f.reset(); reload(); return 'Account created. Share the temporary password privately.'; });
+    act.run(async () => { await api('POST', '/users', { name: val(e, 'name'), email: val(e, 'email'), password: val(e, 'pw'), roles: [val(e, 'role')] }); f.reset(); reload(); setPanel(null); return 'Account created. Share the temporary password privately.'; });
   };
-  const link = (e: FormEvent) => { e.preventDefault(); act.run(async () => { await api('POST', `/learners/${val(e, 'learner')}/guardians`, { email: val(e, 'gemail') }); return 'Guardian linked to learner.'; }); };
+  const link = (e: FormEvent) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', `/learners/${val(e, 'learner')}/guardians`, { email: val(e, 'gemail') }); f.reset(); setPanel(null); return 'Guardian linked to learner.'; }); };
+  const toggle = (k: 'add' | 'link') => setPanel((v) => (v === k ? null : k));
+  const needle = q.trim().toLowerCase();
+  const shown = (data?.users ?? []).filter((u) => !needle || `${u.name} ${u.email} ${u.roles.join(' ')}`.toLowerCase().includes(needle));
+  const roleName = (r: string) => (r === 'guardian' ? 'Parent' : r === 'owner' ? 'Administrator' : r.charAt(0).toUpperCase() + r.slice(1));
   return (
     <>
-      <PageHead title="People" sub="Staff and guardian accounts, and which guardian belongs to which learner." />
-      {canAdd && (
-        <form className="row" onSubmit={add}>
-          <Field label="Name" name="name" required /><Field label="Email" name="email" type="email" required />
+      <PageHead title="People" sub="Staff and guardian accounts, and which guardian belongs to which learner.">
+        {canAdd && <button className="btn" aria-expanded={panel === 'add'} onClick={() => toggle('add')}>Add person</button>}
+        <button className="btn secondary" aria-expanded={panel === 'link'} onClick={() => toggle('link')}>Link a parent</button>
+      </PageHead>
+      {panel === 'add' && canAdd && (
+        <form className="row quick-add" onSubmit={add}>
+          <Field label="Name" name="name" required autoFocus /><Field label="Email" name="email" type="email" required />
           <Field label="Temporary password (10+ characters)" name="pw" type="password" minLength={10} required autoComplete="new-password" />
           <label>Role<select name="role" defaultValue="teacher"><option value="teacher">Teacher</option><option value="guardian">Parent or guardian</option><option value="registrar">Registrar</option><option value="finance">Finance</option></select></label>
-          <button className="btn" disabled={act.busy}>Create account</button>
+          <button className="btn" disabled={act.busy}>Create account</button><button type="button" className="btn secondary" onClick={() => setPanel(null)}>Cancel</button>
         </form>
       )}
-      <form className="row" onSubmit={link}>
-        <label>Learner<select name="learner" required defaultValue=""><option value="" disabled>Choose…</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-        <Field label="Guardian’s account email" name="gemail" type="email" required /><button className="btn secondary" disabled={act.busy}>Link guardian</button>
-      </form>
+      {panel === 'link' && (
+        <form className="row quick-add" onSubmit={link}>
+          <label>Learner<select name="learner" required defaultValue="" autoFocus><option value="" disabled>Choose…</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+          <Field label="Parent’s account email" name="gemail" type="email" required /><button className="btn" disabled={act.busy}>Link parent</button><button type="button" className="btn secondary" onClick={() => setPanel(null)}>Cancel</button>
+        </form>
+      )}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {loading ? <Loading /> : (
-        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>Name</th><th>Email</th><th>Roles</th></tr></thead>
-          <tbody>{data?.users.map((u) => <tr key={u.id}><td>{u.name}</td><td>{u.email}</td><td>{u.roles.join(', ')}</td></tr>)}</tbody></table></div>
+        <>
+          <div className="list-tools"><label className="sr" htmlFor="pq">Search people</label>
+            <input id="pq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search people" autoComplete="off" />
+            <span className="muted" role="status">{needle ? `${shown.length} of ${data?.users.length ?? 0}` : `${data?.users.length ?? 0} people`}</span></div>
+          {!shown.length ? <p className="muted">No one matches “{q}”.</p> : (
+            <ul className="people-list">{shown.map((u) => (
+              <li key={u.id}><div className="row-item"><span className="avatar" aria-hidden="true">{u.name.trim().charAt(0).toUpperCase()}</span>
+                <span className="who"><b>{u.name}</b><span className="muted">{u.email}</span></span>
+                <span className="chips">{u.roles.map((r) => <span key={r} className="role-chip">{roleName(r)}</span>)}</span></div></li>))}
+            </ul>)}
+        </>
       )}
     </>
   );

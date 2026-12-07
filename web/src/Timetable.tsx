@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
 import { Empty, Loading, PageHead, Status, useAction, useApi } from './ui';
@@ -24,14 +24,17 @@ export function TimetableScreen({ staff }: { staff: boolean }) {
     e.preventDefault(); const f = e.currentTarget as HTMLFormElement;
     act.run(async () => { await api('POST', path, Object.fromEntries(fields.map((n) => [n, num.includes(n) ? Number(val(e, n)) : val(e, n) || undefined]))); f.reset(); setup.reload(); tt.reload(); return ok; });
   };
-  const substitute = (l: Lesson) => {
-    const to = prompt(`Substitute for ${l.subject ?? 'lesson'} (${l.class}) on ${l.day}: type the teacher's exact name, or leave empty to cancel the lesson.`);
-    if (to === null) return;
-    const reason = prompt('Reason?'); if (!reason) return;
-    const sub = teachers.find((t) => t.name.toLowerCase() === to.trim().toLowerCase());
-    if (to.trim() && !sub) { act.run(async () => { throw new Error('No teacher with that name.'); }); return; }
-    act.run(async () => { await api('POST', `/timetable/slots/${l.id}/substitute`, { day: l.day, substituteId: sub?.id ?? null, reason }); tt.reload(); return sub ? 'Substitute arranged. Those affected are notified.' : 'Lesson cancelled. Those affected are notified.'; });
+  const [subFor, setSubFor] = useState<Lesson | null>(null);
+  const dlg = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const d = dlg.current; if (!d) return; if (subFor && !d.open) d.showModal(); if (!subFor && d.open) d.close(); }, [subFor]);
+  const submitSub = (e: FormEvent) => {
+    e.preventDefault(); const l = subFor; if (!l) return;
+    const to = val(e, 'to'), reason = val(e, 'reason');
+    setSubFor(null);
+    act.run(async () => { await api('POST', `/timetable/slots/${l.id}/substitute`, { day: l.day, substituteId: to || null, reason }); tt.reload(); return to ? 'Substitute arranged. Those affected are notified.' : 'Lesson cancelled. Those affected are notified.'; });
   };
+  const todayIso = new Date().toLocaleDateString('en-CA');
+  const fmtDay = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   return (
     <>
       <PageHead title="Timetable" sub="The week at a glance. Clashes for a class, teacher or room are refused.">
@@ -42,13 +45,13 @@ export function TimetableScreen({ staff }: { staff: boolean }) {
       </PageHead>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {tt.loading && !tt.data ? <Loading /> : tt.error && !tt.data ? <Status kind="error">{tt.error}</Status> : tt.data && (
-        <div className="week" role="list">{tt.data.days.map((d) => (
-          <section key={d.day} role="listitem" className="card static" aria-label={`${DAYS[d.weekday - 1]} ${d.day}`}>
-            <b>{DAYS[d.weekday - 1]} <span className="muted">{d.day}</span></b>
+        <div className="week" role="list">{tt.data.days.filter((d) => d.lessons.length > 0 || d.weekday <= 5).map((d) => (
+          <section key={d.day} role="listitem" className={`card static day${d.day === todayIso ? ' today' : ''}${d.lessons.length ? '' : ' empty-day'}`} aria-label={`${DAYS[d.weekday - 1]} ${d.day}`}>
+            <b>{DAYS[d.weekday - 1]} <span className="muted">{fmtDay(d.day)}</span>{d.day === todayIso && <span className="tag">Today</span>}</b>
             {d.lessons.length === 0 ? <span className="muted">No lessons</span> : <ul className="plain">{d.lessons.map((l) => (
               <li key={l.id + l.day}><b>{l.period}</b> {l.subject ?? 'Lesson'} · {l.class} · {l.room ?? 'no room'}<br />
                 <span className="muted">{l.status === 'substituted' ? `Substitute: ${l.substitute} (was ${l.teacher})` : l.status === 'cancelled' ? 'Cancelled' : l.status === 'holiday' ? `Holiday: ${l.holiday}` : l.teacher}{l.reason ? `. ${l.reason}` : ''}</span>
-                {staff && l.status !== 'holiday' && <> <button className="link" onClick={() => substitute(l)}>Substitute or cancel</button></>}</li>))}</ul>}
+                {staff && l.status !== 'holiday' && <> <button className="link" onClick={() => setSubFor(l)}>Substitute or cancel</button></>}</li>))}</ul>}
           </section>))}</div>
       )}
       {staff && setup.data && <>
@@ -69,6 +72,15 @@ export function TimetableScreen({ staff }: { staff: boolean }) {
               <label>Room<select name="roomId" defaultValue=""><option value="">No room</option>{setup.data.rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
               <button className="btn">Schedule</button></form>)}
         </details></>}
+      <dialog ref={dlg} className="sub-dialog" onClose={() => setSubFor(null)} aria-labelledby="sub-h">
+        {subFor && <form onSubmit={submitSub} className="sub-form">
+          <h2 id="sub-h">Substitute or cancel</h2>
+          <p className="muted">{subFor.subject ?? 'Lesson'} · {subFor.class} · {subFor.period} on {fmtDay(subFor.day)}. Teacher now: {subFor.teacher}.</p>
+          <label>Who covers it?<select name="to" defaultValue=""><option value="">Nobody: cancel the lesson</option>{teachers.filter((t) => t.id !== subFor.teacherId).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+          <label>Reason<input name="reason" required maxLength={200} autoFocus placeholder="e.g. Sick leave" autoComplete="off" /></label>
+          <div className="row"><button className="btn">Confirm</button><button type="button" className="btn secondary" onClick={() => setSubFor(null)}>Keep as planned</button></div>
+        </form>}
+      </dialog>
     </>
   );
 }
