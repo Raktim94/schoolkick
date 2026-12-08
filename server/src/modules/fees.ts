@@ -51,6 +51,7 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
   const onlineReady = !!(cfg.sandbox && cfg.webhookSecret);
 
   const loadInvoice = (x: Ctx, id: string) => loadInvoiceRow(x.q, x.p.tenantId, id);
+  // Note: a route that records money against an invoice must pass lock=true (see fees/invoices.ts).
   const loadPayment = async (x: Ctx, id: string, lock = false) => {
     const r = (await x.q.query(`select * from payments where id = $1 and tenant_id = $2 ${lock ? 'for update' : ''}`, [id, x.p.tenantId])).rows[0] as Pay | undefined;
     if (!r) throw new ApiError(404, 'not_found', 'Payment not found');
@@ -62,7 +63,7 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
       `select g.can_pay from invoices i join guardianships g on g.learner_id = i.learner_id and g.user_id = $2 where i.id = $1`, [uuid(id, 'id'), x.p.userId]);
     if (!ok.rowCount) throw new ApiError(404, 'not_found', 'Invoice not found');
     if (needPay && !ok.rows[0].can_pay) throw new ApiError(403, 'forbidden', 'Your account can view this child’s fees but is not set up to pay them. Ask the school office.');
-    return loadInvoice(x, id);
+    return loadInvoiceRow(x.q, x.p.tenantId, uuid(id, 'id'), needPay);
   };
 
   /** The school's UPI id, if it set one. UPI only applies to INR invoices. */
@@ -137,7 +138,7 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
   });
 
   k.secure('post', '/fees/invoices/:id/void', [...MONEY_ROLES], 'Void an invoice that has no payments (recorded, never deleted)', async (x) => {
-    const inv = await loadInvoice(x, uuid(x.param('id'), 'id')), reason = str((await x.body()).reason, 'reason', 3, 300);
+    const inv = await loadInvoiceRow(x.q, x.p.tenantId, uuid(x.param('id'), 'id'), true), reason = str((await x.body()).reason, 'reason', 3, 300);
     await voidInvoice(x.q, x.p.tenantId, x.p.userId, inv, reason);
     await x.audit('invoice.void', 'invoice', inv.id, { reason });
   });
@@ -149,7 +150,7 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
 
   // ---------- Staff: manual (cash, bank transfer, cheque) payments ----------
   k.secure('post', '/fees/invoices/:id/payments/manual', [...MONEY_ROLES], 'Record a cash or bank payment received outside the system', async (x) => {
-    const inv = await loadInvoice(x, uuid(x.param('id'), 'id')), b = await x.body();
+    const inv = await loadInvoiceRow(x.q, x.p.tenantId, uuid(x.param('id'), 'id'), true), b = await x.body();
     if (inv.voided) throw new ApiError(409, 'void', 'This invoice is void');
     const method = String(b.method), amount = minor(b.amountMinor), ref = str(b.reference, 'reference', 2, 80);
     if (!METHODS.includes(method)) throw bad(`method must be one of ${METHODS.join(', ')}`);

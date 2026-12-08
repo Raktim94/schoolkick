@@ -74,6 +74,8 @@ export function examsModule(k: Kernel) {
     if (win === 'closed') throw new ApiError(409, 'closed', 'Registration for this exam has closed');
     const subjects = Array.isArray(b.subjects) ? b.subjects.map((s) => String(s)) : [];
     if (!subjects.length || new Set(subjects).size !== subjects.length || !subjects.every((s) => e.subjects.includes(s))) throw bad('Choose at least one subject from this exam’s list');
+    // The learner must belong to this school: otherwise an invoice and registration would point at another school's learner.
+    if (!(await x.q.query('select 1 from learners where id = $1 and tenant_id = $2', [learnerId, x.p.tenantId])).rowCount) throw new ApiError(404, 'not_found', 'Learner not found');
     const el = await eligibility(x.q, e, learnerId);
     let override: string | null = null;
     if (!el.ok) {

@@ -29,8 +29,15 @@ export async function paymentsFor(q: Tx, invoiceIds: string[]) {
 
 
 
-export async function loadInvoiceRow(q: Tx, tenantId: string, id: string) {
-  const r = (await q.query(`${INVOICE_SQL} where i.id = $1 and i.tenant_id = $2`, [id, tenantId])).rows[0] as InvRow | undefined;
+/**
+ * `lock` serialises every write that creates money against one invoice (manual cash, online pay, UPI, void).
+ * The lock is taken in its own statement first, so the balance read that follows sees the commit of any
+ * payment that was waiting on it: two cashiers can no longer both pass the "outstanding" check.
+ */
+export async function loadInvoiceRow(q: Tx, tenantId: string, id: string, lock = false) {
+  // Advisory lock, not `for update`: the app role has no UPDATE privilege on invoices. Released at commit.
+  if (lock) await q.query('select pg_advisory_xact_lock(hashtext($1))', ['invoice:' + id]);
+  const r =(await q.query(`${INVOICE_SQL} where i.id = $1 and i.tenant_id = $2`, [id, tenantId])).rows[0] as InvRow | undefined;
   if (!r) throw new ApiError(404, 'not_found', 'Invoice not found');
   return r;
 }
