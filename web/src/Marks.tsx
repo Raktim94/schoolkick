@@ -98,7 +98,7 @@ export function MarkSheet({ id, staff, canApprove }: { id: string; staff: boolea
               <b>{r.name}</b>{r.studentId && <span className="muted"> {r.studentId}</span>}
               <div className="row">
                 <label>Status<select disabled={!editable} value={d.status} onChange={(e) => setDraft({ ...draft, [r.learnerId]: { ...d, status: e.target.value } })}>{Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-                {d.status === 'scored' && <label>Marks (of {a.maxMarks})<input inputMode="decimal" type="number" min="0" max={a.maxMarks} step="any" disabled={!editable} value={d.score} aria-invalid={over || undefined} onChange={(e) => setDraft({ ...draft, [r.learnerId]: { ...d, score: e.target.value } })} /></label>}
+                {d.status === 'scored' && <label>Marks (of {a.maxMarks})<input data-marks inputMode="decimal" type="number" min="0" max={a.maxMarks} step="any" disabled={!editable} value={d.score} aria-invalid={over || undefined} onChange={(e) => setDraft({ ...draft, [r.learnerId]: { ...d, score: e.target.value } })} onKeyDown={(e) => { if (e.key !== 'Enter') return; e.preventDefault(); const all = [...document.querySelectorAll<HTMLInputElement>('input[data-marks]:not(:disabled)')]; all[all.indexOf(e.currentTarget) + 1]?.focus(); }} /></label>}
                 {needReason && editable && dirty.includes(r) && <label>Reason for correction<input value={d.reason} minLength={3} maxLength={300} required onChange={(e) => setDraft({ ...draft, [r.learnerId]: { ...d, reason: e.target.value } })} /></label>}
               </div>
               {over && <Status kind="error">More than the maximum of {a.maxMarks}.</Status>}

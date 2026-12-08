@@ -57,15 +57,28 @@ export async function applyProviderEvent(q: Tx, pay: Pay, ev: { id: string; type
   const first = await event(q, pay.tenant_id, pay.id, `provider.${ev.type}`, { providerEventId: ev.id, amount: ev.amountMinor });
   if (!first.rowCount) return { duplicate: true, status: pay.status };
   let next: Status = pay.status, reason: string | undefined;
+  // Money on the invoice from every other payment (settled, minus refunds). A late settlement must not push it past the invoice total.
+  const others = num((await q.query(
+    `select coalesce((select sum(p.amount_minor) from payments p where p.invoice_id = $1 and p.id <> $2 and p.status = 'settled'), 0)
+          - coalesce((select sum(r.amount_minor) from refunds r join payments p on p.id = r.payment_id where p.invoice_id = $1 and p.id <> $2), 0) as s`,
+    [pay.invoice_id, pay.id])).rows[0].s);
+  const invoiceTotal = num((await q.query('select amount_minor from invoices where id = $1', [pay.invoice_id])).rows[0].amount_minor);
+  const refunded = num((await q.query('select coalesce(sum(amount_minor), 0) as s from refunds where payment_id = $1', [pay.id])).rows[0].s);
   if (ev.type === 'processing') { if (pay.status === 'initiated') next = 'processing'; }
   else if (ev.type === 'settled') {
     if (ev.amountMinor !== num(pay.amount_minor)) { if (pay.status !== 'settled') { next = 'needs_reconciliation'; reason = 'amount_mismatch'; } }
-    else if (['initiated', 'processing', 'failed', 'needs_reconciliation'].includes(pay.status)) { next = 'settled'; if (pay.status === 'failed') reason = 'late_settlement_after_failure'; }
+    else if (['initiated', 'processing', 'failed', 'needs_reconciliation'].includes(pay.status)) {
+      if (pay.status !== 'settled' && others + num(pay.amount_minor) > invoiceTotal) { next = 'needs_reconciliation'; reason = 'would_overpay_invoice'; }
+      else { next = 'settled'; if (pay.status === 'failed') reason = 'late_settlement_after_failure'; }
+    }
   } else if (ev.type === 'failed') {
     if (pay.status === 'initiated' || pay.status === 'processing') next = 'failed';
-    else if (pay.status === 'settled') { next = 'needs_reconciliation'; reason = 'failed_after_settled'; }
+    else if (pay.status === 'settled') {
+      // Once refunds exist, the money has already been partly returned: the status must stay settled, or the invoice would show negative paid.
+      if (refunded > 0) reason = 'event_after_refund_recorded'; else { next = 'needs_reconciliation'; reason = 'failed_after_settled'; }
+    }
   } else if (ev.type === 'refunded' || ev.type === 'chargeback') {
-    if (pay.status === 'settled') { next = 'needs_reconciliation'; reason = `provider_${ev.type}`; }
+    if (pay.status === 'settled') { if (refunded > 0) reason = 'event_after_refund_recorded'; else { next = 'needs_reconciliation'; reason = `provider_${ev.type}`; } }
   } else throw bad('unknown event type');
   await setStatus(q, pay, next, null, 'status.change', { providerEvent: ev.id, ...(reason ? { reason } : {}) });
   return { duplicate: false, status: next };

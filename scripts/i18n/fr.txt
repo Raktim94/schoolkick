@@ -420,3 +420,14 @@
 420|Parent informé par e-mail {when}
 421|Rappel envoyé par e-mail {when}
 422|Non envoyé par e-mail : {why}
+423|Ajouter un enseignant
+424|Ajouter l’enseignant
+425|Classe enseignée
+426|Aucune classe pour l’instant. Ajoutez d’abord une classe, puis l’enseignant.
+427|Enseignant ajouté. Il se connecte avec le mot de passe temporaire et doit le changer.
+428|Mot de passe temporaire (10 caractères min.)
+429|Rappels automatiques
+430|Les deux sont désactivés jusqu’à ce que vous les activiez. Les messages passent par la file de notifications habituelle, donc les heures calmes et les nouvelles tentatives s’appliquent.
+431|Enregistré.
+432|Envoyer automatiquement aux parents des rappels de frais en retard, une fois par jour après 8 h 00 (heure de l’école)
+433|Prévenir les enseignants quand une classe n’a pas d’appel enregistré à 10 h 00 un jour d’école

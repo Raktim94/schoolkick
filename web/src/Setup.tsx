@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { api } from './api';
 import { ImportBox } from './ImportBox';
 import { pl, t } from './i18n';
@@ -80,7 +81,7 @@ export function SetupScreen({ owner }: { owner: boolean }) {
         {step('classes', 1, 'Add your classes', <ImportBox kind="classes" lines header="name" help="Classes or sections, for example Class 6A. You can also skip this: the next steps create any class they mention." onDone={reload} />)}
         {step('teachers', 2, 'Add teachers and give them their classes', owner
           ? <><ImportBox kind="staff" header="name,email,role,employee_no,designation,classes" mailConfigured={data.mailConfigured} help="One row per teacher. In the classes column put the classes they teach, separated by a semicolon. A teacher sees only those classes." onDone={reload} />
-              <p className="muted small-print">{t('Adding just one teacher? Use')} <Link to="/people">{t('People')}</Link>.</p></>
+              <TeacherQuickAdd onDone={reload} /></>
           : <p className="muted">{t('Only the owner of the school can add staff. Ask them to open this page.')}</p>)}
         {step('students', 3, 'Add students, their class and their parents', <ImportBox kind="learners" header="name,external_id,class,guardian_name,guardian_email" mailConfigured={data.mailConfigured} help="One row per student: name, student ID, class, and the parent’s name and email. Parent accounts are created and linked for you. Several parents go in one cell, separated by a semicolon." onDone={reload} />)}
         {step('parents', 4, 'Link parents who are still missing', <>
@@ -96,7 +97,73 @@ export function SetupScreen({ owner }: { owner: boolean }) {
           <p className="muted">{t('Sign-in address to share:')} <code>{origin}</code></p>
           <p><Link className="btn secondary" to="/">{t('Go to the dashboard')}</Link></p></>)}
       </ol>
+      {owner && <AutomationsPanel />}
       <p className="muted">{t('Need to do this from your own website or with an AI assistant? See')} <Link to="/integrations">{t('Website and AI')}</Link>.</p>
     </div>
+  );
+}
+
+const val = (f: FormEvent, n: string) => ((f.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement).value;
+
+/** One teacher at a time: create the account and give them a class in one step. Owner only (the parent step shows this). */
+function TeacherQuickAdd({ onDone }: { onDone: () => void }) {
+  const classes = useApi<{ classes: { id: string; name: string }[] }>('/classes');
+  const act = useAction();
+  const add = (e: FormEvent) => {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    const name = val(e, 'name'), email = val(e, 'email'), password = val(e, 'password'), classId = val(e, 'class');
+    act.run(async () => {
+      const u = (await api('POST', '/users', { name, email, password, roles: ['teacher'] })) as { id: string };
+      if (classId) await api('POST', `/classes/${classId}/teachers`, { userId: u.id });
+      form.reset();
+      onDone();
+      return t('Teacher added. They sign in with the temporary password and should change it.');
+    });
+  };
+  return (
+    <details className="import">
+      <summary>{t('Add one teacher')}</summary>
+      {classes.data && !classes.data.classes.length
+        ? <p className="muted small-print">{t('No classes yet. Add a class first, then add the teacher.')}</p>
+        : (
+          <form className="grid-form" onSubmit={add}>
+            <label>{t('Name')}<input name="name" required minLength={2} maxLength={120} autoComplete="off" /></label>
+            <label>{t('Email')}<input name="email" type="email" required autoComplete="off" /></label>
+            <label>{t('Temporary password (10+ characters)')}<input name="password" type="password" required minLength={10} autoComplete="new-password" /></label>
+            <label>{t('Class they teach')}<select name="class" required defaultValue="">
+              <option value="" disabled>{t('Choose…')}</option>
+              {classes.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select></label>
+            <button className="btn" disabled={act.busy}>{t('Add teacher')}</button>
+            {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
+          </form>
+        )}
+    </details>
+  );
+}
+
+/** Owner switches: both are off until turned on. Messages go through the normal notification queue (quiet hours, retries). */
+function AutomationsPanel() {
+  const s = useApi<{ feeReminders: boolean; attendanceNudge: boolean }>('/automations');
+  const act = useAction();
+  const save = (e: FormEvent) => {
+    e.preventDefault();
+    const f = e.currentTarget as HTMLFormElement;
+    const feeReminders = (f.elements.namedItem('fees') as HTMLInputElement).checked, attendanceNudge = (f.elements.namedItem('attendance') as HTMLInputElement).checked;
+    act.run(async () => { await api('PUT', '/automations', { feeReminders, attendanceNudge }); s.reload(); return t('Saved.'); });
+  };
+  if (!s.data) return null;
+  return (
+    <section className="card static" aria-labelledby="auto-h">
+      <h2 id="auto-h">{t('Automatic reminders')}</h2>
+      <p className="muted small-print">{t('Both are off until you turn them on. Messages go through the normal notification queue, so quiet hours and retries apply.')}</p>
+      <form className="grid-form" onSubmit={save}>
+        <label className="check"><input type="checkbox" name="fees" defaultChecked={s.data.feeReminders} /> {t('Send overdue-fee reminders to parents automatically, once a day after 08:00 school time')}</label>
+        <label className="check"><input type="checkbox" name="attendance" defaultChecked={s.data.attendanceNudge} /> {t('Tell class teachers when a class has no attendance recorded by 10:00 on a school day')}</label>
+        <button className="btn">{t('Save')}</button>
+        {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
+      </form>
+    </section>
   );
 }

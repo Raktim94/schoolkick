@@ -420,3 +420,14 @@
 420|Correo enviado al padre o tutor {when}
 421|Recordatorio enviado {when}
 422|No enviado por correo: {why}
+423|Añadir un docente
+424|Añadir docente
+425|Clase que imparte
+426|Aún no hay clases. Primero añada una clase y después el docente.
+427|Docente añadido. Inicia sesión con la contraseña temporal y debe cambiarla.
+428|Contraseña temporal (10+ caracteres)
+429|Recordatorios automáticos
+430|Ambos están desactivados hasta que los active. Los mensajes usan la cola normal de notificaciones, así que se respetan las horas de silencio y los reintentos.
+431|Guardado.
+432|Enviar recordatorios de cuotas vencidas a los padres automáticamente, una vez al día después de las 08:00 (hora escolar)
+433|Avisar a los docentes cuando una clase no tenga asistencia registrada a las 10:00 de un día lectivo

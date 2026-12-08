@@ -420,3 +420,14 @@
 420|Responsável avisado por e-mail {when}
 421|Lembrete enviado por e-mail {when}
 422|Não enviado por e-mail: {why}
+423|Adicionar um professor
+424|Adicionar professor
+425|Turma que leciona
+426|Ainda não há turmas. Adicione primeiro uma turma e depois o professor.
+427|Professor adicionado. Ele entra com a senha temporária e deve alterá-la.
+428|Senha temporária (10+ caracteres)
+429|Lembretes automáticos
+430|Ambos ficam desligados até você ativá-los. As mensagens usam a fila de notificações normal, então horários de silêncio e reenvios são respeitados.
+431|Salvo.
+432|Enviar lembretes de mensalidades em atraso aos pais automaticamente, uma vez por dia após as 08:00 (horário escolar)
+433|Avisar os professores quando uma turma não tiver presença registrada às 10:00 em dia letivo

@@ -358,9 +358,9 @@ export function Refunds({ canDecide }: { canDecide: boolean }) {
 
 /* ================= Staff: payment settings and bulk invoices ================= */
 export function FeeSettings({ currency }: { currency: string }) {
-  const s = useApi<{ upiId: string | null; upiName: string | null; gateway: boolean; autoFeeReminders: boolean }>('/fees/settings');
+  const s = useApi<{ upiId: string | null; upiName: string | null; gateway: boolean }>('/fees/settings');
   const act = useAction();
-  const save = (e: FormEvent) => { e.preventDefault(); const auto = ((e.currentTarget as HTMLFormElement).elements.namedItem('auto') as HTMLInputElement).checked; act.run(async () => { await api('PUT', '/fees/settings', { upiId: val(e, 'upi') || null, upiName: val(e, 'name') || null, autoFeeReminders: auto }); s.reload(); return 'Saved.'; }); };
+  const save = (e: FormEvent) => { e.preventDefault(); act.run(async () => { await api('PUT', '/fees/settings', { upiId: val(e, 'upi') || null, upiName: val(e, 'name') || null }); s.reload(); return 'Saved.'; }); };
   if (!s.data) return null;
   return (
     <details className="import">
@@ -369,7 +369,6 @@ export function FeeSettings({ currency }: { currency: string }) {
       <form className="grid-form" onSubmit={save}>
         <label>UPI ID<input name="upi" defaultValue={s.data.upiId ?? ''} placeholder="school@bank" maxLength={100} autoComplete="off" /></label>
         <label>Name shown in the UPI app<input name="name" defaultValue={s.data.upiName ?? ''} maxLength={60} /></label>
-        <label className="check"><input type="checkbox" name="auto" defaultChecked={s.data.autoFeeReminders} /> Send overdue-fee reminders to parents automatically, once a day after 8:00 school time</label>
         <button className="btn" disabled={act.busy}>Save</button>
         {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       </form>

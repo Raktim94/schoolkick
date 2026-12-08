@@ -420,5 +420,16 @@
 "Parent not emailed yet",
 "Parent emailed {when}",
 "Reminder emailed {when}",
-"Not emailed: {why}"
+"Not emailed: {why}",
+"Add one teacher",
+"Add teacher",
+"Class they teach",
+"No classes yet. Add a class first, then add the teacher.",
+"Teacher added. They sign in with the temporary password and should change it.",
+"Temporary password (10+ characters)",
+"Automatic reminders",
+"Both are off until you turn them on. Messages go through the normal notification queue, so quiet hours and retries apply.",
+"Saved.",
+"Send overdue-fee reminders to parents automatically, once a day after 08:00 school time",
+"Tell class teachers when a class has no attendance recorded by 10:00 on a school day"
 ]

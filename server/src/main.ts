@@ -9,6 +9,7 @@ import { notifyConsentParents } from './modules/learnerconsent.ts';
 import { deliverWebhooks } from './modules/integrations.ts';
 import { runScheduledErase } from './modules/datarights.ts';
 import { runAutoFeeReminders } from './modules/fees.ts';
+import { runAttendanceNudges } from './modules/nudges.ts';
 import { mountWeb } from './web.ts';
 
 const log = (o: object) => console.log(JSON.stringify({ level: 'info', ...o }));
@@ -36,6 +37,8 @@ const eraser = setInterval(() => runScheduledErase(db).then((n) => n && log({ ms
 eraser.unref();
 const feeReminders = setInterval(() => runAutoFeeReminders(db).then((n) => n && log({ msg: 'auto fee reminders', schools: n })), 3_600_000);
 feeReminders.unref();
+const nudges = setInterval(() => runAttendanceNudges(db).then((n) => n && log({ msg: 'attendance nudges', schools: n }), (e) => console.error(JSON.stringify({ level: 'error', msg: 'attendance nudges failed', err: String(e.message).slice(0, 200) }))), 3_600_000);
+nudges.unref();
 const reportTimer = setInterval(() => sendDueReportReminders(db).catch((e) => console.error(JSON.stringify({ level: 'error', msg: 'report reminders', err: String(e.message).slice(0, 200) }))), 3_600_000);
 reportTimer.unref();
 const consentMail = setInterval(() => notifyConsentParents(db, app.mailer, siteUrlEnv).then((r) => (r.parents || r.failed) && log({ msg: 'consent emails', ...r }), (e) => console.error(JSON.stringify({ level: 'error', msg: 'consent emails', err: String(e.message).slice(0, 200) }))), 30_000);

@@ -84,3 +84,53 @@ describe('automatic fee reminders', () => {
     assert.equal(queued, 2, 'one reminder per guardian per day');
   });
 });
+
+describe('provider events cannot break the books', () => {
+  it('a failure reported after a partial refund keeps the invoice at its true paid amount, never negative', async () => {
+    const { applyProviderEvent } = await import('../src/fees/payments.ts');
+    const { scoped } = await import('../src/db.ts');
+    const owner = client(env.app);
+    assert.equal((await owner.post('/api/v1/tenants', { institution: 'Event School', name: 'Owner', email: 'o@ev.test', password: PW, timezone: 'Asia/Kolkata' })).status, 201);
+    const fin = await mk(owner, 'fin@ev.test', ['finance']);
+    const learnerId = (await owner.post('/api/v1/learners', { name: 'Ev Learner', externalId: 'E-1' })).data.id;
+    const invoiceId = (await fin.post('/api/v1/fees/invoices', { learnerId, description: 'Tuition', kind: 'tuition', amountMinor: 10000, dueDate: '2999-01-01' })).data.id;
+    const paymentId = (await fin.post(`/api/v1/fees/invoices/${invoiceId}/payments/manual`, { method: 'cash', amountMinor: 10000, reference: 'Counter 9' })).data.paymentId;
+    const req = await fin.post(`/api/v1/fees/payments/${paymentId}/refund`, { amountMinor: 2000, reason: 'Overcharged for books' });
+    assert.equal(req.status, 201);
+    assert.equal((await owner.post(`/api/v1/fees/refunds/${req.data.id}/decide`, { decision: 'approved', note: 'Checked against receipt' })).status, 200);
+    const paidBefore = (await fin.get('/api/v1/fees/invoices')).data.invoices.find((i: any) => i.id === invoiceId).paidMinor;
+    assert.equal(paidBefore, 8000);
+
+    const tenantId = (await env.db.query('select tenant_id from payments where id = $1', [paymentId])).rows[0].tenant_id;
+    await scoped(env.db, tenantId, async (q) => {
+      const pay = (await q.query('select * from payments where id = $1', [paymentId])).rows[0];
+      return applyProviderEvent(q, pay, { id: 'evt_neg_1', type: 'failed' });
+    });
+    const paidAfter = (await fin.get('/api/v1/fees/invoices')).data.invoices.find((i: any) => i.id === invoiceId).paidMinor;
+    assert.equal(paidAfter, 8000, 'paid must not drop to -2000');
+  });
+
+  it('a late settlement cannot take an invoice past its total when cash already covered it', async () => {
+    const { applyProviderEvent } = await import('../src/fees/payments.ts');
+    const { scoped } = await import('../src/db.ts');
+    const owner = client(env.app);
+    assert.equal((await owner.post('/api/v1/tenants', { institution: 'Late School', name: 'Owner', email: 'o@late.test', password: PW, timezone: 'Asia/Kolkata' })).status, 201);
+    const fin = await mk(owner, 'fin@late.test', ['finance']);
+    const learnerId = (await owner.post('/api/v1/learners', { name: 'Late Learner', externalId: 'L-1' })).data.id;
+    const invoiceId = (await fin.post('/api/v1/fees/invoices', { learnerId, description: 'Tuition', kind: 'tuition', amountMinor: 10000, dueDate: '2999-01-01' })).data.id;
+    const tenantId = (await env.db.query('select tenant_id from invoices where id = $1', [invoiceId])).rows[0].tenant_id;
+    // The original online attempt was cancelled (failed) earlier; the family then paid cash.
+    const late = (await env.db.query(
+      `insert into payments (tenant_id, invoice_id, method, amount_minor, currency, status, provider, provider_ref) values ($1,$2,'online',10000,'INR','failed','sandbox','ref-late-1') returning id`,
+      [tenantId, invoiceId])).rows[0].id;
+    assert.equal((await fin.post(`/api/v1/fees/invoices/${invoiceId}/payments/manual`, { method: 'cash', amountMinor: 10000, reference: 'Counter 4' })).status, 201);
+
+    const result = await scoped(env.db, tenantId, async (q) => {
+      const pay = (await q.query('select * from payments where id = $1', [late])).rows[0];
+      return applyProviderEvent(q, pay, { id: 'evt_late_1', type: 'settled', amountMinor: 10000 });
+    });
+    assert.equal(result.status, 'needs_reconciliation');
+    const paid = (await fin.get('/api/v1/fees/invoices')).data.invoices.find((i: any) => i.id === invoiceId).paidMinor;
+    assert.equal(paid, 10000, 'the invoice must not be credited twice');
+  });
+});

@@ -69,5 +69,16 @@ export function notificationsModule(k: Kernel, siteUrl: string, pusher?: Pusher)
     await audit('notification.fee_reminders', 'tenant', p.tenantId, result);
     return result;
   });
+  // Automatic reminders (both off until the owner switches them on). Messages go through the normal queue.
+  k.secure('get', '/automations', ['owner'], 'Automatic reminders switched on for this school', async ({ q, p }) =>
+    (await q.query('select auto_fee_reminders as "feeReminders", auto_attendance_nudge as "attendanceNudge" from tenants where id = $1', [p.tenantId])).rows[0]);
+  k.secure('put', '/automations', ['owner'], 'Switch automatic fee reminders and attendance reminders on or off', async ({ q, p, body, audit }) => {
+    const b = await body();
+    for (const f of ['feeReminders', 'attendanceNudge']) if (b[f] !== undefined && typeof b[f] !== 'boolean') throw bad(`${f} must be true or false`);
+    await q.query('update tenants set auto_fee_reminders = coalesce($2, auto_fee_reminders), auto_attendance_nudge = coalesce($3, auto_attendance_nudge) where id = $1',
+      [p.tenantId, typeof b.feeReminders === 'boolean' ? b.feeReminders : null, typeof b.attendanceNudge === 'boolean' ? b.attendanceNudge : null]);
+    await audit('settings.automations', 'tenant', p.tenantId, { feeReminders: b.feeReminders, attendanceNudge: b.attendanceNudge });
+    return (await q.query('select auto_fee_reminders as "feeReminders", auto_attendance_nudge as "attendanceNudge" from tenants where id = $1', [p.tenantId])).rows[0];
+  });
   void str;
 }

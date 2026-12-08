@@ -420,3 +420,14 @@
 420|Email dikirim ke orang tua {when}
 421|Pengingat dikirim lewat email {when}
 422|Tidak dikirim lewat email: {why}
+423|Tambah satu guru
+424|Tambah guru
+425|Kelas yang diajar
+426|Belum ada kelas. Tambahkan kelas dulu, lalu guru.
+427|Guru ditambahkan. Mereka masuk dengan kata sandi sementara dan sebaiknya menggantinya.
+428|Kata sandi sementara (10+ karakter)
+429|Pengingat otomatis
+430|Keduanya nonaktif sampai Anda mengaktifkannya. Pesan lewat antrean notifikasi biasa, jadi jam tenang dan percobaan ulang tetap berlaku.
+431|Tersimpan.
+432|Kirim pengingat biaya yang terlambat ke orang tua otomatis, sekali sehari setelah 08:00 (jam sekolah)
+433|Beri tahu guru kelas jika kehadiran kelas belum dicatat pada pukul 10:00 di hari sekolah
