@@ -52,3 +52,35 @@ describe('money and cross-school integrity', () => {
     assert.equal((await registrarA.get('/api/v1/exams')).data.exams.find((e: any) => e.id === exam).registered, 0);
   });
 });
+
+describe('automatic fee reminders', () => {
+  it('reminds guardians of overdue balances once a day, after 08:00 school time, and only when the owner switched it on', async () => {
+    const { runAutoFeeReminders } = await import('../src/modules/fees.ts');
+    const owner = client(env.app);
+    assert.equal((await owner.post('/api/v1/tenants', { institution: 'Reminder School', name: 'Owner', email: 'o@rem.test', password: PW, timezone: 'Asia/Kolkata' })).status, 201);
+    const fin = await mk(owner, 'fin@rem.test', ['finance']);
+    await mk(owner, 'parent@rem.test', ['guardian']);
+    const learnerId = (await owner.post('/api/v1/learners', { name: 'Rem Learner', externalId: 'M-1' })).data.id;
+    assert.equal((await owner.post(`/api/v1/learners/${learnerId}/guardians`, { email: 'parent@rem.test' })).status, 201);
+    await fin.post('/api/v1/fees/invoices', { learnerId, description: 'Late fee', kind: 'tuition', amountMinor: 50000, dueDate: '2000-01-01' });
+
+    const morning = new Date('2026-12-08T04:00:00Z'); // 09:30 in Asia/Kolkata
+    const nextDay = new Date('2026-12-09T04:00:00Z');
+    const early = new Date('2026-12-08T01:00:00Z'); // 06:30 in Asia/Kolkata
+    // Off by default: nothing is sent, even at 09:30.
+    assert.equal(await runAutoFeeReminders(env.db, morning), 0);
+    assert.equal((await owner.get('/api/v1/fees/settings')).data.autoFeeReminders, false);
+    // Owner switches it on.
+    const put = await owner.put('/api/v1/fees/settings', { upiId: null, upiName: null, autoFeeReminders: true });
+    assert.equal(put.status, 200);
+    assert.equal(put.data.autoFeeReminders, true);
+    // Before 08:00 it waits; at 09:30 it runs once; a second run the same day does nothing.
+    assert.equal(await runAutoFeeReminders(env.db, early), 0);
+    assert.equal(await runAutoFeeReminders(env.db, morning), 1);
+    assert.equal(await runAutoFeeReminders(env.db, morning), 0);
+    // The next school day it runs again.
+    assert.equal(await runAutoFeeReminders(env.db, nextDay), 1);
+    const queued = (await env.db.query("select count(*)::int as n from notifications where template = 'fee_reminder'")).rows[0].n;
+    assert.equal(queued, 2, 'one reminder per guardian per day');
+  });
+});

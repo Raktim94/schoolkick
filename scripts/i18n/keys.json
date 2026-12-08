@@ -414,5 +414,11 @@
 "This key can do only what you chose above, nothing more. Copy it now; it is shown once.",
 "Read only: look at classes, people and attendance, never change anything",
 "Manage people: add and import students, parents and classes, and student sign-ins",
-"Everything an owner can do"
+"Everything an owner can do",
+"Adding just one teacher? Use",
+"Parent email",
+"Parent not emailed yet",
+"Parent emailed {when}",
+"Reminder emailed {when}",
+"Not emailed: {why}"
 ]

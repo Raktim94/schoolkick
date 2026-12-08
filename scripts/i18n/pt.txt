@@ -414,3 +414,9 @@
 414|Somente leitura: ver turmas, pessoas e frequência, sem alterar nada
 415|Gerenciar pessoas: adicionar e importar alunos, responsáveis e turmas, e acessos de alunos
 416|Tudo o que um proprietário pode fazer
+417|Adicionando só um professor? Use
+418|E-mail do responsável
+419|Responsável ainda não recebeu e-mail
+420|Responsável avisado por e-mail {when}
+421|Lembrete enviado por e-mail {when}
+422|Não enviado por e-mail: {why}

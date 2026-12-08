@@ -170,6 +170,11 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
 /* Marks entry: phone-first rows and a sticky action bar. */
 .marks-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .marks-list input, .marks-list select { min-height: 44px; font-size: 1rem; }
+/* One learner per compact row on phones: name on top, status and marks side by side. */
+.marks-list > li { padding: .6rem .75rem; }
+.marks-list > li > .row { display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: flex-end; }
+.marks-list > li > .row > label { flex: 1 1 8rem; min-width: 0; }
+.marks-list > li > .row > label > input, .marks-list > li > .row > label > select { width: 100%; min-width: 0; box-sizing: border-box; }
 .sticky-actions { position: sticky; bottom: 0; padding: .75rem 0; background: var(--bg, Canvas); z-index: 2; }
 .steps { padding-left: 1.25rem; color: var(--muted, inherit); }
 

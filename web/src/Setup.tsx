@@ -79,7 +79,8 @@ export function SetupScreen({ owner }: { owner: boolean }) {
       <ol className="steps">
         {step('classes', 1, 'Add your classes', <ImportBox kind="classes" lines header="name" help="Classes or sections, for example Class 6A. You can also skip this: the next steps create any class they mention." onDone={reload} />)}
         {step('teachers', 2, 'Add teachers and give them their classes', owner
-          ? <ImportBox kind="staff" header="name,email,role,employee_no,designation,classes" mailConfigured={data.mailConfigured} help="One row per teacher. In the classes column put the classes they teach, separated by a semicolon. A teacher sees only those classes." onDone={reload} />
+          ? <><ImportBox kind="staff" header="name,email,role,employee_no,designation,classes" mailConfigured={data.mailConfigured} help="One row per teacher. In the classes column put the classes they teach, separated by a semicolon. A teacher sees only those classes." onDone={reload} />
+              <p className="muted small-print">{t('Adding just one teacher? Use')} <Link to="/people">{t('People')}</Link>.</p></>
           : <p className="muted">{t('Only the owner of the school can add staff. Ask them to open this page.')}</p>)}
         {step('students', 3, 'Add students, their class and their parents', <ImportBox kind="learners" header="name,external_id,class,guardian_name,guardian_email" mailConfigured={data.mailConfigured} help="One row per student: name, student ID, class, and the parent’s name and email. Parent accounts are created and linked for you. Several parents go in one cell, separated by a semicolon." onDone={reload} />)}
         {step('parents', 4, 'Link parents who are still missing', <>

@@ -49,6 +49,9 @@ for (const [w, h] of [[375, 800], [1280, 900]]) {
     if (await page.$('.auth')) problems.push(`${w}px ${s}: bounced to the sign-in page`);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (over > 1) problems.push(`${w}px ${s}: horizontal overflow ${over}px`);
+    // Controls that run past the card they sit in (the page itself can still fit, so the check above misses them).
+    const spill = await page.evaluate(() => [...document.querySelectorAll('#main .card input, #main .card select, #main .card button')].filter((e) => { const c = e.closest('.card').getBoundingClientRect(); return e.getBoundingClientRect().right > c.right + 1; }).length);
+    if (spill) problems.push(`${w}px ${s}: ${spill} control(s) run past their card`);
     await page.evaluate(axe);
     const res = await page.evaluate(() => axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }));
     for (const v of res.violations) problems.push(`${w}px ${s}: axe ${v.id} (${v.nodes.length}) ${v.help}`);

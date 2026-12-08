@@ -1,5 +1,6 @@
 import { ApiError } from '../kernel.ts';
 import type { Kernel } from '../kernel.ts';
+import { queueFeeReminders } from './fees.ts';
 import { enqueueForGuardians, render, TEMPLATES } from '../notify.ts';
 import type { Template } from '../notify.ts';
 import type { Pusher } from '../push.ts';
@@ -64,15 +65,9 @@ export function notificationsModule(k: Kernel, siteUrl: string, pusher?: Pusher)
   });
   // Fee reminders: only for unpaid, past-due invoices; one reminder per invoice per day however often this is pressed.
   k.secure('post', '/notifications/fee-reminders', ['owner', 'finance'], 'Queue reminders for overdue invoices to linked guardians', async ({ q, p, audit }) => {
-    const today = todayIn(p.timezone);
-    const inv = (await q.query(
-      `select i.id, i.learner_id from invoices i where i.tenant_id = $1 and i.due_date < $2
-          and not exists (select 1 from invoice_voids v where v.invoice_id = i.id)
-          and i.amount_minor > coalesce((select sum(pay.amount_minor) from payments pay where pay.invoice_id = i.id and pay.status = 'settled'), 0)`, [p.tenantId, today])).rows;
-    let queued = 0;
-    for (const i of inv) queued += (await enqueueForGuardians(q, p.tenantId, i.learner_id, 'fee_reminder', `fee:${i.id}:${today}`)).rowCount ?? 0;
-    await audit('notification.fee_reminders', 'tenant', p.tenantId, { invoices: inv.length, queued });
-    return { invoices: inv.length, queued };
+    const result = await queueFeeReminders(q, p.tenantId, todayIn(p.timezone));
+    await audit('notification.fee_reminders', 'tenant', p.tenantId, result);
+    return result;
   });
   void str;
 }

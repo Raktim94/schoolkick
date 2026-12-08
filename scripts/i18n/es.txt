@@ -414,3 +414,9 @@
 414|Solo lectura: ver clases, personas y asistencia, sin cambiar nada
 415|Gestionar personas: añadir e importar estudiantes, padres y clases, y accesos de estudiantes
 416|Todo lo que puede hacer un propietario
+417|¿Solo añadir un docente? Use
+418|Correo del padre o tutor
+419|Aún no se ha enviado correo al padre o tutor
+420|Correo enviado al padre o tutor {when}
+421|Recordatorio enviado {when}
+422|No enviado por correo: {why}

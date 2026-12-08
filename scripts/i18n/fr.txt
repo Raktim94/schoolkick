@@ -414,3 +414,9 @@
 414|Lecture seule : consulter les classes, les personnes et les présences, sans rien modifier
 415|Gérer les personnes : ajouter et importer élèves, parents et classes, et les connexions d’élèves
 416|Tout ce qu’un propriétaire peut faire
+417|Vous n’ajoutez qu’un enseignant ? Utilisez
+418|E-mail du parent
+419|Parent pas encore informé par e-mail
+420|Parent informé par e-mail {when}
+421|Rappel envoyé par e-mail {when}
+422|Non envoyé par e-mail : {why}

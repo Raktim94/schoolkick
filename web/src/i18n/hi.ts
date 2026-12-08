@@ -293,6 +293,7 @@ export const hi: Record<string, string> = {
   'Asked on': 'अनुरोध की तारीख़',
   'Cancel request': 'अनुरोध रद्द करें',
   'Parent email': 'अभिभावक को ईमेल',
+  'Adding just one teacher? Use': 'केवल एक शिक्षक जोड़ना है? उपयोग करें',
   'Parent emailed {when}': 'अभिभावक को ईमेल किया गया {when}',
   'Reminder emailed {when}': 'अनुस्मारक ईमेल किया गया {when}',
   'Parent not emailed yet': 'अभिभावक को अभी ईमेल नहीं किया गया',

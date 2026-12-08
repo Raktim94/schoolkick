@@ -5,12 +5,29 @@ import { INVOICE_SQL, createInvoice, invoiceStatus, loadInvoiceRow, paymentsFor,
 import type { InvRow } from '../fees/invoices.ts';
 import { OPEN, applyProviderEvent, audit, event, issueReceipt, postManualPayment, setStatus } from '../fees/payments.ts';
 import type { Pay, Status } from '../fees/payments.ts';
-import { scoped } from '../db.ts';
+import { enterTenant, scoped } from '../db.ts';
 import type { Db, Tx } from '../db.ts';
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { receiptPdf, checkReceiptSig, signReceipt, signingKey } from '../receiptpdf.ts';
 import { bad, currency, isoDay, minor, str, todayIn, uuid } from '../validate.ts';
+import { enqueueForGuardians } from '../notify.ts';
+
+/**
+ * Queue one reminder per overdue, unpaid invoice to its guardians (deduplicated per invoice per day).
+ * "Paid" uses the same rule as the invoice screens: settled payments minus refunds.
+ */
+export async function queueFeeReminders(q: Tx, tenantId: string, today: string) {
+  const inv = (await q.query(
+    `select i.id, i.learner_id from invoices i where i.tenant_id = $1 and i.due_date < $2
+        and not exists (select 1 from invoice_voids v where v.invoice_id = i.id)
+        and i.amount_minor > coalesce((select sum(pay.amount_minor) from payments pay where pay.invoice_id = i.id and pay.status = 'settled'), 0)
+                           - coalesce((select sum(r.amount_minor) from refunds r join payments pay on pay.id = r.payment_id where pay.invoice_id = i.id), 0)`,
+    [tenantId, today])).rows;
+  let queued = 0;
+  for (const i of inv) queued += (await enqueueForGuardians(q, tenantId, i.learner_id, 'fee_reminder', `fee:${i.id}:${today}`)).rowCount ?? 0;
+  return { invoices: inv.length, queued };
+}
 
 export type PaymentsConfig = {
   /** Shared secret for provider webhooks. Without it online payment is off and only staff-recorded payments work. */
@@ -74,7 +91,7 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
 
   // ---------- Settings: the school's UPI id ----------
   k.secure('get', '/fees/settings', [...readers], 'Payment settings: UPI id and which methods are on', async (x) => {
-    const t = (await x.q.query('select upi_id as "upiId", upi_name as "upiName" from tenants where id = $1', [x.p.tenantId])).rows[0];
+    const t = (await x.q.query('select upi_id as "upiId", upi_name as "upiName", auto_fee_reminders as "autoFeeReminders" from tenants where id = $1', [x.p.tenantId])).rows[0];
     return { ...t, currency: x.p.currency, gateway: onlineReady, cash: true };
   });
   k.secure('put', '/fees/settings', [...MONEY_ROLES], 'Set or clear the school UPI id used for payment QR codes', async (x) => {
@@ -83,9 +100,13 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
     if (vpa && !UPI_RE.test(vpa)) throw bad('Enter a valid UPI id like school@bank');
     const name = b.upiName ? str(b.upiName, 'upiName', 2, 60) : null;
     if (vpa && !name) throw bad('Enter the name that should appear on the UPI payment screen');
-    await x.q.query('update tenants set upi_id = $2, upi_name = $3 where id = $1', [x.p.tenantId, vpa, name]); // tenants has no row security; scoped by the signed-in principal
-    await x.audit('settings.upi', 'tenant', x.p.tenantId, { upiId: vpa });
-    return { upiId: vpa, upiName: name };
+    if (b.autoFeeReminders !== undefined && typeof b.autoFeeReminders !== 'boolean') throw bad('autoFeeReminders must be true or false');
+    const auto = typeof b.autoFeeReminders === 'boolean' ? b.autoFeeReminders : null;
+    // tenants has no row security; scoped by the signed-in principal
+    await x.q.query('update tenants set upi_id = $2, upi_name = $3, auto_fee_reminders = coalesce($4, auto_fee_reminders) where id = $1', [x.p.tenantId, vpa, name, auto]);
+    await x.audit('settings.upi', 'tenant', x.p.tenantId, { upiId: vpa, ...(auto !== null && { autoFeeReminders: auto }) });
+    const now = (await x.q.query('select auto_fee_reminders as "autoFeeReminders" from tenants where id = $1', [x.p.tenantId])).rows[0];
+    return { upiId: vpa, upiName: name, autoFeeReminders: now.autoFeeReminders };
   });
 
   // Counter QR: the office shows this to someone paying at the desk. Nothing is recorded until staff confirm money arrived.
@@ -426,3 +447,39 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
 }
 
 export { sign as signPaymentBody };
+
+/**
+ * Daily automatic fee reminders for schools that switched them on (Payment methods). Runs at most once per school
+ * per local day, only after 08:00 school time, under an advisory lock so two processes cannot both send.
+ * Reminders go through the normal notification queue, so quiet hours and delivery retries still apply.
+ */
+export async function runAutoFeeReminders(db: Db, now = new Date()): Promise<number> {
+  const c = await db.connect();
+  let schools = 0;
+  try {
+    const { rows } = await c.query('select id, timezone from tenants where auto_fee_reminders');
+    for (const t of rows as { id: string; timezone: string }[]) {
+      try {
+        const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: t.timezone, hour: 'numeric', hour12: false }).format(now)) % 24;
+        if (hour < 8) continue;
+        const today = new Intl.DateTimeFormat('en-CA', { timeZone: t.timezone }).format(now);
+        await c.query('begin');
+        try {
+          const locked = (await c.query(`select pg_try_advisory_xact_lock(hashtext('feereminder:' || $1)) as ok`, [t.id])).rows[0].ok;
+          const sent = (await c.query('select fee_reminders_sent_on::text as d from tenants where id = $1', [t.id])).rows[0]?.d;
+          if (locked && sent !== today) {
+            await enterTenant(c, t.id);
+            const r = await queueFeeReminders(c, t.id, today);
+            await c.query('update tenants set fee_reminders_sent_on = $2 where id = $1', [t.id, today]);
+            await audit(c, t.id, null, 'notification.fee_reminders_auto', 'tenant', t.id, r);
+            schools++;
+          }
+          await c.query('commit');
+        } catch (e) { await c.query('rollback').catch(() => {}); throw e; }
+      } catch (e) {
+        console.error(JSON.stringify({ level: 'error', msg: 'auto fee reminders failed for a school', tenant: t.id, err: String((e as Error).message).slice(0, 200) }));
+      }
+    }
+  } finally { c.release(); }
+  return schools;
+}

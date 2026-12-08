@@ -414,3 +414,9 @@
 414|Hanya baca: melihat kelas, orang, dan absensi, tanpa mengubah apa pun
 415|Kelola orang: tambah dan impor siswa, orang tua, dan kelas, serta akun masuk siswa
 416|Semua yang dapat dilakukan pemilik
+417|Hanya menambah satu guru? Gunakan
+418|Email orang tua
+419|Orang tua belum dikirimi email
+420|Email dikirim ke orang tua {when}
+421|Pengingat dikirim lewat email {when}
+422|Tidak dikirim lewat email: {why}
