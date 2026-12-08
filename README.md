@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/Raktim94/schoolkick/blob/main/LICENSE"><img alt="License: AGPL-3.0-only" src="https://img.shields.io/github/license/Raktim94/schoolkick"></a>
-  <img alt="Version 0.3.0 in source" src="https://img.shields.io/badge/version-0.3.0%20(early%20release)-blue">
+  <img alt="Version 0.4.0 in source" src="https://img.shields.io/badge/version-0.4.0%20(early%20release)-blue">
   <img alt="Node.js 22.18 or newer" src="https://img.shields.io/badge/node-%E2%89%A522.18-339933">
   <img alt="PostgreSQL 16" src="https://img.shields.io/badge/postgresql-16-336791">
   <a href="https://github.com/Raktim94/schoolkick/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/Raktim94/schoolkick/actions/workflows/ci.yml/badge.svg"></a>

@@ -5,7 +5,7 @@
 
   <section class="block" id="attendance"><div class="split"><h2>Attendance for teachers</h2><div>
     <p>A teacher sees only their own classes. Opening one shows the roster with four statuses: present, absent, late and excused. “Mark unmarked as present” fills the usual case in one tap, then the teacher changes the exceptions and saves.</p>
-    <ul class="plain"><li>Marks are saved as events. A change to an existing mark needs a reason of at least three characters.</li><li>Unsaved marks are kept on the device, so a dropped connection does not lose the class.</li><li>Teachers can look at the full history for the day: who marked what, and when.</li><li>Dates in the future are refused. “Today” follows the school’s own time zone.</li></ul>
+    <ul class="plain"><li>Marks are saved as events. A change to an existing mark needs a reason of at least three characters.</li><li>Unsaved marks are kept on the device, so a dropped connection does not lose the class.</li><li>Teachers can look at the full history for the day: who marked what, and when.</li><li>Dates in the future are refused. “Today” follows the school’s own time zone.</li><li>Optional, off by default: when a class has no register by 10:00 on a school day, its teachers get a reminder.</li></ul>
   </div></div></section>
 
   <section class="block" id="families"><div class="split"><h2>A family view that needs no app</h2><div>
@@ -17,7 +17,7 @@
   </div></div></section>
 
   <section class="block"><div class="split"><h2>Moving data in</h2><div>
-    <p>Import learners from a CSV with the columns <code>name</code>, <code>external_id</code> and <code>guardian_email</code>. “Check file” lists every problem by row and column: duplicate student IDs, unknown guardian emails, names that are too short. Nothing is saved until the whole file is clean, and then it is saved as one step.</p>
+    <p>Import learners from a CSV with the columns <code>name</code>, <code>external_id</code> and <code>guardian_email</code>. “Check file” lists every problem by row and column: duplicate student IDs, unknown guardian emails, names that are too short. Nothing is saved until the whole file is clean, and then it is saved as one step. Teachers can also be added one at a time from the setup page, with their class.</p>
   </div></div></section>
 
   <section class="block" id="history"><div class="split"><h2>People, roles and the record</h2><div>
@@ -27,7 +27,7 @@
   <section class="block" id="beyond"><div class="split"><h2>Beyond attendance</h2><div>
     <p><b>Academics.</b> Academic years with rollover, a timetable that refuses clashes for a class, teacher or room, homework and notices, an exam schedule with hall tickets that show room and seat, marks entry that a registrar approves before release, and versioned report cards with a mark sheet PDF.</p>
     <p><b>People and records.</b> A learner profile with attendance, fees, guardians and append-only staff notes; households with custody restrictions; an admissions pipeline with seat capacity and a waitlist; staff records, leave and payroll with locked monthly runs; ID cards and certificates.</p>
-    <p><b>Families.</b> Events with yes, maybe and no answers, conversations between a parent and a teacher that either side can escalate to the office, optional browser push notices with generic wording, and a fee statement that keeps due, paid, refunded and pending apart.</p>
+    <p><b>Families.</b> Events with yes, maybe and no answers, conversations between a parent and a teacher that either side can escalate to the office, optional browser push notices with generic wording, and a fee statement that keeps due, paid, refunded and pending apart. Optional, off by default: overdue-fee reminders go to linked parents once a day, after 08:00 school time.</p>
     <p><b>Operations.</b> Transport routes, vehicles and expiring documents, a library with fines and reservations, hostel, welfare and inventory records, several campuses and custom roles. See them in <a href="/screenshots">screenshots</a>.</p>
     <p><b>Languages.</b> English plus ten draft interface languages (Chinese, Hindi, Spanish, French, Arabic, Bengali, Portuguese, Russian, Urdu, Indonesian). Navigation and headings are translated; many screen bodies, emails and PDFs are still English, and no native speaker has reviewed them.</p>
   </div></div></section>

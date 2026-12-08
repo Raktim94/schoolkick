@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-12-08
+
+- Automatic reminders (off by default; owner switches them on under Setup > Automatic reminders): overdue-fee reminders to linked parents once a day after 08:00 school time (moved from Fees), and a reminder to class teachers when a class has no attendance by 10:00 on a weekday. Both go through the normal notification queue, so quiet hours and retries apply.
+- Setup: add one teacher with their class in one step (the CSV import is still there).
+- Marks entry: one compact row per learner on phones; Enter moves to the next learner's marks.
+- Fixes found in the 2026-12-08 audit: two staff recording cash at the same moment could both take the same balance (invoice-creating payments now take a lock first); staff could register a learner from another school for an exam (now refused); a provider failure or chargeback after a refund could push an invoice's paid amount negative (the payment stays settled and the event is recorded); a late online settlement could push an invoice past its total (it now goes to reconciliation); the overdue-fee reminder now subtracts refunds, as the invoice screens do.
+- Accessibility sweep now also flags controls that run past their card.
+
 ## Unreleased
 
 - Easy onboarding (2026-12-07): a guided **Set up** page (classes, teachers with their classes, students with class and parents, missing parent links, invitations), each step a CSV with a plain-words preview; new `links` and `enrolments` import kinds; student and teacher files can name classes and parents and create what is missing; invitation emails for new accounts (`?invite=1`, *Invite everyone*); the sidebar folds its groups; a first-name greeting and setup banner on the home screens.
