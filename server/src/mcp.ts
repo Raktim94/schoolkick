@@ -120,7 +120,7 @@ export function mcpModule(k: Kernel) {
     if (m.id === undefined) return null;                                  // a notification: no reply
     switch (m.method) {
       case 'initialize': return rpc(m.id, { protocolVersion: ['2025-06-18', '2025-03-26', '2024-11-05'].includes(m.params?.protocolVersion) ? m.params.protocolVersion : '2025-06-18', capabilities: { tools: { listChanged: false }, resources: { listChanged: false, subscribe: false }, prompts: { listChanged: false } },
-        serverInfo: { name: 'schoolkick', version: '0.3.0' }, instructions: 'You manage a school in SchoolKick. Start with whoami. Prefer the add_* and import_csv tools for people, always try dryRun first for large changes, and use find_api then call_api for everything else.' });
+        serverInfo: { name: 'schoolkick', version: '0.5.0' }, instructions: 'You manage a school in SchoolKick. Start with whoami. Prefer the add_* and import_csv tools for people, always try dryRun first for large changes, and use find_api then call_api for everything else.' });
       case 'ping': return rpc(m.id, {});
       case 'tools/list': {
         // A key only sees the tools it can use (admin sees all). The server still checks every call, so hiding is a convenience, not the guard.

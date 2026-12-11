@@ -12,7 +12,7 @@ RUN npm -w web run build
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 ARG DEMO_URL=https://schoolkick-demo.nodedrdev.com
-ARG DEB_VERSION=0.3.0
+ARG DEB_VERSION=0.5.0
 COPY --from=web /src/web/next-build /usr/share/nginx/html
 COPY packaging/install.sh packaging/deb/install-linux.sh /usr/share/nginx/html/
 COPY deploy/site/nginx.conf.template /etc/nginx/templates/default.conf.template
