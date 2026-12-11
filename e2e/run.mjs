@@ -143,7 +143,7 @@ await session(1440, 900, '/app/', async (p) => {
   await p.click('.nav-link[href="/app/classes"]'); await text(p, 'Create classes');
   await shot(p, 'classes-desktop');
   await p.click('.nav-link[href="/app/learners"]'); await text(p, 'Add learners');
-  await clickText(p, 'a.btn', 'Import a spreadsheet (CSV)'); await p.waitForSelector('.ibox textarea');
+  await clickText(p, 'a.btn', 'Import CSV'); await text(p, 'Import centre'); await p.waitForSelector('.ibox textarea');
   await p.type('.ibox textarea', `name,external_id,class,guardian_email\nNew Child,D-${run}-0,Class 6A,mum.${run}@demo.example\nX,N-1,,\n`);
   await clickText(p, '.ibox .btn', 'Check'); await text(p, 'problem');
   await shot(p, 'import-check-desktop', true);

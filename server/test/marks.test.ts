@@ -137,6 +137,13 @@ describe('report cards across several subjects', () => {
     const dev = (await o.post('/api/v1/report-cards/preview', { learnerId: ids[1], yearId: year, termId: t1 })).data;
     assert.equal(dev.overall.percent, 66.7); assert.equal(dev.overall.subjects, 3);
 
+    // Optional pass mark: Cara's Science is 60%, so a 65 mark fails that subject and the learner; 55 passes everything that has a result.
+    const hard = (await o.post('/api/v1/report-cards/preview', { learnerId: ids[0], yearId: year, termId: t1, passPercent: 65 })).data;
+    assert.equal(bySub(hard, 'Science').result, 'fail'); assert.equal(bySub(hard, 'Maths').result, 'pass'); assert.equal(bySub(hard, 'English').result, null); assert.equal(hard.overall.result, 'fail');
+    assert.equal((await o.post('/api/v1/report-cards/preview', { learnerId: ids[0], yearId: year, termId: t1, passPercent: 55 })).data.overall.result, 'pass');
+    assert.equal(cara.overall.result, null, 'no pass mark, no pass or fail');
+    assert.equal((await o.post('/api/v1/report-cards/preview', { learnerId: ids[0], yearId: year, termId: t1, passPercent: 120 })).status, 400);
+
     // A term from another year is refused; a term-less card (whole year) is a separate card from the term card.
     assert.equal((await o.post('/api/v1/report-cards/preview', { learnerId: ids[0], yearId: otherYear, termId: t1 })).status, 400);
     const termCard = await o.post('/api/v1/report-cards/issue', { learnerId: ids[0], yearId: year, termId: t1 });

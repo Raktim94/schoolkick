@@ -101,7 +101,7 @@ ${main}
 </body></html>`;
 }
 
-export const DEB_VERSION = '0.3.0';
+export const DEB_VERSION = '0.5.0';
 export function loadSite(siteUrl: string, repoUrl: string) {
   const reg = register();
   const fill = (h: string) => h.replaceAll('%SITE_URL%', siteUrl).replaceAll('%REPO_URL%', repoUrl).replaceAll('%REGISTER%', reg);

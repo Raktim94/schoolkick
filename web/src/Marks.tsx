@@ -120,8 +120,8 @@ export function MarkSheet({ id, staff, canApprove }: { id: string; staff: boolea
   );
 }
 
-export type Subj = { subject: string; percent: number | null; grade: string | null; obtained?: number; outOf?: number; assessments?: { name: string; status: string; score: number | null; max: number; weight?: number }[] };
-export type Overall = { percent: number; grade: string; subjects: number; of: number } | null;
+export type Subj = { subject: string; percent: number | null; grade: string | null; result?: 'pass' | 'fail' | null; obtained?: number; outOf?: number; assessments?: { name: string; status: string; score: number | null; max: number; weight?: number }[] };
+export type Overall = { percent: number; grade: string; subjects: number; of: number; result?: 'pass' | 'fail' | null } | null;
 type Card = { id: string; version: number; learner: string; learnerId: string; yearId: string; termId: string | null; issuedAt: string; withdrawn: boolean; withdrawnReason: string | null; data: { subjects: Subj[]; overall?: Overall; termName?: string | null; yearName?: string; className?: string | null } };
 type Year = { id: string; name: string; terms: { id: string; name: string }[] };
 
@@ -136,10 +136,10 @@ export function ResultsTable({ subjects, overall, caption }: { subjects: Subj[];
           <tr key={s.subject}>
             <td><b>{s.subject}</b>{s.assessments?.length ? <details><summary>{s.assessments.length} assessment{s.assessments.length === 1 ? '' : 's'}</summary>
               <ul className="plain">{s.assessments.map((a, i) => <li key={i}>{a.name}: {a.status === 'scored' ? `${a.score} / ${a.max}` : a.status}{a.weight ? ` (weight ${a.weight})` : ''}</li>)}</ul></details> : null}</td>
-            <td>{s.outOf ? `${s.obtained} / ${s.outOf}` : '-'}</td><td>{s.percent === null ? 'no result' : `${s.percent}%`}</td><td><b>{s.grade ?? '-'}</b></td>
+            <td>{s.outOf ? `${s.obtained} / ${s.outOf}` : '-'}</td><td>{s.percent === null ? 'no result' : `${s.percent}%`}</td><td><b>{s.grade ?? '-'}</b>{s.result === 'fail' && <span className="muted"> below pass mark</span>}</td>
           </tr>))}
       </tbody>
-      {overall && <tfoot><tr><th scope="row" colSpan={2}>Overall <span className="muted">(average of {overall.subjects} subject{overall.subjects === 1 ? '' : 's'}{overall.of > overall.subjects ? `; ${overall.of - overall.subjects} with nothing to count left out` : ''})</span></th><td>{overall.percent}%</td><td><b>{overall.grade}</b></td></tr></tfoot>}
+      {overall && <tfoot><tr><th scope="row" colSpan={2}>Overall <span className="muted">(average of {overall.subjects} subject{overall.subjects === 1 ? '' : 's'}{overall.of > overall.subjects ? `; ${overall.of - overall.subjects} with nothing to count left out` : ''})</span></th><td>{overall.percent}%</td><td><b>{overall.grade}</b>{overall.result && <span> {overall.result === 'pass' ? 'Pass' : 'Did not pass'}</span>}</td></tr></tfoot>}
     </table>
   );
 }
@@ -156,11 +156,12 @@ export function ReportCards() {
   const act = useAction();
   const year = years.data?.years.find((y) => y.id === yearId);
   const g = (f: HTMLFormElement, n: string) => (f.elements.namedItem(n) as HTMLInputElement).value;
-  const body = (f: HTMLFormElement) => ({ yearId: g(f, 'yearId'), ...(g(f, 'termId') && { termId: g(f, 'termId') }) });
+  const body = (f: HTMLFormElement) => ({ yearId: g(f, 'yearId'), ...(g(f, 'termId') && { termId: g(f, 'termId') }), ...(g(f, 'passPercent') && { passPercent: Number(g(f, 'passPercent')) }) });
   const one = (f: HTMLFormElement) => ({ learnerId: g(f, 'learnerId'), ...body(f), ...(g(f, 'reason') && { reason: g(f, 'reason') }) });
   const period$ = (
     <><label>Year<select name="yearId" required value={yearId} onChange={(e) => setYearId(e.target.value)}><option value="" disabled>Choose…</option>{years.data?.years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
-      <label>Term<select name="termId" defaultValue="" key={yearId}><option value="">Whole year</option>{year?.terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label></>
+      <label>Term<select name="termId" defaultValue="" key={yearId}><option value="">Whole year</option>{year?.terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+      <label>Pass mark % (optional)<input name="passPercent" type="number" min="0" max="100" step="any" inputMode="decimal" /></label></>
   );
   return (
     <>
@@ -186,7 +187,7 @@ export function ReportCards() {
         <ul className="cards wide">{cards.data.reportCards.map((c) => (
           <li key={c.id} className="card static"><b>{c.learner}</b> <span className="muted">{period(c.data)}, version {c.version}{c.withdrawn ? `, withdrawn: ${c.withdrawnReason}` : ''}</span>
             <span>{c.data.subjects.map((s) => `${s.subject} ${s.grade ?? 'n/a'}`).join(' · ')}</span>
-            {c.data.overall && <span><b>Overall {c.data.overall.percent}%, grade {c.data.overall.grade}</b></span>}
+            {c.data.overall && <span><b>Overall {c.data.overall.percent}%, grade {c.data.overall.grade}{c.data.overall.result ? `, ${c.data.overall.result === 'pass' ? 'pass' : 'did not pass'}` : ''}</b></span>}
             <a className="btn secondary" href={`/api/v1/report-cards/${c.id}/pdf`} target="_blank" rel="noreferrer">Report card PDF</a>
             {!c.withdrawn && <button className="btn secondary" disabled={act.busy} onClick={() => { const reason = prompt('Why is this card being withdrawn?'); if (reason && reason.length >= 3) act.run(async () => { await api('POST', `/report-cards/${c.id}/withdraw`, { reason }); cards.reload(); return 'Withdrawn.'; }); }}>Withdraw</button>}</li>
         ))}</ul>

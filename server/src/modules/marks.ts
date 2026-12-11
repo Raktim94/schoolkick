@@ -143,7 +143,7 @@ export function marksModule(k: Kernel) {
   move('release', ['approved'], 'released', staffRoles, 'assessment.release');
 
   /** Compute one learner's results from RELEASED assessments only. */
-  const compute = async (q: Ctx['q'], tenantId: string, learnerId: string, yearId: string, termId: string | null) => {
+  const compute = async (q: Ctx['q'], tenantId: string, learnerId: string, yearId: string, termId: string | null, passPercent: number | null = null) => {
     const rows = (await q.query(
       `select a.id, a.name, a.max_marks::float8 as max, a.weight::float8 as weight, s.name as subject, g.bands, g.name as scheme, g.version as "schemeVersion",
               m.status, m.score::float8 as score
@@ -155,23 +155,32 @@ export function marksModule(k: Kernel) {
     const subjects = [...by].map(([subject, list]) => {
       const percent = subjectPercent(list.map((r) => ({ entry: { status: r.status, score: r.score }, max: r.max, weight: r.weight })));
       const counted = list.filter((r) => r.status === 'scored');
-      return { subject, percent, grade: percent === null ? null : gradeFor(percent, list[0].bands), scheme: `${list[0].scheme} v${list[0].schemeVersion}`,
+      return { subject, percent, grade: percent === null ? null : gradeFor(percent, list[0].bands), result: percent === null || passPercent === null ? null : percent >= passPercent ? 'pass' : 'fail', scheme: `${list[0].scheme} v${list[0].schemeVersion}`,
         obtained: roundHalfUp(counted.reduce((n, r) => n + r.score, 0), 2), outOf: roundHalfUp(counted.reduce((n, r) => n + r.max, 0), 2),
         assessments: list.map((r) => ({ name: r.name, status: r.status, score: r.score, max: r.max, weight: r.weight })) };
     });
     // Overall: every subject with a result counts equally; a subject with nothing to count (all absent or exempt) is left out rather than treated as zero.
     const graded = subjects.filter((s) => s.percent !== null);
     const overallPercent = graded.length ? roundHalfUp(graded.reduce((n, s) => n + s.percent!, 0) / graded.length, 1) : null;
-    const overall = overallPercent === null ? null : { percent: overallPercent, grade: gradeFor(overallPercent, rows.find((r) => r.subject === graded[0]!.subject)!.bands), subjects: graded.length, of: subjects.length };
-    return { subjects, overall };
+    const overall = overallPercent === null ? null : { percent: overallPercent, grade: gradeFor(overallPercent, rows.find((r) => r.subject === graded[0]!.subject)!.bands), subjects: graded.length, of: subjects.length,
+      // With a pass mark set, the learner passes only when every subject that has a result reaches it.
+      result: passPercent === null ? null : graded.every((s) => s.percent! >= passPercent) ? 'pass' : 'fail' };
+    return { subjects, overall, passPercent };
   };
 
+  /** Optional pass mark in percent. Left out means the card shows grades only, with no pass or fail. */
+  const passOf = (v: unknown): number | null => {
+    if (v === undefined || v === null || v === '') return null;
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < 0 || n > 100) throw bad('passPercent must be between 0 and 100');
+    return n;
+  };
   const cardArgs = async (x: Ctx) => {
     const b = await x.body(), learnerId = uuid(b.learnerId, 'learnerId'), yearId = uuid(b.yearId, 'yearId'), termId = b.termId ? uuid(b.termId, 'termId') : null;
     const l = (await x.q.query('select id, name, external_id from learners where id = $1 and tenant_id = $2', [learnerId, x.p.tenantId])).rows[0];
     if (!l) throw new ApiError(404, 'not_found', 'Learner not found');
     await period(x, yearId, termId);
-    return { b, l, learnerId, yearId, termId };
+    return { b, l, learnerId, yearId, termId, passPercent: passOf(b.passPercent) };
   };
   /** The year and term must exist in this school, and the term must belong to the year, so a card never carries a mismatched period. */
   const period = async (x: Ctx, yearId: string, termId: string | null) => {
@@ -183,8 +192,8 @@ export function marksModule(k: Kernel) {
     return { year: y.name as string, term: t.name as string };
   };
   /** Issues one card from released results. Returns null when nothing is released yet (the caller decides if that is an error). */
-  const issueCard = async (x: Ctx, l: { id: string; name: string; external_id: string | null }, yearId: string, termId: string | null, reasonRaw: unknown, whenCurrent: 'reissue' | 'skip') => {
-    const res = await compute(x.q, x.p.tenantId, l.id, yearId, termId);
+  const issueCard = async (x: Ctx, l: { id: string; name: string; external_id: string | null }, yearId: string, termId: string | null, reasonRaw: unknown, whenCurrent: 'reissue' | 'skip', passPercent: number | null) => {
+    const res = await compute(x.q, x.p.tenantId, l.id, yearId, termId, passPercent);
     if (!res.subjects.length) return { outcome: 'nothing_released' as const };
     const prev = (await x.q.query(
       `select r.id, r.version from report_cards r where r.learner_id = $1 and r.year_id = $2 and r.term_id is not distinct from $3 and not exists (select 1 from report_card_withdrawals w where w.report_card_id = r.id) order by version desc limit 1`, [l.id, yearId, termId])).rows[0];
@@ -201,12 +210,12 @@ export function marksModule(k: Kernel) {
     return { outcome: 'issued' as const, id: r.id as string, version: version as number };
   };
   k.secure('post', '/report-cards/preview', [...staffRoles], 'Preview computed results from released assessments (issues nothing)', async (x) => {
-    const { l, learnerId, yearId, termId } = await cardArgs(x);
-    return { learner: { id: l.id, name: l.name }, ...(await compute(x.q, x.p.tenantId, learnerId, yearId, termId)) };
+    const { l, learnerId, yearId, termId, passPercent } = await cardArgs(x);
+    return { learner: { id: l.id, name: l.name }, ...(await compute(x.q, x.p.tenantId, learnerId, yearId, termId, passPercent)) };
   });
   k.secure('post', '/report-cards/issue', [...staffRoles], 'Issue a report card (a new version withdraws the previous one, with a reason)', async (x) => {
-    const { b, l, yearId, termId } = await cardArgs(x);
-    const r = await issueCard(x, l, yearId, termId, b.reason, 'reissue');
+    const { b, l, yearId, termId, passPercent } = await cardArgs(x);
+    const r = await issueCard(x, l, yearId, termId, b.reason, 'reissue', passPercent);
     if (r.outcome !== 'issued') throw new ApiError(409, 'nothing_released', 'No released results yet for this learner, so there is nothing to issue.');
     return x.c.json({ id: r.id, version: r.version }, 201);
   });
@@ -216,10 +225,11 @@ export function marksModule(k: Kernel) {
     const b = await x.body(), classId = uuid(b.classId, 'classId'), yearId = uuid(b.yearId, 'yearId'), termId = b.termId ? uuid(b.termId, 'termId') : null;
     if (!(await x.q.query('select 1 from classes where id = $1 and tenant_id = $2', [classId, x.p.tenantId])).rowCount) throw new ApiError(404, 'not_found', 'Class not found');
     await period(x, yearId, termId);
+    const passPercent = passOf(b.passPercent);
     const ls = (await x.q.query('select l.id, l.name, l.external_id from enrollments e join learners l on l.id = e.learner_id where e.class_id = $1 and not l.archived order by l.name', [classId])).rows;
     const out = { issued: 0, alreadyIssued: 0, noResults: [] as string[] };
     for (const l of ls) {
-      const r = await issueCard(x, l, yearId, termId, null, 'skip');
+      const r = await issueCard(x, l, yearId, termId, null, 'skip', passPercent);
       if (r.outcome === 'issued') out.issued++; else if (r.outcome === 'already_issued') out.alreadyIssued++; else out.noResults.push(l.name);
     }
     return { ...out, learners: ls.length };
@@ -239,8 +249,8 @@ export function marksModule(k: Kernel) {
         where r.id::text = $1 and r.tenant_id = $2 and ($3 or (w.report_card_id is null and exists (select 1 from guardianships g where g.user_id = $4 and g.learner_id = r.learner_id)))`,
       [x.param('id'), x.p.tenantId, x.staff, x.p.userId])).rows[0];
     if (!r) throw new ApiError(404, 'not_found', 'Report card not found');
-    type Sub = { subject: string; percent: number | null; grade: string | null; obtained?: number; outOf?: number; assessments: { name: string; status: string; score: number | null; max: number; weight?: number }[] };
-    const d = r.data as { learner: { name: string; studentId?: string | null }; className?: string | null; yearName?: string; termName?: string | null; subjects: Sub[]; overall?: { percent: number; grade: string; subjects: number; of: number } | null };
+    type Sub = { subject: string; percent: number | null; grade: string | null; result?: string | null; obtained?: number; outOf?: number; assessments: { name: string; status: string; score: number | null; max: number; weight?: number }[] };
+    const d = r.data as { learner: { name: string; studentId?: string | null }; className?: string | null; yearName?: string; termName?: string | null; subjects: Sub[]; overall?: { percent: number; grade: string; subjects: number; of: number; result?: string | null } | null; passPercent?: number | null };
     const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `Report card ${r.learner}`, Author: r.institution } }), chunks: Buffer[] = [];
     doc.on('data', (c) => chunks.push(c)); const done = new Promise<Buffer>((res) => doc.on('end', () => res(Buffer.concat(chunks))));
     const L = 48, W = 499, col = { name: L, marks: L + 250, pct: L + 345, grade: L + 425 };
@@ -261,7 +271,7 @@ export function marksModule(k: Kernel) {
       doc.font('Helvetica-Bold').fontSize(10.5).text(sub.subject, col.name + 6, y, { width: 235 }).font('Helvetica')
         .text(sub.outOf ? `${sub.obtained} / ${sub.outOf}` : '-', col.marks, y, { width: 90 })
         .text(sub.percent === null ? 'no result' : `${Number(sub.percent).toFixed(1)}%`, col.pct, y, { width: 75 })
-        .font('Helvetica-Bold').text(sub.grade ?? '-', col.grade, y, { width: 60 }).font('Helvetica');
+        .font('Helvetica-Bold').text(`${sub.grade ?? '-'}${sub.result === 'fail' ? '  (below pass mark)' : ''}`, col.grade, y, { width: 80 }).font('Helvetica');
       doc.y = y + 16;
       for (const a of sub.assessments) {
         doc.fontSize(8.5).fillColor('#555').text(`${a.name}${a.weight ? ` (weight ${a.weight})` : ''}`, col.name + 18, doc.y, { width: 222, continued: false });
@@ -271,7 +281,7 @@ export function marksModule(k: Kernel) {
       doc.moveTo(L, doc.y + 2).lineTo(L + W, doc.y + 2).strokeColor('#d6dcd6').lineWidth(0.5).stroke(); doc.y += 8;
     }
     if (d.overall) {
-      doc.moveDown(0.4).font('Helvetica-Bold').fontSize(11).text(`Overall: ${Number(d.overall.percent).toFixed(1)}%, grade ${d.overall.grade}`, L + 6)
+      doc.moveDown(0.4).font('Helvetica-Bold').fontSize(11).text(`Overall: ${Number(d.overall.percent).toFixed(1)}%, grade ${d.overall.grade}${d.overall.result ? `, ${d.overall.result === 'pass' ? 'PASS' : 'DID NOT PASS'} (pass mark ${d.passPercent}%)` : ''}`, L + 6)
         .font('Helvetica').fontSize(8.5).fillColor('#555').text(`Average of ${d.overall.subjects} subject${d.overall.subjects === 1 ? '' : 's'} with a result${d.overall.of > d.overall.subjects ? ` (${d.overall.of - d.overall.subjects} with nothing to count were left out)` : ''}.`, L + 6).fillColor('#000');
     }
     doc.moveDown(1).fontSize(8).fillColor('#777').text(`Version ${r.version}, issued ${new Date(r.created_at).toISOString().slice(0, 10)}. Drawn from the issued record, so it cannot differ from what the school released.`, L).fillColor('#000');
