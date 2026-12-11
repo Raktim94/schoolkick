@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
 import { Link } from './router';
-import { Empty, Loading, PageHead, Status, useAction, useApi } from './ui';
+import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
 
 type Asm = { id: string; name: string; state: 'draft' | 'submitted' | 'approved' | 'released'; maxMarks: number; weight: number; classId: string; subject: string; class: string; entered: number };
 type Entry = { learnerId: string; name: string; studentId: string | null; status: string | null; score: number | null };
@@ -120,36 +120,95 @@ export function MarkSheet({ id, staff, canApprove }: { id: string; staff: boolea
   );
 }
 
-type Card = { id: string; version: number; learner: string; learnerId: string; yearId: string; termId: string | null; issuedAt: string; withdrawn: boolean; withdrawnReason: string | null; data: { subjects: { subject: string; percent: number | null; grade: string | null }[] } };
+export type Subj = { subject: string; percent: number | null; grade: string | null; obtained?: number; outOf?: number; assessments?: { name: string; status: string; score: number | null; max: number; weight?: number }[] };
+export type Overall = { percent: number; grade: string; subjects: number; of: number } | null;
+type Card = { id: string; version: number; learner: string; learnerId: string; yearId: string; termId: string | null; issuedAt: string; withdrawn: boolean; withdrawnReason: string | null; data: { subjects: Subj[]; overall?: Overall; termName?: string | null; yearName?: string; className?: string | null } };
+type Year = { id: string; name: string; terms: { id: string; name: string }[] };
 
-/** Report cards: preview from released results, issue, reissue or withdraw with a reason. */
+/** Every subject on one table: marks, percent, grade and, under each subject, the assessments it came from, then the overall result. */
+export function ResultsTable({ subjects, overall, caption }: { subjects: Subj[]; overall?: Overall; caption: string }) {
+  return (
+    <table className="table results">
+      <caption>{caption}</caption>
+      <thead><tr><th>Subject</th><th>Marks</th><th>Percent</th><th>Grade</th></tr></thead>
+      <tbody>
+        {subjects.map((s) => (
+          <tr key={s.subject}>
+            <td><b>{s.subject}</b>{s.assessments?.length ? <details><summary>{s.assessments.length} assessment{s.assessments.length === 1 ? '' : 's'}</summary>
+              <ul className="plain">{s.assessments.map((a, i) => <li key={i}>{a.name}: {a.status === 'scored' ? `${a.score} / ${a.max}` : a.status}{a.weight ? ` (weight ${a.weight})` : ''}</li>)}</ul></details> : null}</td>
+            <td>{s.outOf ? `${s.obtained} / ${s.outOf}` : '-'}</td><td>{s.percent === null ? 'no result' : `${s.percent}%`}</td><td><b>{s.grade ?? '-'}</b></td>
+          </tr>))}
+      </tbody>
+      {overall && <tfoot><tr><th scope="row" colSpan={2}>Overall <span className="muted">(average of {overall.subjects} subject{overall.subjects === 1 ? '' : 's'}{overall.of > overall.subjects ? `; ${overall.of - overall.subjects} with nothing to count left out` : ''})</span></th><td>{overall.percent}%</td><td><b>{overall.grade}</b></td></tr></tfoot>}
+    </table>
+  );
+}
+const period = (c: Card['data']) => [c.termName ?? 'Whole year', c.yearName].filter(Boolean).join(', ');
+
+/** Report cards: preview from released results, issue one or a whole class, reissue or withdraw with a reason. */
 export function ReportCards() {
   const cards = useApi<{ reportCards: Card[] }>('/report-cards');
-  const years = useApi<{ years: { id: string; name: string }[] }>('/academic/years');
+  const years = useApi<{ years: Year[] }>('/academic/years');
   const learners = useApi<{ learners: { id: string; name: string }[] }>('/learners');
-  const [prev, setPrev] = useState<{ learner: { name: string }; subjects: { subject: string; percent: number | null; grade: string | null }[] } | null>(null);
+  const classes = useApi<{ classes: { id: string; name: string }[] }>('/classes');
+  const [yearId, setYearId] = useState('');
+  const [prev, setPrev] = useState<{ learner: { name: string }; subjects: Subj[]; overall: Overall } | null>(null);
   const act = useAction();
-  const args = (e: FormEvent) => ({ learnerId: val(e, 'learnerId'), yearId: val(e, 'yearId'), ...(val(e, 'reason') && { reason: val(e, 'reason') }) });
+  const year = years.data?.years.find((y) => y.id === yearId);
+  const g = (f: HTMLFormElement, n: string) => (f.elements.namedItem(n) as HTMLInputElement).value;
+  const body = (f: HTMLFormElement) => ({ yearId: g(f, 'yearId'), ...(g(f, 'termId') && { termId: g(f, 'termId') }) });
+  const one = (f: HTMLFormElement) => ({ learnerId: g(f, 'learnerId'), ...body(f), ...(g(f, 'reason') && { reason: g(f, 'reason') }) });
+  const period$ = (
+    <><label>Year<select name="yearId" required value={yearId} onChange={(e) => setYearId(e.target.value)}><option value="" disabled>Choose…</option>{years.data?.years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
+      <label>Term<select name="termId" defaultValue="" key={yearId}><option value="">Whole year</option>{year?.terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label></>
+  );
   return (
     <>
       <PageHead title="Report cards" sub="Built only from marks already released. A new version withdraws the old one, with a reason." />
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      <form className="row" onSubmit={(e) => { e.preventDefault(); act.run(async () => { setPrev(await api('POST', '/report-cards/preview', args(e))); }); }}>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; act.run(async () => { setPrev(await api('POST', '/report-cards/preview', one(f))); }); }}>
         <label>Learner<select name="learnerId" required defaultValue=""><option value="" disabled>Choose…</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-        <label>Year<select name="yearId" required defaultValue=""><option value="" disabled>Choose…</option>{years.data?.years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
+        {period$}
         <label>Reason (only when reissuing)<input name="reason" maxLength={300} /></label>
         <button className="btn secondary" disabled={act.busy}>Preview</button>
-        <button type="button" className="btn" disabled={act.busy} onClick={(e) => { const f = (e.currentTarget as HTMLButtonElement).form!; if (!f.reportValidity()) return; const g = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value; act.run(async () => { await api('POST', '/report-cards/issue', { learnerId: g('learnerId'), yearId: g('yearId'), ...(g('reason') && { reason: g('reason') }) }); cards.reload(); return 'Report card issued.'; }); }}>Issue</button>
+        <button type="button" className="btn" disabled={act.busy} onClick={(e) => { const f = (e.currentTarget as HTMLButtonElement).form!; if (!f.reportValidity()) return; act.run(async () => { await api('POST', '/report-cards/issue', one(f)); cards.reload(); return 'Report card issued.'; }); }}>Issue</button>
       </form>
-      {prev && <table className="table"><caption>Preview for {prev.learner.name}</caption><thead><tr><th>Subject</th><th>Percent</th><th>Grade</th></tr></thead><tbody>{prev.subjects.length ? prev.subjects.map((s) => <tr key={s.subject}><td>{s.subject}</td><td>{s.percent ?? 'n/a'}</td><td>{s.grade ?? 'n/a'}</td></tr>) : <tr><td colSpan={3}>No released results yet.</td></tr>}</tbody></table>}
+      {prev && (prev.subjects.length ? <ResultsTable caption={`Preview for ${prev.learner.name}`} subjects={prev.subjects} overall={prev.overall} /> : <Status kind="info">No released results yet for {prev.learner.name} in this period.</Status>)}
+      <details className="import"><summary>Issue for a whole class</summary>
+        <p className="muted">Gives every learner in the class who has released results a first report card. Cards that already exist are left as they are.</p>
+        <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; act.run(async () => {
+          const r = await api<{ issued: number; alreadyIssued: number; noResults: string[] }>('POST', '/report-cards/issue-class', { classId: g(f, 'classId'), ...body(f) });
+          cards.reload(); return `${r.issued} issued, ${r.alreadyIssued} already had one${r.noResults.length ? `, no released results yet for ${r.noResults.join(', ')}` : ''}.`; }); }}>
+          <label>Class<select name="classId" required defaultValue=""><option value="" disabled>Choose…</option>{classes.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          {period$}
+          <button className="btn" disabled={act.busy}>Issue for the class</button></form></details>
       {cards.loading ? <Loading /> : !cards.data?.reportCards.length ? <Empty title="No report cards issued" /> : (
         <ul className="cards wide">{cards.data.reportCards.map((c) => (
-          <li key={c.id} className="card static"><b>{c.learner}</b> <span className="muted">version {c.version}{c.withdrawn ? `, withdrawn: ${c.withdrawnReason}` : ''}</span>
+          <li key={c.id} className="card static"><b>{c.learner}</b> <span className="muted">{period(c.data)}, version {c.version}{c.withdrawn ? `, withdrawn: ${c.withdrawnReason}` : ''}</span>
             <span>{c.data.subjects.map((s) => `${s.subject} ${s.grade ?? 'n/a'}`).join(' · ')}</span>
-            <a className="btn secondary" href={`/api/v1/report-cards/${c.id}/pdf`} target="_blank" rel="noreferrer">Mark sheet PDF</a>
+            {c.data.overall && <span><b>Overall {c.data.overall.percent}%, grade {c.data.overall.grade}</b></span>}
+            <a className="btn secondary" href={`/api/v1/report-cards/${c.id}/pdf`} target="_blank" rel="noreferrer">Report card PDF</a>
             {!c.withdrawn && <button className="btn secondary" disabled={act.busy} onClick={() => { const reason = prompt('Why is this card being withdrawn?'); if (reason && reason.length >= 3) act.run(async () => { await api('POST', `/report-cards/${c.id}/withdraw`, { reason }); cards.reload(); return 'Withdrawn.'; }); }}>Withdraw</button>}</li>
         ))}</ul>
       )}
+    </>
+  );
+}
+
+/** Family view: every issued report card for each linked child, all subjects at once, with a printable PDF. */
+export function FamilyResults() {
+  const cards = useApi<{ reportCards: Card[] }>('/report-cards');
+  if (cards.loading && !cards.data) return <Loading />;
+  const list = cards.data?.reportCards ?? [];
+  return (
+    <>
+      <PageHead title="Report cards" />
+      {!list.length ? <Empty title="No results released yet" hint="When the school issues a report card it appears here, with every subject." /> : list.map((c) => (
+        <section key={c.id} className="panel">
+          <h2>{c.learner}</h2>
+          <ResultsTable caption={`${period(c.data)}${c.data.className ? `, ${c.data.className}` : ''}. Issued ${fmtTime(c.issuedAt)}.`} subjects={c.data.subjects} overall={c.data.overall} />
+          <a className="btn secondary" href={`/api/v1/report-cards/${c.id}/pdf`} target="_blank" rel="noreferrer">Print or save as PDF</a>
+        </section>))}
     </>
   );
 }

@@ -2,7 +2,7 @@ import PDFDocument from 'pdfkit';
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { parseCsv } from '../csv.ts';
-import { gradeFor, subjectPercent } from '../grading.ts';
+import { gradeFor, roundHalfUp, subjectPercent } from '../grading.ts';
 import type { Band } from '../grading.ts';
 import { enqueueForGuardians } from '../notify.ts';
 import { bad, str, uuid } from '../validate.ts';
@@ -154,35 +154,75 @@ export function marksModule(k: Kernel) {
     for (const r of rows) by.set(r.subject, [...(by.get(r.subject) ?? []), r]);
     const subjects = [...by].map(([subject, list]) => {
       const percent = subjectPercent(list.map((r) => ({ entry: { status: r.status, score: r.score }, max: r.max, weight: r.weight })));
+      const counted = list.filter((r) => r.status === 'scored');
       return { subject, percent, grade: percent === null ? null : gradeFor(percent, list[0].bands), scheme: `${list[0].scheme} v${list[0].schemeVersion}`,
+        obtained: roundHalfUp(counted.reduce((n, r) => n + r.score, 0), 2), outOf: roundHalfUp(counted.reduce((n, r) => n + r.max, 0), 2),
         assessments: list.map((r) => ({ name: r.name, status: r.status, score: r.score, max: r.max, weight: r.weight })) };
     });
-    return { subjects };
+    // Overall: every subject with a result counts equally; a subject with nothing to count (all absent or exempt) is left out rather than treated as zero.
+    const graded = subjects.filter((s) => s.percent !== null);
+    const overallPercent = graded.length ? roundHalfUp(graded.reduce((n, s) => n + s.percent!, 0) / graded.length, 1) : null;
+    const overall = overallPercent === null ? null : { percent: overallPercent, grade: gradeFor(overallPercent, rows.find((r) => r.subject === graded[0]!.subject)!.bands), subjects: graded.length, of: subjects.length };
+    return { subjects, overall };
   };
 
   const cardArgs = async (x: Ctx) => {
     const b = await x.body(), learnerId = uuid(b.learnerId, 'learnerId'), yearId = uuid(b.yearId, 'yearId'), termId = b.termId ? uuid(b.termId, 'termId') : null;
     const l = (await x.q.query('select id, name, external_id from learners where id = $1 and tenant_id = $2', [learnerId, x.p.tenantId])).rows[0];
     if (!l) throw new ApiError(404, 'not_found', 'Learner not found');
+    await period(x, yearId, termId);
     return { b, l, learnerId, yearId, termId };
+  };
+  /** The year and term must exist in this school, and the term must belong to the year, so a card never carries a mismatched period. */
+  const period = async (x: Ctx, yearId: string, termId: string | null) => {
+    const y = (await x.q.query('select name from academic_years where id = $1 and tenant_id = $2', [yearId, x.p.tenantId])).rows[0];
+    if (!y) throw new ApiError(404, 'not_found', 'Academic year not found');
+    if (!termId) return { year: y.name as string, term: null as string | null };
+    const t = (await x.q.query('select name from terms where id = $1 and year_id = $2 and tenant_id = $3', [termId, yearId, x.p.tenantId])).rows[0];
+    if (!t) throw new ApiError(400, 'bad_term', 'That term is not part of the chosen year');
+    return { year: y.name as string, term: t.name as string };
+  };
+  /** Issues one card from released results. Returns null when nothing is released yet (the caller decides if that is an error). */
+  const issueCard = async (x: Ctx, l: { id: string; name: string; external_id: string | null }, yearId: string, termId: string | null, reasonRaw: unknown, whenCurrent: 'reissue' | 'skip') => {
+    const res = await compute(x.q, x.p.tenantId, l.id, yearId, termId);
+    if (!res.subjects.length) return { outcome: 'nothing_released' as const };
+    const prev = (await x.q.query(
+      `select r.id, r.version from report_cards r where r.learner_id = $1 and r.year_id = $2 and r.term_id is not distinct from $3 and not exists (select 1 from report_card_withdrawals w where w.report_card_id = r.id) order by version desc limit 1`, [l.id, yearId, termId])).rows[0];
+    if (prev && whenCurrent === 'skip') return { outcome: 'already_issued' as const };
+    let reason: string | null = null;
+    if (prev) reason = str(reasonRaw, 'reason', 3, 300); // reissuing needs a stated reason; nothing is edited silently
+    const per = await period(x, yearId, termId);
+    const cls = (await x.q.query('select c.name from enrollments e join classes c on c.id = e.class_id where e.learner_id = $1 and c.year_id = $2 order by c.name limit 1', [l.id, yearId])).rows[0];
+    const data = { learner: { id: l.id, name: l.name, studentId: l.external_id }, className: cls?.name ?? null, yearName: per.year, termName: per.term, ...res, issuedAt: new Date().toISOString() };
+    const version = (await x.q.query('select coalesce(max(version), 0) + 1 as v from report_cards where learner_id = $1 and year_id = $2 and term_id is not distinct from $3', [l.id, yearId, termId])).rows[0].v;
+    const r = (await x.q.query('insert into report_cards (tenant_id, learner_id, year_id, term_id, version, data, issued_by) values ($1,$2,$3,$4,$5,$6,$7) returning id', [x.p.tenantId, l.id, yearId, termId, version, JSON.stringify(data), x.p.userId])).rows[0];
+    if (prev) await x.q.query('insert into report_card_withdrawals (report_card_id, tenant_id, reason, actor_id) values ($1,$2,$3,$4)', [prev.id, x.p.tenantId, reason, x.p.userId]);
+    await x.audit('report_card.issue', 'report_card', r.id, { version, replaced: prev?.id ?? null, reason });
+    return { outcome: 'issued' as const, id: r.id as string, version: version as number };
   };
   k.secure('post', '/report-cards/preview', [...staffRoles], 'Preview computed results from released assessments (issues nothing)', async (x) => {
     const { l, learnerId, yearId, termId } = await cardArgs(x);
     return { learner: { id: l.id, name: l.name }, ...(await compute(x.q, x.p.tenantId, learnerId, yearId, termId)) };
   });
   k.secure('post', '/report-cards/issue', [...staffRoles], 'Issue a report card (a new version withdraws the previous one, with a reason)', async (x) => {
-    const { b, l, learnerId, yearId, termId } = await cardArgs(x);
-    const data = { learner: { id: l.id, name: l.name, studentId: l.external_id }, ...(await compute(x.q, x.p.tenantId, learnerId, yearId, termId)), issuedAt: new Date().toISOString() };
-    if (!data.subjects.length) throw new ApiError(409, 'nothing_released', 'No released results yet for this learner, so there is nothing to issue.');
-    const prev = (await x.q.query(
-      `select r.id, r.version from report_cards r where r.learner_id = $1 and r.year_id = $2 and r.term_id is not distinct from $3 and not exists (select 1 from report_card_withdrawals w where w.report_card_id = r.id) order by version desc limit 1`, [learnerId, yearId, termId])).rows[0];
-    let reason: string | null = null;
-    if (prev) reason = str(b.reason, 'reason', 3, 300); // reissuing needs a stated reason; nothing is edited silently
-    const version = (await x.q.query('select coalesce(max(version), 0) + 1 as v from report_cards where learner_id = $1 and year_id = $2 and term_id is not distinct from $3', [learnerId, yearId, termId])).rows[0].v;
-    const r = (await x.q.query('insert into report_cards (tenant_id, learner_id, year_id, term_id, version, data, issued_by) values ($1,$2,$3,$4,$5,$6,$7) returning id', [x.p.tenantId, learnerId, yearId, termId, version, JSON.stringify(data), x.p.userId])).rows[0];
-    if (prev) await x.q.query('insert into report_card_withdrawals (report_card_id, tenant_id, reason, actor_id) values ($1,$2,$3,$4)', [prev.id, x.p.tenantId, reason, x.p.userId]);
-    await x.audit('report_card.issue', 'report_card', r.id, { version, replaced: prev?.id ?? null, reason });
-    return x.c.json({ id: r.id, version }, 201);
+    const { b, l, yearId, termId } = await cardArgs(x);
+    const r = await issueCard(x, l, yearId, termId, b.reason, 'reissue');
+    if (r.outcome !== 'issued') throw new ApiError(409, 'nothing_released', 'No released results yet for this learner, so there is nothing to issue.');
+    return x.c.json({ id: r.id, version: r.version }, 201);
+  });
+  // Whole class at once: issues a first card for everyone who has released results and has no current card. Cards that already exist are left alone;
+  // correcting one learner is a deliberate reissue with a reason, never a side effect of a bulk run.
+  k.secure('post', '/report-cards/issue-class', [...staffRoles], 'Issue report cards for every learner in a class who has released results and no current card', async (x) => {
+    const b = await x.body(), classId = uuid(b.classId, 'classId'), yearId = uuid(b.yearId, 'yearId'), termId = b.termId ? uuid(b.termId, 'termId') : null;
+    if (!(await x.q.query('select 1 from classes where id = $1 and tenant_id = $2', [classId, x.p.tenantId])).rowCount) throw new ApiError(404, 'not_found', 'Class not found');
+    await period(x, yearId, termId);
+    const ls = (await x.q.query('select l.id, l.name, l.external_id from enrollments e join learners l on l.id = e.learner_id where e.class_id = $1 and not l.archived order by l.name', [classId])).rows;
+    const out = { issued: 0, alreadyIssued: 0, noResults: [] as string[] };
+    for (const l of ls) {
+      const r = await issueCard(x, l, yearId, termId, null, 'skip');
+      if (r.outcome === 'issued') out.issued++; else if (r.outcome === 'already_issued') out.alreadyIssued++; else out.noResults.push(l.name);
+    }
+    return { ...out, learners: ls.length };
   });
   k.secure('post', '/report-cards/:id/withdraw', [...staffRoles], 'Withdraw an issued report card without replacing it', async (x) => {
     const reason = str((await x.body()).reason, 'reason', 3, 300);
@@ -199,15 +239,42 @@ export function marksModule(k: Kernel) {
         where r.id::text = $1 and r.tenant_id = $2 and ($3 or (w.report_card_id is null and exists (select 1 from guardianships g where g.user_id = $4 and g.learner_id = r.learner_id)))`,
       [x.param('id'), x.p.tenantId, x.staff, x.p.userId])).rows[0];
     if (!r) throw new ApiError(404, 'not_found', 'Report card not found');
-    const doc = new PDFDocument({ size: 'A4', margin: 56, info: { Title: `Mark sheet ${r.learner}`, Author: r.institution } }), chunks: Buffer[] = [];
+    type Sub = { subject: string; percent: number | null; grade: string | null; obtained?: number; outOf?: number; assessments: { name: string; status: string; score: number | null; max: number; weight?: number }[] };
+    const d = r.data as { learner: { name: string; studentId?: string | null }; className?: string | null; yearName?: string; termName?: string | null; subjects: Sub[]; overall?: { percent: number; grade: string; subjects: number; of: number } | null };
+    const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `Report card ${r.learner}`, Author: r.institution } }), chunks: Buffer[] = [];
     doc.on('data', (c) => chunks.push(c)); const done = new Promise<Buffer>((res) => doc.on('end', () => res(Buffer.concat(chunks))));
-    doc.fontSize(16).text(r.institution).fontSize(12).text(`Mark sheet: ${r.learner}${r.withdrawn ? '  (WITHDRAWN, not valid)' : ''}`).fontSize(9).fillColor('#555')
-      .text(`Version ${r.version}, issued ${new Date(r.created_at).toISOString().slice(0, 10)}`).fillColor('#000').moveDown();
-    for (const sub of r.data.subjects as { subject: string; percent: number | null; grade: string | null; assessments: { name: string; status: string; score: number | null; max: number }[] }[]) {
-      doc.fontSize(11).text(`${sub.subject}: ${sub.percent === null ? 'no result' : `${Number(sub.percent).toFixed(1)}%`}${sub.grade ? `, grade ${sub.grade}` : ''}`);
-      for (const a of sub.assessments) doc.fontSize(9).text(`   ${a.name}: ${a.status === 'scored' ? `${a.score} / ${a.max}` : a.status}`);
-      doc.moveDown(0.4);
+    const L = 48, W = 499, col = { name: L, marks: L + 250, pct: L + 345, grade: L + 425 };
+    doc.font('Helvetica-Bold').fontSize(17).text(r.institution, L, 48).font('Helvetica').fontSize(11).fillColor('#444')
+      .text(`Report card${d.termName ? `, ${d.termName}` : ''}${d.yearName ? `, ${d.yearName}` : ''}`).fillColor('#000').moveDown(0.6);
+    doc.font('Helvetica-Bold').fontSize(12).text(r.learner).font('Helvetica').fontSize(9.5).fillColor('#444')
+      .text([d.className, d.learner.studentId ? `ID ${d.learner.studentId}` : null].filter(Boolean).join('  ·  ') || ' ').fillColor('#000');
+    if (r.withdrawn) doc.moveDown(0.3).fillColor('#b00020').font('Helvetica-Bold').text('WITHDRAWN: this report card is not valid.').font('Helvetica').fillColor('#000');
+    doc.moveDown(0.8);
+    const head = (y: number) => { doc.rect(L, y - 4, W, 20).fill('#eef2ee').fillColor('#000').font('Helvetica-Bold').fontSize(9.5);
+      doc.text('Subject', col.name + 6, y, { width: 230 }).text('Marks', col.marks, y, { width: 80 }).text('Percent', col.pct, y, { width: 70 }).text('Grade', col.grade, y, { width: 60 }); doc.font('Helvetica'); };
+    head(doc.y);
+    doc.y += 24;
+    for (const sub of d.subjects) {
+      const need = 24 + sub.assessments.length * 13;
+      if (doc.y + need > 770) { doc.addPage(); head(doc.y); doc.y += 24; }
+      const y = doc.y;
+      doc.font('Helvetica-Bold').fontSize(10.5).text(sub.subject, col.name + 6, y, { width: 235 }).font('Helvetica')
+        .text(sub.outOf ? `${sub.obtained} / ${sub.outOf}` : '-', col.marks, y, { width: 90 })
+        .text(sub.percent === null ? 'no result' : `${Number(sub.percent).toFixed(1)}%`, col.pct, y, { width: 75 })
+        .font('Helvetica-Bold').text(sub.grade ?? '-', col.grade, y, { width: 60 }).font('Helvetica');
+      doc.y = y + 16;
+      for (const a of sub.assessments) {
+        doc.fontSize(8.5).fillColor('#555').text(`${a.name}${a.weight ? ` (weight ${a.weight})` : ''}`, col.name + 18, doc.y, { width: 222, continued: false });
+        doc.y -= 11; doc.text(a.status === 'scored' ? `${a.score} / ${a.max}` : a.status, col.marks, doc.y, { width: 90 });
+        doc.fillColor('#000'); doc.y += 2;
+      }
+      doc.moveTo(L, doc.y + 2).lineTo(L + W, doc.y + 2).strokeColor('#d6dcd6').lineWidth(0.5).stroke(); doc.y += 8;
     }
+    if (d.overall) {
+      doc.moveDown(0.4).font('Helvetica-Bold').fontSize(11).text(`Overall: ${Number(d.overall.percent).toFixed(1)}%, grade ${d.overall.grade}`, L + 6)
+        .font('Helvetica').fontSize(8.5).fillColor('#555').text(`Average of ${d.overall.subjects} subject${d.overall.subjects === 1 ? '' : 's'} with a result${d.overall.of > d.overall.subjects ? ` (${d.overall.of - d.overall.subjects} with nothing to count were left out)` : ''}.`, L + 6).fillColor('#000');
+    }
+    doc.moveDown(1).fontSize(8).fillColor('#777').text(`Version ${r.version}, issued ${new Date(r.created_at).toISOString().slice(0, 10)}. Drawn from the issued record, so it cannot differ from what the school released.`, L).fillColor('#000');
     doc.end();
     return new Response(new Uint8Array(await done), { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="mark-sheet-v${r.version}.pdf"` } });
   });

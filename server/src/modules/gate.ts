@@ -106,19 +106,43 @@ export function gateModule(k: Kernel) {
     await x.audit('idcard.issue', 'learner', l.id, { serial });
     return { name: l.name, serial, ...info, token: `${payload}.${await cardSig(x, payload)}` };
   });
-  k.secure('post', '/gate/verify-card', [...STAFF, 'teacher'], 'Check an ID card code: genuine, current and who it belongs to', async (x) => {
-    const [payload, sig] = String((await x.body()).token ?? '').split('.');
+  /** Reads and checks an ID card code. Throws unless it is genuine and current; archived learners are reported, not refused. */
+  const readCard = async (x: Ctx, token: unknown) => {
+    const [payload, sig] = String(token ?? '').split('.');
     if (!payload || !sig) throw bad('That is not an ID card code');
     const want = Buffer.from(await cardSig(x, payload)), got = Buffer.from(sig);
     if (got.length !== want.length || !timingSafeEqual(got, want)) throw new ApiError(400, 'invalid_code', 'This card was not issued by this school');
     let d: { c: string; s: number };
     try { d = JSON.parse(Buffer.from(payload, 'base64url').toString()); } catch { throw bad('That is not an ID card code'); }
-    const card = (await x.q.query(`select ic.revoked_at as "revokedAt", l.name, l.archived, (select c.name from enrollments e join classes c on c.id = e.class_id where e.learner_id = l.id order by c.name limit 1) as class
+    const card = (await x.q.query(`select ic.revoked_at as "revokedAt", l.id as "learnerId", l.name, l.archived, (select c.name from enrollments e join classes c on c.id = e.class_id where e.learner_id = l.id order by c.name limit 1) as class
         from id_cards ic join learners l on l.id = ic.learner_id where ic.learner_id::text = $1 and ic.serial = $2 and ic.tenant_id = $3`, [String(d.c), Number(d.s), x.p.tenantId])).rows[0];
     if (!card) throw new ApiError(404, 'not_found', 'No such card');
     if (card.revokedAt) throw new ApiError(409, 'revoked', 'This card was replaced or withdrawn and no longer counts.');
-    await x.audit('idcard.verify', 'learner', d.c);
-    return { valid: !card.archived, learner: card.name, class: card.class, serial: d.s };
+    return { ...card, serial: Number(d.s) } as { learnerId: string; name: string; archived: boolean; class: string | null; serial: number };
+  };
+  k.secure('post', '/gate/verify-card', [...STAFF, 'teacher'], 'Check an ID card code: genuine, current and who it belongs to', async (x) => {
+    const card = await readCard(x, (await x.body()).token);
+    await x.audit('idcard.verify', 'learner', card.learnerId);
+    return { valid: !card.archived, learner: card.name, class: card.class, serial: card.serial };
+  });
+  // Scanning a card can also take attendance. The card proves who the child is; the person scanning proves the child is standing there, so
+  // this is staff-only and the code alone (a photo of it, a copy) can never mark anyone present from outside the school.
+  k.secure('post', '/gate/scan-card', [...STAFF, 'teacher'], 'Scan an ID card: show who it is and, unless markAttendance is false, mark them present if not yet marked today', async (x) => {
+    const b = await x.body();
+    const card = await readCard(x, b.token);
+    if (card.archived) throw new ApiError(409, 'left', `${card.name} has left the school, so this card no longer counts.`);
+    const wantMark = b.markAttendance !== false;
+    const day = todayIn(x.p.timezone);
+    const cls = (await x.q.query('select e.class_id from enrollments e join classes c on c.id = e.class_id where e.learner_id = $1 order by c.name limit 1', [card.learnerId])).rows[0];
+    const today = (await x.q.query('select status from attendance_events where learner_id = $1 and day = $2 order by id desc limit 1', [card.learnerId, day])).rows[0] as { status: string } | undefined;
+    let marked = false;
+    if (wantMark && cls && !today) {
+      await x.q.query(`insert into attendance_events (tenant_id, class_id, learner_id, day, status, actor_id) values ($1,$2,$3,$4,'present',$5)`, [x.p.tenantId, cls.class_id, card.learnerId, day, x.p.userId]);
+      marked = true;
+    }
+    await x.q.query('insert into id_card_scans (tenant_id, learner_id, serial, day, marked_present, actor_id) values ($1,$2,$3,$4,$5,$6)', [x.p.tenantId, card.learnerId, card.serial, day, marked, x.p.userId]);
+    await x.audit('idcard.scan', 'learner', card.learnerId, { marked });
+    return { learner: card.name, class: card.class, serial: card.serial, markedPresent: marked, alreadyToday: today?.status ?? null, noClass: !cls, attendanceTaken: wantMark };
   });
 
   // ---- QR check-in: signed, short-lived, single use ----
@@ -170,6 +194,7 @@ export function gateModule(k: Kernel) {
       stillInside: await n(`select count(*)::int n from visitors where tenant_id = $1 and out_at is null and (in_at at time zone $3)::date <= $2`),
       pickups: await n(`select count(*)::int n from pickup_log where tenant_id = $1 and (at at time zone $3)::date = $2`),
       earlyLeaveApproved: await n(`select count(*)::int n from early_leave_requests where tenant_id = $1 and leave_on = $2 and state = 'approved'`),
-      scans: await n(`select count(*)::int n from qr_nonces where tenant_id = $1 and (used_at at time zone $3)::date = $2`) };
+      scans: await n(`select count(*)::int n from qr_nonces where tenant_id = $1 and (used_at at time zone $3)::date = $2`),
+      cardScans: await n(`select count(*)::int n from id_card_scans where tenant_id = $1 and day = $2`) };
   });
 }

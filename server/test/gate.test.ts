@@ -70,6 +70,26 @@ describe('gate', () => {
     assert.equal((await o.post('/api/v1/gate/verify-card', { token: mine.data.token })).status, 200, 'and it verifies at the gate');
     assert.equal((await ex.get(`/api/v1/guardian/id-card/${kid}`)).status, 404);
 
+    // Scanning a card can take attendance, once, and only by staff. The card is still not a check-in code for families.
+    const kid2 = (await o.post('/api/v1/learners', { name: 'Bela', externalId: '2' })).data.id;
+    await o.post(`/api/v1/classes/${cls}/enrollments`, { learnerId: kid2 });
+    const oldCard = (await o.post(`/api/v1/learners/${kid2}/id-card`, {})).data.token;
+    const live2 = (await o.post(`/api/v1/learners/${kid2}/id-card`, { reason: 'Lost' })).data.token;
+    assert.equal((await mum.post('/api/v1/gate/scan-card', { token: live2 })).status, 403, 'a family member cannot take attendance with a card');
+    assert.equal((await o.post('/api/v1/gate/scan-card', { token: `${live2.split('.')[0]}.${live2.split('.')[1].slice(0, -2)}xx` })).status, 400, 'tampered card');
+    assert.equal((await o.post('/api/v1/gate/scan-card', { token: oldCard })).status, 409, 'the replaced card marks nobody present');
+    const only = await o.post('/api/v1/gate/scan-card', { token: live2, markAttendance: false });
+    assert.equal(only.status, 200); assert.equal(only.data.markedPresent, false); assert.equal(only.data.attendanceTaken, false);
+    assert.equal((await env.db.query('select count(*)::int n from attendance_events where learner_id = $1', [kid2])).rows[0].n, 0, 'identify-only mode records nothing');
+    const first = await o.post('/api/v1/gate/scan-card', { token: live2 });
+    assert.equal(first.status, 200); assert.equal(first.data.markedPresent, true); assert.equal(first.data.learner, 'Bela');
+    const again = await o.post('/api/v1/gate/scan-card', { token: live2 });
+    assert.equal(again.data.markedPresent, false); assert.equal(again.data.alreadyToday, 'present', 'a second scan never doubles the mark');
+    assert.equal((await env.db.query(`select count(*)::int n from attendance_events where learner_id = $1`, [kid2])).rows[0].n, 1);
+    assert.equal((await env.db.query('select count(*)::int n from id_card_scans')).rows[0].n, 3);
+    await env.db.query(`update learners set archived = true where id = $1`, [kid2]);
+    assert.equal((await o.post('/api/v1/gate/scan-card', { token: live2 })).status, 409, 'a learner who has left cannot be marked');
+
     // Early leave.
     const er = await mum.post('/api/v1/guardian/early-leave', { learnerId: kid, reason: 'Dentist', leaveOn: '2999-01-01', leaveAt: '13:30' });
     assert.equal(er.status, 201);
@@ -77,6 +97,6 @@ describe('gate', () => {
     assert.equal((await o.post(`/api/v1/gate/early-leave/${er.data.id}/decide`, { decision: 'approved' })).status, 200);
     assert.equal((await o.post(`/api/v1/gate/early-leave/${er.data.id}/decide`, { decision: 'rejected' })).status, 409);
     const rep = (await o.get('/api/v1/gate/report')).data;
-    assert.equal(rep.visitors, 1); assert.equal(rep.pickups, 1); assert.equal(rep.scans, 2);
+    assert.equal(rep.visitors, 1); assert.equal(rep.pickups, 1); assert.equal(rep.scans, 2); assert.equal(rep.cardScans, 3);
   });
 });

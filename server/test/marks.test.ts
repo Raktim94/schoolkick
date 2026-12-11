@@ -101,3 +101,61 @@ describe('marks, moderation and report cards', () => {
     assert.ok((await o.get('/api/v1/audit')).status !== 500);
   });
 });
+
+describe('report cards across several subjects', () => {
+  it('shows every subject with totals and an overall result, keeps terms straight, and issues a whole class without touching existing cards', async () => {
+    const o = client(env.app);
+    await o.post('/api/v1/tenants', { institution: 'Many Subjects School', name: 'Owner', email: 'o@ms.test', password: PW });
+    const year = (await o.post('/api/v1/academic/years', { name: 'Y2', startsOn: '2026-04-01', endsOn: '2027-03-31' })).data.id;
+    const t1 = (await o.post(`/api/v1/academic/years/${year}/terms`, { name: 'Term 1', startsOn: '2026-04-01', endsOn: '2026-09-30' })).data.id;
+    const otherYear = (await o.post('/api/v1/academic/years', { name: 'Y3', startsOn: '2028-04-01', endsOn: '2029-03-31' })).data.id;
+    const cls = (await o.post('/api/v1/classes', { name: '8B' })).data.id;
+    await o.post(`/api/v1/classes/${cls}/year`, { yearId: year });
+    const ids: string[] = [];
+    for (const n of ['Cara', 'Dev', 'Esha']) { const id = (await o.post('/api/v1/learners', { name: n, externalId: n })).data.id; ids.push(id); await o.post(`/api/v1/classes/${cls}/enrollments`, { learnerId: id }); }
+    const scheme = (await o.post('/api/v1/grading-schemes', { name: 'Std', bands: [{ min: 75, grade: 'A' }, { min: 50, grade: 'B' }, { min: 0, grade: 'C' }] })).data.id;
+    const release = async (subject: string, max: number, scores: Record<string, number | 'absent'>) => {
+      const sid = (await o.post('/api/v1/subjects', { name: subject })).data.id;
+      const a = (await o.post('/api/v1/assessments', { classId: cls, subjectId: sid, schemeId: scheme, termId: t1, name: `${subject} test`, maxMarks: max, weight: 100 })).data.id;
+      const entries = ids.map((id, i) => ({ learnerId: id, ...(scores[i] === undefined ? { status: 'exempt' } : scores[i] === 'absent' ? { status: 'absent' } : { status: 'scored', score: scores[i] }) }));
+      await o.put(`/api/v1/assessments/${a}/marks`, { entries });
+      for (const step of ['submit', 'approve', 'release']) assert.equal((await o.post(`/api/v1/assessments/${a}/${step}`)).status, 200, step);
+    };
+    // Cara: Maths 80/100, Science 30/50 (60%), English absent. Dev: 40, 45/50 (90%), 70. Esha is exempt from the other two, so only Maths counts for her.
+    await release('Maths', 100, { 0: 80, 1: 40, 2: 90 });
+    await release('Science', 50, { 0: 30, 1: 45 });
+    await release('English', 100, { 0: 'absent', 1: 70 });
+
+    const cara = (await o.post('/api/v1/report-cards/preview', { learnerId: ids[0], yearId: year, termId: t1 })).data;
+    assert.deepEqual(cara.subjects.map((s: any) => s.subject), ['English', 'Maths', 'Science']);
+    const bySub = (r: any, n: string) => r.subjects.find((s: any) => s.subject === n);
+    assert.equal(bySub(cara, 'Maths').percent, 80); assert.equal(bySub(cara, 'Maths').grade, 'A');
+    assert.equal(bySub(cara, 'Science').percent, 60); assert.equal(bySub(cara, 'Science').obtained, 30); assert.equal(bySub(cara, 'Science').outOf, 50);
+    assert.equal(bySub(cara, 'English').percent, null, 'absent for the only assessment is no result, not zero');
+    assert.equal(cara.overall.percent, 70, 'average of the two subjects that have a result'); assert.equal(cara.overall.grade, 'B');
+    assert.equal(cara.overall.subjects, 2); assert.equal(cara.overall.of, 3);
+    const dev = (await o.post('/api/v1/report-cards/preview', { learnerId: ids[1], yearId: year, termId: t1 })).data;
+    assert.equal(dev.overall.percent, 66.7); assert.equal(dev.overall.subjects, 3);
+
+    // A term from another year is refused; a term-less card (whole year) is a separate card from the term card.
+    assert.equal((await o.post('/api/v1/report-cards/preview', { learnerId: ids[0], yearId: otherYear, termId: t1 })).status, 400);
+    const termCard = await o.post('/api/v1/report-cards/issue', { learnerId: ids[0], yearId: year, termId: t1 });
+    assert.equal(termCard.status, 201); assert.equal(termCard.data.version, 1);
+    const wholeYear = await o.post('/api/v1/report-cards/issue', { learnerId: ids[0], yearId: year });
+    assert.equal(wholeYear.status, 201); assert.equal(wholeYear.data.version, 1, 'a different period starts its own version count');
+    const saved = (await o.get(`/api/v1/report-cards?learnerId=${ids[0]}`)).data.reportCards.find((r: any) => r.id === termCard.data.id);
+    assert.equal(saved.data.termName, 'Term 1'); assert.equal(saved.data.className, '8B'); assert.equal(saved.data.yearName, 'Y2');
+    assert.equal(saved.data.subjects.length, 3);
+    const pdf = await o.bytes(`/api/v1/report-cards/${termCard.data.id}/pdf`);
+    assert.equal(pdf.status, 200); assert.equal(pdf.type, 'application/pdf');
+
+    // Class-wide issue: Cara already has the term card, so she is left alone; Dev and Esha get theirs.
+    const bulk = await o.post('/api/v1/report-cards/issue-class', { classId: cls, yearId: year, termId: t1 });
+    assert.equal(bulk.status, 200); assert.equal(bulk.data.issued, 2); assert.equal(bulk.data.alreadyIssued, 1); assert.deepEqual(bulk.data.noResults, []);
+    const again = (await o.post('/api/v1/report-cards/issue-class', { classId: cls, yearId: year, termId: t1 })).data;
+    assert.equal(again.issued, 0); assert.equal(again.alreadyIssued, 3, 'running it twice changes nothing');
+    assert.equal((await o.get(`/api/v1/report-cards?learnerId=${ids[0]}`)).data.reportCards.filter((r: any) => r.termId === t1).length, 1, 'Cara was not reissued');
+    assert.equal((await o.post('/api/v1/report-cards/issue-class', { classId: cls, yearId: otherYear })).data.noResults.length, 3, 'nothing released for that year');
+  });
+});
+

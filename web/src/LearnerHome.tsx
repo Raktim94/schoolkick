@@ -1,6 +1,8 @@
 import { useApi, Empty, fmtTime, Loading, PageHead } from './ui';
+import { ResultsTable } from './Marks';
+import type { Overall, Subj } from './Marks';
 
-type Me = { learner: { name: string; studentId: string | null }; classes: { id: string; name: string }[]; attendance: { day: string; status: string }[]; reportCards: { id: string; version: number; issuedAt: string; data: { subjects: { subject: string; percent: number | null; grade: string | null }[] } }[] };
+type Me = { learner: { name: string; studentId: string | null }; classes: { id: string; name: string }[]; attendance: { day: string; status: string }[]; reportCards: { id: string; version: number; issuedAt: string; data: { subjects: Subj[]; overall?: Overall } }[] };
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 /** What a learner sees: their classes, today's lessons, homework, notices, attendance and released results. No fees, ever. */
@@ -25,7 +27,7 @@ export function LearnerHome() {
       <h2>My attendance, last 30 days</h2>
       <p>{m.attendance.length ? `${counts.present ?? 0} present, ${counts.late ?? 0} late, ${counts.absent ?? 0} absent, ${counts.excused ?? 0} excused.` : 'Nothing recorded yet.'}</p>
       <h2>My results</h2>
-      {m.reportCards.length ? m.reportCards.map((r) => <table key={r.id} className="table"><caption>Report card, version {r.version}, {fmtTime(r.issuedAt)}</caption><thead><tr><th>Subject</th><th>Percent</th><th>Grade</th></tr></thead><tbody>{r.data.subjects.map((s) => <tr key={s.subject}><td>{s.subject}</td><td>{s.percent ?? 'n/a'}</td><td>{s.grade ?? 'n/a'}</td></tr>)}</tbody></table>) : <Empty title="No results released yet" />}
+      {m.reportCards.length ? m.reportCards.map((r) => <ResultsTable key={r.id} caption={`Report card, version ${r.version}, ${fmtTime(r.issuedAt)}`} subjects={r.data.subjects} overall={r.data.overall} />) : <Empty title="No results released yet" />}
     </>
   );
 }

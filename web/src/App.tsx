@@ -58,6 +58,7 @@ const NotificationsScreen = lazy(() => import('./Care').then((m) => ({ default: 
 const Marks = lazy(() => import('./Marks').then((m) => ({ default: m.Marks })));
 const MarkSheet = lazy(() => import('./Marks').then((m) => ({ default: m.MarkSheet })));
 const ReportCards = lazy(() => import('./Marks').then((m) => ({ default: m.ReportCards })));
+const FamilyResults = lazy(() => import('./Marks').then((m) => ({ default: m.FamilyResults })));
 const Attendance = lazy(() => import('./Attendance').then((m) => ({ default: m.Attendance })));
 const Today = lazy(() => import('./Attendance').then((m) => ({ default: m.Today })));
 const GuardianExams = lazy(() => import('./Exams').then((m) => ({ default: m.GuardianExams })));
@@ -148,7 +149,7 @@ function navFor(role: Role): Item[] {
   ];
   if (role === 'finance') return [{ to: '/', label: 'Fees', icon: 'fees' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/messages', label: 'Messages', icon: 'messages' }, { to: '/reports', label: 'Reports', icon: 'reports' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/payroll', label: 'Payroll', icon: 'fees' }];
   if (role === 'learner') return [{ to: '/', label: 'Home', icon: 'today' }];
-  if (role === 'guardian') return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/gate', label: 'Gate', icon: 'gate' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }];
+  if (role === 'guardian') return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/report-cards', label: 'Report cards', icon: 'marks' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/gate', label: 'Gate', icon: 'gate' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }];
   return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/college', label: 'College', icon: 'college' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }];
 }
 
@@ -209,6 +210,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (asmId && (staff || active === 'teacher')) { page = <MarkSheet key={asmId} id={asmId} staff={staff} canApprove={staff} />; title = 'Marks'; }
   else if (path === '/marks' && (staff || active === 'teacher')) { page = <Marks staff={staff} />; title = 'Marks'; }
   else if (staff && path === '/report-cards') { page = <ReportCards />; title = 'Report cards'; }
+  else if (active === 'guardian' && path === '/report-cards') { page = <FamilyResults />; title = 'Report cards'; }
   else if (path === '/timetable' && (staff || active === 'teacher')) { page = <TimetableScreen staff={staff} />; title = 'Timetable'; }
   else if (staff && path === '/admissions') { page = <AdmissionsScreen />; title = 'Admissions'; }
   else if (path === '/fee-plans' && (staff || active === 'finance')) { page = <FeePlansScreen currency={me.currency} canApprove={active === 'owner'} />; title = 'Fee plans'; }

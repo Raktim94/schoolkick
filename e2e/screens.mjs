@@ -22,10 +22,18 @@ await api('POST', `/academic/years/${yr.id}/terms`, { name: 'Term 1', startsOn: 
 await api('POST', `/academic/years/${yr.id}/status`, { status: 'active' });
 const cls = await api('POST', '/classes', { name: 'Class 6A' });
 await api('POST', `/classes/${cls.id}/year`, { yearId: yr.id });
-let firstLearner;
-for (const [i, n] of ['Asha Demo', 'Ben Demo', 'Chitra Demo'].entries()) { const l = await api('POST', '/learners', { name: n, externalId: `S-${run}-${i}` }); await api('POST', `/classes/${cls.id}/enrollments`, { learnerId: l.id }); firstLearner ??= l.id; }
+let firstLearner; const kids = [];
+for (const [i, n] of ['Asha Demo', 'Ben Demo', 'Chitra Demo'].entries()) { const l = await api('POST', '/learners', { name: n, externalId: `S-${run}-${i}` }); await api('POST', `/classes/${cls.id}/enrollments`, { learnerId: l.id }); firstLearner ??= l.id; kids.push(l.id); }
 const subj = await api('POST', '/subjects', { name: 'Maths' });
 const sch = await api('POST', '/grading-schemes', { name: 'Standard', bands: [{ grade: 'A', min: 80 }, { grade: 'B', min: 50 }, { grade: 'C', min: 0 }] });
+// Released results in three subjects and one issued report card, so the report card and results screens are checked with real content.
+const term = (await api('GET', '/academic/years')).years.find((y) => y.id === yr.id).terms[0];
+for (const [name, max, scores] of [['Science', 50, [40, 22, 45]], ['English', 100, [72, 'absent', 88]], ['Hindi', 100, [65, 58, 91]]]) {
+  const sb = await api('POST', '/subjects', { name }), as = await api('POST', '/assessments', { classId: cls.id, subjectId: sb.id, schemeId: sch.id, termId: term.id, name: `${name} term test`, maxMarks: max, weight: 100 });
+  await api('PUT', `/assessments/${as.id}/marks`, { entries: kids.map((id, i) => scores[i] === 'absent' ? { learnerId: id, status: 'absent' } : { learnerId: id, status: 'scored', score: scores[i] }) });
+  for (const step of ['submit', 'approve', 'release']) await api('POST', `/assessments/${as.id}/${step}`);
+}
+await api('POST', '/report-cards/issue', { learnerId: kids[0], yearId: yr.id, termId: term.id });
 const asm = await api('POST', '/assessments', { classId: cls.id, subjectId: subj.id, schemeId: sch.id, name: 'Unit test 1', maxMarks: 50, weight: 100 });
 const SCREENS = (process.env.SCREENS ?? `/setup,/data-rights,/years,/reports,/college,/transcripts,/exam-schedule,/gate,/homework,/notices,/learners/${firstLearner},/staff,/leave,/timetable,/admissions,/fee-plans,/household,/messages,/data-safety,/marks,/marks/${asm.id},/report-cards,/classes,/learners,/fees,/exams,/people,/events,/talk,/transport,/library,/hostel,/welfare,/inventory,/certificates,/imports,/integrations,/roles,/campuses,/payroll,/faculty,/placements`).split(',');
 const axe = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
