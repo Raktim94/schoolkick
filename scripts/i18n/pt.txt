@@ -670,3 +670,19 @@
 670|Nada encontrado. Experimente um nome, um número de admissão, um telefone ou um número de fatura.
 671|Dispensar
 672|{n} notas guardadas offline substituíram outra nota registada entretanto. Foram guardadas como correções com motivo; consulte o histórico da turma.
+673|{what} foi removido.
+674|Não foi possível restaurar.
+675|Eliminar {name} em definitivo
+676|Eliminar em definitivo
+677|Eliminado em definitivo.
+678|Apagar em definitivo
+679|Apagar agora
+680|O item
+681|Notificações
+682|Restaurar
+683|Restaurado.
+684|Reciclagem
+685|removido por {name}
+686|Itens removidos nos últimos 30 dias. Restaure-os exatamente como estavam ou elimine-os em definitivo.
+687|Isto apaga em definitivo as mensagens e as entradas de visitantes mais antigas do que o prazo de conservação. Não pode ser desfeito e fica registado no registo de auditoria. Use primeiro a «Pré-visualização do apagamento» para ver os números. Escreva ERASE para confirmar.
+688|Escreva «{name}» para eliminar em definitivo. Não pode ser desfeito.

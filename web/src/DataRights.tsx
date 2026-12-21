@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
+import { t } from './i18n';
 import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
 
 const val = (f: FormEvent, n: string) => ((f.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement).value;
@@ -12,6 +14,7 @@ export function DataRightsScreen({ owner }: { owner: boolean }) {
   const reqs = useApi<{ requests: { id: string; learner: string; requestedBy: string; reason: string | null; status: string; createdAt: string }[] }>('/data-rights/deletion-requests');
   const learners = useApi<{ learners: { id: string; name: string }[] }>('/learners');
   const act = useAction();
+  const [confirming, setConfirming] = useState(false), [typed, setTyped] = useState('');
   const days = (k: string) => ret.data?.rules.find((r) => r.dataType === k)?.keepDays;
   const options = learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>);
   const erase = (dryRun: boolean) => act.run(async () => {
@@ -36,7 +39,12 @@ export function DataRightsScreen({ owner }: { owner: boolean }) {
             </form>
           </li>))}</ul>)}
       {owner && <div className="row"><button className="btn secondary" disabled={act.busy} onClick={() => erase(true)}>Preview erase</button>
-        <button className="btn" disabled={act.busy} onClick={() => { if (window.confirm('Erase everything older than its retention period? This cannot be undone.')) erase(false); }}>Erase now</button></div>}
+        <button className="btn" disabled={act.busy} onClick={() => setConfirming((v) => !v)} aria-expanded={confirming}>{t('Erase now')}</button></div>}
+      {owner && confirming && (
+        <form className="row" onSubmit={(e) => { e.preventDefault(); setConfirming(false); setTyped(''); erase(false); }}>
+          <label>{t('This permanently erases messages and visitor entries that are older than their retention period. It cannot be undone and is recorded in the audit log. Use Preview erase first to see the numbers. Type ERASE to confirm.')}<input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" /></label>
+          <button className="btn" disabled={typed !== 'ERASE' || act.busy}>{t('Erase for good')}</button>
+        </form>)}
       {!!ret.data?.runs.length && <ul className="plain">{ret.data.runs.slice(0, 5).map((r) => <li key={r.id}><span className="muted">{fmtTime(r.createdAt)}</span> {r.dryRun ? 'Preview' : 'Erased'}: {r.counts.notifications} messages, {r.counts.visitors} visitor entries</li>)}</ul>}
 
       <h2>Consent register</h2>

@@ -670,3 +670,19 @@
 670|Tidak ditemukan. Coba nama, nomor pendaftaran, nomor telepon, atau nomor tagihan.
 671|Tutup
 672|{n} nilai yang disimpan offline menggantikan nilai berbeda yang dicatat sementara itu. Nilai itu disimpan sebagai koreksi dengan alasan; periksa riwayat kelas.
+673|{what} telah dihapus.
+674|Tidak dapat dipulihkan.
+675|Hapus {name} selamanya
+676|Hapus selamanya
+677|Dihapus selamanya.
+678|Hapus permanen
+679|Hapus sekarang
+680|Item
+681|Notifikasi
+682|Pulihkan
+683|Dipulihkan.
+684|Tempat sampah
+685|dihapus oleh {name}
+686|Hal yang dihapus dalam 30 hari terakhir. Pulihkan persis seperti semula, atau hapus selamanya.
+687|Ini menghapus permanen pesan dan entri pengunjung yang lebih lama dari masa penyimpanannya. Tidak dapat dibatalkan dan dicatat dalam log audit. Gunakan Pratinjau penghapusan lebih dulu untuk melihat jumlahnya. Ketik ERASE untuk mengonfirmasi.
+688|Ketik “{name}” untuk menghapus selamanya. Tidak dapat dibatalkan.

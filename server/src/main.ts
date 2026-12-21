@@ -8,6 +8,7 @@ import { sendDueReportReminders } from './modules/reports.ts';
 import { notifyConsentParents } from './modules/learnerconsent.ts';
 import { deliverWebhooks } from './modules/integrations.ts';
 import { runScheduledErase } from './modules/datarights.ts';
+import { purgeExpiredRecycle } from './modules/recycle.ts';
 import { runAutoFeeReminders } from './modules/fees.ts';
 import { runAttendanceNudges } from './modules/nudges.ts';
 import { mountWeb } from './web.ts';
@@ -35,6 +36,9 @@ const scheduler = setInterval(() => publishDueAnnouncements(db).catch((e) => con
 scheduler.unref();
 const eraser = setInterval(() => runScheduledErase(db).then((n) => n && log({ msg: 'scheduled erase', schools: n }), (e) => console.error(JSON.stringify({ level: 'error', msg: 'scheduled erase failed', err: String(e.message).slice(0, 200) }))), 3_600_000);
 eraser.unref();
+// Recycle bin retention: items older than 30 days are purged (hourly check).
+const recycler = setInterval(() => purgeExpiredRecycle(db).then((n) => n && log({ msg: 'recycle purge', items: n }), (e) => console.error(JSON.stringify({ level: 'error', msg: 'recycle purge failed', err: String(e.message).slice(0, 200) }))), 3_600_000);
+recycler.unref();
 const feeReminders = setInterval(() => runAutoFeeReminders(db).then((n) => n && log({ msg: 'auto fee reminders', schools: n })), 3_600_000);
 feeReminders.unref();
 const nudges = setInterval(() => runAttendanceNudges(db).then((n) => n && log({ msg: 'attendance nudges', schools: n }), (e) => console.error(JSON.stringify({ level: 'error', msg: 'attendance nudges failed', err: String(e.message).slice(0, 200) }))), 3_600_000);

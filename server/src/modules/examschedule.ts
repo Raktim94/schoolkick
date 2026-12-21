@@ -2,6 +2,7 @@ import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { gradeFor } from '../grading.ts';
 import type { Band } from '../grading.ts';
+import { stash } from './recycle.ts';
 import { bad, isoDay, str, uuid } from '../validate.ts';
 
 const STAFF = ['owner', 'registrar'] as const;
@@ -51,11 +52,12 @@ export function examScheduleModule(k: Kernel) {
         where s.tenant_id = $1 and ($2 or exists (select 1 from class_teachers ct where ct.class_id = s.class_id and ct.user_id = $3) or exists (select 1 from exam_invigilators i where i.session_id = s.id and i.user_id = $3))
         order by s.day, s.starts_at`, [x.p.tenantId, x.staff, x.p.userId])).rows,
   }));
-  k.secure('post', '/exam-sessions/:id/remove', [...STAFF], 'Remove an exam from the timetable (seats and invigilators go with it)', async (x) => {
+  k.secure('post', '/exam-sessions/:id/remove', [...STAFF], 'Remove an exam from the timetable (seats and invigilators go with it). It can be put back from the recycle bin or with Undo', async (x) => {
     const s = await sessionOf(x, x.param('id'));
+    const rec = await stash(x, 'exam_session', `${s.name} (${String(s.day).slice(0, 10)})`, { exam_sessions: { col: 'id', val: s.id }, exam_seats: { col: 'session_id', val: s.id }, exam_invigilators: { col: 'session_id', val: s.id } });
     await x.q.query('delete from exam_seats where session_id = $1', [s.id]); await x.q.query('delete from exam_invigilators where session_id = $1', [s.id]); await x.q.query('delete from exam_sessions where id = $1', [s.id]);
     await x.audit('examsession.remove', 'exam_session', s.id);
-    return { ok: true };
+    return { ok: true, ...rec };
   });
 
   /** Seat everyone in the class, in name order, once. Refused if the room is too small or any learner would clash. */

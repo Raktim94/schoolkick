@@ -15,7 +15,9 @@ import { HUBS, MODULES, isOn, menuFor } from './nav';
 import type { Hub } from './nav';
 import { Modules } from './Modules';
 import { NextStepCard } from './NextStep';
+import { useRecordSearch } from './useSearch';
 import { Worklist } from './Worklist';
+import { ToastHost } from './toast';
 import type { Theme } from './ui';
 
 // Each screen is its own chunk, so the first paint only loads the shell.
@@ -77,6 +79,7 @@ const Refunds = lazy(() => import('./Fees').then((m) => ({ default: m.Refunds })
 const StaffFees = lazy(() => import('./Fees').then((m) => ({ default: m.StaffFees })));
 const Guardian = lazy(() => import('./Guardian').then((m) => ({ default: m.Guardian })));
 const Overview = lazy(() => import('./Overview').then((m) => ({ default: m.Overview })));
+const RecycleScreen = lazy(() => import('./Recycle').then((m) => ({ default: m.RecycleScreen })));
 const PlaybooksScreen = lazy(() => import('./Playbooks').then((m) => ({ default: m.PlaybooksScreen })));
 const SetupScreen = lazy(() => import('./Setup').then((m) => ({ default: m.SetupScreen })));
 const Security = lazy(() => import('./Security').then((m) => ({ default: m.Security })));
@@ -136,6 +139,8 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   who.name = me.name;
   const [theme, setTheme] = useTheme();
   const [palette, setPalette] = useState(false);
+  const [query, setQuery] = useState('');
+  const search = useRecordSearch(query, palette && active !== 'learner');
   const path = usePath();
   const items = menuFor(active);
   const moreActive = items.slice(4).some((i) => isOn(i, path));
@@ -143,15 +148,16 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const online = useOnline();
   const install = useInstall();
   const loadFailed = useLoadFailed();
-  const [pageKey, setPageKey] = useState(0);
-  useEffect(() => { if (me.roles.some((r) => r === 'teacher' || r === 'owner' || r === 'registrar')) void prefetchRosters(); }, [me.roles]);
-  const [conflicts, setConflicts] = useState(0);
   // The phone tab bar grows when a label wraps. Sticky action bars sit just above it, so they publish nothing but never hide under it.
   useEffect(() => {
     const bar = document.querySelector('.tabbar'); if (!bar) return;
     const set = () => document.documentElement.style.setProperty('--tabbar-h', `${bar.getBoundingClientRect().height}px`);
     set(); const ro = new ResizeObserver(set); ro.observe(bar); return () => ro.disconnect();
   }, []);
+  const [pageKey, setPageKey] = useState(0);
+  useEffect(() => { const f = () => setPageKey((k) => k + 1); addEventListener('sk:reload', f); return () => removeEventListener('sk:reload', f); }, []);
+  useEffect(() => { if (me.roles.some((r) => r === 'teacher' || r === 'owner' || r === 'registrar')) void prefetchRosters(); }, [me.roles]);
+  const [conflicts, setConflicts] = useState(0);
   useEffect(() => { const f = (e: Event) => setConflicts((e as CustomEvent<number>).detail); addEventListener('sk:conflicts', f); return () => removeEventListener('sk:conflicts', f); }, []);
   const [queued, setQueued] = useState(() => pendingDrafts().length);
   useEffect(() => {
@@ -230,6 +236,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (staff && path === '/transcripts') { page = <TranscriptScreen />; title = 'Transcripts'; }
   else if (path === '/reports' && (staff || active === 'finance')) { page = <ReportsScreen role={active} />; title = 'Reports'; }
   else if (staff && path === '/years') { page = <AcademicYears canDecide={active === 'owner'} />; title = 'Academic years'; }
+  else if (active === 'owner' && path === '/recycle') { page = <RecycleScreen />; title = 'Recycle bin'; }
   else if (active === 'owner' && path === '/audit') { page = <Audit />; title = 'Audit log'; }
   else if (staff && (Object.keys(HUBS) as Hub[]).some((h) => HUBS[h].to === path)) { const h = (Object.keys(HUBS) as Hub[]).find((x) => HUBS[x].to === path)!; page = <Modules role={active} hub={h} />; title = HUBS[h].title; }
   else if (path === '/modules') { page = <Modules role={active} />; title = 'Modules'; }
@@ -252,6 +259,9 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
       <button className="btn secondary" onClick={out}>{t('Sign out')}</button>
     </div>
   );
+  // With the palette's own filter off (record results come from the server), pages and actions are filtered here.
+  const needle = query.trim().toLocaleLowerCase(), has = (label: string) => !needle || label.toLocaleLowerCase().includes(needle) || t(label).toLocaleLowerCase().includes(needle);
+  const pages = [...items, ...MODULES.filter((m) => m.roles.includes(active) && !items.some((i) => i.to === m.to))].filter((i) => has(i.label));
   const links = (cls: string, list = items) => list.map((i) => {
     const on = isOn(i, path);
     return <li key={i.to}><Link to={i.to} className={cls} aria-current={on ? 'page' : undefined}><Icon name={i.icon} />{t(i.label)}</Link></li>;
@@ -269,24 +279,31 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
       <header className="mtop">
         <span className="inst"><Logo size={24} /><b>{me.institution}</b></span>
         <span className="mtop-actions">
-          <button type="button" className="icon-btn" onClick={() => setPalette(true)} aria-label={t('Search pages and actions')}><RiSearchLine className="size-5" aria-hidden /></button>
+          <button type="button" className="icon-btn" onClick={() => setPalette(true)} aria-label={t('Search people, invoices and pages')}><RiSearchLine className="size-5" aria-hidden /></button>
           <details className="menu"><summary>{t('Account')}</summary>{account}</details>
         </span>
       </header>
-      <CommandPalette isOpen={palette} onOpenChange={setPalette} aria-label={t('Search pages and actions')} placeholder={t('Go to a page or run an action…')}
+      <CommandPalette isOpen={palette} onOpenChange={setPalette} aria-label={t('Search people, invoices and pages')} placeholder={t(active === 'learner' ? 'Go to a page or run an action…' : 'Search people, invoices, pages and actions…')}
+        inputValue={query} onInputChange={setQuery} filter={null}
+        emptyState={query.trim().length >= 2 ? (search.state === 'loading' ? t('Searching…') : search.state === 'error' ? t('Search is not available right now.') : t('Nothing found. Try a name, an admission number, a phone number or an invoice number.')) : t('Nothing found.')}
         onAction={(k) => { const id = String(k);
           if (id.startsWith('go:')) navigate(id.slice(3));
+          else if (id.startsWith('rec:')) navigate(id.slice(id.indexOf('|') + 1));
           else if (id.startsWith('theme:')) setTheme(id.slice(6) as Theme);
           else if (id.startsWith('role:')) switchRole(id.slice(5) as Role);
           else if (id === 'out') void out(); }}>
-        <CommandPaletteSection title="Pages">{[...items, ...MODULES.filter((m) => m.roles.includes(active) && !items.some((i) => i.to === m.to))].map((i) => <CommandPaletteItem key={i.to} id={`go:${i.to}`}>{t(i.label)}</CommandPaletteItem>)}</CommandPaletteSection>
-        {roles.length > 1 && <CommandPaletteSection title="View as">{roles.filter((r) => r !== active).map((r) => <CommandPaletteItem key={r} id={`role:${r}`} icon={RiExchangeLine}>{t(ROLE_LABEL[r])}</CommandPaletteItem>)}</CommandPaletteSection>}
-        <CommandPaletteSection title="Appearance">
-          <CommandPaletteItem id="theme:light" icon={RiSunLine}>Light theme</CommandPaletteItem>
-          <CommandPaletteItem id="theme:dark" icon={RiMoonLine}>Dark theme</CommandPaletteItem>
-          <CommandPaletteItem id="theme:auto" icon={RiComputerLine}>Match system theme</CommandPaletteItem>
-        </CommandPaletteSection>
-        <CommandPaletteSection title="Account"><CommandPaletteItem id="out" icon={RiLogoutBoxRLine}>Sign out</CommandPaletteItem></CommandPaletteSection>
+        {search.groups.map((g) => (
+          <CommandPaletteSection key={g.type} title={t(g.type === 'learner' ? 'Learners' : g.type === 'staff' ? 'Staff' : 'Invoices')}>
+            {g.items.map((h) => <CommandPaletteItem key={`${g.type}:${h.id}`} id={`rec:${g.type}:${h.id}|${h.to}`} textValue={h.title}><span className="hit"><b>{h.title}</b><small>{`${t(h.matched)}${h.subtitle ? ` · ${h.subtitle}` : ''}`}</small></span></CommandPaletteItem>)}
+          </CommandPaletteSection>))}
+        {pages.length > 0 && <CommandPaletteSection title="Pages">{pages.map((i) => <CommandPaletteItem key={i.to} id={`go:${i.to}`}>{t(i.label)}</CommandPaletteItem>)}</CommandPaletteSection>}
+        {roles.length > 1 && has('View as') && <CommandPaletteSection title="View as">{roles.filter((r) => r !== active).map((r) => <CommandPaletteItem key={r} id={`role:${r}`} icon={RiExchangeLine}>{t(ROLE_LABEL[r])}</CommandPaletteItem>)}</CommandPaletteSection>}
+        {(has('Light theme') || has('Dark theme') || has('Match system theme')) && <CommandPaletteSection title="Appearance">
+          {has('Light theme') && <CommandPaletteItem id="theme:light" icon={RiSunLine}>Light theme</CommandPaletteItem>}
+          {has('Dark theme') && <CommandPaletteItem id="theme:dark" icon={RiMoonLine}>Dark theme</CommandPaletteItem>}
+          {has('Match system theme') && <CommandPaletteItem id="theme:auto" icon={RiComputerLine}>Match system theme</CommandPaletteItem>}
+        </CommandPaletteSection>}
+        {has('Sign out') && <CommandPaletteSection title="Account"><CommandPaletteItem id="out" icon={RiLogoutBoxRLine}>Sign out</CommandPaletteItem></CommandPaletteSection>}
       </CommandPalette>
       {conflicts > 0 && <p className="offline-bar" role="alert">{t('{n} marks you saved offline replaced a different mark that was recorded in the meantime. They are saved as corrections with a reason; check the class history.', { n: conflicts })} <button className="btn secondary" onClick={() => setConflicts(0)}>{t('Dismiss')}</button></p>}
       {(!online || queued > 0) && <p className="offline-bar" role="status">{!online ? t('You are offline. Attendance you save is kept on this device and sent when you reconnect.') : t('{n} saved attendance sheets are waiting to be sent.', { n: queued })}</p>}
@@ -294,6 +311,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
         {loadFailed && <p className="status error" role="alert"><b>{t('Problem. ')}</b>{t('Some of this page could not be loaded. Your data is safe.')} <button type="button" className="btn small secondary" onClick={() => setPageKey((k) => k + 1)}>{t('Try again')}</button></p>}
         {active !== 'learner' && <NextStepCard path={path} />}
         <Suspense fallback={<Loading />}><Fragment key={pageKey}>{page}</Fragment></Suspense></main>
+      <ToastHost />
       <nav className="tabbar" aria-label={t('Main')}><ul>
         {links('tab', items.slice(0, 4))}
         {items.length > 4 && <li className="more-item"><details className="more-nav" key={path}>

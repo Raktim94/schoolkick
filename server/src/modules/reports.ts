@@ -2,6 +2,7 @@ import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { toCsv } from '../csv.ts';
 import { enqueueForUsers } from '../notify.ts';
+import { stash } from './recycle.ts';
 import { bad, isoDay, shiftDay, str, todayIn, uuid } from '../validate.ts';
 
 const MONEY = ['owner', 'finance'] as const;
@@ -82,10 +83,13 @@ export function reportsModule(k: Kernel) {
     await x.audit('report.schedule', 'report', x.param('id'), { schedule: sched });
     return { ok: true };
   });
-  k.secure('post', '/reports/saved/:id/delete', [...MONEY, 'registrar'], 'Delete a saved report', async (x) => {
-    const r = await x.q.query('delete from saved_reports where id::text = $1 and tenant_id = $2 and (created_by = $3 or $4) returning id', [x.param('id'), x.p.tenantId, x.p.userId, x.p.roles.includes('owner')]);
-    if (!r.rowCount) throw new ApiError(404, 'not_found', 'Not found, or not yours to delete');
-    return { ok: true };
+  k.secure('post', '/reports/saved/:id/delete', [...MONEY, 'registrar'], 'Delete a saved report. It can be put back from the recycle bin or with Undo', async (x) => {
+    const r = (await x.q.query('select id, name from saved_reports where id::text = $1 and tenant_id = $2 and (created_by = $3 or $4)', [x.param('id'), x.p.tenantId, x.p.userId, x.p.roles.includes('owner')])).rows[0];
+    if (!r) throw new ApiError(404, 'not_found', 'Not found, or not yours to delete');
+    const rec = await stash(x, 'saved_report', r.name, { saved_reports: { col: 'id', val: r.id } });
+    await x.q.query('delete from saved_reports where id = $1', [r.id]);
+    await x.audit('report.delete', 'saved_report', r.id);
+    return { ok: true, ...rec };
   });
 
   // A regulator-style learner register. Contains personal data, so only owners and registrars get it, and every download is audited.

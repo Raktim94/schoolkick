@@ -670,3 +670,19 @@
 670|No se encontró nada. Prueba con un nombre, un número de admisión, un teléfono o un número de factura.
 671|Descartar
 672|{n} notas guardadas sin conexión sustituyeron a otra nota registrada mientras tanto. Se guardaron como correcciones con motivo; revisa el historial de la clase.
+673|Se eliminó {what}.
+674|No se pudo restaurar.
+675|Eliminar {name} para siempre
+676|Eliminar para siempre
+677|Eliminado para siempre.
+678|Borrar para siempre
+679|Borrar ahora
+680|Elemento
+681|Notificaciones
+682|Restaurar
+683|Restaurado.
+684|Papelera de reciclaje
+685|eliminado por {name}
+686|Elementos eliminados en los últimos 30 días. Restáuralos exactamente como estaban o elimínalos para siempre.
+687|Esto borra de forma permanente los mensajes y las entradas de visitantes anteriores a su plazo de conservación. No se puede deshacer y queda en el registro de auditoría. Usa antes «Vista previa del borrado» para ver las cifras. Escribe ERASE para confirmar.
+688|Escribe «{name}» para eliminarlo para siempre. No se puede deshacer.

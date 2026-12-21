@@ -1,5 +1,6 @@
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
+import { stash } from './recycle.ts';
 import { bad, str, uuid } from '../validate.ts';
 
 const STAFF = ['owner', 'registrar'] as const;
@@ -14,10 +15,13 @@ export function collegeModule(k: Kernel) {
   k.secure('put', '/college/grade-scale', [...STAFF], 'Replace the grading scale (letter, points 0-10, passing). Existing grades keep the points they were given', async (x) => {
     const list = (await x.body()).scale as { letter: string; points: number; passing: boolean }[];
     if (!Array.isArray(list) || !list.length || list.length > 20 || list.some((g) => !g.letter || String(g.letter).length > 4 || !(g.points >= 0 && g.points <= 10) || typeof g.passing !== 'boolean')) throw bad('scale must list 1-20 entries with letter, points 0-10 and passing');
+    // The scale being replaced is kept, so the change can be undone and nothing is silently overwritten.
+    const had = Number((await x.q.query('select count(*)::int n from grade_scale where tenant_id = $1', [x.p.tenantId])).rows[0].n);
+    const rec = had ? await stash(x, 'grade_scale', `Grading scale (${had} grades, replaced)`, { grade_scale: { col: 'tenant_id', val: x.p.tenantId } }) : null;
     await x.q.query('delete from grade_scale where tenant_id = $1', [x.p.tenantId]);
     for (const g of list) await x.q.query('insert into grade_scale (tenant_id, letter, points, passing) values ($1,$2,$3,$4)', [x.p.tenantId, String(g.letter), g.points, g.passing]);
     await x.audit('college.scale', 'tenant', x.p.tenantId);
-    return { ok: true };
+    return { ok: true, ...(rec ?? {}) };
   });
   k.secure('get', '/college/grade-scale', ['owner', 'registrar', 'teacher'], 'The grading scale in use', async (x) => ({ scale: await scale(x) }));
 

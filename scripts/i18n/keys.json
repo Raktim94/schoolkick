@@ -670,5 +670,21 @@
 "Nothing found.",
 "Nothing found. Try a name, an admission number, a phone number or an invoice number.",
 "Dismiss",
-"{n} marks you saved offline replaced a different mark that was recorded in the meantime. They are saved as corrections with a reason; check the class history."
+"{n} marks you saved offline replaced a different mark that was recorded in the meantime. They are saved as corrections with a reason; check the class history.",
+"{what} was removed.",
+"Could not put it back.",
+"Delete {name} for good",
+"Delete for good",
+"Deleted for good.",
+"Erase for good",
+"Erase now",
+"It",
+"Notifications",
+"Put back",
+"Put back.",
+"Recycle bin",
+"removed by {name}",
+"Things removed in the last 30 days. Put them back exactly as they were, or delete them for good.",
+"This permanently erases messages and visitor entries that are older than their retention period. It cannot be undone and is recorded in the audit log. Use Preview erase first to see the numbers. Type ERASE to confirm.",
+"Type “{name}” to delete it for good. This cannot be undone."
 ]

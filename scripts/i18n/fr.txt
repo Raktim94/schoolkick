@@ -670,3 +670,19 @@
 670|Aucun résultat. Essayez un nom, un numéro d’admission, un numéro de téléphone ou un numéro de facture.
 671|Ignorer
 672|{n} notes enregistrées hors ligne ont remplacé une autre note saisie entre-temps. Elles sont enregistrées comme corrections avec un motif ; consultez l’historique de la classe.
+673|{what} a été supprimé.
+674|Impossible de le rétablir.
+675|Supprimer {name} définitivement
+676|Supprimer définitivement
+677|Supprimé définitivement.
+678|Effacer définitivement
+679|Effacer maintenant
+680|L’élément
+681|Notifications
+682|Rétablir
+683|Rétabli.
+684|Corbeille
+685|supprimé par {name}
+686|Éléments supprimés ces 30 derniers jours. Rétablissez-les tels quels ou supprimez-les définitivement.
+687|Cela efface définitivement les messages et les entrées de visiteurs plus anciens que leur durée de conservation. C’est irréversible et consigné dans le journal d’audit. Utilisez d’abord « Aperçu de l’effacement » pour voir les chiffres. Tapez ERASE pour confirmer.
+688|Tapez « {name} » pour le supprimer définitivement. C’est irréversible.

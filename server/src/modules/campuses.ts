@@ -1,5 +1,6 @@
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
+import { stash } from './recycle.ts';
 import { bad, str, uuid } from '../validate.ts';
 
 const STAFF = ['owner', 'registrar'] as const;
@@ -47,10 +48,13 @@ export function campusesModule(k: Kernel) {
     if (!(await x.q.query('select 1 from campuses where id::text = $1 and tenant_id = $2', [uuid(b.toCampusId, 'toCampusId'), x.p.tenantId])).rowCount) throw new ApiError(404, 'not_found', 'Campus not found');
     if (l.campus_id === b.toCampusId) throw new ApiError(409, 'same_campus', 'The learner is already on that campus');
     await x.q.query('update learners set campus_id = $2 where id = $1', [l.id, b.toCampusId]);
-    await x.q.query('delete from enrollments where learner_id = $1', [l.id]);        // classes belong to a campus, so enrolments do not travel
+    // Classes belong to a campus, so class places do not travel; they are kept in the recycle bin in case the transfer was a mistake.
+    const places = Number((await x.q.query('select count(*)::int n from enrollments where learner_id = $1', [l.id])).rows[0].n);
+    const rec = places ? await stash(x, 'enrollments', `Class places of ${(await x.q.query('select name from learners where id = $1', [l.id])).rows[0].name} (${places})`, { enrollments: { col: 'learner_id', val: l.id } }) : null;
+    await x.q.query('delete from enrollments where learner_id = $1', [l.id]);
     await x.q.query('insert into campus_transfers (tenant_id, learner_id, from_campus, to_campus, reason, actor_id) values ($1,$2,$3,$4,$5,$6)', [x.p.tenantId, l.id, l.campus_id, b.toCampusId, b.reason ? str(b.reason, 'reason', 1, 300) : null, x.p.userId]);
     await x.audit('campus.transfer', 'learner', l.id, { from: l.campus_id, to: b.toCampusId });
-    return { ok: true };
+    return { ok: true, ...(rec ?? {}), removedFromClasses: places };
   });
   k.secure('get', '/campuses/overview', [...STAFF], 'Learners, classes and staff per campus (scoped to your campus if you have one)', async ({ q, p }) => ({
     campuses: (await q.query(`select c.id, c.name,

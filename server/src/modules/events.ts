@@ -1,6 +1,7 @@
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { enqueueForUsers } from '../notify.ts';
+import { stash } from './recycle.ts';
 import { bad, isoDay, str, uuid } from '../validate.ts';
 
 const STAFF = ['owner', 'registrar', 'teacher'] as const;
@@ -62,11 +63,13 @@ export function eventsModule(k: Kernel) {
     return { recipients: (await x.q.query(`select u.name, u.email, n.status, n.sent_at as "sentAt", n.skipped_reason as "skippedReason", n.last_error is not null as failed
       from notifications n join users u on u.id = n.recipient_user_id where n.tenant_id = $1 and n.dedupe_key = $2 order by u.name`, [x.p.tenantId, `event:${ev.id}`])).rows };
   });
-  k.secure('post', '/events/:id/remove', [...STAFF], 'Remove an event you created (staff: any)', async (x) => {
-    const r = await x.q.query('delete from school_events where id::text = $1 and tenant_id = $2 and ($3 or created_by = $4) returning id', [x.param('id'), x.p.tenantId, x.staff, x.p.userId]);
-    if (!r.rowCount) throw new ApiError(404, 'not_found', 'Event not found');
-    await x.audit('event.remove', 'event', r.rows[0].id);
-    return { removed: true };
+  k.secure('post', '/events/:id/remove', [...STAFF], 'Remove an event you created (staff: any). It can be put back from the recycle bin or with Undo', async (x) => {
+    const ev = (await x.q.query(`select id, title, to_char(starts_on,'YYYY-MM-DD') as day from school_events where id::text = $1 and tenant_id = $2 and ($3 or created_by = $4)`, [x.param('id'), x.p.tenantId, x.staff, x.p.userId])).rows[0];
+    if (!ev) throw new ApiError(404, 'not_found', 'Event not found');
+    const rec = await stash(x, 'event', `${ev.title} (${ev.day})`, { school_events: { col: 'id', val: ev.id }, event_rsvps: { col: 'event_id', val: ev.id } });
+    await x.q.query('delete from school_events where id = $1', [ev.id]);
+    await x.audit('event.remove', 'event', ev.id);
+    return { removed: true, ...rec };
   });
   const visibleToGuardian = `(e.audience->>'kind' = 'all' or exists (select 1 from guardianships g join enrollments en on en.learner_id = g.learner_id
       where g.user_id = $1 and en.class_id::text in (select jsonb_array_elements_text(e.audience->'classIds')))

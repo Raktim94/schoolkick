@@ -40,7 +40,7 @@ export function ExamSchedule() {
           <tr key={s.id}><td>{s.day}<br />{s.startsAt} to {s.endsAt}</td><td>{s.name}<br /><span className="muted">{s.class} · {s.subject}</span></td><td>{s.room ?? '—'}{s.capacity ? ` (${s.capacity})` : ''}</td><td>{s.seated || '—'}</td><td>{s.invigilators.join(', ') || '—'}</td>
             <td>{!s.seated && <button className="btn secondary" onClick={() => run(() => api('POST', `/exam-sessions/${s.id}/seating`), 'Seats allocated.')}>Allocate seats</button>} {s.seated > 0 && <button className="link" onClick={() => setSeat(seat === s.id ? '' : s.id)}>{seat === s.id ? 'Hide seats' : 'Seating plan'}</button>}
               <label>Invigilator<select defaultValue="" onChange={(e) => { const v = e.target.value; e.target.value = ''; if (v) void run(() => api('POST', `/exam-sessions/${s.id}/invigilators`, { userId: v }), 'Invigilator assigned.'); }}><option value="">Add…</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-              <button className="link" onClick={() => { if (confirm('Remove this exam, its seats and invigilators?')) void run(() => api('POST', `/exam-sessions/${s.id}/remove`), 'Removed.'); }}>Remove</button></td></tr>))}</tbody></table>
+              <button className="link" onClick={() => void run(() => api('POST', `/exam-sessions/${s.id}/remove`), 'Removed. Use Undo to put the exam back with its seats and invigilators.')}>Remove</button></td></tr>))}</tbody></table>
       )}
       {seat && plan.data && <><h2>Seating plan</h2><ol className="plain">{plan.data.seats.map((s) => <li key={s.seatNo}>Seat {s.seatNo}: {s.name} {s.studentId ? <span className="muted">{s.studentId}</span> : null}</li>)}</ol></>}
       <h2>Result analytics</h2>

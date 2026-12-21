@@ -18,6 +18,8 @@ import { timetableModule } from './modules/timetable.ts';
 import { admissionsModule } from './modules/admissions.ts';
 import { dashboardModule } from './modules/dashboard.ts';
 import { playbooksModule } from './modules/playbooks.ts';
+import { searchModule } from './modules/search.ts';
+import { recycleModule } from './modules/recycle.ts';
 import { exportModule } from './modules/export.ts';
 import { examsModule } from './modules/exams.ts';
 import { insightsModule } from './modules/insights.ts';
@@ -104,6 +106,8 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   admissionsModule(k);
   dashboardModule(k, mailer);
   playbooksModule(k);
+  searchModule(k);
+  recycleModule(k);
   notificationsModule(k, opts.siteUrl ?? 'http://localhost:3847', pusher);
   k.app.get('/healthz', (c) => c.json({ ok: true }));
   k.app.get('/readyz', async (c) => {

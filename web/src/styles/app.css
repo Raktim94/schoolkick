@@ -347,3 +347,14 @@ main pre { max-width: 100%; min-width: 0; overflow-x: auto; white-space: pre; }
 .marks-grid .reason-row td { padding-block: 0 .75rem; } .marks-grid .reason-row label { display: grid; gap: .25rem; } .marks-grid .reason-row input { width: 100%; box-sizing: border-box; }
 @media (max-width: 600px) { .marks-grid .state { display: none; } .marks-grid th[scope=row] { font-size: 1rem; } }
 .marks-grid th[scope=row] .muted { display: block; font-weight: 400; font-size: .8125rem; }
+
+/* Toasts: above the phone tab bar, never covering it. */
+.toast-host { position: fixed; inset-inline: 0; bottom: 1rem; display: grid; gap: .5rem; justify-items: center; pointer-events: none; z-index: 60; padding-inline: 1rem; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: .75rem; max-width: 34rem; padding: .5rem .5rem .5rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm, 0 4px 16px rgb(0 0 0 / .15)); }
+.toast.error { border-color: var(--bad); } .toast .toast-x { font-size: 1.25rem; width: 44px; height: 44px; flex: none; }
+@media (max-width: 860px) { .toast-host { bottom: calc(var(--tabbar-h, 3.6rem) + .75rem); } }
+@media (prefers-reduced-motion: no-preference) { .toast { animation: toast-in 180ms ease-out; } @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } } }
+.recycle > li { flex-wrap: wrap; } .recycle .purge { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: flex-end; padding-block: .5rem; } .recycle .purge label { flex: 1 1 18rem; display: grid; gap: .25rem; } .recycle .purge input { width: 100%; box-sizing: border-box; }
+
+/* Search results: the name first, what matched underneath, so a long match never squeezes the name. */
+.hit { display: grid; min-width: 0; line-height: 1.3; } .hit b { font-weight: 600; overflow-wrap: anywhere; } .hit small { color: var(--ink-2); font-size: .8125rem; overflow-wrap: anywhere; white-space: normal; }

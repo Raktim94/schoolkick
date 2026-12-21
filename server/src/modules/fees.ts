@@ -103,8 +103,10 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
     if (b.autoFeeReminders !== undefined && typeof b.autoFeeReminders !== 'boolean') throw bad('autoFeeReminders must be true or false');
     const auto = typeof b.autoFeeReminders === 'boolean' ? b.autoFeeReminders : null;
     // tenants has no row security; scoped by the signed-in principal
+    // Where parents' money is sent is worth being able to trace back: the audit entry keeps the previous id as well as the new one.
+    const before = (await x.q.query('select upi_id as "upiId", upi_name as "upiName" from tenants where id = $1', [x.p.tenantId])).rows[0];
     await x.q.query('update tenants set upi_id = $2, upi_name = $3, auto_fee_reminders = coalesce($4, auto_fee_reminders) where id = $1', [x.p.tenantId, vpa, name, auto]);
-    await x.audit('settings.upi', 'tenant', x.p.tenantId, { upiId: vpa, ...(auto !== null && { autoFeeReminders: auto }) });
+    await x.audit('settings.upi', 'tenant', x.p.tenantId, { upiId: vpa, from: { upiId: before?.upiId ?? null, upiName: before?.upiName ?? null }, ...(auto !== null && { autoFeeReminders: auto }) });
     const now = (await x.q.query('select auto_fee_reminders as "autoFeeReminders" from tenants where id = $1', [x.p.tenantId])).rows[0];
     return { upiId: vpa, upiName: name, autoFeeReminders: now.autoFeeReminders };
   });
