@@ -437,3 +437,194 @@
 437|Reintentar
 438|Guías de trabajo
 439|Procedimientos estándar para las tareas que el colegio repite. Un paso solo se marca como hecho cuando los datos lo demuestran.
+440|{n} por pagar
+441|{n} matriculados
+442|{n} módulos
+443|{n} sin publicar
+444|{n} vencidas
+445|{n} aún en borrador
+446|{n} por responder
+447|{n} por aprobar
+448|{n} por decidir
+449|{n} por conciliar
+450|{n} por publicar
+451|{n} por revisar
+452|{n} sin leer
+453|{n} en espera
+454|{n} en la oficina
+455|Existe una estructura de cuotas
+456|Un pago aparece como pagado solo cuando el banco lo confirma.
+457|Un docente entregó calificaciones.
+458|Agrega los periodos y los festivos
+459|De la admisión a la matrícula
+460|Todas las calificaciones publicadas
+461|Todos los módulos
+462|Decide un propietario; finanzas lo prepara.
+463|Responde sí, no o quizá. Puedes cambiarlo después.
+464|Todo lo que las familias deben saber antes de irse.
+465|Las solicitudes enviadas y en revisión siguen abiertas.
+466|Aprueba antes de emitir la factura, no después.
+467|Aprobar las calificaciones entregadas
+468|Construye el horario
+469|Certificados
+470|Reclama las cuotas vencidas
+471|Revísalas y luego apruébalas.
+472|Revisa la asistencia de hoy
+473|Revisa y luego aprueba.
+474|Hijo/a
+475|Clases, horario, calificaciones, exámenes y boletines.
+476|Salda o traspasa las cuotas vencidas
+477|Comunicar
+478|Crea y activa el año académico
+479|Crea la evaluación
+480|Crea las evaluaciones
+481|Crea el próximo año académico como planificación.
+482|Decide antes de que empiece el nuevo año.
+483|Decide las solicitudes de reembolso
+484|Decide las exenciones pendientes
+485|Define los periodos de clase
+486|Las hojas en borrador aún no se han entregado.
+487|Cada corrección conserva el registro original y el motivo.
+488|Cada mañana y antes de cerrar.
+489|Cada día de clase.
+490|Cada periodo.
+491|Cada prueba o examen.
+492|Fin de año
+493|Matricula a los estudiantes aceptados
+494|Introduce la nota de cada estudiante
+495|Introducir calificaciones
+496|Introducir calificaciones de {name} ({detail})
+497|Introduce las calificaciones pendientes
+498|Todas las clases tienen su asistencia
+499|Todas las partes de SchoolKick que puedes usar. Busca por nombre.
+500|Cada día de clase
+501|Todo lo demás depende del año activo.
+502|De los exámenes a los boletines
+503|Las familias esperan respuesta en un día lectivo.
+504|Cuotas, planes de cuotas, pagos, reembolsos y nómina.
+505|Boletines finales emitidos
+506|Desde el formulario web o introducidas por la oficina.
+507|Ten tus clases listas
+508|Cuotas y vencimientos, una vez por grupo de clases.
+509|Cuotas y vencimientos.
+510|Las facturas están emitidas
+511|Se emitieron las facturas.
+512|Emite y, si hace falta, retira y vuelve a emitir.
+513|Emitir boletines
+514|Emite las primeras facturas
+515|Emite la nueva cuota a cada estudiante.
+516|Emite los boletines
+517|Emite los boletines.
+518|Aparece cuando los docentes y la oficina han revisado las notas.
+519|Último mes del año académico.
+520|Últimas dos semanas
+521|Revisa las correcciones de esta semana
+522|Marca solo las excepciones; el resto está presente.
+523|Calificaciones de una prueba
+524|Se aprobaron las calificaciones.
+525|Concílialos con las facturas para que no se pida pagar dos veces.
+526|Concilia los recibos de UPI y del banco con las facturas.
+527|Mensajes entre familias y docentes. La oficina puede intervenir si se le pide.
+528|Módulos
+529|Ciclo mensual de cuotas
+530|Pasa a los estudiantes de curso y conserva el historial.
+531|La vida escolar de mi hijo
+532|Mi día en la escuela
+533|Nombre, materia, nota máxima y peso.
+534|Necesita tu atención hoy
+535|Hay nuevas solicitudes de admisión esperando.
+536|Nuevo boletín de {name}
+537|Siguiente paso
+538|Ahora no
+539|Nada puede seguir en borrador, entregado o aprobado.
+540|Hoy nada necesita tu atención.
+541|Avisos de la escuela de tu hijo.
+542|Los avisos salen solo con redacción genérica.
+543|Avisos, eventos y conversaciones con las familias.
+544|Una vez al mes, o en cada fecha de cuota.
+545|Una vez al año, antes del primer día de clase.
+546|Un PDF por estudiante, con una página para la familia.
+547|pagos en línea sin liquidar todavía
+548|Abre un programa de admisión
+549|Abrir cuotas
+550|facturas vencidas, {amount} sin pagar
+551|mensajes de familias por leer
+552|Las familias ven las notas solo tras la publicación.
+553|Las familias los ven enseguida.
+554|Pagar
+555|Paga las cuotas pendientes
+556|Personas, informes, seguridad, importaciones y todo lo demás.
+557|Planifica el próximo año
+558|Pulsa Intro para pasar al siguiente estudiante. Marca como ausentes a los que faltaron.
+559|Leer
+560|Lee los avisos nuevos
+561|Lee los mensajes de las familias
+562|Lee el último boletín
+563|Recibo
+564|Recibo de {name}
+565|Recibe solicitudes
+566|Concilia los pagos
+567|Registra el primer pago cuando llegue.
+568|solicitudes de reembolso esperando decisión
+569|Publica los resultados aprobados
+570|Publicar resultados
+571|Publica los resultados para que las familias los vean.
+572|Los resultados se publicaron a las familias.
+573|Revisar solicitudes
+574|Revisa cada solicitud pendiente
+575|Revisar calificaciones
+576|Revísalas una por una.
+577|Traspasa las clases del año pasado o añade nuevas.
+578|Los choques de aula se comprueban al colocar las clases.
+579|Ejecuta el traspaso de año
+580|Eventos del colegio y quién asistirá.
+581|Buscar módulos
+582|Plazas, documentos requeridos y fechas.
+583|Envía un aviso si las familias deben saber algo
+584|Envía recordatorios o activa los automáticos.
+585|Envía los avisos de hoy
+586|Algunos pagos en línea no están liquidados.
+587|Inicio de año
+588|Pendientes: {n}
+589|Estudiantes
+590|Pasar lista
+591|Pasar lista en {name}
+592|Pasa lista en cada una de mis clases
+593|Los docentes terminan de introducir las notas
+594|Los docentes marcan solo las excepciones; el resto está presente.
+595|Avisa al colegio si vas a asistir a los eventos
+596|Los periodos determinan las notas y los boletines.
+597|La oficina aprueba y luego publica a las familias.
+598|El colegio aún no ha registrado la asistencia de hoy.
+599|El horario necesita antes las horas de los periodos.
+600|Esto crea al estudiante, su plaza en la clase y el vínculo con la familia en un solo paso.
+601|Espera la aprobación y la publicación
+602|Sitio web y API
+603|Cuando lleguen consultas y solicitudes.
+604|Cada vez que abras SchoolKick.
+605|Redacta la estructura de cuotas
+606|Lo ves aquí en cuanto el docente lo guarda.
+607|Tu plan de cuotas está guardado.
+608|Se creó una clase.
+609|Hay un boletín nuevo.
+610|Añadir estudiantes
+611|Añade o importa a sus estudiantes.
+612|La asistencia de hoy está completa.
+613|Obtén tu recibo
+614|Emítelo a una clase para que las familias vean las facturas.
+615|Emitir el plan de cuotas
+616|Guarda el recibo para tus registros.
+617|Se añadieron estudiantes.
+618|Vincular familias
+619|Vincula a sus familias para que vean la asistencia y las cuotas.
+620|Abrir mensajes
+621|Las familias te han escrito.
+622|Léelos y responde.
+623|Léelo y descarga el PDF.
+624|Leer el boletín
+625|Aún faltan algunas calificaciones por introducir.
+626|Redactar un plan de cuotas
+627|Redacta un plan de cuotas para poder facturarles.
+628|Se recibió tu pago.
+629|Pasar lista en {name}: {n} sin marcar
+630|Introducir calificaciones de {name} ({detail}): faltan {n}

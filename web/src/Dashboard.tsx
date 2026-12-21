@@ -87,7 +87,7 @@ export function StaffBrief({ role }: { role: 'owner' | 'registrar' | 'finance' }
 type Day = { today: string; lessons: { id: string; class: string; classId: string; subject: string | null; room: string | null; startsAt: string; endsAt: string; period: string; changed: boolean; substitute_id: string | null }[];
   unmarked: { id: string; name: string; learners: number; marked: number }[]; marksToEnter: { id: string; name: string; class: string; entered: number; learners: number }[] };
 
-/** Teacher: what to do next, in the order the day happens. */
+/** Teacher: the day's lessons in order. What needs doing is the worklist above it. */
 export function TeacherDay() {
   const { data, error } = useApi<Day>('/dashboard/teacher');
   if (!data) return error ? <Status kind="error">{error}</Status> : <Loading />;
@@ -102,29 +102,8 @@ export function TeacherDay() {
               {l.changed && <span className="tag">Cover</span>}</li>))}
           </ol>)}
       </section>}
-      {data.marksToEnter.length > 0 && (
-        <section aria-labelledby="marks-h">
-          <h2 id="marks-h">Marks to enter</h2>
-          <ul className="rows">{data.marksToEnter.map((a) => <li key={a.id}><div><b>{a.name}</b> <span className="muted">{a.class} · {a.entered} of {a.learners} entered</span></div></li>)}</ul>
-        </section>)}
     </div>
   );
 }
 
-type Statement = { children: { learnerId: string; learner: string; currency: string; billedMinor: number; paidMinor: number; refundedMinor: number; pendingMinor: number; dueMinor: number }[] };
-/** Guardian: what do I owe, per child, with pending payments kept apart. */
-export function FamilyMoney() {
-  const { data } = useApi<Statement>('/guardian/statement');
-  if (!data?.children.length) return null;
-  return (
-    <section className="family-money" aria-labelledby="fm-h">
-      <h2 id="fm-h">Fees at a glance</h2>
-      <ul className="figs">
-        {data.children.map((c) => (
-          <Figure key={c.learnerId} label={c.learner} value={c.dueMinor ? money(c.dueMinor, c.currency) : 'Nothing due'}
-            note={[c.pendingMinor ? `${money(c.pendingMinor, c.currency)} awaiting confirmation` : '', c.refundedMinor ? `${money(c.refundedMinor, c.currency)} refunded` : ''].filter(Boolean).join(' · ') || `${money(c.paidMinor, c.currency)} paid`} to="/fees" />))}
-      </ul>
-    </section>
-  );
-}
 export { Empty, fmtDay };

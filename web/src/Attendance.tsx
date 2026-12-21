@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api';
 import { cacheRoster, cachedRoster, useOnline } from './offline';
 import { TeacherDay } from './Dashboard';
+import { Worklist } from './Worklist';
 import { Link } from './router';
 import { Empty, fmtTime, greeting, Loading, Meter, PageHead, Status, useAction, useApi } from './ui';
 
@@ -162,8 +163,9 @@ export function Today() {
   return (
     <>
       <PageHead title={greeting()} sub="Your lessons, classes to mark and work to enter." />
+      <Worklist role="teacher" />
       <TeacherDay />
-      <h2>Take attendance</h2>
+      <h2>Your classes</h2>
       {!data?.classes.length ? <Empty title="No classes are assigned to you" hint="An administrator can assign you to a class." /> : (
         <ul className="rows class-rows">
           {data.classes.map((c) => (

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Workflow (2026-12-21, #70 #72 #76 and #69 for teachers and parents):
+  - **Menu by job.** Owner and registrar: Today, Admissions, Students, Teaching, Money, Communicate, Admin (was about 40 destinations). Teacher, finance and parent menus have at most seven entries and end with **Modules**, a searchable page of everything the role may use with one line each. The phone tab bar is four entries plus More. Every old address still opens its screen. `e2e/nav-clicks.mjs` fails if a menu has more than seven entries or a common task takes more than two clicks.
+  - **Next-step cards.** After a completed action one card says what happened and offers the single next step (14 states, role-aware). It lives on the screen where it appeared and is remembered once followed, dismissed or moved past (migration 047, `next_step_dismissals`, row-level security with a cross-school test). API: `GET /next-step`, `POST /next-step/dismiss`.
+  - **Role homes are worklists.** Teacher, finance and parent homes show "Needs you today": one row per job, most urgent first, one tap to act, and an honest empty state. Parents get a child switcher. API: `GET /dashboard/worklist`.
+  - **Playbooks for teachers and parents** (My school day, Marks for a test, My child's school life), computed from the person's own classes or children. All Playbooks wording is now translated (it was English only).
+  - `e2e/journey.mjs`: a new person signs up and runs a school year using only Playbooks and next-step cards; it fails if a step has no link, lands on a missing or refused screen, or does not turn done when its work is done. Rollover and the routine steps are link-checked only.
+  - New translations are drafts with no native-speaker review.
 - Bug sweep (2026-12-21), found by signing in as each of the six roles and visiting every menu screen at 375 and 1440 px in light and dark (`e2e/roles.mjs`, now in CI):
   - A failed load no longer looks like "nothing here". When the server fails or the network drops, the page shows one alert ("Some of this page could not be loaded. Your data is safe.") with **Try again**, and empty states say "This could not be loaded" instead of "No learners yet" or "Nothing is waiting" (`e2e/errors.mjs`, now in CI).
   - Fee plans: the registrar no longer triggers refused requests (the screen is read-only for them); finance no longer calls an owner-only class list.

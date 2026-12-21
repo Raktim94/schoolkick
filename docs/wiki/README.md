@@ -20,6 +20,7 @@ Canonical project documentation, kept in the repository so it is versioned with 
 | 14 | [Research sources and open questions](14-research-sources.md) | Product |
 | 15 | [Feature catalog (researched backlog)](15-feature-catalog.md) | Product |
 | 16 | [Page-by-page audit and UX specification](16-page-audit.md) | Designers |
+| 21 | [Menu, Modules, Playbooks and next steps](21-menu-playbooks-next-steps.md) | Everyone |
 
 Also: [AI implementation brief](../AI-IMPLEMENTATION-BRIEF.md) · [design system](../design.md) · [architecture](../architecture.md) · [roadmap](../roadmap.md).
 

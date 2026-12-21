@@ -64,6 +64,7 @@ export function useAction() {
     try {
       const t = await fn();
       if (t) setMsg({ kind: 'ok', text: t });
+      dispatchEvent(new Event('sk:acted'));  // lets the next-step card look again
       return true;
     } catch (e: any) {
       setMsg({ kind: 'error', text: e.message });

@@ -67,8 +67,13 @@ for (const role of ROLES) for (const theme of THEMES) for (const w of WIDTHS) {
   await page.goto(BASE + '/app/', { waitUntil: 'networkidle2' });
   await page.waitForSelector('input[name=email]'); await page.type('input[name=email]', email(role)); await page.type('input[name=password]', PW);
   await page.click('form.auth-card button.btn'); await page.waitForSelector('.shell', { timeout: 10000 }); await new Promise((r) => setTimeout(r, 600));
-  const links = await page.$$eval('aside.side nav a', (as) => [...new Set(as.map((a) => a.getAttribute('href')).filter((h) => h?.startsWith('/app')))]);
-  const routes = [...new Set(['/app/', ...links, '/app/security', ...EXTRA[role].map((r) => '/app' + r)])];
+  const hrefs = (sel) => page.$$eval(sel, (as) => as.map((a) => a.getAttribute('href')).filter((h) => h?.startsWith('/app')));
+  const menu = await hrefs('aside.side nav a');
+  // The menu is short on purpose; every other screen is reached through the hubs and the Modules page, so those are walked too.
+  const hubs = menu.filter((h) => ['/app/teaching', '/app/money', '/app/communicate', '/app/admin'].includes(h));
+  await page.goto(BASE + '/app/modules', { waitUntil: 'networkidle2' }); await page.waitForSelector('main h1');
+  const mods = await hrefs('main ul.modules a');
+  const routes = [...new Set(['/app/', ...menu, '/app/modules', ...hubs, ...mods, '/app/security', ...EXTRA[role].map((r) => '/app' + r)])];
   for (route of routes) {
     await page.goto(BASE + route, { waitUntil: 'networkidle2' }).catch((e) => add('navigation', e.message.slice(0, 80)));
     await new Promise((r) => setTimeout(r, 350));

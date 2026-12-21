@@ -437,3 +437,194 @@
 437|Coba lagi
 438|Panduan prosedur
 439|Prosedur standar untuk pekerjaan yang berulang di sekolah. Langkah baru selesai jika data menunjukkannya.
+440|{n} jatuh tempo
+441|{n} terdaftar
+442|{n} modul
+443|{n} belum dirilis
+444|{n} terlambat
+445|{n} masih draf
+446|{n} perlu dijawab
+447|{n} perlu disetujui
+448|{n} perlu diputuskan
+449|{n} perlu dicocokkan
+450|{n} perlu dirilis
+451|{n} perlu ditinjau
+452|{n} belum dibaca
+453|{n} menunggu
+454|{n} di kantor
+455|Struktur biaya sudah ada
+456|Pembayaran baru tampil lunas setelah bank mengonfirmasinya.
+457|Seorang guru telah menyerahkan nilai.
+458|Tambahkan semester dan hari libur
+459|Dari penerimaan hingga pendaftaran
+460|Semua nilai sudah dirilis
+461|Semua modul
+462|Pemilik memutuskan; keuangan menyiapkan.
+463|Jawab ya, tidak, atau mungkin. Anda bisa mengubahnya nanti.
+464|Semua yang perlu diketahui orang tua sebelum pulang.
+465|Pendaftaran yang diajukan dan sedang ditinjau masih terbuka.
+466|Setujui sebelum tagihan dikirim, bukan sesudahnya.
+467|Setujui nilai yang diserahkan
+468|Susun jadwal pelajaran
+469|Sertifikat
+470|Tagih biaya yang terlambat
+471|Periksa, lalu setujui.
+472|Cek kehadiran hari ini
+473|Periksa, lalu setujui.
+474|Anak
+475|Kelas, jadwal, nilai, ujian, dan rapor.
+476|Selesaikan atau bawa biaya terlambat ke tahun berikutnya
+477|Komunikasi
+478|Buat dan aktifkan tahun ajaran
+479|Buat penilaian
+480|Buat penilaian
+481|Buat tahun ajaran berikutnya sebagai perencanaan.
+482|Putuskan sebelum tahun baru dimulai.
+483|Putuskan permintaan pengembalian dana
+484|Putuskan keringanan yang menunggu
+485|Tentukan jam pelajaran
+486|Lembar draf belum diserahkan.
+487|Setiap koreksi menyimpan catatan asli dan alasannya.
+488|Setiap pagi dan sebelum tutup.
+489|Setiap hari sekolah.
+490|Setiap semester.
+491|Setiap ulangan atau ujian.
+492|Akhir tahun
+493|Daftarkan siswa yang diterima
+494|Masukkan nilai setiap siswa
+495|Masukkan nilai
+496|Masukkan nilai {name} ({detail})
+497|Masukkan nilai yang harus diisi
+498|Semua kelas sudah diabsen
+499|Semua bagian SchoolKick yang dapat Anda gunakan. Cari berdasarkan nama.
+500|Setiap hari sekolah
+501|Semua yang lain bergantung pada tahun aktif.
+502|Dari ujian hingga rapor
+503|Keluarga mengharapkan jawaban dalam satu hari sekolah.
+504|Biaya, rencana biaya, pembayaran, pengembalian dana, dan gaji.
+505|Rapor akhir sudah diterbitkan
+506|Dari formulir situs web atau dimasukkan oleh kantor.
+507|Siapkan kelas Anda
+508|Cicilan dan tanggal jatuh tempo, sekali untuk tiap kelompok kelas.
+509|Cicilan dan tanggal jatuh tempo.
+510|Tagihan sudah diterbitkan
+511|Tagihan telah diterbitkan.
+512|Terbitkan dan, jika perlu, tarik lalu terbitkan ulang.
+513|Terbitkan rapor
+514|Terbitkan tagihan biaya pertama
+515|Terbitkan cicilan baru untuk setiap siswa.
+516|Terbitkan rapor
+517|Terbitkan rapor.
+518|Muncul setelah guru dan kantor memeriksa nilai.
+519|Bulan terakhir tahun ajaran.
+520|Dua minggu terakhir
+521|Lihat koreksi minggu ini
+522|Tandai hanya yang berbeda; lainnya dianggap hadir.
+523|Nilai untuk satu ulangan
+524|Nilai telah disetujui.
+525|Cocokkan dengan tagihan agar keluarga tidak diminta membayar dua kali.
+526|Cocokkan bukti UPI dan bank dengan tagihan.
+527|Pesan antara keluarga dan guru. Kantor dapat turun tangan jika diminta.
+528|Modul
+529|Siklus biaya bulanan
+530|Menaikkan kelas siswa dan menyimpan riwayatnya.
+531|Kehidupan sekolah anak saya
+532|Hari sekolah saya
+533|Nama, mata pelajaran, nilai maksimum, dan bobot.
+534|Perlu Anda hari ini
+535|Ada pendaftaran siswa baru yang menunggu.
+536|Rapor baru untuk {name}
+537|Langkah berikutnya
+538|Nanti saja
+539|Tidak boleh ada yang masih draf, diserahkan, atau disetujui.
+540|Hari ini tidak ada yang perlu Anda kerjakan.
+541|Pengumuman dari sekolah anak Anda.
+542|Pengumuman dikirim hanya dengan kata-kata umum.
+543|Pengumuman, acara, dan percakapan dengan keluarga.
+544|Sebulan sekali, atau pada setiap tanggal cicilan.
+545|Setahun sekali, sebelum hari pertama sekolah.
+546|Satu PDF per siswa, dengan halaman untuk orang tua.
+547|pembayaran online belum diselesaikan
+548|Buka program penerimaan
+549|Buka biaya
+550|tagihan terlambat, {amount} belum dibayar
+551|pesan orang tua untuk dibaca
+552|Orang tua hanya melihat nilai setelah dirilis.
+553|Orang tua langsung melihatnya.
+554|Bayar
+555|Bayar biaya yang jatuh tempo
+556|Orang, laporan, keamanan, impor, dan lainnya.
+557|Rencanakan tahun depan
+558|Tekan Enter untuk pindah ke siswa berikutnya. Tandai siswa yang tidak hadir sebagai absen.
+559|Baca
+560|Baca pengumuman baru
+561|Baca pesan orang tua
+562|Baca rapor terbaru
+563|Kwitansi
+564|Kwitansi untuk {name}
+565|Terima pendaftaran
+566|Cocokkan pembayaran
+567|Catat pembayaran pertama saat diterima.
+568|permintaan pengembalian dana menunggu keputusan
+569|Rilis hasil yang sudah disetujui
+570|Rilis hasil
+571|Rilis hasil agar keluarga dapat melihatnya.
+572|Hasil telah dirilis kepada keluarga.
+573|Tinjau pendaftaran
+574|Tinjau setiap pendaftaran yang menunggu
+575|Tinjau nilai
+576|Tinjau satu per satu.
+577|Lanjutkan kelas tahun lalu, atau tambahkan yang baru.
+578|Bentrok ruang diperiksa saat Anda menempatkan pelajaran.
+579|Jalankan kenaikan tahun
+580|Acara sekolah dan siapa yang datang.
+581|Cari modul
+582|Kursi, dokumen yang diperlukan, dan tanggal.
+583|Kirim pengumuman jika keluarga perlu tahu sesuatu
+584|Kirim pengingat atau aktifkan pengingat otomatis.
+585|Kirim pengumuman hari ini
+586|Beberapa pembayaran online belum diselesaikan.
+587|Awal tahun
+588|Belum selesai: {n}
+589|Siswa
+590|Absen
+591|Absen untuk {name}
+592|Absen di setiap kelas saya
+593|Guru selesai memasukkan nilai
+594|Guru hanya menandai yang berbeda; lainnya dianggap hadir.
+595|Beri tahu sekolah apakah Anda akan hadir di acara
+596|Semester menentukan nilai dan rapor.
+597|Kantor menyetujui, lalu merilis ke keluarga.
+598|Sekolah belum mencatat kehadiran hari ini.
+599|Jadwal memerlukan jam pelajaran terlebih dahulu.
+600|Ini membuat siswa, tempat di kelas, dan tautan orang tua dalam satu langkah.
+601|Tunggu persetujuan dan perilisan
+602|Situs web dan API
+603|Setiap kali ada pertanyaan dan pendaftaran masuk.
+604|Setiap kali Anda membuka SchoolKick.
+605|Susun struktur biaya
+606|Anda melihatnya di sini begitu guru menyimpannya.
+607|Rencana biaya Anda telah disimpan.
+608|Sebuah kelas telah dibuat.
+609|Rapor baru sudah siap.
+610|Tambah siswa
+611|Tambahkan atau impor siswanya.
+612|Absensi hari ini sudah selesai.
+613|Ambil kwitansi Anda
+614|Terbitkan ke satu kelas agar orang tua melihat tagihannya.
+615|Terbitkan rencana biaya
+616|Simpan kwitansi untuk arsip Anda.
+617|Siswa telah ditambahkan.
+618|Tautkan orang tua
+619|Tautkan orang tua mereka agar keluarga melihat kehadiran dan biaya.
+620|Buka pesan
+621|Orang tua telah menulis kepada Anda.
+622|Baca dan balas.
+623|Baca dan unduh PDF-nya.
+624|Baca rapor
+625|Beberapa nilai masih menunggu untuk dimasukkan.
+626|Susun rencana biaya
+627|Susun rencana biaya agar Anda dapat menagih mereka.
+628|Pembayaran Anda sudah diterima.
+629|Absen untuk {name}: {n} belum ditandai
+630|Masukkan nilai {name} ({detail}): sisa {n}

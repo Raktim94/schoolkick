@@ -67,3 +67,5 @@ jobs:
           WIDTHS=375 THEMES=light,dark node e2e/roles.mjs || { cat /tmp/server.log; exit 1; }
           WIDTHS=1440 THEMES=light node e2e/roles.mjs || { cat /tmp/server.log; exit 1; }
           node e2e/errors.mjs || { cat /tmp/server.log; exit 1; }
+          node e2e/nav-clicks.mjs || { cat /tmp/server.log; exit 1; }
+          node e2e/journey.mjs || { cat /tmp/server.log; exit 1; }

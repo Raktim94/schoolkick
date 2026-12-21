@@ -11,6 +11,11 @@ import { SegmentedControl, SegmentedControlItem } from '@/components/base/segmen
 import { Avatar } from '@/components/base/avatar/avatar';
 import { CommandPalette, CommandPaletteItem, CommandPaletteSection } from '@/components/base/command-palette/command-palette';
 import { Empty, Loading, PageHead, Status, useAction, useLoadFailed, useTheme, who } from './ui';
+import { HUBS, MODULES, isOn, menuFor } from './nav';
+import type { Hub } from './nav';
+import { Modules } from './Modules';
+import { NextStepCard } from './NextStep';
+import { Worklist } from './Worklist';
 import type { Theme } from './ui';
 
 // Each screen is its own chunk, so the first paint only loads the shell.
@@ -71,7 +76,6 @@ const Reconciliation = lazy(() => import('./Fees').then((m) => ({ default: m.Rec
 const Refunds = lazy(() => import('./Fees').then((m) => ({ default: m.Refunds })));
 const StaffFees = lazy(() => import('./Fees').then((m) => ({ default: m.StaffFees })));
 const Guardian = lazy(() => import('./Guardian').then((m) => ({ default: m.Guardian })));
-const StaffBrief = lazy(() => import('./Dashboard').then((m) => ({ default: m.StaffBrief })));
 const Overview = lazy(() => import('./Overview').then((m) => ({ default: m.Overview })));
 const PlaybooksScreen = lazy(() => import('./Playbooks').then((m) => ({ default: m.PlaybooksScreen })));
 const SetupScreen = lazy(() => import('./Setup').then((m) => ({ default: m.SetupScreen })));
@@ -125,35 +129,6 @@ export function App() {
 
 const ROLE_LABEL: Record<Role, string> = { owner: 'Administrator', registrar: 'Registrar', teacher: 'Teacher', finance: 'Finance', guardian: 'Parent or guardian', learner: 'Learner' };
 const ORDER: Role[] = ['owner', 'registrar', 'teacher', 'guardian', 'finance', 'learner'];
-type Item = { to: string; label: string; icon: string };
-// The sidebar groups its links so a long menu stays scannable. A link not listed here lands in "More".
-const GROUPS: [string, string[]][] = [
-  ['Today', ['/', '/playbooks', '/setup']],
-  ['People', ['/learners', '/classes', '/household', '/staff', '/admissions', '/people']],
-  ['Teaching', ['/timetable', '/marks', '/homework', '/exams', '/exam-schedule', '/college', '/transcripts', '/report-cards', '/years']],
-  ['Money', ['/fees', '/fee-plans', '/reconciliation', '/refunds']],
-  ['School life', ['/notices', '/events', '/talk', '/messages', '/gate', '/transport', '/library', '/hostel', '/inventory', '/certificates', '/welfare']],
-  ['Admin', ['/reports', '/leave', '/audit', '/data-safety', '/data-rights', '/imports', '/integrations', '/roles', '/campuses', '/payroll', '/faculty', '/placements']],
-];
-const groupItems = (list: Item[]) => {
-  const out = GROUPS.map(([name, paths]) => ({ name, items: list.filter((i) => paths.includes(i.to)) })).filter((g) => g.items.length);
-  const rest = list.filter((i) => !GROUPS.some(([, paths]) => paths.includes(i.to)));
-  return rest.length ? [...out, { name: 'More', items: rest }] : out;
-};
-
-function navFor(role: Role): Item[] {
-  if (role === 'owner' || role === 'registrar') return [
-    { to: '/', label: 'Overview', icon: 'overview' }, { to: '/playbooks', label: 'Playbooks', icon: 'leave' }, { to: '/learners', label: 'Learners', icon: 'learners' }, { to: '/setup', label: 'Set up', icon: 'setup' }, { to: '/classes', label: 'Classes', icon: 'classes' },
-    { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/people', label: 'People', icon: 'people' }, { to: '/years', label: 'Years', icon: 'years' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/admissions', label: 'Admissions', icon: 'admissions' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/household', label: 'Households', icon: 'household' }, { to: '/messages', label: 'Messages', icon: 'messages' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/gate', label: 'Gate', icon: 'gate' }, { to: '/exam-schedule', label: 'Exam schedule', icon: 'exams' }, { to: '/reports', label: 'Reports', icon: 'reports' }, { to: '/college', label: 'College', icon: 'college' }, { to: '/transcripts', label: 'Transcripts', icon: 'exams' }, { to: '/staff', label: 'Staff', icon: 'staff' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/report-cards', label: 'Report cards', icon: 'exams' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }, { to: '/transport', label: 'Transport', icon: 'gate' }, { to: '/library', label: 'Library', icon: 'homework' }, { to: '/hostel', label: 'Hostel', icon: 'household' }, { to: '/welfare', label: 'Health and conduct', icon: 'staff' }, { to: '/inventory', label: 'Inventory', icon: 'people' }, { to: '/certificates', label: 'Certificates', icon: 'exams' }, { to: '/imports', label: 'Import centre', icon: 'people' }, { to: '/campuses', label: 'Campuses', icon: 'classes' }, { to: '/faculty', label: 'Faculty', icon: 'staff' }, { to: '/placements', label: 'Placements', icon: 'college' }, { to: '/integrations', label: 'Website and API', icon: 'messages' },
-    ...(role === 'owner' ? [{ to: '/roles', label: 'Roles and access', icon: 'audit' }, { to: '/payroll', label: 'Payroll', icon: 'fees' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/audit', label: 'Audit log', icon: 'audit' }, { to: '/data-safety', label: 'Data safety', icon: 'audit' }, { to: '/data-rights', label: 'Data rights', icon: 'audit' }] : []),
-    ...(role === 'registrar' ? [{ to: '/data-rights', label: 'Data rights', icon: 'audit' }] : []),
-  ];
-  if (role === 'finance') return [{ to: '/', label: 'Fees', icon: 'fees' }, { to: '/playbooks', label: 'Playbooks', icon: 'leave' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/messages', label: 'Messages', icon: 'messages' }, { to: '/reports', label: 'Reports', icon: 'reports' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/payroll', label: 'Payroll', icon: 'fees' }];
-  if (role === 'learner') return [{ to: '/', label: 'Home', icon: 'today' }];
-  if (role === 'guardian') return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/report-cards', label: 'Report cards', icon: 'marks' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/gate', label: 'Gate', icon: 'gate' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }];
-  return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/college', label: 'College', icon: 'college' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }];
-}
-
 function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refresh: () => void }) {
   const lang = useLocale();
   const roles = ORDER.filter((r) => me.roles.includes(r));
@@ -161,11 +136,9 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   who.name = me.name;
   const [theme, setTheme] = useTheme();
   const [palette, setPalette] = useState(false);
-  const [folds, setFolds] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('schoolkick:nav') ?? '{}'); } catch { return {}; } });
-  const fold = (name: string, open: boolean) => setFolds((f) => { const n = { ...f, [name]: open }; try { localStorage.setItem('schoolkick:nav', JSON.stringify(n)); } catch { /* ignore */ } return n; });
   const path = usePath();
-  const items = navFor(active);
-  const moreActive = items.slice(3).some((i) => i.to === '/' ? path === '/' : path.startsWith(i.to));
+  const items = menuFor(active);
+  const moreActive = items.slice(4).some((i) => isOn(i, path));
   const out = async () => { await api('POST', '/auth/logout').catch(() => {}); clearOfflineData(); onSignOut(); };
   const online = useOnline();
   const install = useInstall();
@@ -194,10 +167,10 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const staff = active === 'owner' || active === 'registrar';
   if (path === '/security' || me.mfaSetupRequired) { page = <Security mfaEnabled={!!me.mfaEnabled} setupRequired={!!me.mfaSetupRequired} onChanged={onSignOutOrRefresh} />; title = 'Security'; }
   else if (path === '/') {
-    page = staff ? <Overview canAudit={active === 'owner'} /> : active === 'learner' ? <LearnerHome /> : active === 'teacher' ? <Today /> : active === 'guardian' ? <Guardian /> : <><PageHead title="Finance" sub="Collections, overdue fees and decisions waiting." /><StaffBrief role="finance" /><StaffFees canEdit currency={me.currency} head={false} /></>;
-    title = items[0].label;
+    page = staff ? <Overview canAudit={active === 'owner'} /> : active === 'learner' ? <LearnerHome /> : active === 'teacher' ? <Today /> : active === 'guardian' ? <Guardian /> : <><PageHead title="Finance" sub="Collections, overdue fees and decisions waiting." /><Worklist role="finance" /><p><Link className="btn secondary" to="/fees">All invoices and payments</Link></p></>;
+    title = items[0]!.label;
   } else if (path === '/fees' && active === 'guardian') { page = <GuardianFees />; title = 'Fees'; }
-  else if (path === '/fees' && staff) { page = <StaffFees canEdit={active === 'owner'} currency={me.currency} />; title = 'Fees'; }
+  else if (path === '/fees' && (staff || active === 'finance')) { page = <StaffFees canEdit={active === 'owner' || active === 'finance'} currency={me.currency} />; title = 'Fees'; }
   else if (path === '/exams' && active === 'guardian') { page = <GuardianExams />; title = 'Exams'; }
   else if (path === '/exams' && staff) { page = <StaffExams currency={me.currency} />; title = 'Exams'; }
   else if (path === '/refunds' && (active === 'owner' || active === 'finance')) { page = <Refunds canDecide={active === 'owner'} />; title = 'Refunds'; }
@@ -225,7 +198,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (staff && path === '/welfare') { page = <WelfareScreen />; title = 'Health and conduct'; }
   else if (staff && path === '/inventory') { page = <InventoryScreen />; title = 'Inventory'; }
   else if (staff && path === '/certificates') { page = <CertificatesScreen />; title = 'Certificates'; }
-  else if ((staff || active === 'finance') && path === '/playbooks') { page = <PlaybooksScreen />; title = 'Playbooks'; }
+  else if (active !== 'learner' && path === '/playbooks') { page = <PlaybooksScreen />; title = 'Playbooks'; }
   else if (staff && path === '/setup') { page = <SetupScreen owner={active === 'owner'} />; title = 'Set up'; }
   else if (staff && path === '/imports') { page = <ImportCentreScreen owner={active === 'owner'} />; title = 'Import centre'; }
   else if (staff && path === '/integrations') { page = <IntegrationsScreen owner={active === 'owner'} />; title = 'Website and integrations'; }
@@ -252,6 +225,8 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (path === '/reports' && (staff || active === 'finance')) { page = <ReportsScreen role={active} />; title = 'Reports'; }
   else if (staff && path === '/years') { page = <AcademicYears canDecide={active === 'owner'} />; title = 'Academic years'; }
   else if (active === 'owner' && path === '/audit') { page = <Audit />; title = 'Audit log'; }
+  else if (staff && (Object.keys(HUBS) as Hub[]).some((h) => HUBS[h].to === path)) { const h = (Object.keys(HUBS) as Hub[]).find((x) => HUBS[x].to === path)!; page = <Modules role={active} hub={h} />; title = HUBS[h].title; }
+  else if (path === '/modules') { page = <Modules role={active} />; title = 'Modules'; }
   else page = <Empty title="This page does not exist" hint="Use the menu to find what you need."><p><Link className="btn" to="/">Go to the start</Link></p></Empty>;
   useEffect(() => { document.title = `${title} | ${me.institution}`; }, [title, me.institution]);
 
@@ -272,7 +247,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
     </div>
   );
   const links = (cls: string, list = items) => list.map((i) => {
-    const on = i.to === '/' ? path === '/' : path.startsWith(i.to);
+    const on = isOn(i, path);
     return <li key={i.to}><Link to={i.to} className={cls} aria-current={on ? 'page' : undefined}><Icon name={i.icon} />{t(i.label)}</Link></li>;
   });
 
@@ -282,15 +257,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
       <aside className="side">
         <p className="inst"><Logo /><b>{me.institution}</b></p>
         <button type="button" className="search-trigger" onClick={() => setPalette(true)}><RiSearchLine className="size-4" aria-hidden /><span>{t('Search')}</span><kbd aria-hidden="true">Ctrl K</kbd></button>
-        <nav aria-label={t('Main')}>{items.length > 8
-          ? groupItems(items).map((g, gi) => {
-            // The first two groups start open, the rest folded away; the group holding the current page is always open. Choices are remembered.
-            const here = g.items.some((i) => (i.to === '/' ? path === '/' : path.startsWith(i.to)));
-            const isOpen = here || (folds[g.name] ?? gi < 2);
-            return <div key={g.name} className="nav-group"><h2 className="nav-head"><button type="button" aria-expanded={isOpen} aria-controls={`ng-${gi}`} onClick={() => fold(g.name, !isOpen)}><span>{t(g.name)}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={isOpen ? 'chev open' : 'chev'}><path d="m9 6 6 6-6 6" /></svg></button></h2>
-              <ul className="nav" id={`ng-${gi}`} hidden={!isOpen}>{links('nav-link', g.items)}</ul></div>;
-          })
-          : <ul className="nav">{links('nav-link')}</ul>}</nav>
+        <nav aria-label={t('Main')}><ul className="nav">{links('nav-link')}</ul></nav>
         {account}
       </aside>
       <header className="mtop">
@@ -306,7 +273,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
           else if (id.startsWith('theme:')) setTheme(id.slice(6) as Theme);
           else if (id.startsWith('role:')) switchRole(id.slice(5) as Role);
           else if (id === 'out') void out(); }}>
-        <CommandPaletteSection title="Pages">{items.map((i) => <CommandPaletteItem key={i.to} id={`go:${i.to}`}>{t(i.label)}</CommandPaletteItem>)}</CommandPaletteSection>
+        <CommandPaletteSection title="Pages">{[...items, ...MODULES.filter((m) => m.roles.includes(active) && !items.some((i) => i.to === m.to))].map((i) => <CommandPaletteItem key={i.to} id={`go:${i.to}`}>{t(i.label)}</CommandPaletteItem>)}</CommandPaletteSection>
         {roles.length > 1 && <CommandPaletteSection title="View as">{roles.filter((r) => r !== active).map((r) => <CommandPaletteItem key={r} id={`role:${r}`} icon={RiExchangeLine}>{t(ROLE_LABEL[r])}</CommandPaletteItem>)}</CommandPaletteSection>}
         <CommandPaletteSection title="Appearance">
           <CommandPaletteItem id="theme:light" icon={RiSunLine}>Light theme</CommandPaletteItem>
@@ -319,12 +286,13 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
       {(!online || queued > 0) && <p className="offline-bar" role="status">{!online ? t('You are offline. Attendance you save is kept on this device and sent when you reconnect.') : t('{n} saved attendance sheets are waiting to be sent.', { n: queued })}</p>}
       <main id="main" tabIndex={-1}>
         {loadFailed && <p className="status error" role="alert"><b>{t('Problem. ')}</b>{t('Some of this page could not be loaded. Your data is safe.')} <button type="button" className="btn small secondary" onClick={() => setPageKey((k) => k + 1)}>{t('Try again')}</button></p>}
+        {active !== 'learner' && <NextStepCard path={path} />}
         <Suspense fallback={<Loading />}><Fragment key={pageKey}>{page}</Fragment></Suspense></main>
       <nav className="tabbar" aria-label={t('Main')}><ul>
-        {links('tab', items.slice(0, 3))}
-        {items.length > 3 && <li className="more-item"><details className="more-nav" key={path}>
+        {links('tab', items.slice(0, 4))}
+        {items.length > 4 && <li className="more-item"><details className="more-nav" key={path}>
           <summary className={`tab${moreActive ? ' more-active' : ''}`} aria-label={t('More pages')} aria-current={moreActive ? 'page' : undefined}><Icon name="more" /><span>{t('More')}</span></summary>
-          <ul aria-label={t('More pages')}>{links('more-link', items.slice(3))}</ul>
+          <ul aria-label={t('More pages')}>{links('more-link', items.slice(4))}</ul>
         </details></li>}
       </ul></nav>
     </div>

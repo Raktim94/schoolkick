@@ -437,3 +437,194 @@
 437|Réessayer
 438|Guides de procédures
 439|Procédures standard pour les tâches répétées de l’école. Une étape n’est terminée que lorsque les données le montrent.
+440|{n} à payer
+441|{n} inscrits
+442|{n} modules
+443|{n} non publiés
+444|{n} en retard
+445|{n} encore en brouillon
+446|{n} à répondre
+447|{n} à approuver
+448|{n} à trancher
+449|{n} à rapprocher
+450|{n} à publier
+451|{n} à examiner
+452|{n} non lus
+453|{n} en attente
+454|{n} au bureau
+455|Une structure de frais existe
+456|Un paiement n’apparaît comme payé qu’après confirmation de la banque.
+457|Un enseignant a remis des notes.
+458|Ajoutez les trimestres et les vacances
+459|De l’admission à l’inscription
+460|Toutes les notes sont publiées
+461|Tous les modules
+462|Un propriétaire décide ; la finance prépare.
+463|Répondez oui, non ou peut-être. Vous pourrez changer plus tard.
+464|Tout ce que les parents doivent savoir avant de partir.
+465|Les candidatures déposées et en cours d’examen restent ouvertes.
+466|Approuvez avant l’envoi de la facture, pas après.
+467|Approuver les notes remises
+468|Construisez l’emploi du temps
+469|Certificats
+470|Relancez les frais en retard
+471|Vérifiez-les, puis approuvez.
+472|Consultez la présence du jour
+473|Vérifiez, puis approuvez.
+474|Enfant
+475|Classes, emploi du temps, notes, examens et bulletins.
+476|Soldez ou reportez les frais en retard
+477|Communiquer
+478|Créez et activez l’année scolaire
+479|Créez l’évaluation
+480|Créez les évaluations
+481|Créez l’année scolaire suivante en planification.
+482|Décidez avant le début de la nouvelle année.
+483|Statuez sur les demandes de remboursement
+484|Statuez sur les remises en attente
+485|Définissez les périodes de cours
+486|Les feuilles en brouillon ne sont pas encore remises.
+487|Chaque correction conserve l’entrée d’origine et le motif.
+488|Chaque matin et avant la fermeture.
+489|Chaque jour d’école.
+490|Chaque trimestre.
+491|Chaque test ou examen.
+492|Fin d’année
+493|Inscrivez les élèves acceptés
+494|Saisissez la note de chaque élève
+495|Saisir les notes
+496|Saisir les notes de {name} ({detail})
+497|Saisissez les notes à rendre
+498|Toutes les classes ont leur présence
+499|Toutes les parties de SchoolKick que vous pouvez utiliser. Cherchez par nom.
+500|Chaque jour d’école
+501|Tout le reste dépend de l’année active.
+502|Des examens aux bulletins
+503|Les familles attendent une réponse sous un jour d’école.
+504|Frais, plans de frais, paiements, remboursements et paie.
+505|Bulletins finaux émis
+506|Depuis le formulaire du site ou saisies par le bureau.
+507|Ayez vos classes
+508|Échéances et dates limites, une fois par groupe de classes.
+509|Échéances et dates limites.
+510|Les factures sont émises
+511|Les factures ont été émises.
+512|Émettez et, si besoin, retirez et réémettez.
+513|Émettre les bulletins
+514|Émettez les premières factures
+515|Émettez la nouvelle échéance à chaque élève.
+516|Émettez les bulletins
+517|Émettez les bulletins.
+518|Il apparaît une fois les notes vérifiées par les enseignants et le bureau.
+519|Dernier mois de l’année scolaire.
+520|Deux dernières semaines
+521|Consultez les corrections de cette semaine
+522|Ne marquez que les exceptions ; tous les autres sont présents.
+523|Notes d’un test
+524|Les notes ont été approuvées.
+525|Rapprochez-les des factures pour ne pas demander deux fois de payer.
+526|Rapprochez les reçus UPI et bancaires des factures.
+527|Messages entre familles et enseignants. Le bureau peut intervenir sur demande.
+528|Modules
+529|Cycle mensuel des frais
+530|Fait monter les élèves et conserve l’historique.
+531|La vie scolaire de mon enfant
+532|Ma journée d’école
+533|Nom, matière, note maximale et coefficient.
+534|À faire aujourd’hui
+535|De nouvelles candidatures sont en attente.
+536|Nouveau bulletin pour {name}
+537|Étape suivante
+538|Pas maintenant
+539|Rien ne doit rester en brouillon, remis ou approuvé.
+540|Rien à faire aujourd’hui.
+541|Avis de l’école de votre enfant.
+542|Les avis partent avec une formulation générique uniquement.
+543|Avis, événements et conversations avec les familles.
+544|Une fois par mois, ou à chaque échéance.
+545|Une fois par an, avant le premier jour d’école.
+546|Un PDF par élève, avec une page pour les parents.
+547|paiements en ligne pas encore réglés
+548|Ouvrez un programme d’admission
+549|Ouvrir les frais
+550|factures en retard, {amount} impayés
+551|messages de parents à lire
+552|Les parents ne voient les notes qu’après publication.
+553|Les parents les voient aussitôt.
+554|Payer
+555|Réglez les frais dus
+556|Personnes, rapports, sécurité, imports et tout le reste.
+557|Planifiez l’année prochaine
+558|Appuyez sur Entrée pour passer à l’élève suivant. Marquez les absents comme absents.
+559|Lire
+560|Lisez les nouveaux avis
+561|Lisez les messages des parents
+562|Lisez le dernier bulletin
+563|Reçu
+564|Reçu pour {name}
+565|Recevez des candidatures
+566|Rapprochez les paiements
+567|Enregistrez le premier paiement dès qu’il arrive.
+568|demandes de remboursement en attente de décision
+569|Publiez les résultats approuvés
+570|Publier les résultats
+571|Publiez les résultats pour que les familles les voient.
+572|Les résultats ont été publiés aux familles.
+573|Examiner les candidatures
+574|Examinez chaque candidature en attente
+575|Examiner les notes
+576|Examinez-les une par une.
+577|Reportez les classes de l’an dernier ou ajoutez-en de nouvelles.
+578|Les conflits de salle sont vérifiés pendant que vous placez les cours.
+579|Lancez le passage à l’année suivante
+580|Événements de l’école et qui vient.
+581|Rechercher des modules
+582|Places, documents requis et dates.
+583|Envoyez un avis si les familles doivent savoir quelque chose
+584|Envoyez des rappels ou activez les rappels automatiques.
+585|Envoyez les avis du jour
+586|Certains paiements en ligne ne sont pas réglés.
+587|Début d’année
+588|Reste à faire : {n}
+589|Élèves
+590|Faire l’appel
+591|Faire l’appel pour {name}
+592|Faites l’appel dans chacune de mes classes
+593|Les enseignants terminent la saisie des notes
+594|Les enseignants ne marquent que les exceptions ; les autres sont présents.
+595|Dites à l’école si vous viendrez aux événements
+596|Les trimestres déterminent les notes et les bulletins.
+597|Le bureau approuve, puis publie aux familles.
+598|L’école n’a pas encore enregistré la présence d’aujourd’hui.
+599|L’emploi du temps a d’abord besoin des horaires des périodes.
+600|Cela crée l’élève, sa place en classe et le lien avec les parents en une seule étape.
+601|Attendez l’approbation et la publication
+602|Site web et API
+603|Dès que des demandes et candidatures arrivent.
+604|Chaque fois que vous ouvrez SchoolKick.
+605|Rédigez la structure de frais
+606|Vous la voyez ici dès que l’enseignant l’enregistre.
+607|Votre plan de frais est enregistré.
+608|Une classe a été créée.
+609|Un nouveau bulletin est prêt.
+610|Ajouter des élèves
+611|Ajoutez ou importez ses élèves.
+612|La présence d’aujourd’hui est terminée.
+613|Obtenez votre reçu
+614|Émettez-le à une classe pour que les parents voient les factures.
+615|Émettre le plan de frais
+616|Conservez le reçu pour vos dossiers.
+617|Des élèves ont été ajoutés.
+618|Lier les parents
+619|Liez leurs parents pour qu’ils voient la présence et les frais.
+620|Ouvrir les messages
+621|Des parents vous ont écrit.
+622|Lisez et répondez.
+623|Lisez-le et téléchargez le PDF.
+624|Lire le bulletin
+625|Certaines notes restent à saisir.
+626|Rédiger un plan de frais
+627|Rédigez un plan de frais pour pouvoir les facturer.
+628|Votre paiement a été reçu.
+629|Faire l’appel pour {name} : {n} non marqués
+630|Saisir les notes de {name} ({detail}) : {n} restantes

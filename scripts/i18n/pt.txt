@@ -437,3 +437,194 @@
 437|Tentar novamente
 438|Guias de procedimentos
 439|Procedimentos padrão para as tarefas que a escola repete. Um passo só fica concluído quando os dados o mostram.
+440|{n} a pagar
+441|{n} matriculados
+442|{n} módulos
+443|{n} não divulgados
+444|{n} em atraso
+445|{n} ainda em rascunho
+446|{n} por responder
+447|{n} por aprovar
+448|{n} por decidir
+449|{n} por conciliar
+450|{n} por divulgar
+451|{n} por rever
+452|{n} por ler
+453|{n} em espera
+454|{n} na secretaria
+455|Existe uma estrutura de propinas
+456|Um pagamento só aparece como pago depois de o banco o confirmar.
+457|Um professor entregou notas.
+458|Adicione os períodos e os feriados
+459|Da admissão à matrícula
+460|Todas as notas divulgadas
+461|Todos os módulos
+462|O proprietário decide; as finanças preparam.
+463|Responda sim, não ou talvez. Pode mudar depois.
+464|Tudo o que os pais precisam de saber antes de saírem.
+465|Os pedidos apresentados e em análise continuam abertos.
+466|Aprove antes de emitir a fatura, não depois.
+467|Aprovar as notas entregues
+468|Construa o horário
+469|Certificados
+470|Cobre as propinas em atraso
+471|Verifique e depois aprove.
+472|Veja a assiduidade de hoje
+473|Verifique e depois aprove.
+474|Filho/a
+475|Turmas, horário, notas, exames e boletins.
+476|Regularize ou transite as propinas em atraso
+477|Comunicar
+478|Crie e ative o ano letivo
+479|Crie a avaliação
+480|Crie as avaliações
+481|Crie o próximo ano letivo como planeamento.
+482|Decida antes de o novo ano começar.
+483|Decida os pedidos de reembolso
+484|Decida os descontos pendentes
+485|Defina os tempos letivos
+486|As folhas em rascunho ainda não foram entregues.
+487|Cada correção mantém o registo original e o motivo.
+488|Todas as manhãs e antes de fechar.
+489|Todos os dias letivos.
+490|Todos os períodos.
+491|Cada teste ou exame.
+492|Fim do ano
+493|Matricule os alunos aceites
+494|Introduza a nota de cada aluno
+495|Introduzir notas
+496|Introduzir notas de {name} ({detail})
+497|Introduza as notas em falta
+498|Todas as turmas têm a assiduidade registada
+499|Todas as partes do SchoolKick que pode usar. Pesquise pelo nome.
+500|Todos os dias letivos
+501|Tudo o resto depende do ano ativo.
+502|Dos exames aos boletins
+503|As famílias esperam resposta num dia letivo.
+504|Propinas, planos de propinas, pagamentos, reembolsos e salários.
+505|Boletins finais emitidos
+506|Do formulário do site ou inseridos pelo secretariado.
+507|Tenha as suas turmas
+508|Prestações e datas de vencimento, uma vez por grupo de turmas.
+509|Prestações e datas de vencimento.
+510|As faturas estão emitidas
+511|As faturas foram emitidas.
+512|Emita e, se necessário, retire e volte a emitir.
+513|Emitir boletins
+514|Emita as primeiras faturas
+515|Emita a nova prestação a cada aluno.
+516|Emita os boletins
+517|Emita os boletins.
+518|Aparece depois de os professores e o secretariado verificarem as notas.
+519|Último mês do ano letivo.
+520|Últimas duas semanas
+521|Veja as correções desta semana
+522|Marque apenas as exceções; os restantes estão presentes.
+523|Notas de um teste
+524|As notas foram aprovadas.
+525|Concilie-os com as faturas para que ninguém pague duas vezes.
+526|Concilie os recibos UPI e bancários com as faturas.
+527|Mensagens entre famílias e professores. O secretariado pode intervir se for pedido.
+528|Módulos
+529|Ciclo mensal de propinas
+530|Promove os alunos e conserva o histórico.
+531|A vida escolar do meu filho
+532|O meu dia de escola
+533|Nome, disciplina, nota máxima e peso.
+534|Precisa de si hoje
+535|Há novos pedidos de admissão à espera.
+536|Novo boletim de {name}
+537|Passo seguinte
+538|Agora não
+539|Nada pode ficar em rascunho, entregue ou aprovado.
+540|Hoje nada precisa de si.
+541|Avisos da escola do seu filho.
+542|Os avisos saem apenas com texto genérico.
+543|Avisos, eventos e conversas com as famílias.
+544|Uma vez por mês, ou em cada data de prestação.
+545|Uma vez por ano, antes do primeiro dia de aulas.
+546|Um PDF por aluno, com uma página para os pais.
+547|pagamentos online ainda não liquidados
+548|Abra um programa de admissão
+549|Abrir propinas
+550|faturas em atraso, {amount} por pagar
+551|mensagens de pais por ler
+552|Os pais só veem as notas depois da divulgação.
+553|Os pais veem-nas logo.
+554|Pagar
+555|Pague as propinas em dívida
+556|Pessoas, relatórios, segurança, importações e tudo o resto.
+557|Planeie o próximo ano
+558|Prima Enter para passar ao aluno seguinte. Marque os ausentes como ausentes.
+559|Ler
+560|Leia os avisos novos
+561|Leia as mensagens dos pais
+562|Leia o boletim mais recente
+563|Recibo
+564|Recibo de {name}
+565|Receba pedidos
+566|Concilie os pagamentos
+567|Registe o primeiro pagamento quando chegar.
+568|pedidos de reembolso à espera de decisão
+569|Divulgue os resultados aprovados
+570|Divulgar resultados
+571|Divulgue os resultados para as famílias os verem.
+572|Os resultados foram divulgados às famílias.
+573|Rever pedidos
+574|Reveja cada pedido pendente
+575|Rever notas
+576|Reveja-os um a um.
+577|Transite as turmas do ano passado ou adicione novas.
+578|Os conflitos de sala são verificados ao colocar as aulas.
+579|Execute a transição de ano
+580|Eventos da escola e quem vai.
+581|Pesquisar módulos
+582|Vagas, documentos exigidos e datas.
+583|Envie um aviso se as famílias precisarem de saber algo
+584|Envie lembretes ou ative os automáticos.
+585|Envie os avisos de hoje
+586|Alguns pagamentos online não estão liquidados.
+587|Início do ano
+588|Por fazer: {n}
+589|Alunos
+590|Registar assiduidade
+591|Registar a assiduidade de {name}
+592|Registe a assiduidade em cada uma das minhas turmas
+593|Os professores terminam de introduzir as notas
+594|Os professores marcam apenas as exceções; os restantes estão presentes.
+595|Diga à escola se vai aos eventos
+596|Os períodos determinam as notas e os boletins.
+597|O secretariado aprova e depois divulga às famílias.
+598|A escola ainda não registou a assiduidade de hoje.
+599|O horário precisa primeiro das horas dos tempos letivos.
+600|Isto cria o aluno, o lugar na turma e a ligação ao encarregado num só passo.
+601|Aguarde a aprovação e a divulgação
+602|Site e API
+603|Sempre que cheguem pedidos de informação e candidaturas.
+604|Sempre que abrir o SchoolKick.
+605|Escreva a estrutura de propinas
+606|Vê-a aqui assim que o professor a guarda.
+607|O seu plano de propinas foi guardado.
+608|Foi criada uma turma.
+609|Há um novo boletim disponível.
+610|Adicionar alunos
+611|Adicione ou importe os seus alunos.
+612|A assiduidade de hoje está concluída.
+613|Obtenha o seu recibo
+614|Emita-o a uma turma para os pais verem as faturas.
+615|Emitir o plano de propinas
+616|Guarde o recibo para os seus registos.
+617|Foram adicionados alunos.
+618|Associar encarregados
+619|Associe os encarregados para verem a assiduidade e as propinas.
+620|Abrir mensagens
+621|Os pais escreveram-lhe.
+622|Leia e responda.
+623|Leia-o e descarregue o PDF.
+624|Ler o boletim
+625|Ainda faltam introduzir algumas notas.
+626|Escrever um plano de propinas
+627|Escreva um plano de propinas para poder faturá-los.
+628|O seu pagamento foi recebido.
+629|Registar a assiduidade de {name}: {n} por marcar
+630|Introduzir notas de {name} ({detail}): faltam {n}

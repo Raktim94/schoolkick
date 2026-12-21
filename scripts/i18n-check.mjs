@@ -14,10 +14,16 @@ for (const f of readdirSync(dir).filter((n) => n.endsWith('.tsx'))) {
 }
 // The setup, import and connect screens translate their whole body, so every literal passed to t() or pl() must exist too.
 const lit = String.raw`'((?:[^'\\]|\\.)*)'`;
-for (const f of ['Setup.tsx', 'ImportBox.tsx', 'Connect.tsx', 'ImportCentre.tsx', 'LearnerConsents.tsx']) {
+for (const f of ['Setup.tsx', 'ImportBox.tsx', 'Connect.tsx', 'ImportCentre.tsx', 'LearnerConsents.tsx', 'Worklist.tsx', 'Modules.tsx', 'NextStep.tsx', 'Guardian.tsx']) {
   const src = readFileSync(new URL(f, dir), 'utf8');
   for (const m of src.matchAll(new RegExp(String.raw`\b(?:t|pl)\(\s*${lit}(?:\s*,\s*${lit})?`, 'g')))
     for (const raw of [m[1], m[2]]) { if (!raw) continue; const s = raw.replace(/\\'/g, "'"); for (const [l, d] of dicts) if (!has(d, s)) missing.push(`${l} ${f}: ${s}`); }
+}
+// Screens whose words live in data tables (menu, modules, playbook steps, next-step cards): every label, line, hint and button must exist too.
+const prop = new RegExp(String.raw`\b(?:label|sub|title|when|hint|count|happened|next|go):\s*${lit}`, 'g');
+for (const f of ['nav.ts', 'Playbooks.tsx', 'NextStep.tsx']) {
+  const src = readFileSync(new URL(f, dir), 'utf8');
+  for (const m of src.matchAll(prop)) { const s = m[1].replace(/\\'/g, "'"); for (const [l, d] of dicts) if (!has(d, s)) missing.push(`${l} ${f}: ${s}`); }
 }
 if (missing.length) { console.error(`Missing translations (${missing.length}):\n${missing.join('\n')}`); process.exit(1); }
 console.log('i18n ok: every literal page title, subtitle and setup/import/connect string has an entry in all 10 languages');
