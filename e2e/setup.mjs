@@ -23,12 +23,12 @@ await page.type('input[name=institution]', `Setup Demo ${run}`); await page.type
 await page.type('input[name=email]', owner); await page.type('input[name=password]', PW);
 await Promise.all([page.waitForSelector('.shell'), page.click('form.auth-card button.btn')]);
 
-// The overview of an empty school points at the guide, and the menu folds.
+// The overview of an empty school points at the guide, and the menu is short.
 await see('Set up your school');
 await click('Set up your school', 'a.btn'); await see('Five short steps');
-const folded = await page.$$eval('.nav-head button[aria-expanded=false]', (b) => b.length);
-assert.ok(folded >= 3, `later menu groups start folded (${folded})`);
-await click('Teaching', '.nav-head button'); assert.equal(await page.$eval('#ng-2', (e) => e.hidden), false);
+const menu = await page.$$eval('aside.side nav a', (a) => a.map((x) => x.innerText.trim()));
+assert.ok(menu.length <= 7, `the menu has at most seven entries (${menu.length}: ${menu.join(', ')})`);
+assert.ok(menu.includes('Teaching') && menu.includes('Admin'), 'job-based entries are in the menu');
 
 // 1. classes, typed one per line
 await paste('.step.open textarea', 'Class 6A\nClass 6B'); await click('Check'); await see('2 rows look good'); await click('Import 2 rows'); await see('2 classes ready');

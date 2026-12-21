@@ -43,7 +43,7 @@ try {
   await page.goto(BASE + '/app/', { waitUntil: 'networkidle0' });
   await page.type('input[name=email]', mail); await page.type('input[name=password]', PW);
   await page.click('form.auth-card button.btn');
-  await text('Overview');
+  await page.waitForSelector('.shell');
   await page.goto(`${BASE}/app/classes/${classId}`, { waitUntil: 'networkidle0' }); await text('Asha Demo');
   const setDate = async (d) => { await page.$eval('input[type=date]', (el, v) => { const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, d); };
   const pick = (row, label) => page.evaluate((row, label) => [...document.querySelectorAll(`.roster li:nth-child(${row}) label`)].find((l) => l.textContent.trim() === label).click(), row, label);

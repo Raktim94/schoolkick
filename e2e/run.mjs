@@ -119,7 +119,7 @@ await session(375, 812, '/app/', async (p) => {
 
 await session(375, 812, '/app/', async (p) => {
   await login(p, email('teacher'));
-  await text(p, 'Take attendance'); await p.click('.class-rows a.btn'); await text(p, 'Asha Demo');
+  await text(p, 'Your classes'); await p.click('.class-rows a.btn'); await text(p, 'Asha Demo');
   await shot(p, 'teacher-roster-dark-mobile', true);
 }, { dark: true });
 
@@ -140,15 +140,14 @@ await session(1440, 900, '/app/', async (p) => {
   await clickText(p, 'button.link', 'View as table'); await text(p, 'Present or late');
   await clickText(p, 'button.link', 'View as chart');
   await clickText(p, '.seg-ctl button', '30 days'); await text(p, 'Class register');
-  await p.click('.nav-link[href="/app/classes"]'); await text(p, 'Create classes');
+  await clickText(p, '.nav-link', 'Teaching'); await clickText(p, '.modules a b', 'Classes'); await text(p, 'Create classes');
   await shot(p, 'classes-desktop');
   await p.click('.nav-link[href="/app/learners"]'); await text(p, 'Add learners');
   await clickText(p, 'a.btn', 'Import CSV'); await text(p, 'Import centre'); await p.waitForSelector('.ibox textarea');
   await p.type('.ibox textarea', `name,external_id,class,guardian_email\nNew Child,D-${run}-0,Class 6A,mum.${run}@demo.example\nX,N-1,,\n`);
   await clickText(p, '.ibox .btn', 'Check'); await text(p, 'problem');
   await shot(p, 'import-check-desktop', true);
-  await clickText(p, '.nav-head button', 'Admin');   // later menu groups start folded
-  await p.click('.nav-link[href="/app/audit"]'); await text(p, 'attendance.correct');
+  await clickText(p, '.nav-link', 'Admin'); await clickText(p, '.modules a b', 'Audit log'); await text(p, 'attendance.correct');
   await shot(p, 'audit-desktop');
   // deep link + back/forward
   await p.goBack(); await text(p, 'Import centre');
