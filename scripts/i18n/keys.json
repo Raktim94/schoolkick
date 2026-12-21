@@ -431,5 +431,11 @@
 "Both are off until you turn them on. Messages go through the normal notification queue, so quiet hours and retries apply.",
 "Saved.",
 "Send overdue-fee reminders to parents automatically, once a day after 08:00 school time",
-"Tell class teachers when a class has no attendance recorded by 10:00 on a school day"
+"Tell class teachers when a class has no attendance recorded by 10:00 on a school day",
+"This could not be loaded",
+"Your data is safe. Use Try again at the top of the page.",
+"Some of this page could not be loaded. Your data is safe.",
+"Try again",
+"Playbooks",
+"Standard procedures for the jobs a school repeats. A step turns done only when the data shows it is done."
 ]

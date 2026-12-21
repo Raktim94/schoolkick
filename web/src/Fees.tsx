@@ -190,7 +190,7 @@ export function Receipt({ id }: { id: string }) {
 type SInvoice = { id: string; number: string; description: string; currency: string; amountMinor: number; paidMinor: number; dueDate: string; learner: string; status: string; openPayment: string | null };
 const FILTERS = ['all', 'overdue', 'due', 'partial', 'paid', 'void'];
 
-export function StaffFees({ canEdit, currency }: { canEdit: boolean; currency: string }) {
+export function StaffFees({ canEdit, currency, head = true }: { canEdit: boolean; currency: string; head?: boolean }) {
   const [filter, setFilter] = useState('all');
   const { data, loading, error, reload } = useApi<{ invoices: SInvoice[]; counts: Record<string, number>; total: number }>('/fees/invoices');
   const learners = useApi<{ learners: { id: string; name: string; external_id: string | null }[] }>(canEdit ? '/learners' : null);
@@ -206,7 +206,7 @@ export function StaffFees({ canEdit, currency }: { canEdit: boolean; currency: s
   const rows = (data?.invoices ?? []).filter((i) => filter === 'all' || i.status === filter);
   return (
     <>
-      <PageHead title="Fees" sub="Invoices, payments and receipts for this institution." />
+      {head && <PageHead title="Fees" sub="Invoices, payments and receipts for this institution." />}
       {canEdit && (
         <details className="import" open={!data?.total}>
           <summary>Create an invoice</summary>

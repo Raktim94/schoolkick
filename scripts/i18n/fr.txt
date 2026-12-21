@@ -431,3 +431,9 @@
 431|Enregistré.
 432|Envoyer automatiquement aux parents des rappels de frais en retard, une fois par jour après 8 h 00 (heure de l’école)
 433|Prévenir les enseignants quand une classe n’a pas d’appel enregistré à 10 h 00 un jour d’école
+434|Impossible de charger ceci
+435|Vos données sont en sécurité. Utilisez « Réessayer » en haut de la page.
+436|Une partie de cette page n’a pas pu être chargée. Vos données sont en sécurité.
+437|Réessayer
+438|Guides de procédures
+439|Procédures standard pour les tâches répétées de l’école. Une étape n’est terminée que lorsque les données le montrent.

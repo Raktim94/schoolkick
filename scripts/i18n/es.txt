@@ -431,3 +431,9 @@
 431|Guardado.
 432|Enviar recordatorios de cuotas vencidas a los padres automáticamente, una vez al día después de las 08:00 (hora escolar)
 433|Avisar a los docentes cuando una clase no tenga asistencia registrada a las 10:00 de un día lectivo
+434|No se pudo cargar
+435|Sus datos están seguros. Use «Reintentar» en la parte superior de la página.
+436|No se pudo cargar una parte de esta página. Sus datos están seguros.
+437|Reintentar
+438|Guías de trabajo
+439|Procedimientos estándar para las tareas que el colegio repite. Un paso solo se marca como hecho cuando los datos lo demuestran.

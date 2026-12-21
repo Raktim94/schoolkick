@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Bug sweep (2026-12-21), found by signing in as each of the six roles and visiting every menu screen at 375 and 1440 px in light and dark (`e2e/roles.mjs`, now in CI):
+  - A failed load no longer looks like "nothing here". When the server fails or the network drops, the page shows one alert ("Some of this page could not be loaded. Your data is safe.") with **Try again**, and empty states say "This could not be loaded" instead of "No learners yet" or "Nothing is waiting" (`e2e/errors.mjs`, now in CI).
+  - Fee plans: the registrar no longer triggers refused requests (the screen is read-only for them); finance no longer calls an owner-only class list.
+  - Events: teachers no longer trigger a refused transport-routes request.
+  - Finance home had two page headings; now one.
+  - A parent whose child has no ID card yet gets a plain message instead of a 404 (`GET /guardian/id-card/:learnerId` returns `{ issued: false }`; with a card it also returns `issued: true`).
+  - Phone: theme buttons, chips, small buttons, back links and summaries are at least 44 px to touch; text areas are 16 px so iOS does not zoom.
+  - `scripts/i18n/add.mjs` adds a string to all ten dictionaries in one step; the Playbooks translations that had been added to the generated files only are back in the source files. New translations are drafts with no native-speaker review.
+
 - Playbooks (new screen, `/playbooks`): six standard operating procedures (start of year, admissions to enrolment, every school day, monthly fee cycle, exams to report cards, end of year). Each step shows live status from the data, how many items are still waiting, and opens the screen where the work is done. A step is only marked done when the data shows it; routine checks are labelled as such. Finance sees the fee cycle only. API: `GET /api/v1/playbooks`.
 - Menu: Playbooks sits second for staff and finance, and in the phone tab bar.
 - Dashboard: "Needs a decision" no longer says "screen planned (#25/#27/#28/#30)"; each item now opens its screen.

@@ -431,3 +431,9 @@
 431|Salvo.
 432|Enviar lembretes de mensalidades em atraso aos pais automaticamente, uma vez por dia após as 08:00 (horário escolar)
 433|Avisar os professores quando uma turma não tiver presença registrada às 10:00 em dia letivo
+434|Não foi possível carregar
+435|Os seus dados estão seguros. Use «Tentar novamente» no topo da página.
+436|Não foi possível carregar parte desta página. Os seus dados estão seguros.
+437|Tentar novamente
+438|Guias de procedimentos
+439|Procedimentos padrão para as tarefas que a escola repete. Um passo só fica concluído quando os dados o mostram.

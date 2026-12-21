@@ -8,11 +8,11 @@ type Concession = { id: string; learner: string; kind: string; percentBp: number
 const val = (f: FormEvent, n: string) => ((f.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement).value;
 
 /** Fee structures with instalments, concessions needing owner approval, issuing to a class with a preview, and the accounting export. */
-export function FeePlansScreen({ currency, canApprove }: { currency: string; canApprove: boolean }) {
+export function FeePlansScreen({ currency, canApprove, canEdit }: { currency: string; canApprove: boolean; canEdit: boolean }) {
   const structs = useApi<{ structures: Structure[] }>('/fees/structures');
-  const cons = useApi<{ concessions: Concession[] }>('/fees/concessions');
-  const classes = useApi<{ classes: { id: string; name: string }[] }>('/classes');
-  const learners = useApi<{ learners: { id: string; name: string }[] }>('/learners');
+  const cons = useApi<{ concessions: Concession[] }>(canEdit ? '/fees/concessions' : null);
+  const classes = useApi<{ classes: { id: string; name: string }[] }>(canEdit ? '/fees/classes' : null);
+  const learners = useApi<{ learners: { id: string; name: string }[] }>(canEdit ? '/learners' : null);
   const act = useAction();
   const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
   const toMinor = (t: string) => Math.round(Number(t) * 10 ** digits);
@@ -31,22 +31,23 @@ export function FeePlansScreen({ currency, canApprove }: { currency: string; can
   };
   return (
     <>
-      <PageHead title="Fee plans" sub="Plans, concessions and the accounting export. Nothing here edits an invoice that was already issued."><a className="btn secondary" href="/api/v1/fees/export.csv" download>Download accounting CSV</a></PageHead>
+      <PageHead title="Fee plans" sub="Plans, concessions and the accounting export. Nothing here edits an invoice that was already issued.">{canEdit && <a className="btn secondary" href="/api/v1/fees/export.csv" download>Download accounting CSV</a>}</PageHead>
+      {!canEdit && <p className="muted">You can see the fee plans. The owner and the finance team create and issue them.</p>}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      <form className="row" onSubmit={create}>
+      {canEdit && <form className="row" onSubmit={create}>
         <label>Plan name<input name="name" required maxLength={80} placeholder="Class 5 tuition" /></label>
         <label>Kind<select name="kind" defaultValue="tuition"><option value="tuition">Tuition</option><option value="admission">Admission</option><option value="transport">Transport</option><option value="other">Other</option></select></label>
         <label>Instalment<input name="label" required maxLength={60} placeholder="Term 1" /></label>
         <label>Amount ({currency})<input name="amount" type="number" min="0.01" step="any" required /></label>
         <label>Due<input name="due" type="date" required /></label><button className="btn">Save plan</button>
-      </form>
+      </form>}
       {structs.loading && !structs.data ? <Loading /> : !structs.data?.structures.length ? <Empty title="No fee plans yet" /> : (
         <ul className="cards wide">{structs.data.structures.map((s) => (
           <li key={s.id} className="card static"><b>{s.name} <span className="muted">v{s.version} · {s.kind}</span></b>
             <ul className="plain">{s.instalments.map((i) => <li key={i.label}>{i.label}: {money(i.amountMinor, s.currency)} due {i.dueDate}</li>)}</ul>
-            <label>Issue to class<select defaultValue="" onChange={(e) => { if (e.target.value) { issue(s, e.target.value); e.target.value = ''; } }}><option value="">Choose a class…</option>{classes.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label></li>))}</ul>
+            {canEdit && <label>Issue to class<select defaultValue="" onChange={(e) => { if (e.target.value) { issue(s, e.target.value); e.target.value = ''; } }}><option value="">Choose a class…</option>{classes.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}</li>))}</ul>
       )}
-      <h2>Concessions</h2>
+      {canEdit && <><h2>Concessions</h2>
       <form className="row" onSubmit={concede}>
         <label>Learner<select name="learnerId" required defaultValue=""><option value="" disabled>Choose…</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         <label>Kind<select name="kind"><option value="scholarship">Scholarship</option><option value="waiver">Waiver</option></select></label>
@@ -55,7 +56,7 @@ export function FeePlansScreen({ currency, canApprove }: { currency: string; can
       </form>
       {!cons.data?.concessions.length ? <Empty title="No concessions" /> : <table className="table"><thead><tr><th>Learner</th><th>Type</th><th>Amount</th><th>From</th><th>Reason</th><th>State</th></tr></thead><tbody>{cons.data.concessions.map((c) => (
         <tr key={c.id}><td>{c.learner}</td><td>{c.kind}</td><td>{c.percentBp ? `${c.percentBp / 100}%` : money(c.amountMinor ?? 0, currency)}</td><td>{c.effectiveFrom}</td><td>{c.reason}</td>
-          <td>{c.approved ? 'Approved' : canApprove ? <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { await api('POST', `/fees/concessions/${c.id}/approve`); cons.reload(); return 'Approved.'; })}>Approve</button> : 'Waiting for approval'}</td></tr>))}</tbody></table>}
+          <td>{c.approved ? 'Approved' : canApprove ? <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { await api('POST', `/fees/concessions/${c.id}/approve`); cons.reload(); return 'Approved.'; })}>Approve</button> : 'Waiting for approval'}</td></tr>))}</tbody></table>}</>}
     </>
   );
 }

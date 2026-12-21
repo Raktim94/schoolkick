@@ -1,7 +1,7 @@
 import { ME_KEY, clearOfflineData, flushDrafts, pendingDrafts, prefetchRosters, useInstall, useOnline } from './offline';
 import { t, useLocale, setLocale, LOCALES } from './i18n';
 import type { Locale } from './i18n';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { api } from './api';
 import type { Me, Role } from './api';
@@ -10,7 +10,7 @@ import { RiSearchLine, RiMoonLine, RiSunLine, RiComputerLine, RiLogoutBoxRLine, 
 import { SegmentedControl, SegmentedControlItem } from '@/components/base/segmented-control/segmented-control';
 import { Avatar } from '@/components/base/avatar/avatar';
 import { CommandPalette, CommandPaletteItem, CommandPaletteSection } from '@/components/base/command-palette/command-palette';
-import { Empty, Loading, PageHead, Status, useAction, useTheme, who } from './ui';
+import { Empty, Loading, PageHead, Status, useAction, useLoadFailed, useTheme, who } from './ui';
 import type { Theme } from './ui';
 
 // Each screen is its own chunk, so the first paint only loads the shell.
@@ -169,6 +169,8 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const out = async () => { await api('POST', '/auth/logout').catch(() => {}); clearOfflineData(); onSignOut(); };
   const online = useOnline();
   const install = useInstall();
+  const loadFailed = useLoadFailed();
+  const [pageKey, setPageKey] = useState(0);
   useEffect(() => { if (me.roles.some((r) => r === 'teacher' || r === 'owner' || r === 'registrar')) void prefetchRosters(); }, [me.roles]);
   const [conflicts, setConflicts] = useState(0);
   useEffect(() => { const f = (e: Event) => setConflicts((e as CustomEvent<number>).detail); addEventListener('sk:conflicts', f); return () => removeEventListener('sk:conflicts', f); }, []);
@@ -192,7 +194,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const staff = active === 'owner' || active === 'registrar';
   if (path === '/security' || me.mfaSetupRequired) { page = <Security mfaEnabled={!!me.mfaEnabled} setupRequired={!!me.mfaSetupRequired} onChanged={onSignOutOrRefresh} />; title = 'Security'; }
   else if (path === '/') {
-    page = staff ? <Overview canAudit={active === 'owner'} /> : active === 'learner' ? <LearnerHome /> : active === 'teacher' ? <Today /> : active === 'guardian' ? <Guardian /> : <><PageHead title="Finance" sub="Collections, overdue fees and decisions waiting." /><StaffBrief role="finance" /><StaffFees canEdit currency={me.currency} /></>;
+    page = staff ? <Overview canAudit={active === 'owner'} /> : active === 'learner' ? <LearnerHome /> : active === 'teacher' ? <Today /> : active === 'guardian' ? <Guardian /> : <><PageHead title="Finance" sub="Collections, overdue fees and decisions waiting." /><StaffBrief role="finance" /><StaffFees canEdit currency={me.currency} head={false} /></>;
     title = items[0].label;
   } else if (path === '/fees' && active === 'guardian') { page = <GuardianFees />; title = 'Fees'; }
   else if (path === '/fees' && staff) { page = <StaffFees canEdit={active === 'owner'} currency={me.currency} />; title = 'Fees'; }
@@ -214,7 +216,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (active === 'guardian' && path === '/report-cards') { page = <FamilyResults />; title = 'Report cards'; }
   else if (path === '/timetable' && (staff || active === 'teacher')) { page = <TimetableScreen staff={staff} />; title = 'Timetable'; }
   else if (staff && path === '/admissions') { page = <AdmissionsScreen />; title = 'Admissions'; }
-  else if (path === '/fee-plans' && (staff || active === 'finance')) { page = <FeePlansScreen currency={me.currency} canApprove={active === 'owner'} />; title = 'Fee plans'; }
+  else if (path === '/fee-plans' && (staff || active === 'finance')) { page = <FeePlansScreen currency={me.currency} canApprove={active === 'owner'} canEdit={active === 'owner' || active === 'finance'} />; title = 'Fee plans'; }
   else if (staff && path === '/household') { page = <HouseholdScreen />; title = 'Households'; }
   else if (path === '/messages' && (staff || active === 'finance')) { page = <NotificationsScreen />; title = 'Messages'; }
   else if ((active === 'owner' || active === 'registrar') && path === '/data-rights') { page = <DataRightsScreen owner={active === 'owner'} />; title = 'Data rights'; }
@@ -236,7 +238,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (active === 'owner' && path === '/data-safety') { page = <DataSafety />; title = 'Data safety'; }
   else if (staff && path === '/staff') { page = <StaffScreen />; title = 'Staff'; }
   else if (path === '/leave' && active !== 'guardian') { page = <LeaveScreen hr={staff} />; title = 'Leave'; }
-  else if (path === '/events' && active !== 'learner' && active !== 'finance') { page = <EventsScreen guardian={active === 'guardian'} />; title = 'Events'; }
+  else if (path === '/events' && active !== 'learner' && active !== 'finance') { page = <EventsScreen guardian={active === 'guardian'} canRoutes={staff} />; title = 'Events'; }
   else if (path === '/talk' && (active === 'guardian' || active === 'teacher' || staff)) { page = <ConversationsScreen guardian={active === 'guardian'} staff={staff} />; title = 'Conversations'; }
   else if (path === '/homework' && active === 'guardian') { page = <GuardianHomework />; title = 'Homework'; }
   else if (path === '/homework' && (staff || active === 'teacher')) { page = <HomeworkScreen />; title = 'Homework'; }
@@ -315,7 +317,9 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
       </CommandPalette>
       {conflicts > 0 && <p className="offline-bar" role="alert">{t('{n} marks you saved offline replaced a different mark that was recorded in the meantime. They are saved as corrections with a reason; check the class history.', { n: conflicts })} <button className="btn secondary" onClick={() => setConflicts(0)}>{t('Dismiss')}</button></p>}
       {(!online || queued > 0) && <p className="offline-bar" role="status">{!online ? t('You are offline. Attendance you save is kept on this device and sent when you reconnect.') : t('{n} saved attendance sheets are waiting to be sent.', { n: queued })}</p>}
-      <main id="main" tabIndex={-1}><Suspense fallback={<Loading />}>{page}</Suspense></main>
+      <main id="main" tabIndex={-1}>
+        {loadFailed && <p className="status error" role="alert"><b>{t('Problem. ')}</b>{t('Some of this page could not be loaded. Your data is safe.')} <button type="button" className="btn small secondary" onClick={() => setPageKey((k) => k + 1)}>{t('Try again')}</button></p>}
+        <Suspense fallback={<Loading />}><Fragment key={pageKey}>{page}</Fragment></Suspense></main>
       <nav className="tabbar" aria-label={t('Main')}><ul>
         {links('tab', items.slice(0, 3))}
         {items.length > 3 && <li className="more-item"><details className="more-nav" key={path}>

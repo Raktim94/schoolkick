@@ -1,5 +1,5 @@
 import { t, localeTag } from './i18n';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { api } from './api';
 import { Skeleton } from '@/components/base/skeleton/skeleton';
@@ -9,20 +9,27 @@ import { Skeleton } from '@/components/base/skeleton/skeleton';
  * (or after unmount) is ignored, and data for a different path is never returned. A reload of the same path
  * keeps the previous data on screen (no layout jump) and surfaces a failed refresh as `error` next to it.
  */
+// Which loads on the current screen have failed. A failed load must never look like "nothing here": the shell shows one
+// banner with a retry, and Empty says the page could not be loaded instead of claiming there is no data.
+const failed = new Set<string>(); const failSubs = new Set<() => void>();
+const setFailed = (id: string, on: boolean) => { if (on === failed.has(id)) return; if (on) failed.add(id); else failed.delete(id); failSubs.forEach((f) => f()); };
+export const useLoadFailed = () => useSyncExternalStore((f) => { failSubs.add(f); return () => failSubs.delete(f); }, () => failed.size > 0);
+
 export function useApi<T>(path: string | null) {
+  const hook = useId();
   type S = { path: string | null; data?: T; error?: string; loading: boolean };
   const [state, set] = useState<S>({ path, loading: !!path });
   const gen = useRef(0);
   const load = useCallback(() => {
     const my = ++gen.current;
-    if (!path) { set({ path, loading: false }); return; }
+    if (!path) { setFailed(hook, false); set({ path, loading: false }); return; }
     set((s) => ({ path, data: s.path === path ? s.data : undefined, loading: true }));
     api<T>('GET', path).then(
-      (data) => { if (gen.current === my) set({ path, data, loading: false }); },
-      (e) => { if (gen.current === my) set((s) => ({ path, data: s.path === path ? s.data : undefined, error: e.message, loading: false })); },
+      (data) => { if (gen.current === my) { setFailed(hook, false); set({ path, data, loading: false }); } },
+      (e) => { if (gen.current === my) { setFailed(hook, true); set((s) => ({ path, data: s.path === path ? s.data : undefined, error: e.message, loading: false })); } },
     );
-  }, [path]);
-  useEffect(() => { load(); return () => { gen.current++; }; }, [load]);
+  }, [path, hook]);
+  useEffect(() => { load(); return () => { gen.current++; setFailed(hook, false); }; }, [load, hook]);
   // Until the effect has run for a new path, never expose the previous path's state.
   const cur = state.path === path ? state : { path, loading: !!path } as S;
   return { data: cur.data, error: cur.error, loading: cur.loading, reload: load };
@@ -31,9 +38,11 @@ export function useApi<T>(path: string | null) {
 export const Status = ({ kind, children }: { kind: 'ok' | 'error' | 'info'; children: ReactNode }) => (
   <p className={`status ${kind}`} role={kind === 'error' ? 'alert' : 'status'}><b>{kind === 'ok' ? t('Done. ') : kind === 'error' ? t('Problem. ') : ''}</b>{children}</p>
 );
-export const Empty = ({ title, hint, children }: { title: string; hint?: string; children?: ReactNode }) => (
-  <div className="empty"><b>{t(title)}</b>{hint && <p>{t(hint)}</p>}{children}</div>
-);
+export const Empty = ({ title, hint, children }: { title: string; hint?: string; children?: ReactNode }) => {
+  // If something on this screen failed to load, "nothing here" may be untrue. Say so instead.
+  if (useLoadFailed()) return <div className="empty"><b>{t('This could not be loaded')}</b><p>{t('Your data is safe. Use Try again at the top of the page.')}</p></div>;
+  return <div className="empty"><b>{t(title)}</b>{hint && <p>{t(hint)}</p>}{children}</div>;
+};
 export const Loading = () => (
   <div role="status" aria-live="polite" className="grid gap-3 max-w-xl"><span className="sr">{t('Loading…')}</span>
     <Skeleton className="h-6 w-1/3" /><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /></div>

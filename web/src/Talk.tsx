@@ -10,11 +10,11 @@ const when = (a: string, b: string) => (a === b ? a : `${a} to ${b}`);
 type Ev = { id: string; title: string; details: string | null; location: string | null; startsOn: string; endsOn: string; link?: string | null };
 
 /** Events calendar. Staff add events; families answer yes, no or maybe. */
-export function EventsScreen({ guardian }: { guardian: boolean }) {
+export function EventsScreen({ guardian, canRoutes = false }: { guardian: boolean; canRoutes?: boolean }) {
   const list = useApi<{ events: (Ev & { myResponse?: string | null; yes?: number; no?: number; maybe?: number })[] }>(guardian ? '/guardian/events' : '/events');
   const classes = useApi<{ classes: { id: string; name: string }[] }>(guardian ? null : '/classes');
   const progs = useApi<{ programmes: { id: string; name: string }[] }>(guardian ? null : '/college/programmes');
-  const routes = useApi<{ routes: { id: string; name: string }[] }>(guardian ? null : '/transport/routes');
+  const routes = useApi<{ routes: { id: string; name: string }[] }>(!guardian && canRoutes ? '/transport/routes' : null);
   const act = useAction();
   const add = (e: FormEvent) => {
     e.preventDefault(); const form = e.currentTarget as HTMLFormElement, [kind, tid] = val(e, 'classId').split(':');

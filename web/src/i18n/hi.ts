@@ -321,4 +321,8 @@ export const hi: Record<string, string> = {
   'Read only: look at classes, people and attendance, never change anything': 'केवल पढ़ना: कक्षाएँ, लोग और उपस्थिति देखें, कुछ भी न बदलें',
   'Manage people: add and import students, parents and classes, and student sign-ins': 'लोगों का प्रबंधन: विद्यार्थी, अभिभावक और कक्षाएँ जोड़ें व आयात करें, और विद्यार्थी साइन-इन',
   'Everything an owner can do': 'वह सब कुछ जो मालिक कर सकता है',
+  'This could not be loaded': 'यह लोड नहीं हो सका',
+  'Your data is safe. Use Try again at the top of the page.': 'आपका डेटा सुरक्षित है। पेज के ऊपर “फिर कोशिश करें” दबाएँ।',
+  'Some of this page could not be loaded. Your data is safe.': 'इस पेज का कुछ हिस्सा लोड नहीं हो सका। आपका डेटा सुरक्षित है।',
+  'Try again': 'फिर कोशिश करें',
 };
