@@ -52,6 +52,10 @@ describe('gate', () => {
     const old = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(pl, 'base64url').toString()), e: 1 })).toString('base64url');
     assert.equal((await o.post('/api/v1/gate/scan', { token: `${old}.${sg}` })).status, 400, 'edited expiry breaks the signature');
 
+    // A child with no card yet is a normal state for the family, not an error.
+    const none = await mum.get(`/api/v1/guardian/id-card/${kid}`);
+    assert.equal(none.status, 200); assert.equal(none.data.issued, false);
+
     // ID cards: signed, revocable, never a check-in code.
     const card = await o.post(`/api/v1/learners/${kid}/id-card`, {});
     assert.equal(card.status, 200); assert.equal(card.data.serial, 1);
@@ -66,7 +70,7 @@ describe('gate', () => {
     assert.equal((await o.post('/api/v1/gate/verify-card', { token: card2.data.token })).status, 200);
 
     const mine = await mum.get(`/api/v1/guardian/id-card/${kid}`);
-    assert.equal(mine.status, 200); assert.equal(mine.data.serial, 2, 'the family sees the current card only');
+    assert.equal(mine.status, 200); assert.equal(mine.data.issued, true); assert.equal(mine.data.serial, 2, 'the family sees the current card only');
     assert.equal((await o.post('/api/v1/gate/verify-card', { token: mine.data.token })).status, 200, 'and it verifies at the gate');
     assert.equal((await ex.get(`/api/v1/guardian/id-card/${kid}`)).status, 404);
 
