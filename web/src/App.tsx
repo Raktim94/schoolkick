@@ -73,6 +73,7 @@ const StaffFees = lazy(() => import('./Fees').then((m) => ({ default: m.StaffFee
 const Guardian = lazy(() => import('./Guardian').then((m) => ({ default: m.Guardian })));
 const StaffBrief = lazy(() => import('./Dashboard').then((m) => ({ default: m.StaffBrief })));
 const Overview = lazy(() => import('./Overview').then((m) => ({ default: m.Overview })));
+const PlaybooksScreen = lazy(() => import('./Playbooks').then((m) => ({ default: m.PlaybooksScreen })));
 const SetupScreen = lazy(() => import('./Setup').then((m) => ({ default: m.SetupScreen })));
 const Security = lazy(() => import('./Security').then((m) => ({ default: m.Security })));
 
@@ -127,7 +128,7 @@ const ORDER: Role[] = ['owner', 'registrar', 'teacher', 'guardian', 'finance', '
 type Item = { to: string; label: string; icon: string };
 // The sidebar groups its links so a long menu stays scannable. A link not listed here lands in "More".
 const GROUPS: [string, string[]][] = [
-  ['Today', ['/', '/setup']],
+  ['Today', ['/', '/playbooks', '/setup']],
   ['People', ['/learners', '/classes', '/household', '/staff', '/admissions', '/people']],
   ['Teaching', ['/timetable', '/marks', '/homework', '/exams', '/exam-schedule', '/college', '/transcripts', '/report-cards', '/years']],
   ['Money', ['/fees', '/fee-plans', '/reconciliation', '/refunds']],
@@ -142,12 +143,12 @@ const groupItems = (list: Item[]) => {
 
 function navFor(role: Role): Item[] {
   if (role === 'owner' || role === 'registrar') return [
-    { to: '/', label: 'Overview', icon: 'overview' }, { to: '/setup', label: 'Set up', icon: 'setup' }, { to: '/classes', label: 'Classes', icon: 'classes' }, { to: '/learners', label: 'Learners', icon: 'learners' },
+    { to: '/', label: 'Overview', icon: 'overview' }, { to: '/playbooks', label: 'Playbooks', icon: 'leave' }, { to: '/learners', label: 'Learners', icon: 'learners' }, { to: '/setup', label: 'Set up', icon: 'setup' }, { to: '/classes', label: 'Classes', icon: 'classes' },
     { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/people', label: 'People', icon: 'people' }, { to: '/years', label: 'Years', icon: 'years' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/admissions', label: 'Admissions', icon: 'admissions' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/household', label: 'Households', icon: 'household' }, { to: '/messages', label: 'Messages', icon: 'messages' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/gate', label: 'Gate', icon: 'gate' }, { to: '/exam-schedule', label: 'Exam schedule', icon: 'exams' }, { to: '/reports', label: 'Reports', icon: 'reports' }, { to: '/college', label: 'College', icon: 'college' }, { to: '/transcripts', label: 'Transcripts', icon: 'exams' }, { to: '/staff', label: 'Staff', icon: 'staff' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/report-cards', label: 'Report cards', icon: 'exams' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }, { to: '/transport', label: 'Transport', icon: 'gate' }, { to: '/library', label: 'Library', icon: 'homework' }, { to: '/hostel', label: 'Hostel', icon: 'household' }, { to: '/welfare', label: 'Health and conduct', icon: 'staff' }, { to: '/inventory', label: 'Inventory', icon: 'people' }, { to: '/certificates', label: 'Certificates', icon: 'exams' }, { to: '/imports', label: 'Import centre', icon: 'people' }, { to: '/campuses', label: 'Campuses', icon: 'classes' }, { to: '/faculty', label: 'Faculty', icon: 'staff' }, { to: '/placements', label: 'Placements', icon: 'college' }, { to: '/integrations', label: 'Website and API', icon: 'messages' },
     ...(role === 'owner' ? [{ to: '/roles', label: 'Roles and access', icon: 'audit' }, { to: '/payroll', label: 'Payroll', icon: 'fees' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/audit', label: 'Audit log', icon: 'audit' }, { to: '/data-safety', label: 'Data safety', icon: 'audit' }, { to: '/data-rights', label: 'Data rights', icon: 'audit' }] : []),
     ...(role === 'registrar' ? [{ to: '/data-rights', label: 'Data rights', icon: 'audit' }] : []),
   ];
-  if (role === 'finance') return [{ to: '/', label: 'Fees', icon: 'fees' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/messages', label: 'Messages', icon: 'messages' }, { to: '/reports', label: 'Reports', icon: 'reports' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/payroll', label: 'Payroll', icon: 'fees' }];
+  if (role === 'finance') return [{ to: '/', label: 'Fees', icon: 'fees' }, { to: '/playbooks', label: 'Playbooks', icon: 'leave' }, { to: '/reconciliation', label: 'Reconcile', icon: 'recon' }, { to: '/refunds', label: 'Refunds', icon: 'refunds' }, { to: '/fee-plans', label: 'Fee plans', icon: 'fees' }, { to: '/messages', label: 'Messages', icon: 'messages' }, { to: '/reports', label: 'Reports', icon: 'reports' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/payroll', label: 'Payroll', icon: 'fees' }];
   if (role === 'learner') return [{ to: '/', label: 'Home', icon: 'today' }];
   if (role === 'guardian') return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/fees', label: 'Fees', icon: 'fees' }, { to: '/exams', label: 'Exams', icon: 'exams' }, { to: '/report-cards', label: 'Report cards', icon: 'marks' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/gate', label: 'Gate', icon: 'gate' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }];
   return [{ to: '/', label: 'Today', icon: 'today' }, { to: '/timetable', label: 'Timetable', icon: 'timetable' }, { to: '/marks', label: 'Marks', icon: 'marks' }, { to: '/homework', label: 'Homework', icon: 'homework' }, { to: '/college', label: 'College', icon: 'college' }, { to: '/notices', label: 'Notices', icon: 'notices' }, { to: '/leave', label: 'Leave', icon: 'leave' }, { to: '/events', label: 'Events', icon: 'events' }, { to: '/talk', label: 'Conversations', icon: 'talk' }];
@@ -222,6 +223,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (staff && path === '/welfare') { page = <WelfareScreen />; title = 'Health and conduct'; }
   else if (staff && path === '/inventory') { page = <InventoryScreen />; title = 'Inventory'; }
   else if (staff && path === '/certificates') { page = <CertificatesScreen />; title = 'Certificates'; }
+  else if ((staff || active === 'finance') && path === '/playbooks') { page = <PlaybooksScreen />; title = 'Playbooks'; }
   else if (staff && path === '/setup') { page = <SetupScreen owner={active === 'owner'} />; title = 'Set up'; }
   else if (staff && path === '/imports') { page = <ImportCentreScreen owner={active === 'owner'} />; title = 'Import centre'; }
   else if (staff && path === '/integrations') { page = <IntegrationsScreen owner={active === 'owner'} />; title = 'Website and integrations'; }

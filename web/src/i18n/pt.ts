@@ -213,6 +213,8 @@ export const pt: Record<string, string> = {
   'Turn on notifications on this browser': 'Ativar notificações neste navegador',
   'Turn off notifications on this browser': 'Desativar notificações neste navegador',
   'Set up your school': 'Configure a sua escola',
+  'Playbooks': 'Guias de procedimentos',
+  'Standard procedures for the jobs a school repeats. A step turns done only when the data shows it is done.': 'Procedimentos padrão para as tarefas que a escola repete. Um passo só fica concluído quando os dados o mostram.',
   'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': 'Cinco passos curtos. Cada um é uma folha de cálculo guardada como CSV. Pode parar a qualquer momento e continuar depois.',
   'Website and AI': 'Site e IA',
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'Ligue o seu site ou um assistente de IA, veja as consultas, gira chaves e webhooks assinados.',

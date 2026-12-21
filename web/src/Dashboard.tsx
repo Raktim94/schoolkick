@@ -30,11 +30,11 @@ function Decisions({ s }: { s: Summary }) {
   const tasks: Task[] = [
     { key: 'refund', n: m?.refundsWaiting ?? 0, label: 'refund requests to decide', to: '/refunds' },
     { key: 'reconcile', n: m?.toReconcile ?? 0, label: 'payments that need reconciling', to: '/reconciliation' },
-    { key: 'concession', n: m?.concessionsWaiting ?? 0, label: 'fee concessions to approve', soon: 'screen planned (#28)' },
-    { key: 'marks', n: a?.marksToApprove ?? 0, label: 'mark sheets waiting for approval', soon: 'screen planned (#25)' },
-    { key: 'release', n: a?.marksToRelease ?? 0, label: 'approved results waiting to be released', soon: 'screen planned (#25)' },
-    { key: 'adm', n: a?.admissionsToReview ?? 0, label: 'admission applications to review', soon: 'screen planned (#27)' },
-    { key: 'msg', n: s.alerts?.failedMessages ?? 0, label: 'messages that failed to send', soon: 'screen planned (#30)' },
+    { key: 'concession', n: m?.concessionsWaiting ?? 0, label: 'fee concessions to approve', to: '/fee-plans' },
+    { key: 'marks', n: a?.marksToApprove ?? 0, label: 'mark sheets waiting for approval', to: '/marks' },
+    { key: 'release', n: a?.marksToRelease ?? 0, label: 'approved results waiting to be released', to: '/marks' },
+    { key: 'adm', n: a?.admissionsToReview ?? 0, label: 'admission applications to review', to: '/admissions' },
+    { key: 'msg', n: s.alerts?.failedMessages ?? 0, label: 'messages that failed to send', to: '/messages' },
   ].filter((t) => t.n > 0);
   return (
     <section className="queue" aria-labelledby="dec-h">

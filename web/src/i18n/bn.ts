@@ -213,6 +213,8 @@ export const bn: Record<string, string> = {
   'Turn on notifications on this browser': 'এই ব্রাউজারে বিজ্ঞপ্তি চালু করুন',
   'Turn off notifications on this browser': 'এই ব্রাউজারে বিজ্ঞপ্তি বন্ধ করুন',
   'Set up your school': 'আপনার স্কুল সেট আপ করুন',
+  'Playbooks': 'প্লেবুক',
+  'Standard procedures for the jobs a school repeats. A step turns done only when the data shows it is done.': 'স্কুলের পুনরাবৃত্ত কাজের মানক পদ্ধতি। তথ্য দেখালেই কেবল ধাপটি সম্পন্ন হয়।',
   'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': 'পাঁচটি ছোট ধাপ। প্রতিটি ধাপ CSV হিসেবে সংরক্ষিত একটি স্প্রেডশিট। যেকোনো সময় থামতে পারেন, পরে আবার শুরু করতে পারেন।',
   'Website and AI': 'ওয়েবসাইট ও AI',
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'আপনার ওয়েবসাইট বা AI সহকারী যুক্ত করুন, জিজ্ঞাসা দেখুন, কী ও সাইন করা ওয়েবহুক পরিচালনা করুন।',

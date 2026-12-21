@@ -213,6 +213,8 @@ export const ar: Record<string, string> = {
   'Turn on notifications on this browser': 'تفعيل الإشعارات في هذا المتصفح',
   'Turn off notifications on this browser': 'إيقاف الإشعارات في هذا المتصفح',
   'Set up your school': 'أعدّ مدرستك',
+  'Playbooks': 'أدلة الإجراءات',
+  'Standard procedures for the jobs a school repeats. A step turns done only when the data shows it is done.': 'إجراءات قياسية للمهام التي تتكرر في المدرسة. لا تُعدّ الخطوة منجزة إلا حين تُظهر البيانات ذلك.',
   'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': 'خمس خطوات قصيرة. كل خطوة هي جدول بيانات محفوظ بصيغة CSV. يمكنك التوقف في أي وقت والعودة لاحقًا.',
   'Website and AI': 'الموقع والذكاء الاصطناعي',
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'اربط موقعك أو مساعد ذكاء اصطناعي، واطّلع على الاستفسارات، وأدِر المفاتيح وخطافات الويب الموقّعة.',

@@ -65,6 +65,8 @@ export const hi: Record<string, string> = {
   'Set for your children\'s classes.': 'आपके बच्चों की कक्षाओं के लिए दिया गया।',
   'Families see notices addressed to their children\'s classes. Everything is sent through the outbox with generic wording.': 'परिवार अपने बच्चों की कक्षाओं के नोटिस देखते हैं। सब कुछ आउटबॉक्स से सामान्य शब्दों में भेजा जाता है।',
   'Set up your school': 'अपना स्कूल सेट अप करें',
+  'Playbooks': 'प्लेबुक',
+  'Standard procedures for the jobs a school repeats. A step turns done only when the data shows it is done.': 'स्कूल के दोहराए जाने वाले कामों की मानक प्रक्रियाएँ। कोई चरण तभी पूरा दिखता है जब डेटा दिखाए कि वह पूरा हो गया है।',
   'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': 'पाँच छोटे चरण। हर चरण CSV के रूप में सहेजी गई एक स्प्रेडशीट है। आप कभी भी रुक सकते हैं और बाद में लौट सकते हैं।',
   'Website and AI': 'वेबसाइट और AI',
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'अपनी वेबसाइट या AI सहायक को जोड़ें, पूछताछ देखें, कुंजियाँ और हस्ताक्षरित वेबहुक प्रबंधित करें।',

@@ -213,6 +213,8 @@ export const id: Record<string, string> = {
   'Turn on notifications on this browser': 'Aktifkan notifikasi di peramban ini',
   'Turn off notifications on this browser': 'Matikan notifikasi di peramban ini',
   'Set up your school': 'Siapkan sekolah Anda',
+  'Playbooks': 'Panduan prosedur',
+  'Standard procedures for the jobs a school repeats. A step turns done only when the data shows it is done.': 'Prosedur standar untuk pekerjaan yang berulang di sekolah. Langkah baru selesai jika data menunjukkannya.',
   'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': 'Lima langkah singkat. Setiap langkah adalah spreadsheet yang disimpan sebagai CSV. Anda bisa berhenti kapan saja dan melanjutkan nanti.',
   'Website and AI': 'Situs web dan AI',
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'Hubungkan situs web atau asisten AI, lihat pertanyaan masuk, kelola kunci dan webhook bertanda tangan.',

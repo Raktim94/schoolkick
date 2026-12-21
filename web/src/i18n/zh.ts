@@ -213,6 +213,8 @@ export const zh: Record<string, string> = {
   'Turn on notifications on this browser': '在此浏览器上开启通知',
   'Turn off notifications on this browser': '在此浏览器上关闭通知',
   'Set up your school': '设置你的学校',
+  'Playbooks': '操作手册',
+  'Standard procedures for the jobs a school repeats. A step turns done only when the data shows it is done.': '学校重复性工作的标准流程。只有数据显示完成时，步骤才会标为已完成。',
   'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': '共五个简短步骤，每一步都是一个保存为 CSV 的电子表格。你可以随时停下，之后再继续。',
   'Website and AI': '网站与 AI',
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': '连接你的网站或 AI 助手，查看咨询、管理密钥和已签名的 Webhook。',

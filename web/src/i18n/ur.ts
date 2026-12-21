@@ -213,6 +213,8 @@ export const ur: Record<string, string> = {
   'Turn on notifications on this browser': 'اس براؤزر پر اطلاعات آن کریں',
   'Turn off notifications on this browser': 'اس براؤزر پر اطلاعات بند کریں',
   'Set up your school': 'اپنا اسکول سیٹ اپ کریں',
+  'Playbooks': 'پلے بکس',
+  'Standard procedures for the jobs a school repeats. A step turns done only when the data shows it is done.': 'اسکول کے بار بار ہونے والے کاموں کے معیاری طریقے۔ مرحلہ تبھی مکمل ہوتا ہے جب ڈیٹا اسے ظاہر کرے۔',
   'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': 'پانچ مختصر مراحل۔ ہر مرحلہ CSV کے طور پر محفوظ ایک اسپریڈشیٹ ہے۔ آپ کسی بھی وقت رک کر بعد میں دوبارہ شروع کر سکتے ہیں۔',
   'Website and AI': 'ویب سائٹ اور AI',
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'اپنی ویب سائٹ یا AI اسسٹنٹ کو جوڑیں، استفسارات دیکھیں، کلیدیں اور دستخط شدہ ویب ہُکس سنبھالیں۔',

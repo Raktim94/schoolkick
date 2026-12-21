@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Playbooks (new screen, `/playbooks`): six standard operating procedures (start of year, admissions to enrolment, every school day, monthly fee cycle, exams to report cards, end of year). Each step shows live status from the data, how many items are still waiting, and opens the screen where the work is done. A step is only marked done when the data shows it; routine checks are labelled as such. Finance sees the fee cycle only. API: `GET /api/v1/playbooks`.
+- Menu: Playbooks sits second for staff and finance, and in the phone tab bar.
+- Dashboard: "Needs a decision" no longer says "screen planned (#25/#27/#28/#30)"; each item now opens its screen.
+- Research and issues: `docs/research/2026-12-workflow-and-gaps-research.md`; issues #69-#84 (label `workflow-ux`).
+
 ## 0.4.0 — 2026-12-08
 
 - Automatic reminders (off by default; owner switches them on under Setup > Automatic reminders): overdue-fee reminders to linked parents once a day after 08:00 school time (moved from Fees), and a reminder to class teachers when a class has no attendance by 10:00 on a weekday. Both go through the normal notification queue, so quiet hours and retries apply.

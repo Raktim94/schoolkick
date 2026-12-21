@@ -292,3 +292,19 @@ main pre { max-width: 100%; min-width: 0; overflow-x: auto; white-space: pre; }
 .connect { max-width: 100%; min-width: 0; }
 .connect-card select, .connect-card input { max-width: 100%; }
 .connect-card { grid-template-columns: minmax(0, 1fr); } .connect-card select { width: 100%; }
+
+/* Playbooks: standard operating procedures with live status */
+.playbooks { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; }
+.playbook { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-card); padding: 1.1rem 1.1rem .5rem; }
+.playbook h2 { margin: 0 0 .15rem; font-size: 1.125rem; }
+.playbook header p { margin: 0 0 .6rem; }
+.pb-next { margin: .25rem 0 .75rem; padding: .6rem .8rem; border-radius: 10px; background: var(--muted-bg); }
+.pb-steps { list-style: none; margin: 0; padding: 0; }
+.pb-step { border-top: 1px solid var(--line); }
+.pb-step > button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: .75rem; width: 100%; padding: .7rem .1rem; cursor: pointer; min-height: 44px; }
+.pb-step > button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+.pb-step .step-t { display: grid; flex: 1; }
+.pb-step .step-n { flex: none; width: 1.75rem; height: 1.75rem; border-radius: 999px; display: grid; place-items: center; font-weight: 600; font-size: .85rem; background: var(--muted-bg); color: var(--ink); }
+.pb-step.done .step-n { background: var(--brand); color: #fff; }
+.pb-step .step-state { font-size: .8125rem; color: var(--muted, inherit); }
+.pb-body { padding: 0 0 .9rem 2.5rem; display: grid; gap: .5rem; justify-items: start; }

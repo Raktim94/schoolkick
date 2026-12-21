@@ -213,6 +213,8 @@ export const ru: Record<string, string> = {
   'Turn on notifications on this browser': 'Включить уведомления в этом браузере',
   'Turn off notifications on this browser': 'Выключить уведомления в этом браузере',
   'Set up your school': 'Настройте школу',
+  'Playbooks': 'Регламенты',
+  'Standard procedures for the jobs a school repeats. A step turns done only when the data shows it is done.': 'Стандартные процедуры для повторяющихся задач школы. Шаг считается выполненным, только если это видно по данным.',
   'Five short steps. Each one is a spreadsheet saved as CSV. You can stop any time and come back.': 'Пять коротких шагов. Каждый шаг — это таблица, сохранённая в CSV. Можно остановиться в любой момент и продолжить позже.',
   'Website and AI': 'Сайт и ИИ',
   'Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks.': 'Подключите сайт или ИИ-ассистента, смотрите обращения, управляйте ключами и подписанными вебхуками.',
