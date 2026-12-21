@@ -1,6 +1,8 @@
 import type { Ctx, Kernel } from '../kernel.ts';
 import type { Mailer } from '../mail.ts';
-import { shiftDay, todayIn } from '../validate.ts';
+import { OPEN } from '../fees/payments.ts';
+import { collectFacts, VISIBLE_EVENT } from './playbooks.ts';
+import { todayIn } from '../validate.ts';
 
 const n = async (x: Ctx, sql: string, args: unknown[] = []) => Number((await x.q.query(sql, [x.p.tenantId, ...args])).rows[0]?.n ?? 0);
 
@@ -71,5 +73,65 @@ export function dashboardModule(k: Kernel, mailer: Mailer) {
               (select count(*)::int from enrollments e where e.class_id = a.class_id) as learners
          from assessments a join classes c on c.id = a.class_id join class_teachers ct on ct.class_id = a.class_id and ct.user_id = $2 where a.tenant_id = $1 and a.state = 'draft' order by a.created_at desc limit 8`, [x.p.tenantId, x.p.userId])).rows;
     return { today, lessons, unmarked: classes.filter((c) => c.learners > 0 && c.marked < c.learners), classes, marksToEnter: marks };
+  });
+
+  /**
+   * "What needs me today" for the roles that are not the owner. Every row is one job with one place to do it, sorted most urgent first
+   * (1 = do now, 2 = today, 3 = when you can). An empty list is a true answer: nothing is made up to fill the screen.
+   */
+  type Row = { id: string; kind: string; urgency: 1 | 2 | 3; to: string; name?: string; detail?: string; count?: number; amountMinor?: number; currency?: string; learnerId?: string; overdue?: boolean; date?: string };
+  const order = (rows: Row[]) => rows.map((r, i) => ({ r, i })).sort((a, b) => a.r.urgency - b.r.urgency || a.i - b.i).map((x) => x.r);
+  k.secure('get', '/dashboard/worklist', ['teacher', 'finance', 'guardian'], 'What needs me today: one row per job, most urgent first. Teacher (own classes), finance (money queues) or parent (own children)', async (x) => {
+    const asked = x.qs('role'), mine = (['teacher', 'finance', 'guardian'] as const).filter((r) => (x.p.roles as string[]).includes(r));
+    const role = asked && (mine as readonly string[]).includes(asked) ? asked : mine[0]!;
+    const today = todayIn(x.p.timezone), rows: Row[] = [];
+    if (role === 'teacher') {
+      const classes = (await x.q.query(
+        `select c.id, c.name, (select count(*)::int from enrollments e where e.class_id = c.id) as learners,
+                (select count(distinct a.learner_id)::int from attendance_events a where a.class_id = c.id and a.day = $3) as marked
+           from classes c join class_teachers ct on ct.class_id = c.id and ct.user_id = $2 where c.tenant_id = $1 order by c.name`, [x.p.tenantId, x.p.userId, today])).rows;
+      for (const c of classes) if (c.learners > 0 && c.marked < c.learners) rows.push({ id: `attendance:${c.id}`, kind: 'attendance', urgency: 1, to: `/classes/${c.id}`, name: c.name, count: c.learners - c.marked });
+      const marks = (await x.q.query(
+        `select a.id, a.name, c.name as class, (select count(distinct learner_id)::int from mark_entries m where m.assessment_id = a.id) as entered,
+                (select count(*)::int from enrollments e where e.class_id = a.class_id) as learners
+           from assessments a join classes c on c.id = a.class_id join class_teachers ct on ct.class_id = a.class_id and ct.user_id = $2 where a.tenant_id = $1 and a.state = 'draft' order by a.created_at desc limit 20`, [x.p.tenantId, x.p.userId])).rows;
+      for (const m of marks) if (m.learners > 0) rows.push({ id: `marks:${m.id}`, kind: 'marks', urgency: 2, to: `/marks/${m.id}`, name: m.name, detail: m.class, count: Math.max(0, m.learners - m.entered) });
+      const f = await collectFacts(x);
+      if ((f.teacher?.unread ?? 0) > 0) rows.push({ id: 'replies', kind: 'replies', urgency: 2, to: '/talk', count: f.teacher!.unread });
+      const drafts = Number((await x.q.query(`select count(*)::int n from announcements where tenant_id = $1 and created_by = $2 and state = 'draft'`, [x.p.tenantId, x.p.userId])).rows[0].n);
+      if (drafts > 0) rows.push({ id: 'notices', kind: 'notices', urgency: 3, to: '/notices', count: drafts });
+    } else if (role === 'finance') {
+      const q1 = async (sql: string, args: unknown[] = []) => (await x.q.query(sql, [x.p.tenantId, ...args])).rows[0];
+      const open = await q1(`select count(*)::int n, count(*) filter (where status = 'needs_reconciliation')::int decide from payments where tenant_id = $1 and method in ('online','upi') and status = any($2)`, [OPEN]);
+      if (open.n > 0) rows.push({ id: 'unsettled', kind: 'unsettled', urgency: open.decide > 0 ? 1 : 2, to: '/reconciliation', count: open.n, detail: String(open.decide) });
+      const refunds = await q1(`select count(*)::int n from refund_requests r left join refund_decisions d on d.request_id = r.id where r.tenant_id = $1 and d.request_id is null`);
+      if (refunds.n > 0) rows.push({ id: 'refunds', kind: 'refunds', urgency: 2, to: '/refunds', count: refunds.n });
+      const od = await q1(`select count(*)::int n, coalesce(sum(i.amount_minor - coalesce((select sum(p.amount_minor) from payments p where p.invoice_id = i.id and p.status = 'settled'),0)),0)::float8 as due
+          from invoices i where i.tenant_id = $1 and i.due_date < $2 and not exists (select 1 from invoice_voids v where v.invoice_id = i.id)
+           and i.amount_minor > coalesce((select sum(p.amount_minor) from payments p where p.invoice_id = i.id and p.status = 'settled'),0)`, [today]);
+      if (od.n > 0) rows.push({ id: 'overdue', kind: 'overdue', urgency: 2, to: '/fees', count: od.n, amountMinor: od.due, currency: x.p.currency });
+    } else {
+      const due = (await x.q.query(
+        `select l.id as "learnerId", l.name, count(*)::int n, bool_or(i.due_date < $3) as overdue, sum(i.amount_minor - coalesce((select sum(p.amount_minor) from payments p where p.invoice_id = i.id and p.status = 'settled'),0))::float8 as due, min(i.currency) as currency
+           from invoices i join guardianships g on g.learner_id = i.learner_id and g.user_id = $2 join learners l on l.id = i.learner_id
+          where i.tenant_id = $1 and not exists (select 1 from invoice_voids v where v.invoice_id = i.id)
+            and i.amount_minor > coalesce((select sum(p.amount_minor) from payments p where p.invoice_id = i.id and p.status = 'settled'),0) group by l.id, l.name order by 4 desc, l.name`, [x.p.tenantId, x.p.userId, today])).rows;
+      for (const d of due) rows.push({ id: `fees:${d.learnerId}`, kind: 'fees-due', urgency: d.overdue ? 1 : 2, to: '/fees', name: d.name, learnerId: d.learnerId, count: d.n, amountMinor: d.due, currency: d.currency, overdue: d.overdue });
+      const cards = (await x.q.query(
+        `select rc.id, l.id as "learnerId", l.name from report_cards rc join guardianships g on g.learner_id = rc.learner_id and g.user_id = $2 join learners l on l.id = rc.learner_id
+          where rc.tenant_id = $1 and rc.created_at > now() - interval '14 days' and not exists (select 1 from report_card_withdrawals w where w.report_card_id = rc.id) order by rc.created_at desc`, [x.p.tenantId, x.p.userId])).rows;
+      for (const c of cards) rows.push({ id: `card:${c.id}`, kind: 'report-card', urgency: 2, to: '/report-cards', name: c.name, learnerId: c.learnerId });
+      const receipts = (await x.q.query(
+        `select r.id, l.id as "learnerId", l.name from receipts r join payments p on p.id = r.payment_id join invoices i on i.id = p.invoice_id join guardianships g on g.learner_id = i.learner_id and g.user_id = $2 join learners l on l.id = i.learner_id
+          where r.tenant_id = $1 and r.issued_at > now() - interval '7 days' order by r.issued_at desc limit 5`, [x.p.tenantId, x.p.userId])).rows;
+      for (const r of receipts) rows.push({ id: `receipt:${r.id}`, kind: 'receipt', urgency: 3, to: `/receipts/${r.id}`, name: r.name, learnerId: r.learnerId });
+      const f = await collectFacts(x);
+      const ev = (await x.q.query(
+        `select e.id, e.title, to_char(e.starts_on,'YYYY-MM-DD') as "startsOn", (r.user_id is null) as unanswered from school_events e left join event_rsvps r on r.event_id = e.id and r.user_id = $2
+          where e.tenant_id = $1 and e.ends_on >= $3 and ${VISIBLE_EVENT} order by e.starts_on limit 1`, [x.p.tenantId, x.p.userId, today])).rows[0];
+      if (ev) rows.push({ id: `event:${ev.id}`, kind: 'event', urgency: 3, to: '/events', name: ev.title, date: ev.startsOn, count: ev.unanswered ? 1 : 0 });
+      if ((f.family?.unreadNotices ?? 0) > 0) rows.push({ id: 'notices', kind: 'notices', urgency: 3, to: '/notices', count: f.family!.unreadNotices });
+    }
+    return { role, today, items: order(rows) };
   });
 }
