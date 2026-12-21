@@ -628,3 +628,45 @@
 628|Pembayaran Anda sudah diterima.
 629|Absen untuk {name}: {n} belum ditandai
 630|Masukkan nilai {name} ({detail}): sisa {n}
+631|{n} siswa belum punya nilai.
+632|{n} dari {total} sudah diisi
+633|Semua perubahan tersimpan.
+634|Masukkan angka 0 sampai {max}, atau A, E, atau M.
+635|Entri
+636|Riwayat setiap entri
+637|Nilai (dari {max})
+638|Nilai yang sudah diisi
+639|Nilai {name}
+640|Melebihi maksimum {max}.
+641|Tidak ada perubahan untuk disimpan
+642|Belum diisi
+643|Belum disimpan.
+644|Tidak tersimpan.
+645|Belum ada yang diisi.
+646|Offline. Perubahan Anda disimpan di perangkat ini.
+647|{n} nilai ditempel mulai dari {name}.
+648|{n} nilai ditempel mulai dari {name}. {m} nilai tidak muat atau tidak cocok dengan siswa mana pun dan dilewati.
+649|Alasan
+650|Alasan koreksi
+651|Coba lagi
+652|Simpan {n} koreksi
+653|Menyimpan…
+654|Segera disimpan…
+655|Ajukan untuk persetujuan
+656|Ketik nilai, atau A untuk absen, E untuk dibebaskan, M untuk kosong. Tekan Enter untuk siswa berikutnya. Anda dapat menempel satu kolom dari spreadsheet.
+657|Ketik nilai, atau M jika kosong.
+658|Tandai semua hadir
+659|Tandai {n} yang belum ditandai sebagai hadir
+660|Tagihan
+661|Nomor pendaftaran
+662|Telepon kontak darurat
+663|Nomor pegawai
+664|Nomor tagihan
+665|Cari orang, tagihan, halaman, dan tindakan…
+666|Cari orang, tagihan, dan halaman
+667|Mencari…
+668|Pencarian sedang tidak tersedia.
+669|Tidak ditemukan.
+670|Tidak ditemukan. Coba nama, nomor pendaftaran, nomor telepon, atau nomor tagihan.
+671|Tutup
+672|{n} nilai yang disimpan offline menggantikan nilai berbeda yang dicatat sementara itu. Nilai itu disimpan sebagai koreksi dengan alasan; periksa riwayat kelas.

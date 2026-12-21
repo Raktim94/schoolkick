@@ -9,6 +9,13 @@
   - **Playbooks for teachers and parents** (My school day, Marks for a test, My child's school life), computed from the person's own classes or children. All Playbooks wording is now translated (it was English only).
   - `e2e/journey.mjs`: a new person signs up and runs a school year using only Playbooks and next-step cards; it fails if a step has no link, lands on a missing or refused screen, or does not turn done when its work is done. Rollover and the routine steps are link-checked only.
   - New translations are drafts with no native-speaker review.
+- Teacher speed (2026-12-21, #73; numbers in `docs/teacher-speed.md`, measured by `e2e/teacher-speed.mjs`, now in CI):
+  - **Marks sheet is a keyboard grid**: one field per learner; type a mark or A/E/M; Enter or the arrows move between learners; a column pasted from a spreadsheet fills down (or is matched by name or student ID); the first empty field has focus on opening. Typing marks for a class went from 3 taps to 1 tap (plus the keys), pasting a column is 1 tap and 1 key, and correcting a mark on a draft sheet is 1 tap.
+  - **Autosave with a visible state** on draft sheets ("Saving…", "All changes saved.", "Not saved." with Retry, offline note); typed marks are kept on the device meanwhile. **"x of y entered"**, inline validation in words, and Submit stays off until everyone has an entry.
+  - **History of every entry** under each sheet (new `GET /api/v1/assessments/:id/marks/history`, assigned teacher and staff only); a correction after submission still needs a reason and never replaces the original.
+  - **Fixed:** on phones the marks sheet's Save button was hidden under the bottom tab bar. Sticky action bars now sit above the tab bar.
+  - Attendance: the button reads "Mark all present" when nobody is marked yet. Whole-class attendance stays at 3 taps from home.
+  - New translations are drafts with no native-speaker review.
 - Bug sweep (2026-12-21), found by signing in as each of the six roles and visiting every menu screen at 375 and 1440 px in light and dark (`e2e/roles.mjs`, now in CI):
   - A failed load no longer looks like "nothing here". When the server fails or the network drops, the page shows one alert ("Some of this page could not be loaded. Your data is safe.") with **Try again**, and empty states say "This could not be loaded" instead of "No learners yet" or "Nothing is waiting" (`e2e/errors.mjs`, now in CI).
   - Fee plans: the registrar no longer triggers refused requests (the screen is read-only for them); finance no longer calls an owner-only class list.

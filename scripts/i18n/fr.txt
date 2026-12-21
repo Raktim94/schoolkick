@@ -628,3 +628,45 @@
 628|Votre paiement a été reçu.
 629|Faire l’appel pour {name} : {n} non marqués
 630|Saisir les notes de {name} ({detail}) : {n} restantes
+631|{n} élèves n’ont pas encore de note.
+632|{n} sur {total} saisies
+633|Toutes les modifications sont enregistrées.
+634|Saisissez un nombre de 0 à {max}, ou A, E ou M.
+635|Saisie
+636|Historique de chaque saisie
+637|Note (sur {max})
+638|Notes saisies
+639|Note de {name}
+640|Dépasse le maximum de {max}.
+641|Aucune modification à enregistrer
+642|Non saisi
+643|Pas encore enregistré.
+644|Non enregistré.
+645|Rien n’a encore été saisi.
+646|Hors ligne. Vos modifications sont conservées sur cet appareil.
+647|{n} notes collées à partir de {name}.
+648|{n} notes collées à partir de {name}. {m} valeurs ne tenaient pas ou ne correspondaient à aucun élève et ont été ignorées.
+649|Motif
+650|Motif de la correction
+651|Réessayer
+652|Enregistrer {n} corrections
+653|Enregistrement…
+654|Enregistrement imminent…
+655|Soumettre pour approbation
+656|Saisissez la note, ou A pour absent, E pour dispensé, M pour manquant. Appuyez sur Entrée pour l’élève suivant. Vous pouvez coller une colonne depuis un tableur.
+657|Saisissez la note, ou M si elle manque.
+658|Marquer tout le monde présent
+659|Marquer {n} non marqués comme présents
+660|Factures
+661|Numéro d’admission
+662|Téléphone du contact d’urgence
+663|Numéro d’employé
+664|Numéro de facture
+665|Rechercher des personnes, factures, pages et actions…
+666|Rechercher des personnes, factures et pages
+667|Recherche…
+668|La recherche n’est pas disponible pour le moment.
+669|Aucun résultat.
+670|Aucun résultat. Essayez un nom, un numéro d’admission, un numéro de téléphone ou un numéro de facture.
+671|Ignorer
+672|{n} notes enregistrées hors ligne ont remplacé une autre note saisie entre-temps. Elles sont enregistrées comme corrections avec un motif ; consultez l’historique de la classe.

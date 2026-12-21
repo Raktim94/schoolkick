@@ -628,3 +628,45 @@
 628|O seu pagamento foi recebido.
 629|Registar a assiduidade de {name}: {n} por marcar
 630|Introduzir notas de {name} ({detail}): faltam {n}
+631|{n} alunos ainda não têm nota.
+632|{n} de {total} introduzidas
+633|Todas as alterações estão guardadas.
+634|Escreva um número de 0 a {max}, ou A, E ou M.
+635|Entrada
+636|Histórico de cada entrada
+637|Nota (em {max})
+638|Notas introduzidas
+639|Nota de {name}
+640|Acima do máximo de {max}.
+641|Não há alterações para guardar
+642|Não introduzido
+643|Ainda não guardado.
+644|Não foi guardado.
+645|Ainda não foi introduzido nada.
+646|Sem ligação. As suas alterações ficam neste dispositivo.
+647|Foram coladas {n} notas a partir de {name}.
+648|Foram coladas {n} notas a partir de {name}. {m} valores não couberam ou não correspondiam a nenhum aluno e foram omitidos.
+649|Motivo
+650|Motivo da correção
+651|Tentar de novo
+652|Guardar {n} correções
+653|A guardar…
+654|Vai ser guardado já…
+655|Enviar para aprovação
+656|Escreva a nota, ou A para ausente, E para dispensado, M para em falta. Prima Enter para o aluno seguinte. Pode colar uma coluna de uma folha de cálculo.
+657|Escreva a nota, ou M se estiver em falta.
+658|Marcar todos presentes
+659|Marcar {n} por marcar como presentes
+660|Faturas
+661|Número de admissão
+662|Telefone de contacto de emergência
+663|Número de funcionário
+664|Número da fatura
+665|Pesquise pessoas, faturas, páginas e ações…
+666|Pesquisar pessoas, faturas e páginas
+667|A pesquisar…
+668|A pesquisa não está disponível neste momento.
+669|Nada encontrado.
+670|Nada encontrado. Experimente um nome, um número de admissão, um telefone ou um número de fatura.
+671|Dispensar
+672|{n} notas guardadas offline substituíram outra nota registada entretanto. Foram guardadas como correções com motivo; consulte o histórico da turma.

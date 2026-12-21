@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api';
+import { t } from './i18n';
 import { cacheRoster, cachedRoster, useOnline } from './offline';
 import { TeacherDay } from './Dashboard';
 import { Worklist } from './Worklist';
@@ -96,7 +97,7 @@ export function Attendance({ classId, back }: { classId: string; back: string })
         <>
           <div className="toolbar">
             <button className="btn secondary" disabled={!unmarked} onClick={() => setMarks((m) => { const n = { ...m }; for (const r of rows) if (!r.status && !n[r.learnerId]) n[r.learnerId] = { status: 'present', reason: '' }; return n; })}>
-              Mark {unmarked} unmarked as present
+              {unmarked === rows.length ? t('Mark all present') : t('Mark {n} unmarked as present', { n: unmarked })}
             </button>
             <Meter value={rows.length - unmarked} max={rows.length} label="Learners marked" />
           </div>

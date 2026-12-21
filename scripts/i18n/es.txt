@@ -628,3 +628,45 @@
 628|Se recibió tu pago.
 629|Pasar lista en {name}: {n} sin marcar
 630|Introducir calificaciones de {name} ({detail}): faltan {n}
+631|{n} estudiantes aún no tienen nota.
+632|{n} de {total} introducidas
+633|Todos los cambios están guardados.
+634|Escribe un número de 0 a {max}, o A, E o M.
+635|Entrada
+636|Historial de cada entrada
+637|Nota (sobre {max})
+638|Notas introducidas
+639|Nota de {name}
+640|Supera el máximo de {max}.
+641|No hay cambios que guardar
+642|Sin introducir
+643|Aún sin guardar.
+644|No se guardó.
+645|Todavía no se ha introducido nada.
+646|Sin conexión. Tus cambios se guardan en este dispositivo.
+647|Se pegaron {n} notas desde {name}.
+648|Se pegaron {n} notas desde {name}. {m} valores no cabían o no coincidían con ningún estudiante y se omitieron.
+649|Motivo
+650|Motivo de la corrección
+651|Reintentar
+652|Guardar {n} correcciones
+653|Guardando…
+654|Se guardará enseguida…
+655|Enviar para aprobación
+656|Escribe la nota, o A para ausente, E para exento, M para sin nota. Pulsa Intro para pasar al siguiente estudiante. Puedes pegar una columna de una hoja de cálculo.
+657|Escribe la nota, o M si falta.
+658|Marcar a todos presentes
+659|Marcar {n} sin marcar como presentes
+660|Facturas
+661|Número de admisión
+662|Teléfono de contacto de emergencia
+663|Número de empleado
+664|Número de factura
+665|Busca personas, facturas, páginas y acciones…
+666|Buscar personas, facturas y páginas
+667|Buscando…
+668|La búsqueda no está disponible ahora.
+669|No se encontró nada.
+670|No se encontró nada. Prueba con un nombre, un número de admisión, un teléfono o un número de factura.
+671|Descartar
+672|{n} notas guardadas sin conexión sustituyeron a otra nota registrada mientras tanto. Se guardaron como correcciones con motivo; revisa el historial de la clase.

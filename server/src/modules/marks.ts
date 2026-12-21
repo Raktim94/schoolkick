@@ -99,6 +99,15 @@ export function marksModule(k: Kernel) {
     const a = await assessmentFor(x, x.param('id')), b = await x.body();
     return { saved: await saveEntries(x, a, Array.isArray(b.entries) ? b.entries : []) };
   });
+  // The working history: every entry ever made for the sheet, newest first, so a correction never hides what it replaced.
+  k.secure('get', '/assessments/:id/marks/history', ['owner', 'registrar', 'teacher'], 'Every entry on a mark sheet with who made it, when and why (optionally for one learner)', async (x) => {
+    const a = await assessmentFor(x, x.param('id')), lid = x.qs('learnerId');
+    const rows = (await x.q.query(
+      `select m.id, m.learner_id as "learnerId", l.name as learner, m.status, m.score::float8 as score, m.reason, m.after_release as "afterRelease", (m.reason is not null) as "afterSubmit", u.name as "by", m.created_at as at
+         from mark_entries m join learners l on l.id = m.learner_id join users u on u.id = m.actor_id
+        where m.assessment_id = $1 and m.tenant_id = $2 and ($3::text is null or m.learner_id::text = $3) order by m.id desc limit 500`, [a.id, x.p.tenantId, lid ?? null])).rows;
+    return { entries: rows };
+  });
   // CSV: student_id,status,score — checked completely before anything is saved; dryRun=1 (default) only reports.
   k.secure('post', '/assessments/:id/marks/csv', ['owner', 'registrar', 'teacher'], 'Validate (dryRun=1, default) or apply a marks CSV', async (x) => {
     const a = await assessmentFor(x, x.param('id')), dry = x.qs('dryRun') !== '0';

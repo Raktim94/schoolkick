@@ -116,7 +116,7 @@ main{padding:1.5rem;max-width:72rem;width:100%;min-width:0} main:focus{outline:n
 .choice label.on{background:var(--brand);color:var(--on-brand);border-color:var(--brand);font-weight:600}
 .reason{margin-top:.5rem}
 .sticky-bar{position:sticky;bottom:0;display:flex;gap:1rem;align-items:center;flex-wrap:wrap;padding:.75rem 0;background:var(--canvas);border-top:1px solid var(--line);margin-top:1rem}
-@media (max-width:860px){.sticky-bar{bottom:3.6rem}}
+@media (max-width:860px){.sticky-bar{bottom:var(--tabbar-h,3.6rem)}}
 
 /* charts */
 .chart-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;font-size:.8125rem;margin-bottom:.5rem}

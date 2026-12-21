@@ -146,6 +146,12 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const [pageKey, setPageKey] = useState(0);
   useEffect(() => { if (me.roles.some((r) => r === 'teacher' || r === 'owner' || r === 'registrar')) void prefetchRosters(); }, [me.roles]);
   const [conflicts, setConflicts] = useState(0);
+  // The phone tab bar grows when a label wraps. Sticky action bars sit just above it, so they publish nothing but never hide under it.
+  useEffect(() => {
+    const bar = document.querySelector('.tabbar'); if (!bar) return;
+    const set = () => document.documentElement.style.setProperty('--tabbar-h', `${bar.getBoundingClientRect().height}px`);
+    set(); const ro = new ResizeObserver(set); ro.observe(bar); return () => ro.disconnect();
+  }, []);
   useEffect(() => { const f = (e: Event) => setConflicts((e as CustomEvent<number>).detail); addEventListener('sk:conflicts', f); return () => removeEventListener('sk:conflicts', f); }, []);
   const [queued, setQueued] = useState(() => pendingDrafts().length);
   useEffect(() => {

@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import type { ClipboardEvent, FormEvent, KeyboardEvent } from 'react';
 import { api } from './api';
 import { Link } from './router';
-import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
+import { t } from './i18n';
+import { cellText, parseCell, planPaste } from './marksGrid';
+import type { Parsed } from './marksGrid';
+import { useOnline } from './offline';
+import { Empty, fmtTime, Loading, Meter, PageHead, Status, useAction, useApi } from './ui';
 
 type Asm = { id: string; name: string; state: 'draft' | 'submitted' | 'approved' | 'released'; maxMarks: number; weight: number; classId: string; subject: string; class: string; entered: number };
 type Entry = { learnerId: string; name: string; studentId: string | null; status: string | null; score: number | null };
@@ -60,56 +64,162 @@ export function Marks({ staff }: { staff: boolean }) {
   );
 }
 
-/** Phone-first mark sheet: one large row per learner, status and score together, a single sticky Save. */
+/** The sheet's whole working history, loaded only when opened: every entry, who made it, when and why. */
+function MarkHistory({ id }: { id: string }) {
+  const { data, error } = useApi<{ entries: { id: number; learner: string; status: string; score: number | null; reason: string | null; by: string; at: string }[] }>(`/assessments/${id}/marks/history`);
+  if (error && !data) return <Status kind="error">{error}</Status>;
+  if (!data) return <Loading />;
+  if (!data.entries.length) return <p className="muted">{t('Nothing has been entered yet.')}</p>;
+  return (
+    <table className="table"><thead><tr><th scope="col">{t('When')}</th><th scope="col">{t('Learner')}</th><th scope="col">{t('Entry')}</th><th scope="col">{t('By')}</th><th scope="col">{t('Reason')}</th></tr></thead>
+      <tbody>{data.entries.map((e) => <tr key={e.id}><td>{fmtTime(e.at)}</td><td>{e.learner}</td><td>{e.status === 'scored' ? e.score : t(STATUS_LABEL[e.status] ?? e.status)}</td><td>{e.by}</td><td>{e.reason ?? '—'}</td></tr>)}</tbody></table>
+  );
+}
+
+const draftKey = (id: string) => `schoolkick:marks:${id}`;
+const readDraft = (id: string): Record<string, string> => { try { return JSON.parse(localStorage.getItem(draftKey(id)) ?? '{}'); } catch { return {}; } };
+const writeDraft = (id: string, v: Record<string, string>) => { try { Object.keys(v).length ? localStorage.setItem(draftKey(id), JSON.stringify(v)) : localStorage.removeItem(draftKey(id)); } catch { /* storage unavailable */ } };
+
+/**
+ * The mark sheet as a keyboard grid. One field per learner: type a mark, or A, E or M. Enter or the down arrow moves to the next learner,
+ * the up arrow to the previous one, and a column pasted from a spreadsheet fills down from the focused row. On a draft sheet every change
+ * saves by itself (and is kept on this device meanwhile); after submission a correction needs a reason and is saved with one tap.
+ * Nothing is ever overwritten: every entry stays in the history below the sheet.
+ */
 export function MarkSheet({ id, staff, canApprove }: { id: string; staff: boolean; canApprove: boolean }) {
   const sheet = useApi<{ assessment: { id: string; name: string; state: Asm['state']; maxMarks: number }; roster: Entry[] }>(`/assessments/${id}/marks`);
-  const [draft, setDraft] = useState<Record<string, { status: string; score: string; reason: string }>>({});
+  const [cells, setCells] = useState<Record<string, string>>(() => readDraft(id));   // only what the teacher typed
+  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState<'idle' | 'saving' | 'error'>('idle');
+  const [note, setNote] = useState('');
+  const [showHistory, setShowHistory] = useState(false), [saves, setSaves] = useState(0);
   const [csv, setCsv] = useState('');
   const [issues, setIssues] = useState<{ row: number; message: string }[] | null>(null);
   const act = useAction();
-  useEffect(() => {
-    if (sheet.data) setDraft(Object.fromEntries(sheet.data.roster.map((r) => [r.learnerId, { status: r.status ?? 'scored', score: r.score === null || r.score === undefined ? '' : String(r.score), reason: '' }])));
-  }, [sheet.data]);
-  if (sheet.loading && !sheet.data) return <Loading />;
-  if (!sheet.data) return <Status kind="error">{sheet.error ?? 'Could not load this sheet.'}</Status>;
-  const { assessment: a, roster } = sheet.data;
-  const editable = a.state === 'draft' || staff;
-  const needReason = a.state !== 'draft';
-  const dirty = roster.filter((r) => { const d = draft[r.learnerId]; return d && (d.status !== (r.status ?? 'scored') || (d.status === 'scored' && d.score !== (r.score === null || r.score === undefined ? '' : String(r.score)))) && (r.status !== null || d.score !== '' || d.status !== 'scored'); });
-  const save = () => act.run(async () => {
-    const entries = dirty.map((r) => { const d = draft[r.learnerId]!; return { learnerId: r.learnerId, status: d.status, ...(d.status === 'scored' && { score: Number(d.score) }), ...(needReason && { reason: d.reason }) }; });
-    const r = await api<{ saved: number }>('PUT', `/assessments/${id}/marks`, { entries }); sheet.reload(); return `Saved ${r.saved} entr${r.saved === 1 ? 'y' : 'ies'}.`;
+  const online = useOnline();
+  const grid = useRef<HTMLTableSectionElement>(null);
+  const busy = useRef(false), again = useRef(false), focused = useRef(false);
+  const a = sheet.data?.assessment, roster = sheet.data?.roster ?? [];
+  const max = a?.maxMarks ?? 100, draft = a?.state === 'draft', editable = !!a && (draft || staff), needReason = !draft;
+
+  const rows = roster.map((r) => {
+    const server = cellText(r.status, r.score), text = cells[r.learnerId] ?? server, parsed = parseCell(text, max), had = r.status !== null;
+    const same = parsed.kind === 'ok' && parsed.status === (r.status ?? '') && (parsed.score ?? null) === (r.score ?? null);
+    const dirty = parsed.kind === 'ok' && !same;
+    const problem = parsed.kind === 'error' ? parsed.why : parsed.kind === 'empty' && had && text !== server ? 'cleared' : null;
+    return { r, text, parsed, dirty, problem };
   });
+  const entered = rows.filter((x) => x.parsed.kind === 'ok').length, dirty = rows.filter((x) => x.dirty), bad = rows.filter((x) => x.problem);
+  const dirtyKey = dirty.map((x) => `${x.r.learnerId}=${x.text}`).join('|');
+  const set = (learnerId: string, text: string) => setCells((c) => ({ ...c, [learnerId]: text }));
+
+  // Keep unsaved typing on this device, so a refresh or a dropped connection loses nothing.
+  useEffect(() => { writeDraft(id, Object.fromEntries(Object.entries(cells).filter(([k, v]) => { const r = roster.find((x) => x.learnerId === k); return !r || v !== cellText(r.status, r.score); }))); }, [id, cells, roster]);
+
+  const send = async () => {
+    if (busy.current) { again.current = true; return; }
+    const todo = dirty.map((x) => ({ id: x.r.learnerId, text: x.text, parsed: x.parsed as Extract<Parsed, { kind: 'ok' }>, reason: reasons[x.r.learnerId]?.trim() ?? '' }));
+    if (!todo.length) return;
+    busy.current = true; setSaving('saving');
+    try {
+      await api('PUT', `/assessments/${id}/marks`, { entries: todo.map((t) => ({ learnerId: t.id, status: t.parsed.status, ...(t.parsed.status === 'scored' && { score: t.parsed.score }), ...(needReason && { reason: t.reason }) })) });
+      // Forget only what was sent and has not been changed since; anything typed meanwhile is still waiting.
+      setCells((c) => { const n = { ...c }; for (const t of todo) if (n[t.id] === t.text) delete n[t.id]; return n; });
+      if (needReason) setReasons((rs) => { const n = { ...rs }; for (const t of todo) delete n[t.id]; return n; });
+      setSaving('idle'); setSaves((n) => n + 1); sheet.reload();
+    } catch (e: any) { setSaving('error'); setNote(e.message ?? ''); }
+    finally { busy.current = false; if (again.current) { again.current = false; void send(); } }
+  };
+  // Draft sheets save by themselves a moment after the last change.
+  useEffect(() => {
+    if (!editable || !draft || !dirty.length) return;
+    if (!online) return;
+    const t = setTimeout(() => { void send(); }, 900);
+    return () => clearTimeout(t);
+  }, [dirtyKey, editable, draft, online]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (online && saving === 'error' && draft) void send(); }, [online]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Start on the first empty field, so a teacher can begin typing straight away.
+  useEffect(() => {
+    if (!sheet.data || focused.current || !editable || !draft) return;
+    focused.current = true;
+    const el = [...(grid.current?.querySelectorAll<HTMLInputElement>('input[data-marks]') ?? [])].find((i) => !i.value);
+    el?.focus();
+  }, [sheet.data, editable, draft]);
+
+  if (sheet.loading && !sheet.data) return <Loading />;
+  if (!sheet.data || !a) return <Status kind="error">{sheet.error ?? 'Could not load this sheet.'}</Status>;
+
+  const inputs = () => [...(grid.current?.querySelectorAll<HTMLInputElement>('input[data-marks]') ?? [])];
+  const goto = (from: number, step: number) => { const list = inputs(); const el = list[from + step]; if (el) { el.focus(); el.select(); } else if (step > 0) (document.querySelector('.sticky-actions button:not([disabled])') as HTMLElement | null)?.focus(); };
+  const onKey = (i: number) => (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') { e.preventDefault(); goto(i, e.shiftKey ? -1 : 1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); goto(i, 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); goto(i, -1); }
+  };
+  const onPaste = (i: number) => (e: ClipboardEvent<HTMLInputElement>) => {
+    const plan = planPaste(e.clipboardData.getData('text'), roster.map((r) => ({ id: r.learnerId, name: r.name, studentId: r.studentId })), i);
+    if (plan.single || !plan.assignments.length) return;        // one value: let the browser paste it
+    e.preventDefault();
+    setCells((c) => { const n = { ...c }; for (const x of plan.assignments) n[x.id] = x.text; return n; });
+    const first = roster.find((r) => r.learnerId === plan.assignments[0]!.id)?.name ?? '';
+    setNote(plan.ignored ? t('Pasted {n} marks starting at {name}. {m} values did not fit or match a learner and were left out.', { n: plan.assignments.length, name: first, m: plan.ignored }) : t('Pasted {n} marks starting at {name}.', { n: plan.assignments.length, name: first }));
+  };
   const move = (path: 'submit' | 'approve' | 'release', ok: string) => act.run(async () => { await api('POST', `/assessments/${id}/${path}`); sheet.reload(); return ok; });
+  const reasonsDone = dirty.every((x) => (reasons[x.r.learnerId]?.trim().length ?? 0) >= 3);
   const checkCsv = (dry: boolean) => act.run(async () => {
     const r = await api<{ rows: number; issues: { row: number; message: string }[]; applied: boolean; saved?: number }>('POST', `/assessments/${id}/marks/csv?dryRun=${dry ? 1 : 0}`, csv, 'text/csv');
     setIssues(r.issues); if (r.applied) { setCsv(''); sheet.reload(); return `Imported ${r.saved} rows.`; }
     return r.issues.length ? '' : `Checked ${r.rows} rows. No problems found.`;
   });
+  const missing = rows.length - entered;
+  const status = !online ? t('Offline. Your changes are kept on this device.') : saving === 'saving' ? t('Saving…') : saving === 'error' ? t('Not saved.') : dirty.length || bad.length ? (draft ? t('Saving soon…') : t('Not saved yet.')) : t('All changes saved.');
   return (
     <>
       <PageHead title={a.name} sub={`Out of ${a.maxMarks}. ${STATE[a.state]}.`}><Link className="btn secondary" to="/marks">All assessments</Link></PageHead>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {!editable && <Status kind="info">This sheet was submitted. A registrar or administrator can correct it.</Status>}
-      <ul className="marks-list">
-        {roster.map((r) => { const d = draft[r.learnerId] ?? { status: 'scored', score: '', reason: '' }; const over = d.status === 'scored' && d.score !== '' && Number(d.score) > a.maxMarks;
-          return (
-            <li key={r.learnerId} className="card static">
-              <b>{r.name}</b>{r.studentId && <span className="muted"> {r.studentId}</span>}
-              <div className="row">
-                <label>Status<select disabled={!editable} value={d.status} onChange={(e) => setDraft({ ...draft, [r.learnerId]: { ...d, status: e.target.value } })}>{Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-                {d.status === 'scored' && <label>Marks (of {a.maxMarks})<input data-marks inputMode="decimal" type="number" min="0" max={a.maxMarks} step="any" disabled={!editable} value={d.score} aria-invalid={over || undefined} onChange={(e) => setDraft({ ...draft, [r.learnerId]: { ...d, score: e.target.value } })} onKeyDown={(e) => { if (e.key !== 'Enter') return; e.preventDefault(); const all = [...document.querySelectorAll<HTMLInputElement>('input[data-marks]:not(:disabled)')]; all[all.indexOf(e.currentTarget) + 1]?.focus(); }} /></label>}
-                {needReason && editable && dirty.includes(r) && <label>Reason for correction<input value={d.reason} minLength={3} maxLength={300} required onChange={(e) => setDraft({ ...draft, [r.learnerId]: { ...d, reason: e.target.value } })} /></label>}
-              </div>
-              {over && <Status kind="error">More than the maximum of {a.maxMarks}.</Status>}
-            </li>); })}
-      </ul>
+      <div className="marks-progress" role="status" aria-live="polite">
+        <Meter value={entered} max={rows.length} label={t('Marks entered')} />
+        <b>{t('{n} of {total} entered', { n: entered, total: rows.length })}</b><span className="muted"> · {status}</span>
+        {saving === 'error' && <button type="button" className="btn small secondary" onClick={() => void send()}>{t('Retry')}</button>}
+      </div>
+      {editable && <p className="muted marks-help">{t('Type a mark, or A for absent, E for exempt, M for missing. Press Enter for the next learner. You can paste a column from a spreadsheet.')}</p>}
+      <p className="sr" role="status" aria-live="polite">{note}</p>
+      <table className="table marks-grid">
+        <caption className="sr">{a.name}</caption>
+        <thead><tr><th scope="col">{t('Learner')}</th><th scope="col">{t('Marks (of {max})', { max: a.maxMarks })}</th><th scope="col" className="state">{t('Entry')}</th></tr></thead>
+        <tbody ref={grid}>
+          {rows.map((x, i) => {
+            const err = x.problem === 'over' ? t('More than the maximum of {max}.', { max: a.maxMarks }) : x.problem === 'bad' ? t('Enter a number from 0 to {max}, or A, E or M.', { max: a.maxMarks }) : x.problem === 'cleared' ? t('Type a mark, or M if it is missing.') : '';
+            const label = x.parsed.kind === 'ok' ? t(STATUS_LABEL[x.parsed.status] ?? '') : t('Not entered');
+            const ask = needReason && editable && x.dirty;
+            return (
+              <Fragment key={x.r.learnerId}>
+                <tr className={x.problem ? 'bad' : x.dirty ? 'changed' : undefined}>
+                  <th scope="row">{x.r.name}{x.r.studentId && <span className="muted"> {x.r.studentId}</span>}</th>
+                  <td>
+                    <input data-marks inputMode="decimal" autoComplete="off" enterKeyHint="next" maxLength={7} value={x.text} disabled={!editable}
+                      aria-label={t('Marks for {name}', { name: x.r.name })} aria-invalid={x.problem ? true : undefined} aria-describedby={err ? `me-${x.r.learnerId}` : undefined}
+                      onChange={(e) => set(x.r.learnerId, e.target.value)} onKeyDown={onKey(i)} onPaste={onPaste(i)} onFocus={(e) => e.target.select()} />
+                    {err && <p className="field-error" id={`me-${x.r.learnerId}`}>{err}</p>}
+                  </td>
+                  <td className="state">{label}</td>
+                </tr>
+                {ask && <tr className="reason-row"><td colSpan={3}><label>{t('Reason for correction')}<input value={reasons[x.r.learnerId] ?? ''} minLength={3} maxLength={300} aria-label={t('Reason for correction')}
+                  onChange={(e) => setReasons((rs) => ({ ...rs, [x.r.learnerId]: e.target.value }))} onKeyDown={(e) => { if (e.key === 'Enter' && reasonsDone && !bad.length) { e.preventDefault(); void send(); } }} /></label></td></tr>}
+              </Fragment>);
+          })}
+        </tbody>
+      </table>
       <div className="sticky-actions row">
-        {editable && <button className="btn" disabled={!dirty.length || act.busy} onClick={save}>Save {dirty.length ? `${dirty.length} change${dirty.length === 1 ? '' : 's'}` : ''}</button>}
-        {a.state === 'draft' && <button className="btn secondary" disabled={act.busy || dirty.length > 0} onClick={() => move('submit', 'Submitted for approval.')}>Submit for approval</button>}
+        {editable && needReason && <button className="btn" disabled={!dirty.length || !reasonsDone || bad.length > 0 || saving === 'saving'} onClick={() => void send()}>{dirty.length ? t('Save {n} corrections', { n: dirty.length }) : t('No changes to save')}</button>}
+        {draft && <button className="btn" disabled={act.busy || dirty.length > 0 || bad.length > 0 || missing > 0 || saving !== 'idle'} onClick={() => move('submit', 'Submitted for approval.')}>{t('Submit for approval')}</button>}
+        {draft && missing > 0 && <span className="muted">{t('{n} learners still have no mark.', { n: missing })}</span>}
         {a.state === 'submitted' && canApprove && <button className="btn" disabled={act.busy} onClick={() => move('approve', 'Approved.')}>Approve</button>}
         {a.state === 'approved' && canApprove && <button className="btn" disabled={act.busy} onClick={() => { if (confirm('Release these marks to families? They are notified.')) void move('release', 'Released to families.'); }}>Release to families</button>}
       </div>
+      <details className="import" onToggle={(e) => setShowHistory((e.currentTarget as HTMLDetailsElement).open)}><summary>{t('History of every entry')}</summary>{showHistory && <MarkHistory id={id} key={saves} />}</details>
       {a.state === 'draft' && <details className="import"><summary>Import from CSV</summary>
         <p className="muted">Columns: <code>student_id</code>, <code>score</code>, optional <code>status</code>. Checked fully before anything is saved.</p>
         <textarea aria-label="CSV contents" rows={4} value={csv} onChange={(e) => { setCsv(e.target.value); setIssues(null); }} placeholder={'student_id,score\nA-1,42'} />

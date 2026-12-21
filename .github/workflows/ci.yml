@@ -69,3 +69,4 @@ jobs:
           node e2e/errors.mjs || { cat /tmp/server.log; exit 1; }
           node e2e/nav-clicks.mjs || { cat /tmp/server.log; exit 1; }
           node e2e/journey.mjs || { cat /tmp/server.log; exit 1; }
+          node e2e/teacher-speed.mjs || { cat /tmp/server.log; exit 1; }
