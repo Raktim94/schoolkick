@@ -34,7 +34,7 @@ export function IndiaScreen({ owner }: { owner: boolean }) {
 
 /** On a student's page: consent first, then the identifiers. */
 export function IndiaDetails({ id }: { id: string }) {
-  const d = useApi<{ pen: string | null; apaarId: string | null; consent: string; consentBy: string | null }>(`/learners/${id}/india`);
+  const d = useApi<{ pen: string | null; apaarId: string | null; consent: string; consentBy: string | null; updatedAt: string | null }>(`/learners/${id}/india`);
   const act = useAction();
   const v = d.data;
   return (
@@ -45,7 +45,7 @@ export function IndiaDetails({ id }: { id: string }) {
         <form className="row" onSubmit={(e) => { e.preventDefault(); const granted = val(e, 'granted') === 'yes', givenBy = val(e, 'by'), f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', `/learners/${id}/apaar-consent`, { granted, givenBy }); f.reset(); d.reload(); return t('Consent recorded.'); }); }}>
           <label>{t('Parent’s answer')}<select name="granted"><option value="yes">{t('Gave consent')}</option><option value="no">{t('Refused or withdrew')}</option></select></label>
           <label>{t('Parent or guardian name')}<input name="by" required minLength={2} maxLength={120} /></label><button className="btn secondary" disabled={act.busy}>{t('Record answer')}</button></form>
-        <form className="row" key={`${v.pen}${v.apaarId}`} onSubmit={(e) => { e.preventDefault(); const pen = val(e, 'pen'), apaarId = val(e, 'apaar'); act.run(async () => { const x = await api<{ warnings: string[] }>('PUT', `/learners/${id}/india`, { pen, apaarId }); d.reload(); return [t('Saved.'), ...x.warnings].join(' '); }); }}>
+        <form className="row" key={`${v.pen}${v.apaarId}`} onSubmit={(e) => { e.preventDefault(); const pen = val(e, 'pen'), apaarId = val(e, 'apaar'); act.run(async () => { const x = await api<{ warnings: string[] }>('PUT', `/learners/${id}/india`, { pen, apaarId, expectedUpdatedAt: v.updatedAt }); d.reload(); return [t('Saved.'), ...x.warnings].join(' '); }); }}>
           <label>{t('PEN')}<input name="pen" inputMode="numeric" defaultValue={v.pen ?? ''} /></label>
           <label>{t('APAAR ID (12 digits)')}<input name="apaar" inputMode="numeric" defaultValue={v.apaarId ?? ''} /></label><button className="btn secondary" disabled={act.busy}>{t('Save IDs')}</button></form>
       </>}

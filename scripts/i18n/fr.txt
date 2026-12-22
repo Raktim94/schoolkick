@@ -2051,3 +2051,98 @@
 2051|Suivre
 2052|Marquer reçu
 2053|Vous avez saisi quelque chose qui n’est pas enregistré. Quitter la page ?
+2054|demandes de remboursement à traiter
+2055|paiements à rapprocher
+2056|remises sur les frais à approuver
+2057|feuilles de notes en attente d’approbation
+2058|résultats approuvés en attente de publication
+2059|candidatures à examiner
+2060|messages non envoyés
+2061|Messages et alertes envoyés
+2062|Registre des visiteurs (partis)
+2063|Incidents clos
+2064|Documents financiers (minimum légal)
+2065|Recevoir les demandes
+2066|Lire les élèves
+2067|Lire les effectifs d’admission
+2068|Consulter les factures
+2069|Lire classes, enseignants et parents
+2070|Ajouter élèves, parents et classes
+2071|Importer des fichiers CSV
+2072|Lire les présences
+2073|Vérifier les mots de passe pour votre site
+2074|Connecter les personnes depuis votre site
+2075|Donner aux élèves leur propre accès
+2076|Tout (assistants IA uniquement)
+2077|Demandes
+2078|Reçue
+2079|Contacté
+2080|Clés API
+2081|Une clé n’accède qu’aux droits que vous lui donnez. Le renouvellement remplace le secret immédiatement.
+2082|Droit
+2083|Créer une clé
+2084|Commence par
+2085|Droits
+2086|Appels
+2087|Dernière utilisation
+2088|Révoquée
+2089|Révoquer
+2090|Webhooks
+2091|Chaque envoi est signé. Les échecs sont relancés à intervalles croissants, puis attendent ici.
+2092|adresse https://
+2093|Demande reçue
+2094|Admission modifiée
+2095|Paiement réglé
+2096|Livrés
+2097|Abandonnés
+2098|Actif
+2099|Envois en échec
+2100|Essais
+2101|Dernière erreur
+2102|Assurances, contrôles, autorisations et permis de conduire expirant dans les 30 jours.
+2103|Assurance
+2104|Contrôle technique
+2105|Autorisation
+2106|Pollution
+2107|Chaque exemplaire et sa place prévue.
+2108|Pour un mineur, l’approbation prévient le responsable légal. Elle est refusée s’il n’y a personne à prévenir.
+2109|Petit-déjeuner
+2110|Déjeuner
+2111|Goûter
+2112|Dîner
+2113|Réservé aux propriétaires et au secrétariat. Chaque consultation est inscrite au journal d’audit.
+2114|Incident
+2115|Discipline
+2116|Moyenne
+2117|Élevée
+2118|Les enseignants ne voient que cette courte liste. Les détails restent aux propriétaires et au secrétariat.
+2119|Allergie
+2120|Affection
+2121|L’approbation doit venir d’un autre propriétaire que le demandeur.
+2122|Les certificats délivrés ne sont pas modifiables. Chacun peut les vérifier avec leur code.
+2123|Scolarité
+2124|Bonne conduite
+2125|Participation
+2126|Club
+2127|Sport
+2128|Propriétaire (tout)
+2129|Un rôle est un ensemble nommé de rôles de base. Il s’applique à la prochaine connexion. Personne ne peut changer son propre rôle, et le dernier propriétaire ne peut pas être retiré.
+2130|Les administrateurs de campus ne voient que les élèves et classes de leur campus.
+2131|Prévisualisez le mois, puis verrouillez-le. Une paie verrouillée ne change jamais ; corrigez avec un ajustement un mois suivant. Le respect du droit fiscal et social incombe à l’école.
+2132|Les règles sont versionnées et jamais modifiées. Ajoutez une version pour les changer. Les pourcentages sont en points de base (1200 = 12 %).
+2133|Gain
+2134|Retenue
+2135|Montant fixe (unités mineures)
+2136|Pourcentage du salaire de base (points de base)
+2137|Projet
+2138|Mémoire
+2139|Stage
+2140|Les comptes rendus ne sont plus modifiables une fois classés.
+2141|Les informations d’un élève ne parviennent à une entreprise qu’après enregistrement de son consentement ici.
+2142|Frais impayés
+2143|En retard d’au moins (jours)
+2144|Présence par élève
+2145|Signaler sous (%)
+2146|Effectifs par classe
+2147|Quelqu’un d’autre a modifié la note de {name}. Sa note est affichée ; vous aviez saisi {value}.
+2148|Courte vidéo pour cet écran

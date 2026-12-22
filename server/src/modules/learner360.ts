@@ -2,7 +2,7 @@ import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, isoDay, shiftDay, str, todayIn, uuid } from '../validate.ts';
 
-import { keepHistory } from './history.ts';
+import { keepHistory, refuseStale } from './history.ts';
 
 const CATEGORIES = ['academic', 'pastoral', 'attendance', 'family', 'other'];
 const GENDERS = ['female', 'male', 'other', 'undisclosed'];
@@ -25,6 +25,7 @@ export function learner360Module(k: Kernel) {
     const gender = b.gender ? String(b.gender) : null;
     if (gender && !GENDERS.includes(gender)) throw bad(`gender must be one of ${GENDERS.join(', ')}`);
     const opt = (v: unknown, f: string, max: number) => (v ? str(v, f, 1, max) : null);
+    await refuseStale(x, 'learner_profiles', 'learner_id', id, b.expectedUpdatedAt);
     const save = await keepHistory(x, 'learner', id);
     await x.q.query(
       `insert into learner_profiles (learner_id, tenant_id, dob, gender, address, previous_school, medical_alert, updated_by) values ($1,$2,$3,$4,$5,$6,$7,$8)
@@ -47,7 +48,7 @@ export function learner360Module(k: Kernel) {
   /** One page with everything about a learner. Money and notes are only shown to roles allowed to see them. */
   k.secure('get', '/learners/:id/360', ['owner', 'registrar', 'teacher'], 'Learner 360: profile, classes, attendance, fees, results, household and notes', async (x) => {
     const id = uuid(x.param('id'), 'id'), l = await visible(x, id), today = todayIn(x.p.timezone), from = shiftDay(today, -29);
-    const profile = (await x.q.query(`select dob::text, gender, address, previous_school as "previousSchool", medical_alert as "medicalAlert" from learner_profiles where learner_id = $1`, [id])).rows[0] ?? null;
+    const profile = (await x.q.query(`select dob::text, gender, address, previous_school as "previousSchool", medical_alert as "medicalAlert", updated_at::text as "updatedAt" from learner_profiles where learner_id = $1`, [id])).rows[0] ?? null;
     const classes = (await x.q.query(`select c.id, c.name, y.name as year from enrollments e join classes c on c.id = e.class_id left join academic_years y on y.id = c.year_id where e.learner_id = $1 order by c.name`, [id])).rows;
     const att = (await x.q.query(
       `select status, count(*)::int as n from (select distinct on (day) day, status from attendance_events where learner_id = $1 and day between $2 and $3 order by day, id desc) z group by status`, [id, from, today])).rows;

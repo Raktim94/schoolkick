@@ -70,6 +70,8 @@ export function marksModule(k: Kernel) {
     if (a.state !== 'draft' && !x.staff) throw new ApiError(403, 'locked', 'This sheet was submitted. Ask a registrar or administrator to correct it.');
     const max = Number(a.max_marks), afterRelease = a.state === 'released';
     let saved = 0;
+    // Two people on one sheet: a screen says what each cell held when it was typed into (`was`), and a cell someone else has since changed is refused.
+    await x.q.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [`marks:${a.id}`]);
     for (const e of entries) {
       const learnerId = uuid(e.learnerId, 'learnerId'), status = String(e.status);
       if (!STATUSES.includes(status)) throw bad(`status must be one of ${STATUSES.join(', ')}`);
@@ -78,6 +80,9 @@ export function marksModule(k: Kernel) {
       if (!(await x.q.query('select 1 from enrollments where class_id = $1 and learner_id = $2', [a.class_id, learnerId])).rowCount) throw bad(`Learner ${learnerId} is not enrolled in this class`);
       const cur = (await x.q.query('select status, score::float8 as score from mark_entries where assessment_id = $1 and learner_id = $2 order by id desc limit 1', [a.id, learnerId])).rows[0];
       if (cur && cur.status === status && cur.score === score) continue;
+      const was = e.was as { status?: unknown; score?: unknown } | null | undefined;
+      if (was !== undefined && (was === null ? !!cur : cur?.status !== was.status || cur.score !== (was.score ?? null)))
+        throw new ApiError(409, 'stale', 'Someone else changed a mark on this sheet while you were typing. Check it and type yours again.', { details: { learnerId } });
       const reason = cur && a.state !== 'draft' ? str(e.reason, 'reason', 3, 300) : null;
       const row = (await x.q.query('insert into mark_entries (tenant_id, assessment_id, learner_id, status, score, reason, after_release, actor_id) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id', [x.p.tenantId, a.id, learnerId, status, score, reason, afterRelease, x.p.userId])).rows[0];
       if (cur && a.state !== 'draft') await x.audit('marks.correct', 'mark_entry', String(row.id), { assessment: a.id, from: cur, to: { status, score }, reason, afterRelease });

@@ -76,3 +76,4 @@ jobs:
           node e2e/screens-new.mjs || { cat /tmp/server.log; exit 1; }
           node e2e/corrections.mjs || { cat /tmp/server.log; exit 1; }
           node e2e/exam-job.mjs || { cat /tmp/server.log; exit 1; }
+          node e2e/guards.mjs || { cat /tmp/server.log; exit 1; }

@@ -20,3 +20,11 @@ This adapter is tested against a mock only, not a real provider. It needs a pare
 - **Notices → Print:** a paper copy of a notice.
 - **Progress card → View and print.**
 - Invitation QR sheets are under **Set up**.
+
+## WhatsApp directly through Meta
+
+Instead of a webhook, WhatsApp notices can go straight to Meta's Cloud API. In Meta Business, create and get approval for a message
+template whose body is a single variable, `{{1}}`, then set `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_TEMPLATE`
+(`WHATSAPP_TEMPLATE_LANG` defaults to `en`). SMS still uses the webhook. A successful reply means Meta accepted the message, not that it
+was delivered; delivery receipts are not read back. Built from Meta's documentation and not yet tried against a real account.
+In India, SMS also needs DLT registration of the sender and every message template with your provider.

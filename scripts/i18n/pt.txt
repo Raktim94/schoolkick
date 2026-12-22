@@ -2051,3 +2051,98 @@
 2051|Acompanhar
 2052|Marcar recebido
 2053|Escreveu algo que não foi guardado. Sair desta página?
+2054|pedidos de reembolso por decidir
+2055|pagamentos para conciliar
+2056|descontos de mensalidade por aprovar
+2057|pautas aguardando aprovação
+2058|resultados aprovados aguardando publicação
+2059|candidaturas para analisar
+2060|mensagens que não foram enviadas
+2061|Mensagens e alertas enviados
+2062|Registro de visitantes (já saíram)
+2063|Registros de incidentes encerrados
+2064|Registros financeiros (mínimo legal)
+2065|Receber consultas
+2066|Ler alunos
+2067|Ler números de admissão
+2068|Consultar faturas
+2069|Ler turmas, professores e pais
+2070|Adicionar alunos, pais e turmas
+2071|Enviar arquivos CSV
+2072|Ler frequência
+2073|Verificar senhas para o seu site
+2074|Fazer login de pessoas pelo seu site
+2075|Dar aos alunos o próprio acesso
+2076|Tudo (apenas assistentes de IA)
+2077|Consultas
+2078|Recebida
+2079|Contatado
+2080|Chaves de API
+2081|Uma chave só alcança as permissões que você der. Ao renovar, o segredo é trocado na hora.
+2082|Permissão
+2083|Criar chave
+2084|Começa com
+2085|Permissões
+2086|Chamadas
+2087|Último uso
+2088|Revogada
+2089|Revogar
+2090|Webhooks
+2091|Assinamos cada envio. Os que falham são repetidos com intervalos crescentes e depois esperam aqui.
+2092|endereço https://
+2093|Consulta recebida
+2094|Admissão alterada
+2095|Pagamento liquidado
+2096|Entregues
+2097|Desistidos
+2098|Ativo
+2099|Envios com falha
+2100|Tentativas
+2101|Último erro
+2102|Seguros, vistorias, licenças e carteiras de motorista que vencem nos próximos 30 dias.
+2103|Seguro
+2104|Vistoria
+2105|Licença
+2106|Poluição
+2107|Cada exemplar e onde deveria estar.
+2108|Para um menor, a aprovação avisa o responsável. É recusada se não houver quem avisar.
+2109|Café da manhã
+2110|Almoço
+2111|Lanche
+2112|Jantar
+2113|Só proprietários e secretaria podem abrir isto. Cada visualização fica no registro de auditoria.
+2114|Incidente
+2115|Disciplina
+2116|Média
+2117|Alta
+2118|Os professores veem apenas esta lista curta. Os detalhes ficam com proprietários e secretaria.
+2119|Alergia
+2120|Condição
+2121|A aprovação deve ser de um proprietário diferente de quem pediu.
+2122|Certificados emitidos não podem ser editados. Qualquer pessoa pode conferir pelo código.
+2123|De matrícula
+2124|De conduta
+2125|De participação
+2126|Clube
+2127|Esporte
+2128|Proprietário (tudo)
+2129|Um perfil é um conjunto nomeado de perfis básicos. Vale no próximo login. Ninguém pode mudar o próprio perfil, e o último proprietário não pode ser removido.
+2130|Administradores de campus veem apenas os alunos e turmas do seu campus.
+2131|Visualize o mês e depois bloqueie. Uma folha bloqueada nunca muda; corrija erros com um ajuste em um mês posterior. Cumprir a lei fiscal e trabalhista é responsabilidade da escola.
+2132|As regras têm versões e não são editadas. Adicione uma nova versão para mudá-las. Percentuais em pontos-base (1200 = 12%).
+2133|Provento
+2134|Desconto
+2135|Valor fixo (unidades menores)
+2136|Percentual do salário base (pontos-base)
+2137|Projeto
+2138|Tese
+2139|Estágio
+2140|As atas não podem ser editadas depois de arquivadas.
+2141|Os dados de um aluno só chegam a uma empresa depois que o consentimento é registrado aqui.
+2142|Inadimplentes
+2143|Atrasado há pelo menos (dias)
+2144|Frequência por aluno
+2145|Sinalizar abaixo de (%)
+2146|Matrículas por turma
+2147|Outra pessoa mudou a nota de {name}. A nota dela está exibida; você havia digitado {value}.
+2148|Vídeo curto desta tela

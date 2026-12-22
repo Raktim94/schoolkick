@@ -2051,3 +2051,98 @@
 2051|Seguir
 2052|Marcar recibido
 2053|Has escrito algo que no está guardado. ¿Salir de esta página?
+2054|solicitudes de reembolso por decidir
+2055|pagos que hay que conciliar
+2056|descuentos de cuotas por aprobar
+2057|actas de notas pendientes de aprobación
+2058|resultados aprobados pendientes de publicar
+2059|solicitudes de admisión por revisar
+2060|mensajes que no se pudieron enviar
+2061|Mensajes y alertas enviados
+2062|Registro de visitantes (ya salieron)
+2063|Registros de incidentes cerrados
+2064|Registros financieros (mínimo legal)
+2065|Recibir consultas
+2066|Ver alumnos
+2067|Ver cifras de admisión
+2068|Consultar facturas
+2069|Ver clases, profesores y padres
+2070|Añadir alumnos, padres y clases
+2071|Subir archivos CSV
+2072|Ver asistencia
+2073|Comprobar contraseñas para su sitio web
+2074|Iniciar sesión desde su sitio web
+2075|Dar a los alumnos su propio acceso
+2076|Todo (solo asistentes de IA)
+2077|Consultas
+2078|Recibida
+2079|Contactado
+2080|Claves de API
+2081|Una clave solo accede a los permisos que usted le da. Al renovarla, el secreto cambia al momento.
+2082|Permiso
+2083|Crear clave
+2084|Empieza por
+2085|Permisos
+2086|Llamadas
+2087|Último uso
+2088|Revocada
+2089|Revocar
+2090|Webhooks
+2091|Firmamos cada envío. Los fallidos se reintentan con intervalos cada vez mayores y luego esperan aquí.
+2092|dirección https://
+2093|Consulta recibida
+2094|Admisión modificada
+2095|Pago liquidado
+2096|Entregados
+2097|Abandonados
+2098|Activo
+2099|Envíos fallidos
+2100|Intentos
+2101|Último error
+2102|Seguros, revisiones, permisos y carnés de conducir que vencen en los próximos 30 días.
+2103|Seguro
+2104|Revisión técnica
+2105|Permiso de circulación
+2106|Emisiones
+2107|Cada ejemplar y dónde debería estar.
+2108|Si es menor, al aprobar se avisa al tutor. Se rechaza si no hay a quién avisar.
+2109|Desayuno
+2110|Comida
+2111|Merienda
+2112|Cena
+2113|Solo propietarios y secretaría pueden abrir esto. Cada consulta queda en el registro de auditoría.
+2114|Incidente
+2115|Disciplina
+2116|Media
+2117|Alta
+2118|El profesorado solo ve esta lista breve. Los detalles quedan para propietarios y secretaría.
+2119|Alergia
+2120|Afección
+2121|Debe aprobarlo un propietario distinto del solicitante.
+2122|Los certificados emitidos no se pueden editar. Cualquiera puede verificar uno con su código.
+2123|De matrícula
+2124|De conducta
+2125|De participación
+2126|Club
+2127|Deporte
+2128|Propietario (todo)
+2129|Un rol es un conjunto con nombre de roles básicos. Se aplica en el siguiente inicio de sesión. Nadie puede cambiar su propio rol y no se puede quitar al último propietario.
+2130|Los administradores de campus solo ven los alumnos y clases de su campus.
+2131|Previsualice el mes y bloquéelo. Una nómina bloqueada no cambia; corrija errores con un ajuste en un mes posterior. Cumplir la ley fiscal y laboral es responsabilidad del centro.
+2132|Las reglas tienen versiones y no se editan. Añada una versión nueva para cambiarlas. Los porcentajes van en puntos básicos (1200 = 12 %).
+2133|Devengo
+2134|Deducción
+2135|Importe fijo (unidades menores)
+2136|Porcentaje del básico (puntos básicos)
+2137|Proyecto
+2138|Tesis
+2139|Prácticas
+2140|Las actas no se pueden editar una vez archivadas.
+2141|Los datos de un alumno llegan a una empresa solo después de registrar aquí su consentimiento.
+2142|Cuotas impagadas
+2143|Atrasado al menos (días)
+2144|Asistencia por alumno
+2145|Señalar por debajo de (%)
+2146|Matrícula por clase
+2147|Otra persona cambió la nota de {name}. Se muestra la suya; usted había escrito {value}.
+2148|Vídeo breve de esta pantalla

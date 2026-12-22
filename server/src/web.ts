@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { DEB_VERSION, loadSite } from './site.ts';
 
-const MIME: Record<string, string> = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.txt': 'text/plain', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.woff2': 'font/woff2' };
+const MIME: Record<string, string> = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.txt': 'text/plain', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
 
 /** Public site (static, SEO-friendly), the app under /app, and crawler files. Registered after the API. */
 export function mountWeb(app: Hono, opts: { siteUrl: string; repoUrl: string; appDir: string; demoUrl?: string; noindex?: boolean }) {
@@ -52,6 +52,16 @@ export function mountWeb(app: Hono, opts: { siteUrl: string; repoUrl: string; ap
     const full = resolve(o.appDir, rel);
     if (rel && extname(rel) && full.startsWith(o.appDir + sep)) {
       const buf = await readFile(full).catch(() => null);
+      if (buf && extname(rel) === '.mp4') {
+        // Safari will not play a video from a server that ignores byte ranges.
+        const m = /^bytes=(\d*)-(\d*)$/.exec(c.req.header('range') ?? ''), size = buf.length;
+        const from = m?.[1] ? Number(m[1]) : m?.[2] ? Math.max(size - Number(m[2]), 0) : 0;
+        const to = m?.[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+        const headers = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400' };
+        if (!m || (!m[1] && !m[2])) return c.body(buf as unknown as ArrayBuffer, 200, headers);
+        if (from > to) return c.body(null, 416, { 'Content-Range': `bytes */${size}` });
+        return c.body(buf.subarray(from, to + 1) as unknown as ArrayBuffer, 206, { ...headers, 'Content-Range': `bytes ${from}-${to}/${size}` });
+      }
       if (buf) return c.body(buf as unknown as ArrayBuffer, 200, { 'Content-Type': MIME[extname(rel)] ?? 'application/octet-stream', 'Cache-Control': rel.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' });
       if (rel.startsWith('assets/')) return c.notFound();
     }

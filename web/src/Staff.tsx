@@ -39,13 +39,13 @@ export function LeaveScreen({ hr }: { hr: boolean }) {
 
 /** HR: staff records, daily staff attendance and duty roster. */
 export function StaffScreen() {
-  const staff = useApi<{ staff: { id: string; name: string; email: string; roles: string[]; employeeNo: string | null; designation: string | null; department: string | null; phone: string | null; joinedOn: string | null }[] }>('/staff');
+  const staff = useApi<{ staff: { id: string; name: string; email: string; roles: string[]; employeeNo: string | null; designation: string | null; department: string | null; phone: string | null; joinedOn: string | null; updatedAt: string | null }[] }>('/staff');
   const [day, setDay] = useState(() => new Intl.DateTimeFormat('en-CA').format(new Date()));
   const att = useApi<{ day: string; staff: { userId: string; name: string; status: string | null; onApprovedLeave: boolean }[] }>(`/staff/attendance?day=${day}`);
   const duty = useApi<{ duties: { id: string; person: string; day: string; startsAt: string; endsAt: string; duty: string }[] }>(`/duty-roster?from=${day}&to=${day}`);
   const [marks, setMarks] = useState<Record<string, string>>({});
   const act = useAction();
-  const saveProfile = (id: string) => (e: FormEvent) => { e.preventDefault(); act.run(async () => { await api('PUT', `/staff/${id}/profile`, { employeeNo: val(e, 'no') || undefined, designation: val(e, 'des') || undefined, department: val(e, 'dep') || undefined, phone: val(e, 'phone') || undefined, joinedOn: val(e, 'joined') || undefined }); staff.reload(); return t('Saved.'); }); };
+  const saveProfile = (id: string) => (e: FormEvent) => { e.preventDefault(); act.run(async () => { await api('PUT', `/staff/${id}/profile`, { employeeNo: val(e, 'no') || undefined, designation: val(e, 'des') || undefined, department: val(e, 'dep') || undefined, phone: val(e, 'phone') || undefined, joinedOn: val(e, 'joined') || undefined, expectedUpdatedAt: staff.data?.staff.find((s) => s.id === id)?.updatedAt ?? null }); staff.reload(); return t('Saved.'); }); };
   const saveAtt = () => act.run(async () => { const r = await api<{ saved: number }>('PUT', '/staff/attendance', { day, marks: Object.entries(marks).map(([userId, status]) => ({ userId, status })) }); setMarks({}); att.reload(); return t('Saved {saved} change(s).', { saved: r.saved }); });
   const addDuty = (e: FormEvent) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', '/duty-roster', { userId: val(e, 'user'), day, startsAt: val(e, 'from'), endsAt: val(e, 'to'), duty: val(e, 'duty') }); f.reset(); duty.reload(); return t('Duty assigned.'); }); };
   return (

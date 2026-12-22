@@ -1,5 +1,6 @@
 /* A thirty-second answer for each screen: what to do, in order. `wiki` is a page in docs/wiki. English only for now. */
-export type HelpEntry = { steps: string[]; wiki: string };
+/** `video` is a short silent recording in web/public/help (re-record with scripts/tutorials.mjs). */
+export type HelpEntry = { steps: string[]; wiki: string; video?: string };
 const REPO = 'https://github.com/Raktim94/schoolkick/blob/main/docs/wiki/';
 export const wikiUrl = (e: HelpEntry) => REPO + e.wiki;
 const h = (wiki: string, ...steps: string[]): HelpEntry => ({ wiki, steps });
@@ -23,6 +24,9 @@ const HELP: Record<string, HelpEntry> = {
   '/timetable': h('19-december-2026-modules.md', 'Pick a class or teacher.', 'Add lessons; clashes are refused.', 'Use substitute or cancel for one day.'),
   '/exams': h('08-exams.md', 'Open registration with a fee and rule.', 'Families register and pay.', 'Review paid registrations and print hall tickets.'),
 };
+const VIDEOS: Record<string, string> = { '/learners': '1-add-a-student', '/attendance': '2-take-attendance', '/marks': '3-enter-marks', '/fees': '4-record-a-fee', '/notices': '5-send-a-notice' };
+for (const [path, file] of Object.entries(VIDEOS)) HELP[path]!.video = `/app/help/${file}.mp4`;
+
 /** The entry for a path; detail pages fall back to their section. Undefined where there is nothing useful to say. */
 export function helpFor(path: string): HelpEntry | undefined {
   if (path.startsWith('/classes/')) return HELP['/attendance'];

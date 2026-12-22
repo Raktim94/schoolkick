@@ -11,7 +11,7 @@ import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './
 
 type L360 = {
   learner: { id: string; name: string; studentId: string | null; archived: boolean };
-  profile: { dob: string | null; gender: string | null; address: string | null; previousSchool: string | null; medicalAlert: string | null } | null;
+  profile: { dob: string | null; gender: string | null; address: string | null; previousSchool: string | null; medicalAlert: string | null; updatedAt: string } | null;
   classes: { id: string; name: string; year: string | null }[];
   attendance: Record<string, number>;
   guardians: { userId: string; name: string; email: string }[];
@@ -29,7 +29,7 @@ export function Learner360({ id, staff }: { id: string; staff: boolean }) {
   if (!d.data) return <Status kind="error">{d.error ?? t('Not found.')}</Status>;
   const { learner: l, profile: p, attendance: a } = d.data;
   const marked = (a.present ?? 0) + (a.late ?? 0) + (a.absent ?? 0) + (a.excused ?? 0);
-  const saveProfile = (e: FormEvent) => { e.preventDefault(); act.run(async () => { await api('PUT', `/learners/${id}/profile`, { dob: val(e, 'dob') || undefined, gender: val(e, 'gender') || undefined, address: val(e, 'address') || undefined, previousSchool: val(e, 'prev') || undefined, medicalAlert: val(e, 'alert') || undefined }); d.reload(); return t('Profile saved.'); }); };
+  const saveProfile = (e: FormEvent) => { e.preventDefault(); act.run(async () => { await api('PUT', `/learners/${id}/profile`, { dob: val(e, 'dob') || undefined, gender: val(e, 'gender') || undefined, address: val(e, 'address') || undefined, previousSchool: val(e, 'prev') || undefined, medicalAlert: val(e, 'alert') || undefined, expectedUpdatedAt: p?.updatedAt ?? null }); d.reload(); return t('Profile saved.'); }); };
   const addNote = (e: FormEvent) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', `/learners/${id}/notes`, { category: val(e, 'category'), body: val(e, 'body') }); f.reset(); d.reload(); return t('Note added. Notes are never shown to families.'); }); };
   return (
     <>

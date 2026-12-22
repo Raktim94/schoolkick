@@ -205,7 +205,7 @@ for (const width of [375, 1440]) {
   assert.ok(await dialog(), `${width}: asks before leaving`);
   await press(page, 'Cancel', '.dlg');
   assert.equal(await page.$eval('main form input[name=name]', (e) => e.value), 'Half typed', `${width}: still there`);
-  await press(page, 'Add', 'main form');
+  await press(page, 'Add item', 'main form');
   await nav();
   assert.equal(await dialog(), null, `${width}: nothing to ask after saving`);
   assert.match(page.url(), /\/app\/learners$/, `${width}: left`);

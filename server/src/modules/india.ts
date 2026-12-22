@@ -2,7 +2,7 @@ import { toCsv } from '../csv.ts';
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, str, todayIn, uuid } from '../validate.ts';
-import { keepHistory } from './history.ts';
+import { keepHistory, refuseStale } from './history.ts';
 import { ageOn } from './learnerportal.ts';
 
 /**
@@ -77,9 +77,9 @@ export function indiaModule(k: Kernel) {
 
   k.secure('get', '/learners/:id/india', [...ADMIN], 'PEN, APAAR ID and APAAR consent for one student', async (x) => {
     const l = await learner(x);
-    const apaarId = (await x.q.query('select apaar_id from learner_profiles where learner_id = $1', [l.id])).rows[0]?.apaar_id ?? null;
+    const row = (await x.q.query('select apaar_id, updated_at::text as at from learner_profiles where learner_id = $1', [l.id])).rows[0];
     const c = await consentOf(x, l.id);
-    return { pen: l.pen, apaarId, consent: c ? (c.granted ? 'given' : 'refused') : 'not asked', consentBy: c?.givenBy ?? null };
+    return { pen: l.pen, apaarId: row?.apaar_id ?? null, updatedAt: (row?.at ?? null) as string | null, consent: c ? (c.granted ? 'given' : 'refused') : 'not asked', consentBy: c?.givenBy ?? null };
   });
   k.secure('post', '/learners/:id/apaar-consent', [...ADMIN], 'Record that a parent or guardian gave or refused (or withdrew) APAAR consent', async (x) => {
     const l = await learner(x), b = await x.body();
@@ -98,6 +98,7 @@ export function indiaModule(k: Kernel) {
     const c = await consentOf(x, l.id);
     const minor = !l.dob || ageOn(l.dob, todayIn(x.p.timezone)) < 18;
     if (apaar && (c?.granted === false || (minor && !c))) throw new ApiError(409, 'consent_required', 'Record the parent or guardian’s consent for APAAR before storing the ID');
+    await refuseStale(x, 'learner_profiles', 'learner_id', l.id, b.expectedUpdatedAt);
     const save = await keepHistory(x, 'learner', l.id);
     try {
       await x.q.query(`insert into learner_profiles (learner_id, tenant_id, pen, apaar_id, updated_by) values ($1,$2,$3,$4,$5)

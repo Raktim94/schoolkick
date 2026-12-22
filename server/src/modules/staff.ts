@@ -2,7 +2,7 @@ import { ApiError } from '../kernel.ts';
 import type { Kernel } from '../kernel.ts';
 import { bad, isoDay, shiftDay, str, todayIn, uuid } from '../validate.ts';
 
-import { keepHistory } from './history.ts';
+import { keepHistory, refuseStale } from './history.ts';
 
 const STAFF_ROLES = ['owner', 'registrar', 'teacher', 'finance'] as const;
 const HR = ['owner', 'registrar'] as const;
@@ -17,6 +17,7 @@ export function staffModule(k: Kernel) {
     const id = uuid(x.param('id'), 'id'), b = await x.body();
     if (!(await x.q.query(`select 1 from users where id = $1 and tenant_id = $2 and roles && array['owner','registrar','teacher','finance']::text[]`, [id, x.p.tenantId])).rowCount) throw new ApiError(404, 'not_found', 'No such staff member');
     const opt = (v: unknown, f: string, max: number) => (v ? str(v, f, 1, max) : null);
+    await refuseStale(x, 'staff_profiles', 'user_id', id, b.expectedUpdatedAt);
     const save = await keepHistory(x, 'staff', id);
     try {
       await x.q.query(`insert into staff_profiles (user_id, tenant_id, employee_no, designation, department, phone, joined_on) values ($1,$2,$3,$4,$5,$6,$7)
@@ -29,7 +30,7 @@ export function staffModule(k: Kernel) {
   });
   k.secure('get', '/staff', [...HR], 'Staff with their records', async ({ q, p }) => ({
     staff: (await q.query(
-      `select u.id, u.name, u.email, u.roles, u.active, s.employee_no as "employeeNo", s.designation, s.department, s.phone, s.joined_on::text as "joinedOn"
+      `select u.id, u.name, u.email, u.roles, u.active, s.employee_no as "employeeNo", s.designation, s.department, s.phone, s.joined_on::text as "joinedOn", s.updated_at::text as "updatedAt"
          from users u left join staff_profiles s on s.user_id = u.id where u.tenant_id = $1 and u.roles && array['owner','registrar','teacher','finance']::text[]
            and ($2::uuid is null or u.campus_id = $2) order by u.name`, [p.tenantId, p.campusId ?? null])).rows,
   }));

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased: two editors, Back button, help videos
+
+- Saving a student profile, staff record, PEN/APAAR ID or mark on top of someone else's newer change is refused with a message, not silently overwritten.
+- The unsaved-typing warning also covers the Back and Forward buttons, tabs inside a screen and buttons that move to another screen.
+- The help panel plays a short video on the students, attendance, marks, fees and notices screens.
+- Table hints, dropdown choices and dashboard tasks are translated (machine drafts, not reviewed by native speakers).
+- Optional direct WhatsApp sending through Meta's Cloud API (not yet tried with a real account).
+
 ## Unreleased
 
 - Languages, tables and erasure (2026-12-22):

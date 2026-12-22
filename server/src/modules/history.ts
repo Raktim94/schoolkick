@@ -54,3 +54,15 @@ export function historyModule(k: Kernel) {
     });
   }
 }
+
+/**
+ * Two people editing one record: a screen sends back the `updatedAt` it loaded (null if there was no record yet), and a save made on top of
+ * someone else's newer one is refused instead of silently replacing it. Callers that send nothing (the API, imports) are not checked.
+ */
+export async function refuseStale(x: Ctx, table: 'learner_profiles' | 'staff_profiles', key: 'learner_id' | 'user_id', id: string, expected: unknown) {
+  if (expected === undefined) return;
+  // Two first saves have no row to lock, so the lock is on the record's id.
+  await x.q.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [`${table}:${id}`]);
+  const now = (await x.q.query(`select updated_at::text as at from ${table} where ${key} = $1 and tenant_id = $2`, [id, x.p.tenantId])).rows[0]?.at ?? null;
+  if (now !== expected) throw new ApiError(409, 'stale', 'Someone else saved this while you were editing. Reload the page to see their changes, then make yours again.');
+}

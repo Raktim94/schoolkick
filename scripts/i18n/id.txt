@@ -2051,3 +2051,98 @@
 2051|Pantau
 2052|Tandai diterima
 2053|Ada ketikan yang belum disimpan. Tinggalkan halaman?
+2054|permintaan pengembalian dana untuk diputuskan
+2055|pembayaran yang perlu direkonsiliasi
+2056|potongan biaya untuk disetujui
+2057|daftar nilai menunggu persetujuan
+2058|hasil disetujui menunggu dirilis
+2059|pendaftaran untuk ditinjau
+2060|pesan yang gagal dikirim
+2061|Pesan dan peringatan terkirim
+2062|Buku tamu (sudah keluar)
+2063|Catatan insiden yang ditutup
+2064|Catatan keuangan (batas minimum hukum)
+2065|Menerima pertanyaan
+2066|Membaca data siswa
+2067|Membaca jumlah pendaftaran
+2068|Memeriksa tagihan
+2069|Membaca kelas, guru, dan orang tua
+2070|Menambah siswa, orang tua, dan kelas
+2071|Mengunggah file CSV
+2072|Membaca kehadiran
+2073|Memeriksa kata sandi untuk situs Anda
+2074|Memasukkan pengguna dari situs Anda
+2075|Memberi siswa akses masuk sendiri
+2076|Semuanya (khusus asisten AI)
+2077|Pertanyaan
+2078|Diterima
+2079|Sudah dihubungi
+2080|Kunci API
+2081|Kunci hanya menjangkau izin yang Anda berikan. Saat diganti, rahasianya langsung berubah.
+2082|Izin
+2083|Buat kunci
+2084|Diawali
+2085|Izin-izin
+2086|Panggilan
+2087|Terakhir dipakai
+2088|Dicabut
+2089|Cabut
+2090|Webhook
+2091|Setiap kiriman kami tanda tangani. Yang gagal dicoba lagi dengan jeda makin panjang, lalu menunggu di sini.
+2092|alamat https://
+2093|Pertanyaan diterima
+2094|Pendaftaran berubah
+2095|Pembayaran selesai
+2096|Terkirim
+2097|Dihentikan
+2098|Aktif
+2099|Kiriman gagal
+2100|Percobaan
+2101|Kesalahan terakhir
+2102|Asuransi, uji kelayakan, izin, dan SIM yang habis dalam 30 hari ke depan.
+2103|Asuransi
+2104|Kelayakan
+2105|Izin trayek
+2106|Emisi
+2107|Setiap eksemplar dan tempat seharusnya.
+2108|Untuk anak di bawah umur, persetujuan memberi tahu wali. Ditolak jika tidak ada yang bisa diberi tahu.
+2109|Sarapan
+2110|Makan siang
+2111|Camilan
+2112|Makan malam
+2113|Hanya pemilik dan petugas administrasi yang dapat membuka ini. Setiap tampilan dicatat di log audit.
+2114|Insiden
+2115|Disiplin
+2116|Sedang
+2117|Tinggi
+2118|Guru hanya melihat daftar singkat ini. Rinciannya tetap pada pemilik dan petugas administrasi.
+2119|Alergi
+2120|Kondisi
+2121|Harus disetujui pemilik lain, bukan pemohon.
+2122|Sertifikat yang terbit tidak dapat diubah. Siapa pun dapat memeriksanya dengan kodenya.
+2123|Surat keterangan siswa
+2124|Kelakuan baik
+2125|Partisipasi
+2126|Klub
+2127|Olahraga
+2128|Pemilik (semua)
+2129|Peran adalah kumpulan peran dasar yang diberi nama. Berlaku saat masuk berikutnya. Tak seorang pun dapat mengubah perannya sendiri, dan pemilik terakhir tidak dapat dihapus.
+2130|Admin kampus hanya melihat siswa dan kelas di kampusnya.
+2131|Pratinjau satu bulan, lalu kunci. Penggajian terkunci tidak pernah berubah; perbaiki kesalahan dengan penyesuaian di bulan berikutnya. Kepatuhan pajak dan ketenagakerjaan adalah tanggung jawab sekolah.
+2132|Aturan berversi dan tidak pernah diubah. Tambahkan versi baru untuk mengubahnya. Persentase dalam basis poin (1200 = 12%).
+2133|Pendapatan
+2134|Potongan
+2135|Jumlah tetap (satuan terkecil)
+2136|Persen dari gaji pokok (basis poin)
+2137|Proyek
+2138|Tesis
+2139|Magang
+2140|Notulen tidak dapat diubah setelah diarsipkan.
+2141|Data siswa baru sampai ke perusahaan setelah persetujuannya dicatat di sini.
+2142|Penunggak biaya
+2143|Terlambat minimal (hari)
+2144|Kehadiran per siswa
+2145|Tandai di bawah (%)
+2146|Jumlah siswa per kelas
+2147|Orang lain mengubah nilai {name}. Nilai mereka ditampilkan; Anda tadi mengetik {value}.
+2148|Video singkat untuk layar ini

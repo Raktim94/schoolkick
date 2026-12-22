@@ -95,7 +95,7 @@ export function MarkSheet({ id, staff, canApprove }: { id: string; staff: boolea
   const [cells, setCells] = useState<Record<string, string>>(() => readDraft(id));   // only what the teacher typed
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<'idle' | 'saving' | 'error'>('idle');
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(''), [clash, setClash] = useState('');
   const [showHistory, setShowHistory] = useState(false), [saves, setSaves] = useState(0);
   const [csv, setCsv] = useState('');
   const [issues, setIssues] = useState<{ row: number; message: string }[] | null>(null);
@@ -127,17 +127,26 @@ export function MarkSheet({ id, staff, canApprove }: { id: string; staff: boolea
 
   const send = async () => {
     if (busy.current) { again.current = true; return; }
-    const todo = dirty.map((x) => ({ id: x.r.learnerId, text: x.text, parsed: x.parsed as Extract<Parsed, { kind: 'ok' }>, reason: reasons[x.r.learnerId]?.trim() ?? '' }));
+    const todo = dirty.map((x) => ({ id: x.r.learnerId, text: x.text, parsed: x.parsed as Extract<Parsed, { kind: 'ok' }>, reason: reasons[x.r.learnerId]?.trim() ?? '', was: x.r.status === null ? null : { status: x.r.status, score: x.r.score }, name: x.r.name }));
     if (!todo.length) return;
     busy.current = true; setSaving('saving');
     try {
-      await api('PUT', `/assessments/${id}/marks`, { entries: todo.map((t) => ({ learnerId: t.id, status: t.parsed.status, ...(t.parsed.status === 'scored' && { score: t.parsed.score }), ...(needReason && { reason: t.reason }) })) });
+      await api('PUT', `/assessments/${id}/marks`, { entries: todo.map((t) => ({ learnerId: t.id, status: t.parsed.status, was: t.was, ...(t.parsed.status === 'scored' && { score: t.parsed.score }), ...(needReason && { reason: t.reason }) })) });
       setSaved((s) => ({ ...s, ...Object.fromEntries(todo.map((t) => [t.id, { status: t.parsed.status, score: t.parsed.score }])) }));
       // Forget only what was sent and has not been changed since; anything typed meanwhile is still waiting.
       setCells((c) => { const n = { ...c }; for (const t of todo) if (n[t.id] === t.text) delete n[t.id]; return n; });
       if (needReason) setReasons((rs) => { const n = { ...rs }; for (const t of todo) delete n[t.id]; return n; });
       setSaving('idle'); setSaves((n) => n + 1); sheet.reload();
-    } catch (e: any) { setSaving('error'); setNote(e.message ?? ''); }
+    } catch (e: any) {
+      const lost = e.code === 'stale' && todo.find((x) => x.id === e.details?.learnerId);
+      if (lost) {
+        // Show the other person's mark in that cell; the rest of the typing stays and is sent again.
+        setCells((c) => { const n = { ...c }; delete n[lost.id]; return n; });
+        setSaved((s) => { const n = { ...s }; delete n[lost.id]; return n; });
+        setClash(t('Someone else changed the mark for {name}. Their mark is shown; you had typed {value}.', { name: lost.name, value: lost.text }));
+        setSaving('idle'); sheet.reload();
+      } else { setSaving('error'); setNote(e.message ?? ''); }
+    }
     finally { busy.current = false; if (again.current) { again.current = false; void send(); } }
   };
   // Draft sheets save by themselves a moment after the last change.
@@ -188,6 +197,7 @@ export function MarkSheet({ id, staff, canApprove }: { id: string; staff: boolea
     <>
       <PageHead title={a.name} sub={`${t('Out of {max}.', { max: a.maxMarks })} ${t(STATE[a.state])}.`}><Link className="btn secondary" to="/marks">{t('All assessments')}</Link></PageHead>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
+      {clash && <Status kind="error">{clash}</Status>}
       {!editable && <Status kind="info">{t('This sheet was submitted. A registrar or administrator can correct it.')}</Status>}
       <div className="marks-progress" role="status" aria-live="polite">
         <Meter value={entered} max={rows.length} label={t('Marks entered')} />

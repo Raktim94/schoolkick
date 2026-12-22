@@ -377,3 +377,5 @@ main pre { max-width: 100%; min-width: 0; overflow-x: auto; white-space: pre; }
 .compact .card { padding: var(--space-3); gap: var(--space-1); }
 .compact main { padding: var(--space-4); }
 @media (pointer: fine) { .compact input, .compact select, .compact textarea, .compact .btn { min-height: 34px; padding-block: var(--space-1); } }
+
+.help-video { display: block; width: 100%; aspect-ratio: 16 / 9; margin-block-end: var(--space-4); border-radius: 8px; background: #000; }

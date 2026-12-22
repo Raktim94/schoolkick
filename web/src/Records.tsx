@@ -4,6 +4,7 @@ import { Cell, Column, Row, Table, TableBody, TableHeader } from 'react-aria-com
 import type { SortDescriptor } from 'react-aria-components';
 import type { FormEvent } from 'react';
 import { api } from './api';
+import { ifSafe } from './router';
 import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
 
 export type Field = { name: string; label: string; type?: 'text' | 'number' | 'date' | 'datetime-local' | 'textarea' | 'select' | 'checkbox'; options?: [string, string][]; optionsFrom?: { path: string; key: string; value: string; label: string }; required?: boolean; asList?: string };
@@ -86,7 +87,7 @@ export function RecordsScreen({ title, sub, sections, head = true }: { title: st
   return (
     <>
       {head && <PageHead title={title} sub={sub} />}
-      {sections.length > 1 && <div className="tabs" role="tablist">{sections.map((s) => <button key={s.id} role="tab" aria-selected={s.id === tab} className={s.id === tab ? 'on' : ''} onClick={() => setTab(s.id)}>{t(s.label)}</button>)}</div>}
+      {sections.length > 1 && <div className="tabs" role="tablist">{sections.map((s) => <button key={s.id} role="tab" aria-selected={s.id === tab} className={s.id === tab ? 'on' : ''} onClick={() => { if (s.id !== tab) ifSafe(() => setTab(s.id)); }}>{t(s.label)}</button>)}</div>}
       <SectionView key={cur.id} s={cur} quiet={sections.length > 1} />
     </>
   );
