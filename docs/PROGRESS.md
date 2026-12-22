@@ -23,15 +23,16 @@ Read this first after any context reset, then `git log -20`, then continue from 
 | 3 Teacher speed (#73) | done, closed | 6982fff | docs/teacher-speed.md |
 | 4 Search + safety (#74 #75) | done, closed | 61a46fd | docs/destructive-actions-audit.md |
 | 5 India compliance (#77 #78) | built 2026-12-22 | see git log | docs/wiki/22; official upload format and non-middle-stage card wording unverified |
-| 6 UI quality (#84) | partly | see git log | own dialogs and compact layout done; react-aria tables and forms, Lighthouse not done |
-| 7 Onboarding + help (#79 #80 #81) | built 2026-12-22 | see git log | no real Tally/ERP files, no real SMS provider, no videos, help text English only |
+| 6 UI quality (#84) | partly | see git log | own dialogs, compact layout, bundle split done; react-aria tables and forms not done |
+| 7 Onboarding + help (#79 #80 #81) | built 2026-12-22 | see git log | no real Tally/ERP files, no real SMS provider, no videos |
 | Profile history (#85) | built 2026-12-22 | see git log | migration 050 |
 
 ## Still open (needs people or outside access)
 - #82 independent accessibility audit and real-device testing.
 - #83 Reddit and forum evidence (reddit.com refuses the research tool).
 - Not deployed. Deploying is a separate, explicit step.
-- `e2e/teacher-speed.mjs` failed once on 2026-12-22 in a long local run (typed marks read as 0); it passed 5 reruns. Watch for it in CI.
+- `e2e/teacher-speed.mjs` flake of 2026-12-22 (typed marks read as 0): cause was the sheet clearing typed values before its reload returned. Fixed in `web/src/Marks.tsx`; `e2e/screens-new.mjs` holds the reload back to keep it fixed.
+- Main bundle: 557.01 kB (176.29 gzip) before, 327.10 kB (103.51 gzip) after splitting the palette, dialogs, help and theme switch.
 
 ## Decisions
 (none yet)
@@ -48,7 +49,7 @@ Method: `e2e/roles.mjs` (six roles x every menu screen x 375/1440 x light/dark: 
 | Finance home: two h1 | fixed |
 | Guardian gate: 404 on /guardian/id-card when no card issued | fixed, server test gate.test.ts |
 | Phone targets under 44 px; text areas under 16 px | fixed |
-| Cross-school GET of five by-id routes returns 200 with an empty list (not 404) | open, low (no data exposed) |
+| Cross-school GET of five by-id routes returns 200 with an empty list (not 404) | fixed 2026-12-22, server/test/privacy.test.ts |
 | reports.test.ts collation order on macOS | not a bug in code, see baseline |
 Axe serious/critical: none found on any screen at either width in either theme.
 Not tested in phase 1: keyboard-only walk of every screen (e2e/keyboard.mjs covers 8 screens and passes); screens that need data the seed lacks (transport, library, hostel have empty states only); real devices.

@@ -2,13 +2,20 @@
 
 ## Unreleased
 
+- Hardening and finishing (2026-12-22):
+  - **Privacy:** a deletion request now also reaches the learner's sign-in, account requests, applications, report cards, certificates, pickup and early-leave records, parent messages, hostel complaints and the recycle bin (migration 054). The owner's export covers every table of the school, without passwords or secrets. Restoring a profile no longer brings back an APAAR ID whose consent was refused.
+  - **Security:** another school's ids answer "not found" on every by-id read. Webhooks are refused for private addresses however they are written, and checked again when the connection is made. The public enquiry form has a size limit and uses the same trusted client address as sign-in. Every CSV export has the same spreadsheet-formula guard.
+  - **Fixed:** typed marks no longer blank for a moment after autosave; compact layout now makes text smaller; Ctrl K works before search has loaded; saving a progress card someone else has changed is refused instead of overwriting it; a double click no longer submits a form twice.
+  - **Faster first load:** the main script went from 557 kB (176 kB gzip) to 327 kB (104 kB gzip).
+  - **Translations:** the newer screens and the help panel are translated into all ten languages (machine-assisted drafts, no native-speaker review); `npm run lint:i18n` now checks every screen file.
+
 - Progress cards, India records, moving in, and families without email (2026-12-22, #77 #78 #79 #80 #81 #84 #85):
   - **Competency progress card** in the shape of the PARAKH Holistic Progress Card: per student and period, drafted by teachers, published by the office, printable. Not an NCERT or board certified document. Migration 052.
   - **India records**: UDISE code, PEN and APAAR ID with parental consent, a missing-data report and a CSV working list (not an official upload format). No Aadhaar numbers are stored. Migration 051. Rules and sources: `docs/wiki/22-progress-cards-and-india.md`.
   - **Import from other systems**: title rows skipped, common column names recognised, a "which column is which?" step, day-first dates, rupee amounts and closing balances. Not tested against real Tally or ERP files.
   - **SMS and WhatsApp** through a webhook (`MESSAGE_WEBHOOK_URL`), recorded with consent; **fee slips** and **notice** print views. Tested with a mock provider only. Migration 053.
   - **Profile history** for learner and staff profiles with restore; erasure removes it. Migration 050.
-  - **Help** on the main screens, confirm and reason boxes in the app's own dialogs, a compact layout switch. Help text is English only.
+  - **Help** on the main screens, confirm and reason boxes in the app's own dialogs, a compact layout switch.
   - New translations are drafts with no native-speaker review.
 - Workflow (2026-12-21, #70 #72 #76 and #69 for teachers and parents):
   - **Menu by job.** Owner and registrar: Today, Admissions, Students, Teaching, Money, Communicate, Admin (was about 40 destinations). Teacher, finance and parent menus have at most seven entries and end with **Modules**, a searchable page of everything the role may use with one line each. The phone tab bar is four entries plus More. Every old address still opens its screen. `e2e/nav-clicks.mjs` fails if a menu has more than seven entries or a common task takes more than two clicks.
