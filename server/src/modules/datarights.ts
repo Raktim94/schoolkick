@@ -190,6 +190,10 @@ export function dataRightsModule(k: Kernel) {
         `update parent_threads set subject = '[Erased on request]' where learner_id = $1 and tenant_id = $2`,
         `update hostel_complaints set body = '[Erased on request]', resolution = null where learner_id = $1 and tenant_id = $2`,
         `update alumni set employer = null, role_title = null, show_in_directory = false where learner_id = $1 and tenant_id = $2`,
+        // accommodations can describe a disability, so it goes even though the registration itself is kept.
+        `update exam_registrations set accommodations = null, override_reason = case when override_reason is null then null else '[Erased on request]' end where learner_id = $1 and tenant_id = $2`,
+        `update hostel_outpasses set reason = '[Erased on request]' where learner_id = $1 and tenant_id = $2`,
+        `update achievements set title = '[Erased on request]' where learner_id = $1 and tenant_id = $2`,
         // The recycle bin holds whole rows that could otherwise be put back.
         `delete from recycle_items where tenant_id = $2 and position($1::text in payload::text) > 0`,
       ]) await x.q.query(sql, [id, t]);

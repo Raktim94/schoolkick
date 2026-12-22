@@ -203,7 +203,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const staff = active === 'owner' || active === 'registrar';
   if (path === '/security' || me.mfaSetupRequired) { page = <Security mfaEnabled={!!me.mfaEnabled} setupRequired={!!me.mfaSetupRequired} onChanged={onSignOutOrRefresh} />; title = 'Security'; }
   else if (path === '/') {
-    page = staff ? <Overview canAudit={active === 'owner'} /> : active === 'learner' ? <LearnerHome /> : active === 'teacher' ? <Today /> : active === 'guardian' ? <Guardian /> : <><PageHead title="Finance" sub="Collections, overdue fees and decisions waiting." /><Worklist role="finance" /><p><Link className="btn secondary" to="/fees">All invoices and payments</Link></p></>;
+    page = staff ? <Overview canAudit={active === 'owner'} /> : active === 'learner' ? <LearnerHome /> : active === 'teacher' ? <Today /> : active === 'guardian' ? <Guardian /> : <><PageHead title="Finance" sub="Collections, overdue fees and decisions waiting." /><Worklist role="finance" /><p><Link className="btn secondary" to="/fees">{t('All invoices and payments')}</Link></p></>;
     title = items[0]!.label;
   }
   else if (progressOf && (staff || active === 'teacher')) { page = <ProgressCards key={progressOf} id={progressOf} staff={staff} />; title = 'Progress card'; }
@@ -270,7 +270,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (active === 'owner' && path === '/audit') { page = <Audit />; title = 'Audit log'; }
   else if (staff && (Object.keys(HUBS) as Hub[]).some((h) => HUBS[h].to === path)) { const h = (Object.keys(HUBS) as Hub[]).find((x) => HUBS[x].to === path)!; page = <Modules role={active} hub={h} />; title = HUBS[h].title; }
   else if (path === '/modules') { page = <Modules role={active} />; title = 'Modules'; }
-  else page = <Empty title="This page does not exist" hint="Use the menu to find what you need."><p><Link className="btn" to="/">Go to the start</Link></p></Empty>;
+  else page = <Empty title={t('This page does not exist')} hint={t('Use the menu to find what you need.')}><p><Link className="btn" to="/">{t('Go to the start')}</Link></p></Empty>;
   useEffect(() => { document.title = `${title} | ${me.institution}`; }, [title, me.institution]);
 
   const account = (
@@ -299,7 +299,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
       <a className="skip" href="#main">{t('Skip to content')}</a>
       <aside className="side">
         <p className="inst"><Logo /><b>{me.institution}</b></p>
-        <button type="button" className="search-trigger" onClick={() => setPalette(true)}><RiSearchLine className="size-4" aria-hidden /><span>{t('Search')}</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button type="button" className="search-trigger" onClick={() => setPalette(true)}><RiSearchLine className="size-4" aria-hidden /><span>{t('Search')}</span><kbd aria-hidden="true">{t('Ctrl K')}</kbd></button>
         <nav aria-label={t('Main')}><ul className="nav">{links('nav-link')}</ul></nav>
         {account}
       </aside>
@@ -346,11 +346,11 @@ function Auth({ onAuthed }: { onAuthed: () => void }) {
       if (mode === 'reset') {
         await api('POST', '/auth/password/reset', { token: resetToken, password: g('password') });
         history.replaceState(null, '', '/app/'); setMode('signin');
-        return 'Password changed. Sign in with the new password.';
+        return t('Password changed. Sign in with the new password.');
       }
       if (mode === 'signin') {
         try { await api('POST', '/auth/login', { email: g('email'), password: g('password'), ...(needCode && { code: g('code') }), ...(choices && { institutionId: g('institutionId') }) }); }
-        catch (err: any) { if (err.code === 'choose_institution') { setChoices(err.details.institutions); return 'Choose which institution to open.'; } if (err.code === 'mfa_required') { setNeedCode(true); return 'Enter the 6-digit code from your authenticator app, or a recovery code.'; } throw err; }
+        catch (err: any) { if (err.code === 'choose_institution') { setChoices(err.details.institutions); return t('Choose which institution to open.'); } if (err.code === 'mfa_required') { setNeedCode(true); return t('Enter the 6-digit code from your authenticator app, or a recovery code.'); } throw err; }
       } else await api('POST', '/tenants', { institution: g('institution'), name: g('name'), email: g('email'), password: g('password'), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
       onAuthed();
     });
@@ -359,7 +359,7 @@ function Auth({ onAuthed }: { onAuthed: () => void }) {
   const heading_t = t(heading);
   return (
     <main className="auth" id="main">
-      <p className="inst"><Logo /><b>SchoolKick</b></p>
+      <p className="inst"><Logo /><b>{t('SchoolKick')}</b></p>
       <form className="auth-card" onSubmit={submit} aria-labelledby="auth-h">
         <div className="tabs" role="tablist">
           <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'on' : ''} onClick={() => { setMode('signin'); act.clear(); }}>{t('Sign in')}</button>
@@ -369,16 +369,16 @@ function Auth({ onAuthed }: { onAuthed: () => void }) {
         {mode === 'create' && <><label>{t('Institution name')}<input name="institution" required minLength={2} maxLength={120} autoComplete="organization" /></label><label>{t('Your name')}<input name="name" required minLength={2} autoComplete="name" /></label></>}
         {mode !== 'reset' && <label>{t('Email')}<input name="email" type="email" required autoComplete="email" /></label>}
         {mode !== 'forgot' && <label>{t(mode === 'reset' ? 'New password' : 'Password')}{mode !== 'signin' && t(' (at least 10 characters)')}<input name="password" type="password" required minLength={mode === 'signin' ? 1 : 10} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} /></label>}
-        {mode === 'signin' && choices && <label>Institution<select name="institutionId" required>{choices.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
-        {mode === 'signin' && needCode && <label>Code<input name="code" required inputMode="numeric" autoComplete="one-time-code" autoFocus /></label>}
+        {mode === 'signin' && choices && <label>{t('Institution')}<select name="institutionId" required>{choices.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
+        {mode === 'signin' && needCode && <label>{t('Code')}<input name="code" required inputMode="numeric" autoComplete="one-time-code" autoFocus /></label>}
         {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
         <button className="btn" disabled={act.busy}>{act.busy ? t('Please wait…') : t({ signin: 'Sign in', create: 'Create institution', forgot: 'Email me a reset link', reset: 'Change password' }[mode])}</button>
         {mode === 'signin' && <button type="button" className="link" onClick={() => { setMode('forgot'); act.clear(); }}>{t('Forgot your password?')}</button>}
         {(mode === 'forgot' || mode === 'reset') && <button type="button" className="link" onClick={() => { setMode('signin'); act.clear(); }}>{t('Back to sign in')}</button>}
       </form>
-      <p className="muted"><a href="/">{t('About SchoolKick')}</a> · <a href="/docs">{t('Documentation')}</a> · <a href="/license">AGPL-3.0</a></p>
+      <p className="muted"><a href="/">{t('About SchoolKick')}</a> · <a href="/docs">{t('Documentation')}</a> · <a href="/license">{t('AGPL-3.0')}</a></p>
       <p className="muted"><label className="lang-pick">{t('Language')} <select value={lang} onChange={(e) => setLocale(e.target.value as Locale)}>{LOCALES.map((l) => <option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label></p>
-      <p className="muted">Early release: review the security notes and your local privacy rules before using real learner data.</p>
+      <p className="muted">{t('Early release: review the security notes and your local privacy rules before using real learner data.')}</p>
     </main>
   );
 }

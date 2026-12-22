@@ -26,14 +26,14 @@ export function Marks({ staff }: { staff: boolean }) {
   const act = useAction();
   const create = (e: FormEvent) => {
     e.preventDefault(); const f = e.currentTarget as HTMLFormElement;
-    act.run(async () => { await api('POST', '/assessments', { classId: val(e, 'classId'), subjectId: val(e, 'subjectId'), schemeId: val(e, 'schemeId'), name: val(e, 'name'), maxMarks: Number(val(e, 'maxMarks')), weight: Number(val(e, 'weight')) }); f.reset(); list.reload(); return 'Assessment created.'; });
+    act.run(async () => { await api('POST', '/assessments', { classId: val(e, 'classId'), subjectId: val(e, 'subjectId'), schemeId: val(e, 'schemeId'), name: val(e, 'name'), maxMarks: Number(val(e, 'maxMarks')), weight: Number(val(e, 'weight')) }); f.reset(); list.reload(); return t('Assessment created.'); });
   };
-  const addSubject = (e: FormEvent) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', '/subjects', { name: val(e, 'name') }); f.reset(); subjects.reload(); return 'Subject added.'; }); };
+  const addSubject = (e: FormEvent) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', '/subjects', { name: val(e, 'name') }); f.reset(); subjects.reload(); return t('Subject added.'); }); };
   const addScheme = (e: FormEvent) => {
     e.preventDefault(); const f = e.currentTarget as HTMLFormElement;
     act.run(async () => {
       const bands = val(e, 'bands').split(',').map((s) => s.trim()).filter(Boolean).map((s) => { const [grade, min] = s.split(':'); return { grade: grade!.trim(), min: Number(min) }; });
-      await api('POST', '/grading-schemes', { name: val(e, 'name'), bands }); f.reset(); schemes.reload(); return 'Grading scheme saved.';
+      await api('POST', '/grading-schemes', { name: val(e, 'name'), bands }); f.reset(); schemes.reload(); return t('Grading scheme saved.');
     });
   };
   return (
@@ -41,26 +41,26 @@ export function Marks({ staff }: { staff: boolean }) {
       <PageHead title="Marks" sub="Enter marks on any device, submit for approval, then release to families." />
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       <details className="import" open={!list.data?.assessments.length}>
-        <summary>New assessment</summary>
-        {!subjects.data?.subjects.length || !schemes.data?.schemes.length ? <p className="muted">Add at least one subject and one grading scheme first{staff ? ' (forms below)' : ' (ask an administrator)'}.</p> : null}
+        <summary>{t('New assessment')}</summary>
+        {!subjects.data?.subjects.length || !schemes.data?.schemes.length ? <p className="muted">{t('Add at least one subject and one grading scheme first')}{staff ? t(' (forms below)') : t(' (ask an administrator)')}.</p> : null}
         <form className="row" onSubmit={create}>
-          <label>Class<select name="classId" required defaultValue=""><option value="" disabled>Choose…</option>{classes.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-          <label>Subject<select name="subjectId" required defaultValue=""><option value="" disabled>Choose…</option>{subjects.data?.subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
-          <label>Grading<select name="schemeId" required defaultValue=""><option value="" disabled>Choose…</option>{schemes.data?.schemes.map((s) => <option key={s.id} value={s.id}>{s.name} v{s.version}</option>)}</select></label>
-          <label>Name<input name="name" required maxLength={120} placeholder="Unit test 1" /></label>
-          <label>Out of<input name="maxMarks" type="number" min="1" step="any" required defaultValue={100} /></label>
-          <label>Weight %<input name="weight" type="number" min="1" max="100" step="any" required defaultValue={100} /></label>
-          <button className="btn" disabled={act.busy}>Create</button>
+          <label>{t('Class')}<select name="classId" required defaultValue=""><option value="" disabled>{t('Choose…')}</option>{classes.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <label>{t('Subject')}<select name="subjectId" required defaultValue=""><option value="" disabled>{t('Choose…')}</option>{subjects.data?.subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+          <label>{t('Grading')}<select name="schemeId" required defaultValue=""><option value="" disabled>{t('Choose…')}</option>{schemes.data?.schemes.map((s) => <option key={s.id} value={s.id}>{s.name} v{s.version}</option>)}</select></label>
+          <label>{t('Name')}<input name="name" required maxLength={120} placeholder={t('Unit test 1')} /></label>
+          <label>{t('Out of')}<input name="maxMarks" type="number" min="1" step="any" required defaultValue={100} /></label>
+          <label>{t('Weight %')}<input name="weight" type="number" min="1" max="100" step="any" required defaultValue={100} /></label>
+          <button className="btn" disabled={act.busy}>{t('Create')}</button>
         </form>
         {staff && <>
-          <form className="row" onSubmit={addSubject}><label>New subject<input name="name" required maxLength={80} /></label><button className="btn secondary">Add subject</button></form>
-          <form className="row" onSubmit={addScheme}><label>Scheme name<input name="name" required maxLength={80} placeholder="Standard" /></label><label>Bands (grade:minimum %)<input name="bands" required placeholder="A:80, B:60, C:40, D:0" /></label><button className="btn secondary">Save scheme</button></form>
+          <form className="row" onSubmit={addSubject}><label>{t('New subject')}<input name="name" required maxLength={80} /></label><button className="btn secondary">{t('Add subject')}</button></form>
+          <form className="row" onSubmit={addScheme}><label>{t('Scheme name')}<input name="name" required maxLength={80} placeholder={t('Standard')} /></label><label>{t('Bands (grade:minimum %)')}<input name="bands" required placeholder="A:80, B:60, C:40, D:0" /></label><button className="btn secondary">{t('Save scheme')}</button></form>
         </>}
       </details>
-      {list.loading ? <Loading /> : !list.data?.assessments.length ? <Empty title="No assessments yet" hint="Create one above to start entering marks." /> : (
+      {list.loading ? <Loading /> : !list.data?.assessments.length ? <Empty title={t('No assessments yet')} hint={t('Create one above to start entering marks.')} /> : (
         <ul className="cards wide">{list.data.assessments.map((a) => (
-          <li key={a.id} className="card static"><b>{a.name}</b><span className="muted">{a.class} · {a.subject} · out of {a.maxMarks}</span>
-            <span>{STATE[a.state]}. {a.entered} entered.</span><Link className="btn secondary" to={`/marks/${a.id}`}>{a.state === 'draft' ? 'Enter marks' : 'Open'}</Link>
+          <li key={a.id} className="card static"><b>{a.name}</b><span className="muted">{t('{class} · {subject} · out of {maxMarks}', { class: a.class, subject: a.subject, maxMarks: a.maxMarks })}</span>
+            <span>{t(STATE[a.state])}{t('. {entered} entered.', { entered: a.entered })}</span><Link className="btn secondary" to={`/marks/${a.id}`}>{a.state === 'draft' ? t('Enter marks') : t('Open')}</Link>
             {a.state === 'draft' && <EditBox title={a.name} path={`/assessments/${a.id}/rename`} done={list.reload} remove={a.entered ? undefined : { path: `/assessments/${a.id}/delete`, ask: 'Delete this assessment? No marks have been entered.' }} fields={[{ name: 'name', label: 'Name', value: a.name, required: true, max: 120 }]} />}</li>
         ))}</ul>
       )}
@@ -158,7 +158,7 @@ export function MarkSheet({ id, staff, canApprove }: { id: string; staff: boolea
   }, [sheet.data, editable, draft]);
 
   if (sheet.loading && !sheet.data) return <Loading />;
-  if (!sheet.data || !a) return <Status kind="error">{sheet.error ?? 'Could not load this sheet.'}</Status>;
+  if (!sheet.data || !a) return <Status kind="error">{sheet.error ?? t('Could not load this sheet.')}</Status>;
 
   const inputs = () => [...(grid.current?.querySelectorAll<HTMLInputElement>('input[data-marks]') ?? [])];
   const goto = (from: number, step: number) => { const list = inputs(); const el = list[from + step]; if (el) { el.focus(); el.select(); } else if (step > 0) (document.querySelector('.sticky-actions button:not([disabled])') as HTMLElement | null)?.focus(); };
@@ -179,16 +179,16 @@ export function MarkSheet({ id, staff, canApprove }: { id: string; staff: boolea
   const reasonsDone = dirty.every((x) => (reasons[x.r.learnerId]?.trim().length ?? 0) >= 3);
   const checkCsv = (dry: boolean) => act.run(async () => {
     const r = await api<{ rows: number; issues: { row: number; message: string }[]; applied: boolean; saved?: number }>('POST', `/assessments/${id}/marks/csv?dryRun=${dry ? 1 : 0}`, csv, 'text/csv');
-    setIssues(r.issues); if (r.applied) { setCsv(''); sheet.reload(); return `Imported ${r.saved} rows.`; }
-    return r.issues.length ? '' : `Checked ${r.rows} rows. No problems found.`;
+    setIssues(r.issues); if (r.applied) { setCsv(''); sheet.reload(); return t('Imported {saved} rows.', { saved: r.saved }); }
+    return r.issues.length ? '' : t('Checked {rows} rows. No problems found.', { rows: r.rows });
   });
   const missing = rows.length - entered;
   const status = !online ? t('Offline. Your changes are kept on this device.') : saving === 'saving' ? t('Saving…') : saving === 'error' ? t('Not saved.') : dirty.length || bad.length ? (draft ? t('Saving soon…') : t('Not saved yet.')) : t('All changes saved.');
   return (
     <>
-      <PageHead title={a.name} sub={`Out of ${a.maxMarks}. ${STATE[a.state]}.`}><Link className="btn secondary" to="/marks">All assessments</Link></PageHead>
+      <PageHead title={a.name} sub={`${t('Out of {max}.', { max: a.maxMarks })} ${t(STATE[a.state])}.`}><Link className="btn secondary" to="/marks">{t('All assessments')}</Link></PageHead>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      {!editable && <Status kind="info">This sheet was submitted. A registrar or administrator can correct it.</Status>}
+      {!editable && <Status kind="info">{t('This sheet was submitted. A registrar or administrator can correct it.')}</Status>}
       <div className="marks-progress" role="status" aria-live="polite">
         <Meter value={entered} max={rows.length} label={t('Marks entered')} />
         <b>{t('{n} of {total} entered', { n: entered, total: rows.length })}</b><span className="muted"> · {status}</span>
@@ -226,15 +226,15 @@ export function MarkSheet({ id, staff, canApprove }: { id: string; staff: boolea
         {editable && needReason && <button className="btn" disabled={!dirty.length || !reasonsDone || bad.length > 0 || saving === 'saving'} onClick={() => void send()}>{dirty.length ? t('Save {n} corrections', { n: dirty.length }) : t('No changes to save')}</button>}
         {draft && <button className="btn" disabled={act.busy || dirty.length > 0 || bad.length > 0 || missing > 0 || saving !== 'idle'} onClick={() => move('submit', 'Submitted for approval.')}>{t('Submit for approval')}</button>}
         {draft && missing > 0 && <span className="muted">{t('{n} learners still have no mark.', { n: missing })}</span>}
-        {a.state === 'submitted' && canApprove && <button className="btn" disabled={act.busy} onClick={() => move('approve', 'Approved.')}>Approve</button>}
-        {a.state === 'approved' && canApprove && <button className="btn" disabled={act.busy} onClick={async () => { if (await confirmDialog('Release these marks to families? They are notified.', 'Release to families')) void move('release', 'Released to families.'); }}>Release to families</button>}
+        {a.state === 'submitted' && canApprove && <button className="btn" disabled={act.busy} onClick={() => move('approve', 'Approved.')}>{t('Approve')}</button>}
+        {a.state === 'approved' && canApprove && <button className="btn" disabled={act.busy} onClick={async () => { if (await confirmDialog('Release these marks to families? They are notified.', 'Release to families')) void move('release', 'Released to families.'); }}>{t('Release to families')}</button>}
       </div>
       <details className="import" onToggle={(e) => setShowHistory((e.currentTarget as HTMLDetailsElement).open)}><summary>{t('History of every entry')}</summary>{showHistory && <MarkHistory id={id} key={saves} />}</details>
-      {a.state === 'draft' && <details className="import"><summary>Import from CSV</summary>
-        <p className="muted">Columns: <code>student_id</code>, <code>score</code>, optional <code>status</code>. Checked fully before anything is saved.</p>
-        <textarea aria-label="CSV contents" rows={4} value={csv} onChange={(e) => { setCsv(e.target.value); setIssues(null); }} placeholder={'student_id,score\nA-1,42'} />
-        <div className="row"><button className="btn secondary" disabled={!csv || act.busy} onClick={() => checkCsv(true)}>Check file</button><button className="btn" disabled={!csv || act.busy || issues === null || issues.length > 0} onClick={() => checkCsv(false)}>Import</button></div>
-        {issues && issues.length > 0 && <table className="table"><caption>{issues.length} problem(s)</caption><thead><tr><th>Row</th><th>Problem</th></tr></thead><tbody>{issues.map((i, k) => <tr key={k}><td>{i.row}</td><td>{i.message}</td></tr>)}</tbody></table>}
+      {a.state === 'draft' && <details className="import"><summary>{t('Import from CSV')}</summary>
+        <p className="muted">{t('Columns:')}{' '}<code>student_id</code>, <code>score</code>{t(', optional')}{' '}<code>status</code>{t('. Checked fully before anything is saved.')}</p>
+        <textarea aria-label={t('CSV contents')} rows={4} value={csv} onChange={(e) => { setCsv(e.target.value); setIssues(null); }} placeholder={'student_id,score\nA-1,42'} />
+        <div className="row"><button className="btn secondary" disabled={!csv || act.busy} onClick={() => checkCsv(true)}>{t('Check file')}</button><button className="btn" disabled={!csv || act.busy || issues === null || issues.length > 0} onClick={() => checkCsv(false)}>{t('Import')}</button></div>
+        {issues && issues.length > 0 && <table className="table"><caption>{t('{n} problem(s)', { n: issues.length })}</caption><thead><tr><th>{t('Row')}</th><th>{t('Problem')}</th></tr></thead><tbody>{issues.map((i, k) => <tr key={k}><td>{i.row}</td><td>{i.message}</td></tr>)}</tbody></table>}
       </details>}
     </>
   );
@@ -250,16 +250,16 @@ export function ResultsTable({ subjects, overall, caption }: { subjects: Subj[];
   return (
     <table className="table results">
       <caption>{caption}</caption>
-      <thead><tr><th>Subject</th><th>Marks</th><th>Percent</th><th>Grade</th></tr></thead>
+      <thead><tr><th>{t('Subject')}</th><th>{t('Marks')}</th><th>{t('Percent')}</th><th>{t('Grade')}</th></tr></thead>
       <tbody>
         {subjects.map((s) => (
           <tr key={s.subject}>
-            <td><b>{s.subject}</b>{s.assessments?.length ? <details><summary>{s.assessments.length} assessment{s.assessments.length === 1 ? '' : 's'}</summary>
-              <ul className="plain">{s.assessments.map((a, i) => <li key={i}>{a.name}: {a.status === 'scored' ? `${a.score} / ${a.max}` : a.status}{a.weight ? ` (weight ${a.weight})` : ''}</li>)}</ul></details> : null}</td>
-            <td>{s.outOf ? `${s.obtained} / ${s.outOf}` : '-'}</td><td>{s.percent === null ? 'no result' : `${s.percent}%`}</td><td><b>{s.grade ?? '-'}</b>{s.result === 'fail' && <span className="muted"> below pass mark</span>}</td>
+            <td><b>{s.subject}</b>{s.assessments?.length ? <details><summary>{t('{n} assessment', { n: s.assessments.length })}{s.assessments.length === 1 ? '' : 's'}</summary>
+              <ul className="plain">{s.assessments.map((a, i) => <li key={i}>{a.name}: {a.status === 'scored' ? `${a.score} / ${a.max}` : a.status}{a.weight ? t(' (weight {weight})', { weight: a.weight }) : ''}</li>)}</ul></details> : null}</td>
+            <td>{s.outOf ? `${s.obtained} / ${s.outOf}` : '-'}</td><td>{s.percent === null ? t('no result') : `${s.percent}%`}</td><td><b>{s.grade ?? '-'}</b>{s.result === 'fail' && <span className="muted">{' '}{t('below pass mark')}</span>}</td>
           </tr>))}
       </tbody>
-      {overall && <tfoot><tr><th scope="row" colSpan={2}>Overall <span className="muted">(average of {overall.subjects} subject{overall.subjects === 1 ? '' : 's'}{overall.of > overall.subjects ? `; ${overall.of - overall.subjects} with nothing to count left out` : ''})</span></th><td>{overall.percent}%</td><td><b>{overall.grade}</b>{overall.result && <span> {overall.result === 'pass' ? 'Pass' : 'Did not pass'}</span>}</td></tr></tfoot>}
+      {overall && <tfoot><tr><th scope="row" colSpan={2}>{t('Overall')}{' '}<span className="muted">{t('(average of {subjects} subject', { subjects: overall.subjects })}{overall.subjects === 1 ? '' : 's'}{overall.of > overall.subjects ? t('; {n} with nothing to count left out', { n: overall.of - overall.subjects }) : ''})</span></th><td>{overall.percent}%</td><td><b>{overall.grade}</b>{overall.result && <span> {overall.result === 'pass' ? t('Pass') : t('Did not pass')}</span>}</td></tr></tfoot>}
     </table>
   );
 }
@@ -279,37 +279,37 @@ export function ReportCards() {
   const body = (f: HTMLFormElement) => ({ yearId: g(f, 'yearId'), ...(g(f, 'termId') && { termId: g(f, 'termId') }), ...(g(f, 'passPercent') && { passPercent: Number(g(f, 'passPercent')) }) });
   const one = (f: HTMLFormElement) => ({ learnerId: g(f, 'learnerId'), ...body(f), ...(g(f, 'reason') && { reason: g(f, 'reason') }) });
   const period$ = (
-    <><label>Year<select name="yearId" required value={yearId} onChange={(e) => setYearId(e.target.value)}><option value="" disabled>Choose…</option>{years.data?.years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
-      <label>Term<select name="termId" defaultValue="" key={yearId}><option value="">Whole year</option>{year?.terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-      <label>Pass mark % (optional)<input name="passPercent" type="number" min="0" max="100" step="any" inputMode="decimal" /></label></>
+    <><label>{t('Year')}<select name="yearId" required value={yearId} onChange={(e) => setYearId(e.target.value)}><option value="" disabled>{t('Choose…')}</option>{years.data?.years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
+      <label>{t('Term')}<select name="termId" defaultValue="" key={yearId}><option value="">{t('Whole year')}</option>{year?.terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+      <label>{t('Pass mark % (optional)')}<input name="passPercent" type="number" min="0" max="100" step="any" inputMode="decimal" /></label></>
   );
   return (
     <>
       <PageHead title="Report cards" sub="Built only from marks already released. A new version withdraws the old one, with a reason." />
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; act.run(async () => { setPrev(await api('POST', '/report-cards/preview', one(f))); }); }}>
-        <LearnerSelect name="learnerId" label="Learner" learners={learners.data?.learners ?? []} />
+        <LearnerSelect name="learnerId" label={t('Learner')} learners={learners.data?.learners ?? []} />
         {period$}
-        <label>Reason (only when reissuing)<input name="reason" maxLength={300} /></label>
-        <button className="btn secondary" disabled={act.busy}>Preview</button>
-        <button type="button" className="btn" disabled={act.busy} onClick={(e) => { const f = (e.currentTarget as HTMLButtonElement).form!; if (!f.reportValidity()) return; act.run(async () => { await api('POST', '/report-cards/issue', one(f)); cards.reload(); return 'Report card issued.'; }); }}>Issue</button>
+        <label>{t('Reason (only when reissuing)')}<input name="reason" maxLength={300} /></label>
+        <button className="btn secondary" disabled={act.busy}>{t('Preview')}</button>
+        <button type="button" className="btn" disabled={act.busy} onClick={(e) => { const f = (e.currentTarget as HTMLButtonElement).form!; if (!f.reportValidity()) return; act.run(async () => { await api('POST', '/report-cards/issue', one(f)); cards.reload(); return t('Report card issued.'); }); }}>{t('Issue')}</button>
       </form>
-      {prev && (prev.subjects.length ? <ResultsTable caption={`Preview for ${prev.learner.name}`} subjects={prev.subjects} overall={prev.overall} /> : <Status kind="info">No released results yet for {prev.learner.name} in this period.</Status>)}
-      <details className="import"><summary>Issue for a whole class</summary>
-        <p className="muted">Gives every learner in the class who has released results a first report card. Cards that already exist are left as they are.</p>
+      {prev && (prev.subjects.length ? <ResultsTable caption={t('Preview for {name}', { name: prev.learner.name })} subjects={prev.subjects} overall={prev.overall} /> : <Status kind="info">{t('No released results yet for {name} in this period.', { name: prev.learner.name })}</Status>)}
+      <details className="import"><summary>{t('Issue for a whole class')}</summary>
+        <p className="muted">{t('Gives every learner in the class who has released results a first report card. Cards that already exist are left as they are.')}</p>
         <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; act.run(async () => {
           const r = await api<{ issued: number; alreadyIssued: number; noResults: string[] }>('POST', '/report-cards/issue-class', { classId: g(f, 'classId'), ...body(f) });
-          cards.reload(); return `${r.issued} issued, ${r.alreadyIssued} already had one${r.noResults.length ? `, no released results yet for ${r.noResults.join(', ')}` : ''}.`; }); }}>
-          <label>Class<select name="classId" required defaultValue=""><option value="" disabled>Choose…</option>{classes.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}{c.year ? ` (${c.year})` : ''}</option>)}</select></label>
+          cards.reload(); return t('{issued} issued, {had} already had one.', { issued: r.issued, had: r.alreadyIssued }) + (r.noResults.length ? ` ${t('No released results yet for {names}.', { names: r.noResults.join(', ') })}` : ''); }); }}>
+          <label>{t('Class')}<select name="classId" required defaultValue=""><option value="" disabled>{t('Choose…')}</option>{classes.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}{c.year ? ` (${c.year})` : ''}</option>)}</select></label>
           {period$}
-          <button className="btn" disabled={act.busy}>Issue for the class</button></form></details>
-      {cards.loading ? <Loading /> : !cards.data?.reportCards.length ? <Empty title="No report cards issued" /> : (
+          <button className="btn" disabled={act.busy}>{t('Issue for the class')}</button></form></details>
+      {cards.loading ? <Loading /> : !cards.data?.reportCards.length ? <Empty title={t('No report cards issued')} /> : (
         <ul className="cards wide">{cards.data.reportCards.map((c) => (
-          <li key={c.id} className="card static"><b>{c.learner}</b> <span className="muted">{period(c.data)}, version {c.version}{c.withdrawn ? `, withdrawn: ${c.withdrawnReason}` : ''}</span>
+          <li key={c.id} className="card static"><b>{c.learner}</b> <span className="muted">{period(c.data)}{t(', version {version}', { version: c.version })}{c.withdrawn ? t(', withdrawn: {withdrawnReason}', { withdrawnReason: c.withdrawnReason }) : ''}</span>
             <span>{c.data.subjects.map((s) => `${s.subject} ${s.grade ?? 'n/a'}`).join(' · ')}</span>
-            {c.data.overall && <span><b>Overall {c.data.overall.percent}%, grade {c.data.overall.grade}{c.data.overall.result ? `, ${c.data.overall.result === 'pass' ? 'pass' : 'did not pass'}` : ''}</b></span>}
-            <a className="btn secondary" href={`/api/v1/report-cards/${c.id}/pdf`} target="_blank" rel="noreferrer">Report card PDF</a>
-            {!c.withdrawn && <button className="btn secondary" disabled={act.busy} onClick={async () => { const reason = await promptDialog('Why is this card being withdrawn?', 'Reason', 'Withdraw'); if (reason && reason.length >= 3) act.run(async () => { await api('POST', `/report-cards/${c.id}/withdraw`, { reason }); cards.reload(); return 'Withdrawn.'; }); }}>Withdraw</button>}</li>
+            {c.data.overall && <span><b>{t('Overall {percent}%, grade {grade}', { percent: c.data.overall.percent, grade: c.data.overall.grade })}{c.data.overall.result ? `, ${c.data.overall.result === 'pass' ? 'pass' : 'did not pass'}` : ''}</b></span>}
+            <a className="btn secondary" href={`/api/v1/report-cards/${c.id}/pdf`} target="_blank" rel="noreferrer">{t('Report card PDF')}</a>
+            {!c.withdrawn && <button className="btn secondary" disabled={act.busy} onClick={async () => { const reason = await promptDialog('Why is this card being withdrawn?', 'Reason', 'Withdraw'); if (reason && reason.length >= 3) act.run(async () => { await api('POST', `/report-cards/${c.id}/withdraw`, { reason }); cards.reload(); return t('Withdrawn.'); }); }}>{t('Withdraw')}</button>}</li>
         ))}</ul>
       )}
     </>
@@ -325,11 +325,11 @@ export function FamilyResults() {
     <>
       <PageHead title="Report cards" />
       <FamilyProgressCards />
-      {!list.length ? <Empty title="No results released yet" hint="When the school issues a report card it appears here, with every subject." /> : list.map((c) => (
+      {!list.length ? <Empty title={t('No results released yet')} hint={t('When the school issues a report card it appears here, with every subject.')} /> : list.map((c) => (
         <section key={c.id} className="panel">
           <h2>{c.learner}</h2>
-          <ResultsTable caption={`${period(c.data)}${c.data.className ? `, ${c.data.className}` : ''}. Issued ${fmtTime(c.issuedAt)}.`} subjects={c.data.subjects} overall={c.data.overall} />
-          <a className="btn secondary" href={`/api/v1/report-cards/${c.id}/pdf`} target="_blank" rel="noreferrer">Print or save as PDF</a>
+          <ResultsTable caption={`${period(c.data)}${c.data.className ? `, ${c.data.className}` : ''}. ${t('Issued {date}.', { date: fmtTime(c.issuedAt) })}`} subjects={c.data.subjects} overall={c.data.overall} />
+          <a className="btn secondary" href={`/api/v1/report-cards/${c.id}/pdf`} target="_blank" rel="noreferrer">{t('Print or save as PDF')}</a>
         </section>))}
     </>
   );

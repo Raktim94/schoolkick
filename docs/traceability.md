@@ -69,6 +69,10 @@ Status: **working** = implemented, tested, reachable in the UI or API; **partial
 | ID cards, QR gate scan, pickup, visitors, early leave | working | gate.test |
 | Staff records, leave, duty roster, payroll | working | staff.test, payroll.test |
 | Profile history and restore (learner, staff) | working | workflow_gaps.test, e2e/gaps.mjs, e2e/screens-new.mjs |
+| Everyday corrections: accounts, leavers, classes, homework, notices | working | corrections.test, e2e/corrections.mjs |
+| Year end: classes in a year, rollover, leavers | working | corrections.test, academic.test, e2e/corrections.mjs |
+| Screens in ten languages (drafts, no native-speaker review) | partial | `npm run lint:i18n` |
+| Erasure reaches free text (exams, hostel, activities) | working | datarights.test |
 | Faculty, placements, scholarships | working | faculty_placements.test |
 | Transport, library | working | transport_library.test |
 | Hostel, health, inventory, certificates, clubs | working | campus_life.test |

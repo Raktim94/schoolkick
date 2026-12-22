@@ -23,7 +23,7 @@ export function Modules({ role, hub }: { role: Role; hub?: Hub }) {
       {hub ? <PageHead title={HUBS[hub].title} sub={HUBS[hub].sub} /> : <PageHead title="Modules" sub="Every part of SchoolKick that you can use. Search by name." />}
       {mine.length > 6 && <label className="modules-search">{t('Search modules')}<input type="search" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" enterKeyHint="search" /></label>}
       <p className="sr" role="status" aria-live="polite">{t('{n} modules', { n: shown.length })}</p>
-      {!shown.length ? (needle ? <Empty title="No module matches that" hint="Try a shorter word, such as fees or marks." /> : <Empty title="Nothing extra here yet" hint="Everything you can use is in the menu." />) : hubs.map((h) => (
+      {!shown.length ? (needle ? <Empty title={t('No module matches that')} hint={t('Try a shorter word, such as fees or marks.')} /> : <Empty title={t('Nothing extra here yet')} hint={t('Everything you can use is in the menu.')} />) : hubs.map((h) => (
         <section key={h} className="modules-group" aria-labelledby={`mg-${h}`}>
           {!hub && <h2 id={`mg-${h}`}><Link to={HUBS[h].to}>{t(HUBS[h].title)}</Link></h2>}
           <ul className="modules">{shown.filter((m) => m.hub === h).map((m) => (

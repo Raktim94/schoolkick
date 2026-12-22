@@ -940,3 +940,1114 @@
 940|Colocá-las no ano antigo
 941|{year} ainda não tem turmas.
 942|Criar nele as mesmas turmas
+943|Esta conta está desativada
+944|Peça a um responsável ou à secretaria.
+945|Olá, {name}
+946|Hoje,
+947|Aula
+948|com {teacher}
+949|Não há aulas hoje.
+950|· entrega {dueOn}
+951|Abrir a ficha
+952|Sem deveres por agora
+953|Sem avisos
+954|Minha presença, últimos 30 dias
+955|{present} presenças, {late} atrasos, {absent} faltas, {excused} justificadas.
+956|Nada registado ainda.
+957|Meus resultados
+958|Boletim, versão {version}, {date}
+959|Ainda sem resultados publicados
+960|Ainda não há alunos ligados à sua conta
+961|Peça à secretaria que ligue o seu e-mail à ficha do seu filho.
+962|Presença de {name}, últimas duas semanas
+963|✓ presente   ○ ausente   L atraso   E justificado. Dias sem marca não aparecem.
+964|Sem ligação: as marcas ficam neste dispositivo e serão enviadas ao voltar a ligação.
+965|Presença guardada de {n} aluno.
+966|Presença guardada de {n} alunos.
+967|{n} correção registada.
+968|{n} correções registadas.
+969|Voltar às turmas
+970|{done} de {total} marcados
+971|Está sem ligação. Esta é a lista vista pela última vez neste dispositivo. O que guardar fica aqui e é enviado ao voltar a ligação.
+972|Não foi possível atualizar a turma: {error}. A lista pode estar desatualizada.
+973|Está sem ligação. As marcas ficam neste dispositivo e são enviadas depois.
+974|Ainda não há alunos nesta turma
+975|Peça a um administrador que inscreva alunos.
+976|Alunos marcados
+977|Corrigido
+978|Motivo para mudar {status} para {status2}
+979|Por exemplo: marquei o aluno errado
+980|Guardar {n} alteração
+981|Guardar {n} alterações
+982|Indique o motivo de {n} correção
+983|Ocultar
+984|Mostrar
+985|histórico deste dia
+986|Nada registado neste dia
+987|As suas turmas
+988|Não tem turmas atribuídas
+989|Um administrador pode atribuir-lhe uma turma.
+990|{markedToday} de {learners} marcados
+991|Progresso da presença de {name}
+992|Rever
+993|Disciplina
+994|Qualquer
+995|Marcar dever
+996|Ainda sem deveres
+997|{done} de {learners} feitos
+998|Fechar lista
+999|Marcar quem entregou
+1000|Estado de {name}
+1001|Cobertura do programa
+1002|Unidade
+1003|Adicionar unidade
+1004|Ainda sem unidades
+1005|{percent}% coberto em {units} unidade(s). Professores:
+1006|nenhum
+1007|% coberto
+1008|Progresso guardado.
+1009|Planos de aula
+1010|Dia
+1011|Objetivos
+1012|Guardar plano
+1013|Ainda sem planos de aula.
+1014|Estado:
+1015|Guardado como rascunho. Publique quando estiver pronto.
+1016|Para
+1017|Todas as famílias
+1018|Turmas selecionadas
+1019|Turmas (se selecionadas)
+1020|Enviar mais tarde (opcional)
+1021|Guardar rascunho
+1022|Ainda sem avisos
+1023|publicado {date}
+1024|agendado {date}
+1025|todas as famílias
+1026|{n} turma(s)
+1027|{reads} de {recipients} famílias leram
+1028|Publicado. As famílias foram avisadas.
+1029|Publicar agora
+1030| · novo
+1031|Marcar como lido
+1032|Evento adicionado.
+1033|A sua resposta foi guardada.
+1034|Evento removido.
+1035|O que vem aí na escola. Diga se vai.
+1036|Todos
+1037|Programas
+1038|Rotas de autocarro
+1039|Adicionar evento
+1040|Sem eventos próximos
+1041|Abrir ligação anexa
+1042|Vai a {title}?
+1043|{yes} vão, {maybe} talvez, {no} não
+1044|{total} famílias avisadas: {sent} enviadas, {waiting} pendentes, {failed} não entregues.
+1045|Entrega
+1046|Mensagem enviada.
+1047|Enviado.
+1048|A secretaria já pode ler esta conversa.
+1049|Escreva ao professor do seu filho. As mensagens são privadas.
+1050|Mensagens dos pais das suas turmas. A secretaria só vê se uma das partes pedir.
+1051|{teacher} · {class} · sobre {learner}
+1052|Ainda sem conversas
+1053|{unread} novas
+1054|Partilhada com a secretaria
+1055|Conversa
+1056|{guardian} e {teacher}, sobre {learner}. Os professores respondem em {workingHours}.
+1057|Você
+1058| · enviado fora do horário
+1059|Responder
+1060|Pedir ajuda à secretaria
+1061|Avaliação criada.
+1062|Disciplina adicionada.
+1063|Escala de notas guardada.
+1064|Nova avaliação
+1065|Adicione primeiro uma disciplina e uma escala
+1066| (formulários abaixo)
+1067| (peça a um administrador)
+1068|Classificação
+1069|Teste de unidade 1
+1070|Cotação
+1071|Peso %
+1072|Criar
+1073|Nova disciplina
+1074|Adicionar disciplina
+1075|Nome da escala
+1076|Padrão
+1077|Níveis (nota:mínimo %)
+1078|Guardar escala
+1079|Ainda sem avaliações
+1080|Crie uma acima para começar a lançar notas.
+1081|{class} · {subject} · cotação {maxMarks}
+1082|. {entered} lançadas.
+1083|Não foi possível carregar a pauta.
+1084|{saved} linhas importadas.
+1085|{rows} linhas verificadas. Sem problemas.
+1086|Cotação {max}.
+1087|Todas as avaliações
+1088|Esta pauta foi enviada. A secretaria ou um administrador pode corrigi-la.
+1089|Aprovar
+1090|Importar de CSV
+1091|Colunas:
+1092|, opcional
+1093|. Tudo é verificado antes de guardar.
+1094|Conteúdo CSV
+1095|Verificar ficheiro
+1096|Importar
+1097|{n} problema(s)
+1098|Percentagem
+1099|Nota
+1100|{n} avaliação
+1101| (peso {weight})
+1102|sem resultado
+1103|abaixo da nota mínima
+1104|Global
+1105|(média de {subjects} disciplina
+1106|; {n} sem dados ficam de fora
+1107|Aprovado
+1108|Não aprovado
+1109|Ano
+1110|Período
+1111|Ano inteiro
+1112|% mínima (opcional)
+1113|Motivo (só ao reemitir)
+1114|Pré-visualizar
+1115|Boletim emitido.
+1116|Emitir
+1117|Pré-visualização de {name}
+1118|Sem resultados publicados de {name} neste período.
+1119|Emitir para a turma
+1120|Dá o primeiro boletim a cada aluno com resultados publicados. Os existentes ficam como estão.
+1121|{issued} emitidos, {had} já tinham.
+1122|Ainda sem resultados publicados: {names}.
+1123|Emitir para a turma
+1124|Sem boletins emitidos
+1125|, versão {version}
+1126|, retirado: {withdrawnReason}
+1127|Global {percent}%, nota {grade}
+1128|Boletim em PDF
+1129|Retirado.
+1130|Quando a escola emitir um boletim, aparece aqui com todas as disciplinas.
+1131|Emitido {date}.
+1132|De
+1133|Turma criada.
+1134|Professor atribuído.
+1135|Aluno inscrito.
+1136|Nova turma
+1137|Turma 6A
+1138|Criar turma
+1139|Crie uma turma, atribua um professor e inscreva alunos.
+1140|Ver presenças
+1141|{learners} aluno
+1142|Ainda sem professor
+1143|Presença de hoje de {name}
+1144|Presenças de hoje feitas
+1145|{markedToday} de {learners} marcados hoje
+1146|Professores e alunos
+1147|Atribuir professor
+1148|Atribuir
+1149|Inscrever
+1150|Aluno adicionado. O formulário está pronto para o próximo.
+1151|Adicionar aluno
+1152|Importar CSV
+1153|ID do aluno (opcional)
+1154|E-mail do responsável (opcional)
+1155|Guardar aluno
+1156|Ainda sem alunos
+1157|Adicione o primeiro acima ou importe uma folha.
+1158|Procurar alunos
+1159|{n} de {n2}
+1160|{n} aluno
+1161|{n} alunos
+1162|Nenhum aluno corresponde a “{q}”.
+1163|Conta criada. Partilhe a palavra-passe temporária em privado.
+1164|Responsável ligado ao aluno.
+1165|Adicionar pessoa
+1166|Ligar um responsável
+1167|Mensagens no telemóvel
+1168|Função
+1169|Criar conta
+1170|E-mail da conta do responsável
+1171|Ligar responsável
+1172|Procurar pessoas
+1173|{shown} de {total}
+1174|{n} pessoas
+1175|Ninguém corresponde a “{q}”.
+1176|Quem
+1177|Ação
+1178|Responsáveis
+1179|Datas
+1180|a
+1181|Nota
+1182|dias
+1183|Exame
+1184|Rejeitado.
+1185|Rejeitar
+1186|Admissão
+1187|Valor ({currency})
+1188|Valor
+1189|Estado
+1190|Aprovado
+1191|A aguardar aprovação
+1192|Sem propinas a mostrar
+1193|Quando a escola lançar uma propina, aparece aqui com o recibo após o pagamento.
+1194|Também pode pagar em dinheiro na secretaria.
+1195|Pague na secretaria.
+1196|A equipa regista e o recibo aparece aqui para imprimir.
+1197|Esta escola usa um fornecedor de pagamento de teste. Não há dinheiro real.
+1198|{number} · vence {date}
+1199|em falta de {amount}
+1200|Não volte a pagar para já.
+1201|Recebemos uma mensagem de pagamento que temos de verificar manualmente.
+1202|O seu pagamento ainda está a ser confirmado.
+1203|Se o dinheiro saiu da conta, não se perde. Indique esta referência à escola:
+1204|Atualização da escola
+1205| Previsto até {date}.
+1206|Iniciado {date}.
+1207|Continuar ou cancelar o pagamento
+1208|Pagar {amount} por UPI
+1209|Pagar {amount} online
+1210|A sua conta vê esta propina mas não a pode pagar. Pergunte na secretaria.
+1211|Pago {amount} em {date}
+1212|· reembolsado {amount}
+1213|Recibo {receiptNumber}
+1214|{n} tentativa(s) anterior(es) não concluída(s).
+1215|Depois de pagar, introduza o ID UPI (UTR)
+1216|Encontra-o nos detalhes do pagamento na app UPI. Não marca como paga; diz à secretaria o que procurar.
+1217|Já paguei
+1218|Referência {providerRef}
+1219|QR UPI de {amount} para {payee}
+1220|Leia com qualquer app UPI, ou
+1221|abra a sua app UPI
+1222|neste telemóvel. Pague a
+1223|). O valor e a referência já estão preenchidos; não os altere.
+1224|Disse que pagou. A secretaria verifica o extrato e confirma. Só depois fica como pago e surge o recibo.
+1225|Obrigado.
+1226|Ver recibo {receiptNumber}
+1227|O banco ainda não confirmou. A página atualiza-se sozinha.
+1228|A escola vai verificar e informar. Guarde a referência.
+1229|O pagamento não foi concluído, nada foi cobrado. Pode tentar de novo.
+1230|Fornecedor de teste (sem dinheiro real)
+1231|Um fornecedor real mostraria a sua página. Escolha a resposta.
+1232|Indicar sucesso
+1233|Indicar “em processamento”
+1234|Indicar falha
+1235|Não paguei, cancelar
+1236|Voltar às propinas
+1237|Recibo {number}
+1238|Transferir PDF
+1239|Recibo de pagamento
+1240|Número do recibo
+1241|Data e hora
+1242|Pago por
+1243|Método
+1244|ID da transação UPI
+1245|Referência da secretaria
+1246|Referência da transação
+1247|pago
+1248|Reembolsos registados
+1249|O reembolso não altera o recibo. Líquido pago: {amount}.
+1250|Leia para confirmar que o recibo é autêntico
+1251|Leia para confirmar que o recibo é autêntico.
+1252|Fatura criada.
+1253|Criar uma fatura
+1254|Propina do 1.º período
+1255|Filtrar por estado
+1256|Nenhuma fatura corresponde
+1257|Crie a primeira fatura acima.
+1258|{n} fatura(s)
+1259|Registado. Recibo {receiptNumber} emitido.
+1260|Fatura cancelada.
+1261|Pagamento online ou UPI:
+1262|Registar pagamento
+1263|Pagamentos
+1264|UPI (mostrar QR)
+1265|Valor recebido ({currency})
+1266|ID UPI (UTR) da app do banco
+1267|Referência (talão, UTR, cheque)
+1268|QR UPI de {amount}
+1269|Peça para ler o código. Pague a
+1270|). Registe só depois de o dinheiro aparecer no banco.
+1271|Motivo do cancelamento
+1272|Registar e emitir recibo
+1273|Cancelar fatura
+1274|Abrir recibo {number} para imprimir
+1275| (reembolsado {amount})
+1276|Valor a reverter ({currency})
+1277|Enviar para aprovação
+1278|Aprovado e registado. Se recebeu dinheiro, devolva pela mesma via.
+1279|Sem pedidos de reembolso
+1280|Peça a partir de uma fatura paga em Propinas, depois Pagamentos.
+1281|Rejeitado
+1282|{invoice} · pedido por {requestedBy} · {date}
+1283|por {decidedBy}: {decisionNote}
+1284|Métodos de pagamento
+1285|Dinheiro na secretaria está sempre ativo e emite recibo.
+1286|Há um fornecedor de pagamento online ligado.
+1287|Sem fornecedor online, e não há problema.
+1288|Adicione o UPI da escola para mostrar um QR.
+1289| UPI só funciona em faturas em INR.
+1290|ID UPI
+1291|escola@banco
+1292|Nome mostrado na app UPI
+1293|{created} faturas criadas.
+1294|Faturar a turma toda
+1295|Valor por aluno ({currency})
+1296|Criar faturas
+1297|Nada a reconciliar
+1298|Cada pagamento online está confirmado ou falhou.
+1299|pagador desconhecido
+1300|· iniciado
+1301|menos de uma hora
+1302|atrás · ref.
+1303|O pagador indica UTR:
+1304|. Procure no extrato e confirme abaixo.
+1305|Porque está aqui:
+1306|Nota do caso:
+1307|, previsto {date}
+1308|Informar a família
+1309|Nota que a família verá
+1310|Previsto para
+1311|Guardar atualização
+1312|Confirmar dinheiro recebido
+1313|Prova (linha do extrato, UTR)
+1314|O que verificou
+1315|Marcar pago e emitir recibo
+1316|Nenhum dinheiro recebido
+1317|Marcar como não pago
+1318|Desativado.
+1319|Desativar acesso
+1320|Perfil guardado.
+1321|Nota adicionada. As famílias nunca veem as notas.
+1322|Alerta médico: {medicalAlert}
+1323|Presenças, últimos 30 dias
+1324|Sem presenças registadas
+1325|Faturado {amount}, pago {amount2}, em dívida {amount3}
+1326|Sem faturas
+1327|Ninguém ligado
+1328|Gerir agregado
+1329|Versão {version}, emitido {date}
+1330|Nenhum emitido
+1331|Perfil
+1332|Não registado
+1333|Feminino
+1334|Masculino
+1335|Prefere não dizer
+1336|Alerta médico (curto)
+1337|Guardar perfil
+1338|Nascimento: {date}.
+1339|não registado
+1340|Escola anterior: {school}.
+1341|Sem dados de perfil.
+1342|Acesso do aluno
+1343|Menores de 13, ou sem data de nascimento: é preciso o consentimento de um responsável ligado. Pode desativar quando quiser. Os alunos nunca veem propinas.
+1344|Acesso criado. Dê a palavra-passe em pessoa, não por e-mail.
+1345|Palavra-passe (10+ caracteres)
+1346|Responsável que consente
+1347|Não necessário (13 ou mais)
+1348|Criar acesso
+1349|Notas da equipa
+1350|Categoria
+1351|Académico
+1352|Acompanhamento
+1353|Assiduidade
+1354|Família
+1355|Adicionar nota
+1356|Ainda sem notas
+1357|As notas não se editam nem apagam. Adicione outra para corrigir.
+1358|nome
+1359|Pedidos {days} dia(s).
+1360|Tipo de licença adicionado.
+1361|Ainda sem tipos de licença
+1362|Adicione um abaixo.
+1363|Peça aos RH para configurar.
+1364|Restam {remaining} de {allowance} dias este ano
+1365|Meio dia
+1366|Pedir licença
+1367|Novo tipo de licença
+1368|Ocasional
+1369|Dias por ano
+1370|Adicionar tipo
+1371|Dias
+1372|{fromDay} a {toDay}
+1373| por {decidedBy}
+1374|Cancelado.
+1375|Cancelar o meu
+1376|Sem pedidos de licença
+1377|{saved} alteração(ões) guardada(s).
+1378|Turno atribuído.
+1379|Presenças em {day}
+1380|em licença aprovada
+1381|Não marcado
+1382|De licença
+1383|Guardar presenças
+1384|Escala de serviço
+1385|Turno
+1386|Portão principal
+1387|{startsAt} a {endsAt}: {duty} ({person})
+1388|Sem turnos neste dia.
+1389|Registos
+1390|Admissão
+1391|Termina
+1392|Todas as faturas e pagamentos
+1393|Esta página não existe
+1394|Use o menu para encontrar o que precisa.
+1395|Ir para o início
+1396|Ctrl K
+1397|Introduza o código de 6 dígitos da app ou um código de recuperação.
+1398|SchoolKick
+1399|AGPL-3.0
+1400|Versão inicial: reveja as notas de segurança e as regras de privacidade antes de usar dados reais.
+1401|Sim
+1402|Não
+1403|qualquer
+1404|Claude Code
+1405|Turma renomeada.
+1406|Turma eliminada.
+1407|Removido da turma.
+1408|Também por configurar
+1409|Contexto letivo
+1410|Ano letivo
+1411|· {dueDays} dia(s)
+1412|restantes
+1413|Sem ano letivo ativo
+1414|Números principais
+1415|As suas aulas de hoje
+1416|até {endsAt}
+1417|Substituição
+1418|Responder
+1419|Agendar
+1420|{startsAt} a {endsAt}
+1421|Aprovado.
+1422|Dever marcado. Famílias avisadas.
+1423|Unidade adicionada.
+1424|Plano de aula guardado.
+1425|Obter o formulário de contacto do site
+1426|Cole no seu site. Bots que preenchem o campo oculto são ignorados.
+1427|Enviado para aprovação.
+1428|Publicado para as famílias.
+1429|SMS
+1430|WhatsApp
+1431|Nenhum módulo corresponde
+1432|Tente uma palavra mais curta, como fees ou marks.
+1433|Ainda não há mais nada aqui
+1434|Tudo o que pode usar está no menu.
+1435|título
+1436|Adicionar
+1437|Número
+1438|Evento
+1439|{done} de {n} passos feitos. A seguir:
+1440|Continuar configuração
+1441|Iniciar configuração
+1442|Adicione turmas e alunos para começar
+1443|O guia leva-o de uma escola vazia à chamada em cinco passos curtos, cada um com uma folha.
+1444|presentes ou atrasados, {marked} de {expected} alunos marcados
+1445|{marked} de {learners} marcados
+1446|mudou de {from} para {to}
+1447|{learnersWithoutGuardian} aluno(s)
+1448|sem responsável ligado
+1449|Páginas
+1450|Aspeto
+1451|Tema claro
+1452|Tema escuro
+1453|Igual ao sistema
+1454|Nada em dívida
+1455|A preparar QR…
+1456|Ainda não há nada aqui
+1457|Feito.
+1458|Nada na reciclagem
+1459|Eventos removidos, relatórios, épocas de exame, escalas substituídas e lugares após transferência ficam 30 dias.
+1460|Relatório
+1461|Registo de alunos (CSV)
+1462|Relatório guardado.
+1463|Guardar estas definições como
+1464|Nada a relatar
+1465|Nenhuma linha corresponde.
+1466|Sem relatórios guardados
+1467|Lembrar-me
+1468|Lembrete de {name}
+1469|Lembrete desativado.
+1470|Receberá um e-mail {value} a avisar que o relatório está pronto. Os dados não são enviados.
+1471|Desligado
+1472|Semanal
+1473|Mensal
+1474|CSV
+1475|Eliminado.
+1476|Imagem da câmara para ler um QR
+1477|Parar câmara
+1478|Notificações ativas neste navegador.
+1479|Notificações desativadas neste navegador.
+1480|Enviar-me e-mails sobre presenças, propinas e resultados
+1481|Sem e-mails a partir de (hora da escola)
+1482|Até
+1483|A sua função exige verificação em dois passos. Ative abaixo.
+1484|Verificação em dois passos
+1485|Guarde já estes códigos de recuperação.
+1486|Cada um funciona uma vez se perder o telemóvel. Não voltam a ser mostrados.
+1487|Já os guardei
+1488|Verificação em dois passos desativada.
+1489|A verificação em dois passos está
+1490|ativa
+1491|. Para desativar, confirme a palavra-passe e um código atual (ou de recuperação).
+1492|Desativar
+1493|Adicione esta chave a uma app (Google Authenticator, Aegis, 1Password…) e introduza o código de 6 dígitos.
+1494|Abrir na app de autenticação
+1495|Código de 6 dígitos
+1496|Ativar
+1497|Configurar verificação em dois passos
+1498|Palavra-passe alterada. Os outros dispositivos saíram.
+1499|Palavra-passe atual
+1500|Nova palavra-passe (mínimo 10)
+1501|SMS ou WhatsApp
+1502|Dispositivos com sessão
+1503|Sem outras sessões
+1504| (este dispositivo)
+1505|endereço desconhecido
+1506|· última atividade {date}
+1507|Sessão do dispositivo terminada.
+1508|Terminar sessão em todo o lado
+1509|Substituto definido. Os afetados foram avisados.
+1510|Aula cancelada. Os afetados foram avisados.
+1511|As minhas aulas
+1512|Semana anterior
+1513|Esta semana
+1514|Semana seguinte
+1515|Sem aulas
+1516|sem sala
+1517|Substituto: {substitute} (era {teacher})
+1518|Feriado: {holiday}
+1519|Substituir ou cancelar
+1520|Tempos e salas ({n} tempos, {n2} salas)
+1521|Tempo adicionado.
+1522|Tempo 1
+1523|Adicionar tempo
+1524|Sala adicionada.
+1525|Adicionar sala
+1526|Agendar uma aula
+1527|Adicione primeiro os tempos
+1528|Aula agendada.
+1529|Sem sala
+1530|· {class} · {period} em {date}. Professor: {teacher}.
+1531|Quem substitui?
+1532|Ninguém: cancelar a aula
+1533|ex.: baixa médica
+1534|Confirmar
+1535|Manter como estava
+1536|avisos pendentes
+1537|aviso pendente
+1538|{name}: {amount} em dívida, atrasado
+1539|{name}: {amount} a pagar
+1540|{name}, {date}. Diga à escola se vai.
+1541|{name}, {date}
+1542|A escola corrigiu este registo. O histórico é mantido.
+1543|Ver como gráfico
+1544|A tendência aparece após presenças em dois dias diferentes.
+1545|Parte dos alunos marcados presentes ou atrasados. Dias com registo.
+1546|Marcados
+1547|Presentes ou atrasados
+1548|Taxa
+1549| Use as setas para ler cada dia.
+1550|{attended} de {marked} presentes ou atrasados
+1551|Ainda sem turmas.
+1552|Cada célula é uma turma num dia. Mais escuro, mais presença. Vazia: sem registo.
+1553|Taxa de presença por turma e dia
+1554|Abrir {name}
+1555|Escala de cores
+1556|Sem registo
+1557|Removido.
+1558|Ano ativado.
+1559|Ano arquivado.
+1560|Fechar transição
+1561|Transitar para o próximo ano
+1562|Ano planeado.
+1563|Nome do ano
+1564|Planear ano
+1565|Ainda sem ano letivo
+1566|Planeie o primeiro ano acima e adicione os períodos.
+1567|{startsOn} a {endsOn}.
+1568| (a decorrer hoje)
+1569|Períodos
+1570|Remover {name}
+1571|Feriados
+1572|Período adicionado.
+1573|1.º período
+1574|Adicionar período
+1575|Feriado adicionado.
+1576|Feriado
+1577|Diwali
+1578|Adicionar feriado
+1579|Tornar este o ano ativo
+1580|Arquivar ano
+1581|Assistente de transição
+1582|Escolha os dois anos
+1583|Mapeie cada turma
+1584|Pré-visualize e confirme
+1585|Sem turmas no ano de origem
+1586|As turmas entram no ano ativo quando são criadas.
+1587|Para onde vai cada turma
+1588|Próximo ano
+1589|Destino de {name}
+1590|Ainda não escolhido
+1591|Conclui (sai)
+1592|Pré-visualizar (nada muda)
+1593|Pré-visualização da transição
+1594|transitados,
+1595|retidos,
+1596|a concluir
+1597|, {skipped} ignorados
+1598|Transitar
+1599|Concluir
+1600|A concluir
+1601|Corrija primeiro:
+1602|Confirmar transição
+1603|Só um administrador pode confirmar. Peça-lhe que abra esta página.
+1604|{child} já é aluno.
+1605|Programa
+1606|{held} de {capacity} vagas ocupadas
+1607|{n} documentos na lista
+1608|Novo programa ou contacto
+1609|Programa criado.
+1610|Admissão 1.º ano 2027
+1611|Vagas
+1612|Criar programa
+1613|Contacto registado.
+1614|Registar contacto
+1615|Ainda sem candidaturas
+1616|Registe um contacto acima.
+1617|Apagado
+1618|{n} documento em falta
+1619|{n} documentos em falta
+1620|Inscrever em
+1621|Escolha uma turma…
+1622|Sem responsável ligado
+1623|Acesso
+1624|Paga
+1625|Finalidade
+1626|Restrito: sem acesso
+1627|Em vigor
+1628|Sem vigor
+1629|em aberto
+1630|por {authorizedBy}
+1631|Acesso retirado.
+1632|Restrito (bloqueio)
+1633|Mãe
+1634|Autorizado por
+1635|Formulário de admissão
+1636|Pode pagar propinas
+1637|Contactos de emergência
+1638|Sem contactos de emergência
+1639|guardado até {retainUntil}
+1640|Contacto adicionado.
+1641|Parentesco
+1642|Adicionar contacto
+1643|Histórico
+1644|Ainda sem alterações
+1645|{date}: {change} para {person} por {actor}
+1646|Ainda nada enviado.
+1647|A aguardar envio
+1648|Falhou em definitivo
+1649|Ignorado
+1650|Sem mensagens
+1651|sobre {learner}
+1652|, {attempts} tentativas
+1653|Novamente em fila.
+1654|O que diz cada mensagem
+1655|Registado.
+1656|Última execução bem-sucedida {date}
+1657|Sem execuções bem-sucedidas
+1658|Em atraso: esperado pelo menos a cada {staleAfterDays} dias.
+1659|Em dia.
+1660|Transferir todos os registos (JSON)
+1661|O que correu
+1662|Resultado
+1663|Funcionou
+1664|Segundos gastos
+1665|Registar execução
+1666|Nada registado
+1667|Execute deploy/backup.sh e registe aqui.
+1668|Demorou
+1669|Nenhum
+1670|Configurar programas e disciplinas
+1671|Créditos para concluir
+1672|Máximo de créditos por período
+1673|Disciplina criada.
+1674|Créditos
+1675|Obrigatória
+1676|Opcional
+1677|Códigos de pré-requisitos (por vírgulas)
+1678|Criar disciplina
+1679|Turma aberta.
+1680|Disciplina
+1681|Turma
+1682|Abrir turma
+1683|Turmas
+1684|Ainda sem turmas
+1685|turma {section} · {term} · {credits} créditos
+1686|{taken} de {capacity} vagas ocupadas
+1687|Inscrito.
+1688|Inscrever
+1689|Escolha um aluno…
+1690|Fechar a lista
+1691|Lista e notas
+1692|Nota de {name}
+1693|Nota guardada.
+1694|Sem nota
+1695|Disciplinas
+1696|Requer
+1697|Ainda sem disciplinas
+1698|· média acumulada
+1699|· {creditsEarned} créditos obtidos
+1700|Em atraso:
+1701|{term}: média
+1702|em {creditsAttempted} créditos
+1703|Ainda sem notas
+1704|Auditoria do curso: {programme}
+1705|{creditsEarned} de {creditsRequired} créditos (faltam {creditsRemaining}).
+1706|Elegível para concluir.
+1707|Disciplinas obrigatórias em falta: {list}.
+1708|Seriam apagados: {messages} mensagens, {visitors} visitas.
+1709|Apagados: {messages} mensagens, {visitors} visitas.
+1710|Quanto tempo guardamos
+1711|Apagar automaticamente todos os dias
+1712|Pré-visualizar apagamento
+1713|: {notifications} mensagens, {visitors} visitas
+1714|Registo de consentimentos
+1715|Fotos no site
+1716|Dado
+1717|Retirado
+1718|Nome do responsável
+1719|Registar
+1720|Sem consentimentos
+1721|Pedidos das famílias
+1722|Pedido registado.
+1723|Pedido por
+1724|Registar pedido de eliminação
+1725|Cópia dos dados de um aluno
+1726|Transferir
+1727|Sem pedidos de eliminação
+1728|pedido por {requestedBy}, {date}
+1729|Dados apagados.
+1730|Recusado.
+1731|A aguardar o proprietário
+1732|Exame agendado.
+1733|Exame do 1.º período
+1734|Ainda sem sala
+1735|Lotação guardada.
+1736|Definir lotação
+1737|Sem exames agendados
+1738|Vigilantes
+1739|Lugares atribuídos.
+1740|Atribuir lugares
+1741|Ocultar lugares
+1742|Plano de lugares
+1743|Vigilante
+1744|Vigilante atribuído.
+1745|Adicionar…
+1746|Removido. Use Anular para repor o exame com lugares e vigilantes.
+1747|Lugar {seatNo}: {name}
+1748|Análise de resultados
+1749|Sem período
+1750|Este período
+1751|Período anterior
+1752|Sem notas publicadas.
+1753|Aprovação {passRate}% em {entries} notas de {assessments} avaliação(ões).
+1754|Notas:
+1755|Médias por disciplina:
+1756|Melhores:
+1757|Precisam de apoio:
+1758|Sem exames abertos
+1759|Quando a escola abrir inscrições, aparecem aqui para cada filho.
+1760|Inscrito. Pague a taxa em Propinas para continuar.
+1761| · exame em {date}
+1762|· inscrição até {date}
+1763| (atrasado até {date}, extra {amount})
+1764|Disciplinas:
+1765|. Taxa {amount} ({invoice})
+1766|, fora do prazo
+1767|Ir a Propinas para pagar
+1768|Abrir cartão de exame {hallTicket}
+1769|A escola não aceitou a inscrição: {decisionNote}
+1770|Disciplinas
+1771|Adaptações necessárias (opcional)
+1772|Escolha disciplinas para ver a taxa
+1773|Inscrever e criar a taxa
+1774|Cartão de exame {hallTicket}
+1775|Cartão de exame · {exam}
+1776|Candidato
+1777|Número do cartão
+1778|Data do exame
+1779|Traga este cartão e a identificação escolar. Pode ser pedida prova de identidade.
+1780|Exame criado.
+1781|Criar um exame
+1782|Disciplinas (por vírgulas)
+1783|Matemática, Ciências, Inglês
+1784|Taxa base ({currency})
+1785|Taxa por disciplina
+1786|Taxa de atraso (opcional)
+1787|Abre a inscrição
+1788|Fecha
+1789|Fim do prazo extra (opcional)
+1790|Data do exame (opcional)
+1791|Presença mínima % (opcional)
+1792|Criar exame
+1793|Ainda sem exames
+1794|Crie o primeiro exame acima.
+1795|Prazo extra
+1796|Ainda não abriu
+1797|Fechado
+1798|{date} a {date2}
+1799| (atraso até {date})
+1800|· {registered} inscritos
+1801| · exige {minAttendancePct}% de presença
+1802|inscrições
+1803|Aprovado. Cartão {hallTicket}.
+1804|Ainda sem inscrições.
+1805| · atrasado
+1806| · precisa: {accommodations}
+1807| · elegibilidade ignorada: {overrideReason}
+1808|Aprovar e emitir cartão
+1809|Plano guardado. Junte prestações guardando com o mesmo nome (nova versão).
+1810|Emitido. Repetir só cria o que falta.
+1811|Desconto pedido. Um administrador tem de aprovar.
+1812|Transferir CSV contabilístico
+1813|Pode ver os planos. O proprietário e as finanças criam-nos e emitem-nos.
+1814|Nome do plano
+1815|Propina do 5.º ano
+1816|Prestação
+1817|Ainda sem planos
+1818|{label}: {amount} até {dueDate}
+1819|Emitir à turma
+1820|Descontos
+1821|Bolsa
+1822|Isenção
+1823|Percentagem de desconto
+1824|ou valor ({currency})
+1825|Pedir
+1826|Sem descontos
+1827|Ler um código
+1828|Leia o cartão do aluno ou o código no telemóvel da família.
+1829|Marcar presente ao ler o cartão
+1830|Ler com a câmara
+1831|{visitors} visitantes, {stillInside} ainda dentro
+1832|{pickups} recolhas,
+1833|leituras QR, {earlyLeaveApproved} saídas antecipadas
+1834|Visitantes dentro
+1835|Entrada registada.
+1836|Crachá
+1837|Ninguém registado
+1838|crachá {badgeNo}
+1839|· {purpose} · desde {date}
+1840|Saída registada.
+1841|Quem pode recolher a criança
+1842|Ainda ninguém autorizado
+1843|Autorize abaixo uma pessoa. Restritos são recusados.
+1844| até {validTo}
+1845|Entregar a esta pessoa
+1846|Até (opcional)
+1847|Autorizar
+1848|Cartões
+1849|Escolha um aluno e emita um cartão. O novo anula o antigo, o perdido deixa de funcionar. Leia-o na caixa acima.
+1850|Cartão emitido. Os anteriores deixam de funcionar.
+1851|Emitir cartão
+1852|Cartão de {name}
+1853|Sem turma
+1854| · ID {studentId}
+1855|· Cartão {serial}
+1856|Código do cartão de {name}
+1857|Pedidos de saída antecipada
+1858|Sem pedidos
+1859|Código de entrada no portão
+1860|Atualiza sozinho.
+1861|Faltam {left} segundos.
+1862|A atualizar…
+1863|Código em texto
+1864|Cartão
+1865|Ainda não foi emitido cartão. Pergunte na secretaria.
+1866|, ID {studentId}
+1867|, cartão n.º {serial}
+1868|Código do cartão. Para identificação no portão, não para registar entrada.
+1869|O acesso do seu filho
+1870|Se a escola deu acesso ao seu filho, pode desativá-lo aqui a qualquer momento.
+1871|Pedir saída antecipada
+1872|Pedido enviado. A escola vai confirmar.
+1873|Pedir
+1874|rótulo
+1875|Idas à enfermaria
+1876|Aplicado
+1877|Rotas
+1878|Nome da rota
+1879|Manhã (HH:MM)
+1880|Tarde (HH:MM)
+1881|Rota
+1882|Manhã
+1883|Tarde
+1884|Paragens
+1885|Passageiros
+1886|Faturar passageiros
+1887|Paragem
+1888|Ordem
+1889|Recolha (HH:MM)
+1890|Recolha
+1891|Veículos
+1892|Matrícula
+1893|Veículo
+1894|Lugares livres
+1895|Documentos a expirar
+1896|matrícula
+1897|Expira
+1898|Veículo / motorista
+1899|Documento
+1900|Catálogo
+1901|Autor
+1902|ISBN
+1903|Código do 1.º exemplar
+1904|Na estante
+1905|Exemplares
+1906|Código de barras
+1907|Leitor
+1908|Devolver
+1909|Reservas
+1910|Reservar
+1911|Desde
+1912|Inventário
+1913|Marcar perdido
+1914|Quartos e camas
+1915|Cama
+1916|Atribuir
+1917|Bloco
+1918|Interno
+1919|Adicionar bloco / quarto
+1920|Novo bloco
+1921|Adicionar bloco
+1922|Autorizações de saída
+1923|Licenças
+1924|Regresso até
+1925|Ementa
+1926|Refeição
+1927|Ementa
+1928|Visitantes
+1929|Visita a
+1930|Visitante
+1931|Relação
+1932|Entrada
+1933|Saída
+1934|Queixas
+1935|Queixa
+1936|Registar
+1937|Resolução
+1938|Resolver
+1939|Incidentes e disciplina
+1940|Gravidade
+1941|O que aconteceu
+1942|Avisar a família
+1943|Alertas de saúde
+1944|Detalhe
+1945|Mostrar como alerta aos professores
+1946|Aviso
+1947|Stock
+1948|Artigo
+1949|Repor em
+1950|Adicionar artigo
+1951|Em stock
+1952|Baixo
+1953|Ativos
+1954|Etiqueta
+1955|Ativo
+1956|Atribuído a
+1957|Localização
+1958|Com
+1959|Última manutenção
+1960|Fornecedores
+1961|Fornecedor
+1962|Compras
+1963|O quê
+1964|Quantidade
+1965|Custo estimado (unidades menores)
+1966|Qtd.
+1967|Estimativa
+1968|Atividade (só participação)
+1969|Código de verificação
+1970|Emitido
+1971|Clubes e desportos
+1972|Membros
+1973|Inscrever / conquistas
+1974|Clube ou desporto
+1975|Conquista
+1976|Funções personalizadas
+1977|Nome da função
+1978|Permissões
+1979|Para que serve
+1980|Criar função
+1981|Sobre
+1982|Atribuir função
+1983|Novo campus
+1984|Adicionar campus
+1985|Campus
+1986|Departamentos
+1987|Limitar uma pessoa a um campus
+1988|Limitar
+1989|Transferir um aluno
+1990|Para o campus
+1991|Transferir
+1992|Processamentos mensais
+1993|Mês (AAAA-MM)
+1994|Dias úteis
+1995|Iniciar processamento
+1996|Mês
+1997|Total líquido
+1998|Recalcular
+1999|Bloquear
+2000|Regras salariais
+2001|Nome da versão
+2002|Primeira rubrica
+2003|Vencimento ou desconto
+2004|Como
+2005|Valor
+2006|Adicionar versão
+2007|Versão
+2008|Rubricas
+2009|Introduzido
+2010|Estruturas salariais
+2011|Salário base (unidades menores)
+2012|Regras
+2013|Conta bancária
+2014|Base
+2015|Versão das regras
+2016|Ajustes
+2017|Aplicar no mês (AAAA-MM)
+2018|Motivo
+2019|Valor (negativo desconta)
+2020|Supervisões
+2021|Supervisor
+2022|Iniciado
+2023|Calendário do departamento
+2024|Atas de reuniões
+2025|Reunião
+2026|Realizada em
+2027|Participantes
+2028|Ata
+2029|Arquivar
+2030|Recrutamentos
+2031|Empresa
+2032|Média mínima
+2033|Máximo em atraso
+2034|Abrir recrutamento
+2035|Média mín.
+2036|Ofertas
+2037|Empresas
+2038|Setor
+2039|Contacto
+2040|Consentimento e candidatura
+2041|Dado por
+2042|Aceita partilhar com recrutadores
+2043|Registar consentimento
+2044|Antigos alunos
+2045|Empregador
+2046|Listar no diretório
+2047|Concluiu
+2048|Bolsas externas
+2049|Entidade
+2050|Valor (unidades menores)
+2051|Acompanhar
+2052|Marcar recebido
+2053|Escreveu algo que não foi guardado. Sair desta página?

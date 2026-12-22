@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { money } from './money';
 import { Link } from './router';
 import { fmtDay } from './charts';
@@ -38,12 +39,12 @@ function Decisions({ s }: { s: Summary }) {
   ].filter((t) => t.n > 0);
   return (
     <section className="queue" aria-labelledby="dec-h">
-      <h2 id="dec-h">Needs a decision</h2>
-      {!tasks.length ? <p className="allclear"><span aria-hidden="true">✓</span> Nothing is waiting for you.</p> : (
-        <ol>{tasks.map((t) => (
-          <li key={t.key}>
-            {t.to ? <Link to={t.to}><b className="qn">{t.n}</b><span>{t.label}</span><span className="go" aria-hidden="true">Open</span></Link>
-              : <div><b className="qn">{t.n}</b><span>{t.label}</span><span className="muted soon">{t.soon}</span></div>}
+      <h2 id="dec-h">{t('Needs a decision')}</h2>
+      {!tasks.length ? <p className="allclear"><span aria-hidden="true">✓</span>{' '}{t('Nothing is waiting for you.')}</p> : (
+        <ol>{tasks.map((task) => (
+          <li key={task.key}>
+            {task.to ? <Link to={task.to}><b className="qn">{task.n}</b><span>{t(task.label)}</span><span className="go" aria-hidden="true">{t('Open')}</span></Link>
+              : <div><b className="qn">{task.n}</b><span>{t(task.label)}</span><span className="muted soon">{t(task.soon ?? '')}</span></div>}
           </li>))}
         </ol>)}
     </section>
@@ -54,7 +55,7 @@ function Setup({ items }: { items: { key: string; label: string }[] }) {
   if (!items.length) return null;
   return (
     <section className="setup" aria-labelledby="set-h">
-      <h2 id="set-h">Also to set up</h2>
+      <h2 id="set-h">{t('Also to set up')}</h2>
       <ul>{items.map((i) => <li key={i.key}>{i.label}</li>)}</ul>
     </section>
   );
@@ -69,14 +70,14 @@ export function StaffBrief({ role }: { role: 'owner' | 'registrar' | 'finance' }
   return (
     <div className={loading ? 'dim' : ''}>
       {s.year && (
-        <p className="context" aria-label="Academic context">
-          {s.year.year ? <>Academic year <b>{s.year.year.name}</b>{s.year.term ? <> · {s.year.term.name}{dueDays !== null && <> · {dueDays} day{dueDays === 1 ? '' : 's'} left</>}</> : null}</> : 'No active academic year'}
+        <p className="context" aria-label={t('Academic context')}>
+          {s.year.year ? <>{t('Academic year')}{' '}<b>{s.year.year.name}</b>{s.year.term ? <> · {s.year.term.name}{dueDays !== null && <>{' '}{t('· {dueDays} day', { dueDays })}{dueDays === 1 ? '' : 's'}{' '}{t('left')}</>}</> : null}</> : t('No active academic year')}
         </p>)}
-      <ul className="figs" aria-label="Key figures">
-        {m && <Figure label="Collected today" value={money(m.collectedToday, cur)} note={`${money(m.collectedMonth, cur)} this month`} to="/fees" />}
-        {m && <Figure label="Overdue" value={money(m.overdueMinor, cur)} note={`${m.overdueCount} invoice${m.overdueCount === 1 ? '' : 's'}`} to="/fees" />}
-        {adm && role !== 'finance' && <Figure label="Seats held" value={`${adm.held} of ${adm.seats}`} note={`${adm.byState.waitlisted ?? 0} on waitlist`} />}
-        {s.alerts && role !== 'finance' && <Figure label="Messages" value={s.alerts.emailConfigured ? `${s.alerts.pendingMessages} queued` : 'Email off'} note={s.alerts.emailConfigured ? `${s.alerts.failedMessages} failed` : 'Set SMTP_URL to send'} />}
+      <ul className="figs" aria-label={t('Key figures')}>
+        {m && <Figure label={t('Collected today')} value={money(m.collectedToday, cur)} note={`${money(m.collectedMonth, cur)} this month`} to="/fees" />}
+        {m && <Figure label={t('Overdue')} value={money(m.overdueMinor, cur)} note={`${m.overdueCount} invoice${m.overdueCount === 1 ? '' : 's'}`} to="/fees" />}
+        {adm && role !== 'finance' && <Figure label={t('Seats held')} value={`${adm.held} of ${adm.seats}`} note={`${adm.byState.waitlisted ?? 0} on waitlist`} />}
+        {s.alerts && role !== 'finance' && <Figure label={t('Messages')} value={s.alerts.emailConfigured ? `${s.alerts.pendingMessages} queued` : 'Email off'} note={s.alerts.emailConfigured ? `${s.alerts.failedMessages} failed` : 'Set SMTP_URL to send'} />}
       </ul>
       <Decisions s={s} />
       {s.setup && <Setup items={s.setup} />}
@@ -94,12 +95,12 @@ export function TeacherDay() {
   return (
     <div className="teacher-day">
       {data.lessons.length > 0 && <section aria-labelledby="lessons-h">
-        <h2 id="lessons-h">Your lessons today</h2>
+        <h2 id="lessons-h">{t('Your lessons today')}</h2>
         {(
           <ol className="lessons">{data.lessons.map((l) => (
-            <li key={l.id}><time>{l.startsAt}<span className="sr"> to {l.endsAt}</span></time>
+            <li key={l.id}><time>{l.startsAt}<span className="sr">{' '}{t('to {endsAt}', { endsAt: l.endsAt })}</span></time>
               <Link to={`/classes/${l.classId}`}><b>{l.class}</b><span className="muted">{[l.subject, l.room].filter(Boolean).join(' · ') || l.period}</span></Link>
-              {l.changed && <span className="tag">Cover</span>}</li>))}
+              {l.changed && <span className="tag">{t('Cover')}</span>}</li>))}
           </ol>)}
       </section>}
     </div>

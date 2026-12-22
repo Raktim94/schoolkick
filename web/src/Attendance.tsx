@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api';
-import { t } from './i18n';
+import { pl, t } from './i18n';
 import { cacheRoster, cachedRoster, useOnline } from './offline';
 import { TeacherDay } from './Dashboard';
 import { Worklist } from './Worklist';
@@ -47,7 +47,7 @@ export function Attendance({ classId, back }: { classId: string; back: string })
   const keyRef = useRef(key);
   keyRef.current = key;
   const save = () => act.run(async () => {
-    if (!navigator.onLine) return 'Offline: your marks are kept on this device and will be sent when you reconnect.';
+    if (!navigator.onLine) return t('Offline: your marks are kept on this device and will be sent when you reconnect.');
     // Snapshot exactly what is being sent. Edits made while the request is pending are not in it and must survive.
     const sent = changes.map((r) => ({ id: r.learnerId, status: marks[r.learnerId].status, reason: marks[r.learnerId].reason }));
     const sentKey = key;
@@ -65,18 +65,17 @@ export function Attendance({ classId, back }: { classId: string; back: string })
     else writeDraft(sentKey, unsent(readDraft(sentKey)));
     if (keyRef.current === sentKey) reload();
     const n = res.created + res.corrected;
-    return `Attendance saved for ${n} learner${n === 1 ? '' : 's'}${res.corrected ? ` (${res.corrected} correction${res.corrected === 1 ? '' : 's'} recorded)` : ''}.`;
+    return pl('Attendance saved for {n} learner.', 'Attendance saved for {n} learners.', n) + (res.corrected ? ` ${pl('{n} correction recorded.', '{n} corrections recorded.', res.corrected)}` : '');
   });
 
   const dateInput = (value: string) => (
-    <label className="inline">Date
-      <input type="date" value={value} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDay(e.target.value)} />
+    <label className="inline">{t('Date')}<input type="date" value={value} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDay(e.target.value)} />
     </label>
   );
   if (!data) {
     return (
       <section aria-labelledby="att-h">
-        <Link className="link" to={back}>Back to classes</Link>
+        <Link className="link" to={back}>{t('Back to classes')}</Link>
         {day && <div className="page-actions">{dateInput(day)}</div>}
         {error ? <Status kind="error">{error}</Status> : <Loading />}
       </section>
@@ -86,20 +85,20 @@ export function Attendance({ classId, back }: { classId: string; back: string })
 
   return (
     <section aria-labelledby="att-h">
-      <Link className="link" to={back}>Back to classes</Link>
-      <PageHead title={data.class} sub={`${rows.length - unmarked} of ${rows.length} marked`}>
+      <Link className="link" to={back}>{t('Back to classes')}</Link>
+      <PageHead title={data.class} sub={t('{done} of {total} marked', { done: rows.length - unmarked, total: rows.length })}>
         {dateInput(data.day)}
       </PageHead>
-      {cached && <Status kind="info">You are offline. This is the roster as last seen on this device. Marks you save are kept here and sent when you reconnect.</Status>}
-      {error && !cached && <Status kind="error">{`Could not refresh this class: ${error}. The roster below may be out of date.`}</Status>}
-      {!online && !cached && <Status kind="info">You are offline. Marks you save are kept on this device and sent when you reconnect.</Status>}
-      {rows.length === 0 ? <Empty title="No learners in this class yet" hint="Ask an administrator to enrol learners." /> : (
+      {cached && <Status kind="info">{t('You are offline. This is the roster as last seen on this device. Marks you save are kept here and sent when you reconnect.')}</Status>}
+      {error && !cached && <Status kind="error">{t('Could not refresh this class: {error}. The roster below may be out of date.', { error })}</Status>}
+      {!online && !cached && <Status kind="info">{t('You are offline. Marks you save are kept on this device and sent when you reconnect.')}</Status>}
+      {rows.length === 0 ? <Empty title={t('No learners in this class yet')} hint={t('Ask an administrator to enrol learners.')} /> : (
         <>
           <div className="toolbar">
             <button className="btn secondary" disabled={!unmarked} onClick={() => setMarks((m) => { const n = { ...m }; for (const r of rows) if (!r.status && !n[r.learnerId]) n[r.learnerId] = { status: 'present', reason: '' }; return n; })}>
               {unmarked === rows.length ? t('Mark all present') : t('Mark {n} unmarked as present', { n: unmarked })}
             </button>
-            <Meter value={rows.length - unmarked} max={rows.length} label="Learners marked" />
+            <Meter value={rows.length - unmarked} max={rows.length} label={t('Learners marked')} />
           </div>
           <ul className="roster">
             {rows.map((r) => {
@@ -110,7 +109,7 @@ export function Attendance({ classId, back }: { classId: string; back: string })
                   <fieldset>
                     <legend>
                       {r.name}
-                      {r.corrected && <span className="tag">Corrected</span>}
+                      {r.corrected && <span className="tag">{t('Corrected')}</span>}
                     </legend>
                     <div className="choice">
                       {STATUSES.map((s) => (
@@ -121,8 +120,8 @@ export function Attendance({ classId, back }: { classId: string; back: string })
                       ))}
                     </div>
                     {editing && (
-                      <label className="reason">Reason for correcting {r.status} to {marks[r.learnerId].status}
-                        <input value={marks[r.learnerId].reason} onChange={(e) => setMarks((m) => ({ ...m, [r.learnerId]: { ...m[r.learnerId], reason: e.target.value } }))} placeholder="For example: marked the wrong learner" maxLength={300} />
+                      <label className="reason">{t('Reason for correcting {status} to {status2}', { status: r.status, status2: marks[r.learnerId].status })}
+                        <input value={marks[r.learnerId].reason} onChange={(e) => setMarks((m) => ({ ...m, [r.learnerId]: { ...m[r.learnerId], reason: e.target.value } }))} placeholder={t('For example: marked the wrong learner')} maxLength={300} />
                       </label>
                     )}
                   </fieldset>
@@ -132,14 +131,14 @@ export function Attendance({ classId, back }: { classId: string; back: string })
           </ul>
           <div className="sticky-bar">
             <button className="btn" disabled={!changes.length || needReason.length > 0 || act.busy || loading} onClick={save}>
-              {act.busy ? 'Saving…' : changes.length ? `Save ${changes.length} change${changes.length === 1 ? '' : 's'}` : 'No changes to save'}
+              {act.busy ? t('Saving…') : changes.length ? pl('Save {n} change', 'Save {n} changes', changes.length) : t('No changes to save')}
             </button>
-            {needReason.length > 0 && <span className="muted">Add a reason for {needReason.length} correction{needReason.length === 1 ? '' : 's'}.</span>}
+            {needReason.length > 0 && <span className="muted">{t('Add a reason for {n} correction', { n: needReason.length })}{needReason.length === 1 ? '' : 's'}.</span>}
           </div>
         </>
       )}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      <button className="link" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory}>{showHistory ? 'Hide' : 'Show'} history for this day</button>
+      <button className="link" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory}>{showHistory ? t('Hide') : t('Show')}{' '}{t('history for this day')}</button>
       {showHistory && <History key={rows.map((r) => r.status).join()} classId={classId} day={data.day} />}
     </section>
   );
@@ -148,10 +147,10 @@ export function Attendance({ classId, back }: { classId: string; back: string })
 function History({ classId, day }: { classId: string; day: string }) {
   const { data, loading } = useApi<{ events: { id: number; learner: string; status: string; reason: string | null; actor: string; at: string }[] }>(`/classes/${classId}/attendance/history?day=${day}`);
   if (loading) return <Loading />;
-  if (!data?.events.length) return <Empty title="Nothing recorded for this day yet" />;
+  if (!data?.events.length) return <Empty title={t('Nothing recorded for this day yet')} />;
   return (
     <table className="table">
-      <thead><tr><th>When</th><th>Learner</th><th>Status</th><th>By</th><th>Reason</th></tr></thead>
+      <thead><tr><th>{t('When')}</th><th>{t('Learner')}</th><th>{t('Status')}</th><th>{t('By')}</th><th>{t('Reason')}</th></tr></thead>
       <tbody>{data.events.map((e) => <tr key={e.id}><td>{fmtTime(e.at)}</td><td>{e.learner}</td><td>{e.status}</td><td>{e.actor}</td><td>{e.reason ?? '—'}</td></tr>)}</tbody>
     </table>
   );
@@ -166,14 +165,14 @@ export function Today() {
       <PageHead title={greeting()} sub="Your lessons, classes to mark and work to enter." />
       <Worklist role="teacher" />
       <TeacherDay />
-      <h2>Your classes</h2>
-      {!data?.classes.length ? <Empty title="No classes are assigned to you" hint="An administrator can assign you to a class." /> : (
+      <h2>{t('Your classes')}</h2>
+      {!data?.classes.length ? <Empty title={t('No classes are assigned to you')} hint={t('An administrator can assign you to a class.')} /> : (
         <ul className="rows class-rows">
           {data.classes.map((c) => (
             <li key={c.id}>
-              <div className="grow"><b>{c.name}</b><span className="muted">{c.markedToday} of {c.learners} marked</span></div>
-              <Meter value={c.markedToday} max={c.learners} label={`${c.name} attendance progress`} />
-              <Link className={`btn${c.markedToday >= c.learners && c.learners > 0 ? ' secondary' : ''}`} to={`/classes/${c.id}`}>{c.markedToday === 0 ? 'Take attendance' : c.markedToday < c.learners ? 'Continue' : 'Review'}</Link>
+              <div className="grow"><b>{c.name}</b><span className="muted">{t('{markedToday} of {learners} marked', { markedToday: c.markedToday, learners: c.learners })}</span></div>
+              <Meter value={c.markedToday} max={c.learners} label={t('{name} attendance progress', { name: c.name })} />
+              <Link className={`btn${c.markedToday >= c.learners && c.learners > 0 ? ' secondary' : ''}`} to={`/classes/${c.id}`}>{c.markedToday === 0 ? t('Take attendance') : c.markedToday < c.learners ? t('Continue') : t('Review')}</Link>
             </li>
           ))}
         </ul>

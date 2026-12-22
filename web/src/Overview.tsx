@@ -25,9 +25,9 @@ function SetupBanner({ data }: { data?: Setup | null }) {
   const done = data.steps.filter((s) => s.done).length;
   return (
     <section className="setup-banner" aria-labelledby="sb-h">
-      <div><h2 id="sb-h">{t('Finish setting up your school')}</h2><p className="muted">{done} of {data.steps.length} steps done. Next: <b>{NEXT[left[0]!.id]}</b></p></div>
-      <Link className="btn" to="/setup">{done ? 'Continue setup' : 'Start setup'}</Link>
-      <Meter value={done} max={data.steps.length} label="Setup progress" />
+      <div><h2 id="sb-h">{t('Finish setting up your school')}</h2><p className="muted">{t('{done} of {n} steps done. Next:', { done, n: data.steps.length })}{' '}<b>{NEXT[left[0]!.id]}</b></p></div>
+      <Link className="btn" to="/setup">{done ? t('Continue setup') : t('Start setup')}</Link>
+      <Meter value={done} max={data.steps.length} label={t('Setup progress')} />
     </section>
   );
 }
@@ -60,15 +60,15 @@ export function Overview({ canAudit = false }: { canAudit?: boolean }) {
       <SetupBanner data={setup.data} />
 
       {empty ? (
-        <Empty title="Add your classes and students to get started" hint="The setup guide takes you from an empty school to teachers taking attendance in five short steps, each one a spreadsheet.">
-          <p><Link className="btn" to="/setup">Set up your school</Link></p>
+        <Empty title={t('Add your classes and students to get started')} hint={t('The setup guide takes you from an empty school to teachers taking attendance in five short steps, each one a spreadsheet.')}>
+          <p><Link className="btn" to="/setup">{t('Set up your school')}</Link></p>
         </Empty>
       ) : (
         <div className="dash">
           <div className="dash-main">
             <section className="panel hero-panel" aria-labelledby="today-h">
               <h2 id="today-h">{t('Today')}</h2>
-              <div className="hero-fig"><span className={marked ? 'big' : 'big none'}>{marked ? <CountPct value={Math.round((attended / marked) * 100)} /> : '0%'}</span><span className="muted">{marked ? `present or late, ${marked} of ${td.expected} learners marked` : t('No attendance recorded yet today')}</span></div>
+              <div className="hero-fig"><span className={marked ? 'big' : 'big none'}>{marked ? <CountPct value={Math.round((attended / marked) * 100)} /> : '0%'}</span><span className="muted">{marked ? t('present or late, {marked} of {expected} learners marked', { marked, expected: td.expected }) : t('No attendance recorded yet today')}</span></div>
               <SegBar parts={parts} total={td.expected} name="Today’s attendance" />
             </section>
             <section className="panel" aria-labelledby="trend-h"><h2 id="trend-h">{t('Attendance rate')}</h2><Trend series={data.series} /></section>
@@ -80,11 +80,11 @@ export function Overview({ canAudit = false }: { canAudit?: boolean }) {
             <section className="panel"><h2 id="attn-h">{t('Needs attention')}</h2>
               {nothing && <p className="muted">{t('Nothing needs attention right now.')}</p>}
               {a.unmarkedClasses.length > 0 && (<><h3>{t('Attendance not finished today')}</h3>
-                <ul className="rows">{a.unmarkedClasses.map((c) => <li key={c.id}><Link to={`/classes/${c.id}`}><b>{c.name}</b><span className="muted">{c.marked} of {c.learners} marked</span></Link></li>)}</ul></>)}
+                <ul className="rows">{a.unmarkedClasses.map((c) => <li key={c.id}><Link to={`/classes/${c.id}`}><b>{c.name}</b><span className="muted">{t('{marked} of {learners} marked', { marked: c.marked, learners: c.learners })}</span></Link></li>)}</ul></>)}
               {a.corrections.length > 0 && (<><h3>{t('Corrections this week')}</h3>
-                <ul className="rows">{a.corrections.map((c, i) => <li key={i}><div><b>{c.learner}</b> <span className="muted">{c.class}</span><br />{c.from} changed to {c.to}<br /><span className="muted">{c.actor}, {fmtTime(c.at)}. “{c.reason}”</span></div></li>)}</ul></>)}
+                <ul className="rows">{a.corrections.map((c, i) => <li key={i}><div><b>{c.learner}</b> <span className="muted">{c.class}</span><br />{t('{from} changed to {to}', { from: c.from, to: c.to })}<br /><span className="muted">{c.actor}, {fmtTime(c.at)}. “{c.reason}”</span></div></li>)}</ul></>)}
               {a.learnersWithoutGuardian > 0 && (<><h3>{t('Records to complete')}</h3>
-                <ul className="rows"><li><Link to="/people"><b>{a.learnersWithoutGuardian} learner{a.learnersWithoutGuardian === 1 ? '' : 's'}</b><span className="muted">no guardian linked</span></Link></li></ul></>)}
+                <ul className="rows"><li><Link to="/people"><b>{t('{learnersWithoutGuardian} learner', { learnersWithoutGuardian: a.learnersWithoutGuardian })}{a.learnersWithoutGuardian === 1 ? '' : 's'}</b><span className="muted">{t('no guardian linked')}</span></Link></li></ul></>)}
             </section>
           </aside>
         </div>

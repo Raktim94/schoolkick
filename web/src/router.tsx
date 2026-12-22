@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { AnchorHTMLAttributes, MouseEvent } from 'react';
 
+import { t } from './i18n';
+import { confirmDialog } from './dialogs';
+import { saved, unsaved } from './unsaved';
+
 const BASE = '/app';
 const strip = (p: string) => (p.startsWith(BASE) ? p.slice(BASE.length) : p) || '/';
 
@@ -27,7 +31,8 @@ export function Link({ to, onClick, ...rest }: { to: string } & Omit<AnchorHTMLA
     onClick?.(e);
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    navigate(to);
+    if (!unsaved()) return navigate(to);
+    void confirmDialog(t('You typed something that is not saved. Leave this page?'), t('Leave'), true).then((yes) => { if (yes) { saved(); navigate(to); } });
   };
   return <a {...rest} href={BASE + (to === '/' ? '' : to)} onClick={go} />;
 }

@@ -18,7 +18,7 @@ export function RecycleScreen() {
       <PageHead title="Recycle bin" sub="Things removed in the last 30 days. Put them back exactly as they were, or delete them for good." />
       {error && <Status kind="error">{error}</Status>}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      {!items.length ? <Empty title="Nothing in the recycle bin" hint="Removed events, saved reports, exam sessions, replaced grading scales and class places after a transfer are kept here for 30 days." /> : (
+      {!items.length ? <Empty title={t('Nothing in the recycle bin')} hint={t('Removed events, saved reports, exam sessions, replaced grading scales and class places after a transfer are kept here for 30 days.')} /> : (
         <ul className="rows recycle">
           {items.map((i) => (
             <li key={i.id}>

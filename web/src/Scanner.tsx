@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { useEffect, useRef, useState } from 'react';
 
 type Detector = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
@@ -42,8 +43,8 @@ export function Scanner({ onCode, onClose }: { onCode: (code: string) => void; o
   }, []);
   return (
     <div className="scanner">
-      {err ? <p role="alert" className="muted">{err}</p> : <video ref={video} muted playsInline aria-label="Camera view for scanning a QR code" />}
-      <button type="button" className="btn secondary" onClick={onClose}>Stop camera</button>
+      {err ? <p role="alert" className="muted">{err}</p> : <video ref={video} muted playsInline aria-label={t('Camera view for scanning a QR code')} />}
+      <button type="button" className="btn secondary" onClick={onClose}>{t('Stop camera')}</button>
     </div>
   );
 }

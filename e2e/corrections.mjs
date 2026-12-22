@@ -185,6 +185,30 @@ for (const width of [375, 1440]) {
   await press(page, 'Save changes');
   assert.match(await text(page), /was not saved/, `${width}: says nothing was saved`);
   await page.setOfflineMode(false);
+
+  // Module tables sort by any column, by mouse or keyboard, and "Room 2" comes before "Room 10".
+  for (const name of ['Box 10', 'Box 2']) await api('POST', '/inventory/items', { name });
+  await open(page, '/app/inventory');
+  const firstColumn = () => page.$$eval('main table tbody tr > :first-child', (c) => c.map((x) => x.textContent).filter((v) => v.startsWith('Box')));
+  const header = async () => (await page.$$('main table th'))[0];
+  await (await header()).click(); await wait(300);
+  assert.deepEqual(await firstColumn(), ['Box 2', 'Box 10'], `${width}: sorted A to Z`);
+  await (await header()).focus(); await page.keyboard.press('Enter'); await wait(300);
+  assert.deepEqual(await firstColumn(), ['Box 10', 'Box 2'], `${width}: and back again from the keyboard`);
+  await fits(page, 'inventory');
+
+  // Half-typed work is not thrown away by a menu tap, and a saved form does not nag.
+  const dialog = () => page.$('.dlg');
+  const nav = async () => { await page.$$eval('a[href="/app/learners"]', (l) => l[0].click()); await wait(700); };
+  await page.type('main form input[name=name]', 'Half typed');
+  await nav();
+  assert.ok(await dialog(), `${width}: asks before leaving`);
+  await press(page, 'Cancel', '.dlg');
+  assert.equal(await page.$eval('main form input[name=name]', (e) => e.value), 'Half typed', `${width}: still there`);
+  await press(page, 'Add', 'main form');
+  await nav();
+  assert.equal(await dialog(), null, `${width}: nothing to ask after saving`);
+  assert.match(page.url(), /\/app\/learners$/, `${width}: left`);
   await ctx.close();
 
   // A learner's module list does not claim a failed search.

@@ -35,9 +35,9 @@ export function setLocale(l: Locale) { current = l; try { localStorage.setItem(K
 export const useLocale = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => current);
 
 /** Translate an English string. `vars` replaces {name} placeholders. */
-export function t(s: string, vars?: Record<string, string | number>): string {
+export function t(s: string, vars?: Record<string, string | number | null | undefined>): string {
   const out = DICT[current]?.[s] ?? s;
-  return vars ? out.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : out;
+  return vars ? out.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k] ?? '') : m)) : out;
 }
 
 const tag = () => (current === 'en' ? undefined : LOCALES.find((x) => x.id === current)!.tag);

@@ -15,7 +15,7 @@ export function FeeSlips({ institution }: { institution: string }) {
     <>
       <PageHead title="Fee slips" sub="What is still unpaid, one slip per student."><Link className="btn secondary" to="/fees">{t('Back')}</Link><button className="btn" disabled={!d.data?.slips.length} onClick={() => window.print()}>{t('Print')}</button></PageHead>
       {classes.data && <label className="page-actions">{t('Class')}<select value={classId} onChange={(e) => setClassId(e.target.value)}><option value="">{t('All classes')}</option>{classes.data.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
-      {d.loading && !d.data ? <Loading /> : d.error ? <Status kind="error">{d.error}</Status> : !d.data?.slips.length ? <Empty title="Nothing is unpaid" /> : d.data.slips.map((s) => (
+      {d.loading && !d.data ? <Loading /> : d.error ? <Status kind="error">{d.error}</Status> : !d.data?.slips.length ? <Empty title={t('Nothing is unpaid')} /> : d.data.slips.map((s) => (
         <article key={s.learnerId} className="paper slip"><p><b>{institution}</b></p><h2>{s.name}{s.studentId ? ` (${s.studentId})` : ''}</h2>
           <table className="table"><thead><tr><th>{t('Invoice')}</th><th>{t('For')}</th><th>{t('Due by')}</th><th>{t('Unpaid')}</th></tr></thead>
             <tbody>{s.invoices.map((i) => <tr key={i.number}><td>{i.number}</td><td>{i.description}</td><td>{i.dueDate}</td><td>{money(i.dueMinor, i.currency)}</td></tr>)}</tbody></table>

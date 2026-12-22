@@ -36,7 +36,7 @@ export function useApi<T>(path: string | null) {
 }
 
 export const Status = ({ kind, children }: { kind: 'ok' | 'error' | 'info'; children: ReactNode }) => (
-  <p className={`status ${kind}`} role={kind === 'error' ? 'alert' : 'status'}><b>{kind === 'ok' ? t('Done. ') : kind === 'error' ? t('Problem. ') : ''}</b>{children}</p>
+  <p className={`status ${kind}`} role={kind === 'error' ? 'alert' : 'status'}><b>{kind === 'ok' ? t('Done. ') : kind === 'error' ? t('Problem. ') : ''}</b>{typeof children === 'string' ? t(children) : children}</p>
 );
 export const Empty = ({ title, hint, children }: { title: string; hint?: string; children?: ReactNode }) => {
   // If something on this screen failed to load, "nothing here" may be untrue. Say so instead.

@@ -37,6 +37,9 @@ Status: `open`, `fixed` (with test), `issue` (too large, tracked).
 | 27 | H | all staff | Classes, attendance | After a rollover the old year's classes stay listed beside the new ones with the same names. | fixed | `server/test/corrections.test.ts` |
 | 28 | M | owner | Report cards | The learner picker cannot be searched; "issue for the class" would skip graduates. | fixed | `e2e/exam-job.mjs` (class issue); graduate case not tested |
 | 29 | M | owner | Today | The setup banner arrived late and pushed the dashboard down (layout shift 0.15). | fixed | `e2e/corrections.mjs` |
+| 30 | H | all | Learner, Fees, Staff, People and other older screens | About 900 pieces of text stayed in English whatever language was chosen, and the check did not notice. | fixed (drafts, no native-speaker review) | `npm run lint:i18n` now fails on any new hard-coded text |
+| 31 | M | owner, registrar | Module screens (transport, library, stock, payroll…) | Long tables could not be sorted; "Yes"/"No", hints and fixed choices were always English. | fixed; hints and fixed choices without a dictionary entry still show English | `e2e/corrections.mjs` |
+| 32 | H | owner | Deletion requests | Erasure left exam accommodations (can describe a disability), eligibility override reasons, outpass reasons and achievement titles. | fixed (migration 057) | `server/test/datarights.test.ts` (outpass, achievement); exam fields not asserted |
 
 ## Not covered yet
 

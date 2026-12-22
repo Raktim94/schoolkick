@@ -29,14 +29,14 @@ export function Palette({ open, setOpen, query, setQuery, search, pages, roles, 
         <CommandPaletteSection key={g.type} title={t(g.type === 'learner' ? 'Learners' : g.type === 'staff' ? 'Staff' : 'Invoices')}>
           {g.items.map((h) => <CommandPaletteItem key={`${g.type}:${h.id}`} id={`rec:${g.type}:${h.id}|${h.to}`} textValue={h.title}><span className="hit"><b>{h.title}</b><small>{`${t(h.matched)}${h.subtitle ? ` · ${h.subtitle}` : ''}`}</small></span></CommandPaletteItem>)}
         </CommandPaletteSection>))}
-      {pages.length > 0 && <CommandPaletteSection title="Pages">{pages.map((i) => <CommandPaletteItem key={i.to} id={`go:${i.to}`}>{t(i.label)}</CommandPaletteItem>)}</CommandPaletteSection>}
-      {roles.length > 1 && has('View as') && <CommandPaletteSection title="View as">{roles.filter((r) => r !== active).map((r) => <CommandPaletteItem key={r} id={`role:${r}`} icon={RiExchangeLine}>{t(ROLE_LABEL[r])}</CommandPaletteItem>)}</CommandPaletteSection>}
-      {(has('Light theme') || has('Dark theme') || has('Match system theme')) && <CommandPaletteSection title="Appearance">
-        {has('Light theme') && <CommandPaletteItem id="theme:light" icon={RiSunLine}>Light theme</CommandPaletteItem>}
-        {has('Dark theme') && <CommandPaletteItem id="theme:dark" icon={RiMoonLine}>Dark theme</CommandPaletteItem>}
-        {has('Match system theme') && <CommandPaletteItem id="theme:auto" icon={RiComputerLine}>Match system theme</CommandPaletteItem>}
+      {pages.length > 0 && <CommandPaletteSection title={t('Pages')}>{pages.map((i) => <CommandPaletteItem key={i.to} id={`go:${i.to}`}>{t(i.label)}</CommandPaletteItem>)}</CommandPaletteSection>}
+      {roles.length > 1 && has('View as') && <CommandPaletteSection title={t('View as')}>{roles.filter((r) => r !== active).map((r) => <CommandPaletteItem key={r} id={`role:${r}`} icon={RiExchangeLine}>{t(ROLE_LABEL[r])}</CommandPaletteItem>)}</CommandPaletteSection>}
+      {(has('Light theme') || has('Dark theme') || has('Match system theme')) && <CommandPaletteSection title={t('Appearance')}>
+        {has('Light theme') && <CommandPaletteItem id="theme:light" icon={RiSunLine}>{t('Light theme')}</CommandPaletteItem>}
+        {has('Dark theme') && <CommandPaletteItem id="theme:dark" icon={RiMoonLine}>{t('Dark theme')}</CommandPaletteItem>}
+        {has('Match system theme') && <CommandPaletteItem id="theme:auto" icon={RiComputerLine}>{t('Match system theme')}</CommandPaletteItem>}
       </CommandPaletteSection>}
-      {has('Sign out') && <CommandPaletteSection title="Account"><CommandPaletteItem id="out" icon={RiLogoutBoxRLine}>Sign out</CommandPaletteItem></CommandPaletteSection>}
+      {has('Sign out') && <CommandPaletteSection title={t('Account')}><CommandPaletteItem id="out" icon={RiLogoutBoxRLine}>{t('Sign out')}</CommandPaletteItem></CommandPaletteSection>}
     </CommandPalette>
   );
 }

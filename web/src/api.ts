@@ -1,3 +1,5 @@
+import { saved } from './unsaved';
+
 export class ApiError extends Error {
   status: number;
   code: string;
@@ -31,6 +33,7 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'error', data?.error?.message ?? `Request failed (${res.status})`, data?.error);
+  if (method !== 'GET') saved();
   if (data && typeof data === 'object' && typeof (data as any).recycleId === 'string') onRecycled?.(String((data as any).recycled ?? ''), (data as any).recycleId);
   return data as T;
 }

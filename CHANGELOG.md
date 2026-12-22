@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Languages, tables and erasure (2026-12-22):
+  - The older screens (learner, fees, staff, people, exams, gate, care and the rest) are translated into the ten other languages. Drafts, no native-speaker review. `npm run lint:i18n` now fails on hard-coded text.
+  - Module tables sort by any column, by mouse or keyboard. Text and spacing sizes come from one scale.
+  - A deletion request also clears exam accommodations, eligibility override reasons, outpass reasons and achievement titles (migration 057).
 - Everyday corrections (2026-12-22, `docs/ux-audit-2027.md`, migration 055):
   - An administrator can correct a person's name, email and roles, set a temporary password, and switch an account off or on.
   - A learner can be recorded as left and re-admitted; name and student ID can be corrected. Unpaid fees and history are kept, and their own sign-in is switched off.

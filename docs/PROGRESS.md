@@ -65,4 +65,6 @@ Dev loop note: restart the server after `npm run build`; it caches index.html wi
 
 Findings, status and tests: `docs/ux-audit-2027.md`. Phase 1 fixes (migration 055, `modules/corrections.ts`, `web/src/Corrections.tsx`, `e2e/corrections.mjs`) done.
 
-Open: real end-to-end jobs in the browser (exam to report card, promotion, mistake recovery), two-people editing, typed text lost on navigation; translating the older screens and tightening `lint:i18n` (#84); Lighthouse numbers; tutorial videos (#80); security review; closing or commenting #77-#81, #84, #85; traceability, wiki, #86.
+Done since: year end from the screens (056), exam-to-report-card job in the browser (`e2e/exam-job.mjs`), older screens translated with a lint ratchet, one type and spacing scale (`server/test/scale.test.ts`), sortable react-aria module tables, Lighthouse numbers (in the audit file), five tutorial videos, security review (tables without RLS are the sign-in tables; export carries no secrets; erasure gap fixed in 057).
+
+Open: two people editing the same record, typed text lost on navigation, real phones and screen reader (#82), video links from the help panel (#80), UDISE+ and board formats (#77 #78), real import files (#79), a real SMS/WhatsApp provider (#81), native-speaker review of translations. Nothing deployed.

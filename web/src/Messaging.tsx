@@ -14,7 +14,7 @@ export function MessagingForm({ userId }: { userId?: string }) {
   if (!d.data) return null;
   return (
     <form className="row" key={`${path}${d.data.channel}${d.data.phone}`} onSubmit={(e) => { e.preventDefault(); const channel = val(e, 'channel'), phone = val(e, 'phone'), consentNote = val(e, 'note'); act.run(async () => { await api('PUT', path, { channel: channel || null, phone, consentNote }); d.reload(); return channel ? t('Saved.') : t('Phone messages are off.'); }); }}>
-      <label>{t('Also send notices by')}<select name="channel" defaultValue={d.data.channel ?? ''}><option value="">{t('No phone messages')}</option><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option></select></label>
+      <label>{t('Also send notices by')}<select name="channel" defaultValue={d.data.channel ?? ''}><option value="">{t('No phone messages')}</option><option value="sms">{t('SMS')}</option><option value="whatsapp">{t('WhatsApp')}</option></select></label>
       <label>{t('Phone with country code')}<input name="phone" type="tel" defaultValue={d.data.phone ?? ''} placeholder="+919800000000" /></label>
       {userId && <label>{t('How did they agree?')}<input name="note" maxLength={200} placeholder={t('Signed admission form')} /></label>}
       <button className="btn secondary" disabled={act.busy}>{t('Save')}</button>

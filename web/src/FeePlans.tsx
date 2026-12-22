@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { FormEvent } from 'react';
 import { api } from './api';
 import { money } from './money';
@@ -18,45 +19,45 @@ export function FeePlansScreen({ currency, canApprove, canEdit }: { currency: st
   const toMinor = (t: string) => Math.round(Number(t) * 10 ** digits);
   const create = (e: FormEvent) => {
     e.preventDefault(); const f = e.currentTarget as HTMLFormElement;
-    act.run(async () => { await api('POST', '/fees/structures', { name: val(e, 'name'), kind: val(e, 'kind'), instalments: [{ label: val(e, 'label'), amountMinor: toMinor(val(e, 'amount')), dueDate: val(e, 'due') }] }); f.reset(); structs.reload(); return 'Fee plan saved. Add more instalments by saving again under the same name (new version).'; });
+    act.run(async () => { await api('POST', '/fees/structures', { name: val(e, 'name'), kind: val(e, 'kind'), instalments: [{ label: val(e, 'label'), amountMinor: toMinor(val(e, 'amount')), dueDate: val(e, 'due') }] }); f.reset(); structs.reload(); return t('Fee plan saved. Add more instalments by saving again under the same name (new version).'); });
   };
   const issue = (s: Structure, classId: string) => act.run(async () => {
     const pv = await api<{ summary: { learners: number; invoices: number; totalMinor: number } }>('POST', `/fees/structures/${s.id}/preview`, { classId });
     if (!confirm(`Issue ${s.name} v${s.version}? ${JSON.stringify(pv.summary)}`)) return;
-    await api('POST', `/fees/structures/${s.id}/issue`, { classId }); return 'Issued. Repeating this only creates anything missing.';
+    await api('POST', `/fees/structures/${s.id}/issue`, { classId }); return t('Issued. Repeating this only creates anything missing.');
   });
   const concede = (e: FormEvent) => {
     e.preventDefault(); const f = e.currentTarget as HTMLFormElement; const pct = val(e, 'percent');
-    act.run(async () => { await api('POST', '/fees/concessions', { learnerId: val(e, 'learnerId'), kind: val(e, 'kind'), reason: val(e, 'reason'), effectiveFrom: val(e, 'from'), ...(pct ? { percentBp: Math.round(Number(pct) * 100) } : { amountMinor: toMinor(val(e, 'amount')) }) }); f.reset(); cons.reload(); return 'Concession requested. An administrator must approve it.'; });
+    act.run(async () => { await api('POST', '/fees/concessions', { learnerId: val(e, 'learnerId'), kind: val(e, 'kind'), reason: val(e, 'reason'), effectiveFrom: val(e, 'from'), ...(pct ? { percentBp: Math.round(Number(pct) * 100) } : { amountMinor: toMinor(val(e, 'amount')) }) }); f.reset(); cons.reload(); return t('Concession requested. An administrator must approve it.'); });
   };
   return (
     <>
-      <PageHead title="Fee plans" sub="Plans, concessions and the accounting export. Nothing here edits an invoice that was already issued.">{canEdit && <a className="btn secondary" href="/api/v1/fees/export.csv" download>Download accounting CSV</a>}</PageHead>
-      {!canEdit && <p className="muted">You can see the fee plans. The owner and the finance team create and issue them.</p>}
+      <PageHead title="Fee plans" sub="Plans, concessions and the accounting export. Nothing here edits an invoice that was already issued.">{canEdit && <a className="btn secondary" href="/api/v1/fees/export.csv" download>{t('Download accounting CSV')}</a>}</PageHead>
+      {!canEdit && <p className="muted">{t('You can see the fee plans. The owner and the finance team create and issue them.')}</p>}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {canEdit && <form className="row" onSubmit={create}>
-        <label>Plan name<input name="name" required maxLength={80} placeholder="Class 5 tuition" /></label>
-        <label>Kind<select name="kind" defaultValue="tuition"><option value="tuition">Tuition</option><option value="admission">Admission</option><option value="transport">Transport</option><option value="other">Other</option></select></label>
-        <label>Instalment<input name="label" required maxLength={60} placeholder="Term 1" /></label>
-        <label>Amount ({currency})<input name="amount" type="number" min="0.01" step="any" required /></label>
-        <label>Due<input name="due" type="date" required /></label><button className="btn">Save plan</button>
+        <label>{t('Plan name')}<input name="name" required maxLength={80} placeholder={t('Class 5 tuition')} /></label>
+        <label>{t('Kind')}<select name="kind" defaultValue="tuition"><option value="tuition">{t('Tuition')}</option><option value="admission">{t('Admission')}</option><option value="transport">{t('Transport')}</option><option value="other">{t('Other')}</option></select></label>
+        <label>{t('Instalment')}<input name="label" required maxLength={60} placeholder={t('Term 1')} /></label>
+        <label>{t('Amount ({currency})', { currency })}<input name="amount" type="number" min="0.01" step="any" required /></label>
+        <label>{t('Due')}<input name="due" type="date" required /></label><button className="btn">{t('Save plan')}</button>
       </form>}
-      {structs.loading && !structs.data ? <Loading /> : !structs.data?.structures.length ? <Empty title="No fee plans yet" /> : (
+      {structs.loading && !structs.data ? <Loading /> : !structs.data?.structures.length ? <Empty title={t('No fee plans yet')} /> : (
         <ul className="cards wide">{structs.data.structures.map((s) => (
           <li key={s.id} className="card static"><b>{s.name} <span className="muted">v{s.version} · {s.kind}</span></b>
-            <ul className="plain">{s.instalments.map((i) => <li key={i.label}>{i.label}: {money(i.amountMinor, s.currency)} due {i.dueDate}</li>)}</ul>
-            {canEdit && <label>Issue to class<select defaultValue="" onChange={(e) => { if (e.target.value) { issue(s, e.target.value); e.target.value = ''; } }}><option value="">Choose a class…</option>{classes.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}</li>))}</ul>
+            <ul className="plain">{s.instalments.map((i) => <li key={i.label}>{t('{label}: {amount} due {dueDate}', { label: i.label, amount: money(i.amountMinor, s.currency), dueDate: i.dueDate })}</li>)}</ul>
+            {canEdit && <label>{t('Issue to class')}<select defaultValue="" onChange={(e) => { if (e.target.value) { issue(s, e.target.value); e.target.value = ''; } }}><option value="">{t('Choose a class…')}</option>{classes.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}</li>))}</ul>
       )}
-      {canEdit && <><h2>Concessions</h2>
+      {canEdit && <><h2>{t('Concessions')}</h2>
       <form className="row" onSubmit={concede}>
-        <label>Learner<select name="learnerId" required defaultValue=""><option value="" disabled>Choose…</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-        <label>Kind<select name="kind"><option value="scholarship">Scholarship</option><option value="waiver">Waiver</option></select></label>
-        <label>Percent off<input name="percent" type="number" min="0.01" max="100" step="any" /></label><label>or amount ({currency})<input name="amount" type="number" min="0.01" step="any" /></label>
-        <label>From<input name="from" type="date" required /></label><label>Reason<input name="reason" required minLength={3} maxLength={200} /></label><button className="btn secondary">Request</button>
+        <label>{t('Learner')}<select name="learnerId" required defaultValue=""><option value="" disabled>{t('Choose…')}</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+        <label>{t('Kind')}<select name="kind"><option value="scholarship">{t('Scholarship')}</option><option value="waiver">{t('Waiver')}</option></select></label>
+        <label>{t('Percent off')}<input name="percent" type="number" min="0.01" max="100" step="any" /></label><label>{t('or amount ({currency})', { currency })}<input name="amount" type="number" min="0.01" step="any" /></label>
+        <label>{t('From')}<input name="from" type="date" required /></label><label>{t('Reason')}<input name="reason" required minLength={3} maxLength={200} /></label><button className="btn secondary">{t('Request')}</button>
       </form>
-      {!cons.data?.concessions.length ? <Empty title="No concessions" /> : <table className="table"><thead><tr><th>Learner</th><th>Type</th><th>Amount</th><th>From</th><th>Reason</th><th>State</th></tr></thead><tbody>{cons.data.concessions.map((c) => (
+      {!cons.data?.concessions.length ? <Empty title={t('No concessions')} /> : <table className="table"><thead><tr><th>{t('Learner')}</th><th>{t('Type')}</th><th>{t('Amount')}</th><th>{t('From')}</th><th>{t('Reason')}</th><th>{t('State')}</th></tr></thead><tbody>{cons.data.concessions.map((c) => (
         <tr key={c.id}><td>{c.learner}</td><td>{c.kind}</td><td>{c.percentBp ? `${c.percentBp / 100}%` : money(c.amountMinor ?? 0, currency)}</td><td>{c.effectiveFrom}</td><td>{c.reason}</td>
-          <td>{c.approved ? 'Approved' : canApprove ? <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { await api('POST', `/fees/concessions/${c.id}/approve`); cons.reload(); return 'Approved.'; })}>Approve</button> : 'Waiting for approval'}</td></tr>))}</tbody></table>}</>}
+          <td>{c.approved ? t('Approved') : canApprove ? <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { await api('POST', `/fees/concessions/${c.id}/approve`); cons.reload(); return t('Approved.'); })}>{t('Approve')}</button> : t('Waiting for approval')}</td></tr>))}</tbody></table>}</>}
     </>
   );
 }

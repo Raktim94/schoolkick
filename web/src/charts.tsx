@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { localeTag } from './i18n';
+import { t, localeTag } from './i18n';
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
 
 export type Status = 'present' | 'absent' | 'late' | 'excused';
@@ -8,7 +8,7 @@ export const STATUS: Record<Status, { label: string; glyph: string }> = {
   present: { label: 'Present', glyph: '✓' }, absent: { label: 'Absent', glyph: '○' }, late: { label: 'Late', glyph: 'L' }, excused: { label: 'Excused', glyph: 'E' },
 };
 export const StatusMark = ({ status, corrected }: { status: Status; corrected?: boolean }) => (
-  <span className={`mark ${status}`}><i aria-hidden="true">{STATUS[status].glyph}</i>{STATUS[status].label}{corrected && <span className="tag" title="The school corrected this entry. The history is kept.">Corrected</span>}</span>
+  <span className={`mark ${status}`}><i aria-hidden="true">{STATUS[status].glyph}</i>{STATUS[status].label}{corrected && <span className="tag" title={t('The school corrected this entry. The history is kept.')}>{t('Corrected')}</span>}</span>
 );
 
 export const fmtDay = (day: string, o: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) => new Date(day + 'T00:00:00Z').toLocaleDateString(localeTag(), { ...o, timeZone: 'UTC' });
@@ -35,7 +35,7 @@ function Tip({ at, children }: { at: { x: number; y: number } | null; children: 
 }
 
 function ViewToggle({ table, set }: { table: boolean; set: (v: boolean) => void }) {
-  return <button className="link small" aria-pressed={table} onClick={() => set(!table)}>{table ? 'View as chart' : 'View as table'}</button>;
+  return <button className="link small" aria-pressed={table} onClick={() => set(!table)}>{table ? t('View as chart') : t('View as table')}</button>;
 }
 
 /* ---------- Trend: attendance rate by day (single series: no legend, the title names it) ---------- */
@@ -44,7 +44,7 @@ export function Trend({ series }: { series: { day: string; marked: number; atten
   const [active, setActive] = useState<number | null>(null);
   const [table, setTable] = useState(false);
   const pts = series.filter((s) => s.marked > 0).map((s) => ({ ...s, rate: pct(s.attended, s.marked)! }));
-  if (pts.length < 2) return <p className="muted">The trend appears once attendance has been recorded on two different days.</p>;
+  if (pts.length < 2) return <p className="muted">{t('The trend appears once attendance has been recorded on two different days.')}</p>;
 
   const H = 224, m = { l: 44, r: 52, t: 14, b: 30 }, iw = Math.max(10, W - m.l - m.r), ih = H - m.t - m.b;
   const lo = Math.max(0, Math.floor(Math.min(...pts.map((p) => p.rate)) / 10) * 10 - 10), hi = 100;
@@ -71,12 +71,12 @@ export function Trend({ series }: { series: { day: string; marked: number; atten
 
   return (
     <div className="chart">
-      <div className="chart-head"><span className="muted">Share of marked learners who were present or late. Days with attendance recorded.</span><ViewToggle table={table} set={setTable} /></div>
+      <div className="chart-head"><span className="muted">{t('Share of marked learners who were present or late. Days with attendance recorded.')}</span><ViewToggle table={table} set={setTable} /></div>
       {table ? (
-        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>Day</th><th>Marked</th><th>Present or late</th><th>Rate</th></tr></thead>
+        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>{t('Day')}</th><th>{t('Marked')}</th><th>{t('Present or late')}</th><th>{t('Rate')}</th></tr></thead>
           <tbody>{pts.map((p) => <tr key={p.day}><td>{fmtDay(p.day, { weekday: 'short', month: 'short', day: 'numeric' })}</td><td>{p.marked}</td><td>{p.attended}</td><td>{p.rate}%</td></tr>)}</tbody></table></div>
       ) : (
-        <div ref={ref} className="plot" tabIndex={0} role="group" aria-label={summary + ' Use left and right arrow keys to read each day.'} onKeyDown={key} onBlur={() => setActive(null)} onFocus={() => setActive((v) => v ?? last)}>
+        <div ref={ref} className="plot" tabIndex={0} role="group" aria-label={summary + t(' Use left and right arrow keys to read each day.')} onKeyDown={key} onBlur={() => setActive(null)} onFocus={() => setActive((v) => v ?? last)}>
           {W > 0 && (
             <svg width={W} height={H} onPointerMove={move} onPointerLeave={() => setActive(null)} aria-hidden="true">
               {ticks.map((t) => <g key={t}><line className="grid" x1={m.l} x2={W - m.r} y1={y(t)} y2={y(t)} /><text className="axis" x={m.l - 8} y={y(t) + 4} textAnchor="end">{t}%</text></g>)}
@@ -88,7 +88,7 @@ export function Trend({ series }: { series: { day: string; marked: number; atten
             </svg>
           )}
           <Tip at={cur ? { x: Math.min(W - 150, Math.max(4, x(a!) + 12)), y: Math.max(0, y(cur.rate) - 62) } : null}>
-            <b>{cur?.rate}%</b><span>{cur && fmtDay(cur.day, { weekday: 'short', month: 'short', day: 'numeric' })}</span><span>{cur?.attended} of {cur?.marked} present or late</span>
+            <b>{cur?.rate}%</b><span>{cur && fmtDay(cur.day, { weekday: 'short', month: 'short', day: 'numeric' })}</span><span>{t('{attended} of {marked} present or late', { attended: cur?.attended, marked: cur?.marked })}</span>
           </Tip>
         </div>
       )}
@@ -104,25 +104,25 @@ export function Register({ days, rows, today, onOpen }: { days: string[]; rows: 
   const [tip, setTip] = useState<{ x: number; y: number; row: string; day: string; c: { marked: number; attended: number } | null } | null>(null);
   const [table, setTable] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
-  if (!rows.length) return <p className="muted">No classes yet.</p>;
+  if (!rows.length) return <p className="muted">{t('No classes yet.')}</p>;
   const show = (e: { currentTarget: HTMLElement }, row: string, day: string, c: { marked: number; attended: number } | null) => {
     const r = e.currentTarget.getBoundingClientRect(), w = wrap.current!.getBoundingClientRect();
     setTip({ x: Math.min(w.width - 170, Math.max(4, r.left - w.left)), y: r.top - w.top - 66, row, day, c });
   };
   return (
     <div className="chart">
-      <div className="chart-head"><span className="muted">Each cell is one class on one day. Darker means higher attendance. An empty cell means nothing was recorded.</span><ViewToggle table={table} set={setTable} /></div>
+      <div className="chart-head"><span className="muted">{t('Each cell is one class on one day. Darker means higher attendance. An empty cell means nothing was recorded.')}</span><ViewToggle table={table} set={setTable} /></div>
       {table ? (
-        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>Class</th>{days.map((d) => <th key={d}>{fmtDay(d)}</th>)}</tr></thead>
+        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>{t('Class')}</th>{days.map((d) => <th key={d}>{fmtDay(d)}</th>)}</tr></thead>
           <tbody>{rows.map((r) => <tr key={r.classId}><td>{r.name}</td>{r.cells.map((c, i) => <td key={i}>{c ? `${pct(c.attended, c.marked)}% (${c.attended}/${c.marked})` : '—'}</td>)}</tr>)}</tbody></table></div>
       ) : (
         <div className="reg-wrap" ref={wrap} onPointerLeave={() => setTip(null)}>
           <div className="reg-scroll">
-            <div className="reg" style={{ gridTemplateColumns: `minmax(7rem, 11rem) repeat(${days.length}, minmax(1.75rem, ${days.length >= 7 ? '1fr' : '2.75rem'}))` }} role="table" aria-label="Attendance rate by class and day">
-              <div className="reg-h" role="row"><span role="columnheader" className="reg-corner">Class</span>{days.map((d) => <span key={d} role="columnheader" className={d === today ? 'now' : ''}><small>{fmtDay(d, { weekday: 'narrow' })}</small>{fmtDay(d, { day: 'numeric' })}</span>)}</div>
+            <div className="reg" style={{ gridTemplateColumns: `minmax(7rem, 11rem) repeat(${days.length}, minmax(1.75rem, ${days.length >= 7 ? '1fr' : '2.75rem'}))` }} role="table" aria-label={t('Attendance rate by class and day')}>
+              <div className="reg-h" role="row"><span role="columnheader" className="reg-corner">{t('Class')}</span>{days.map((d) => <span key={d} role="columnheader" className={d === today ? 'now' : ''}><small>{fmtDay(d, { weekday: 'narrow' })}</small>{fmtDay(d, { day: 'numeric' })}</span>)}</div>
               {rows.map((r) => (
                 <div className="reg-r" role="row" key={r.classId}>
-                  <button className="reg-name" role="rowheader" onClick={() => onOpen(r.classId)} title={`Open ${r.name}`}>{r.name}</button>
+                  <button className="reg-name" role="rowheader" onClick={() => onOpen(r.classId)} title={t('Open {name}', { name: r.name })}>{r.name}</button>
                   {r.cells.map((c, i) => {
                     const rate = c ? pct(c.attended, c.marked)! : null;
                     const label = c ? `${r.name}, ${fmtDay(days[i])}: ${rate}% present or late, ${c.attended} of ${c.marked}` : `${r.name}, ${fmtDay(days[i])}: no attendance recorded`;
@@ -133,8 +133,8 @@ export function Register({ days, rows, today, onOpen }: { days: string[]; rows: 
               ))}
             </div>
           </div>
-          <Tip at={tip}>{tip && <><b>{tip.c ? `${pct(tip.c.attended, tip.c.marked)}%` : 'Not recorded'}</b><span>{tip.row}, {fmtDay(tip.day, { weekday: 'short', month: 'short', day: 'numeric' })}</span>{tip.c && <span>{tip.c.attended} of {tip.c.marked} present or late</span>}</>}</Tip>
-          <ul className="scale" aria-label="Colour scale">{BINS.map((b, i) => <li key={b}><i className={`cell s${i}`} />{b}</li>)}<li><i className="cell none" />No record</li></ul>
+          <Tip at={tip}>{tip && <><b>{tip.c ? `${pct(tip.c.attended, tip.c.marked)}%` : t('Not recorded')}</b><span>{tip.row}, {fmtDay(tip.day, { weekday: 'short', month: 'short', day: 'numeric' })}</span>{tip.c && <span>{t('{attended} of {marked} present or late', { attended: tip.c.attended, marked: tip.c.marked })}</span>}</>}</Tip>
+          <ul className="scale" aria-label={t('Colour scale')}>{BINS.map((b, i) => <li key={b}><i className={`cell s${i}`} />{b}</li>)}<li><i className="cell none" />{t('No record')}</li></ul>
         </div>
       )}
     </div>

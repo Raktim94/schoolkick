@@ -61,6 +61,17 @@ describe('data rights', () => {
     assert.equal((await env.db.query('select left_on, left_reason from learners where id = $1', [s.learner])).rows[0].left_reason, null, 'the free-text reason for leaving is erased too');
     assert.equal(after.invoices.length, 1, 'financial records are kept');
   });
+  it('also clears the free text held by exams, the hostel and activities', async () => {
+    const s = await school('freetext');
+    const u = (await env.db.query('select id, tenant_id from users where email = $1', ['o@freetext.test'])).rows[0];
+    await env.db.query(`insert into hostel_outpasses (tenant_id, learner_id, leave_at, return_by, reason, created_by) values ($1,$2, now(), now() + interval '1 day', 'Hospital visit', $3)`, [u.tenant_id, s.learner, u.id]);
+    await env.db.query(`insert into achievements (tenant_id, learner_id, title, achieved_on, created_by) values ($1,$2,'Asha Rao won the relay', current_date, $3)`, [u.tenant_id, s.learner, u.id]);
+    const req = await s.o.post('/api/v1/data-rights/deletion-requests', { learnerId: s.learner, requestedBy: 'Mother' });
+    assert.equal((await s.o.post(`/api/v1/data-rights/deletion-requests/${req.data.id}/decide`, { decision: 'approve', note: 'Verified' })).status, 200);
+    const one = async (sql: string) => Object.values((await env.db.query(sql, [s.learner])).rows[0])[0];
+    assert.equal(await one('select reason from hostel_outpasses where learner_id = $1'), '[Erased on request]');
+    assert.equal(await one('select title from achievements where learner_id = $1'), '[Erased on request]');
+  });
   it('erases staff notes and a guardian account used only for that learner, but keeps a shared guardian', async () => {
     const s = await school('guardians');
     const other = (await s.o.post('/api/v1/learners', { name: 'Brother', externalId: 'A2' })).data.id;

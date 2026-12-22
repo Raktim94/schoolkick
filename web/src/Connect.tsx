@@ -63,7 +63,7 @@ curl -X POST "${origin}/api/v1/public/imports?kind=learners" -H "Authorization: 
         <p><button className="btn" disabled={agent.busy} onClick={() => agent.run(async () => { setAgentKey(await make(preset === 'admin' ? 'AI assistant' : `AI assistant (${preset})`, PRESETS.find((p) => p.id === preset)!.scopes)); })}>{t('Create an assistant key')}</button></p>
         {agent.msg && <Status kind={agent.msg.kind}>{agent.msg.text}</Status>}
         {agentKey && <><Status kind="info">{preset === 'admin' ? t('This key has full control of your school. Copy it now; it is shown once.') : t('This key can do only what you chose above, nothing more. Copy it now; it is shown once.')}</Status>
-          <h3>Claude Code</h3><Code label={t('Claude Code command')} text={cli(agentKey)} />
+          <h3>{t('Claude Code')}</h3><Code label={t('Claude Code command')} text={cli(agentKey)} />
           <h3>{t('Other assistants (settings file)')}</h3><Code label={t('MCP settings')} text={mcpJson(agentKey)} />
           <p className="muted small">{t('Assistants that only start local programs can use {file} from the SchoolKick repository with {url} and {key} set.', { file: 'mcp/schoolkick-mcp.mjs', url: `SCHOOLKICK_URL=${origin}`, key: 'SCHOOLKICK_API_KEY' })}</p></>}
       </section>

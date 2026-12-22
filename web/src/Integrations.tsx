@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { useState } from 'react';
 import { api } from './api';
 import { PageHead, Status, useAction } from './ui';
@@ -32,10 +33,10 @@ export function IntegrationsScreen({ owner }: { owner: boolean }) {
       <PageHead title="Website and AI" sub="Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks." />
       {owner && (
         <div className="row">
-          <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { const r = await api<{ html: string }>('POST', '/enquiry-form'); setSnippet(r.html); })}>Get the website enquiry form</button>
+          <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { const r = await api<{ html: string }>('POST', '/enquiry-form'); setSnippet(r.html); })}>{t('Get the website enquiry form')}</button>
         </div>)}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      {snippet && <><p className="muted">Paste this into your website. Bots that fill the hidden field are ignored.</p><pre tabIndex={0}>{snippet}</pre></>}
+      {snippet && <><p className="muted">{t('Paste this into your website. Bots that fill the hidden field are ignored.')}</p><pre tabIndex={0}>{snippet}</pre></>}
       {owner && <ConnectPanel onCreated={() => setKeysTick((n) => n + 1)} />}
       <RecordsScreen key={keysTick} head={false} title="Website and AI" sub="" sections={sections} />
     </>

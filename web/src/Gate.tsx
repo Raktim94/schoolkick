@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { confirmDialog, promptDialog } from './dialogs';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -40,12 +41,12 @@ function ScanDesk({ onDone }: { onDone: () => void }) {
   };
   return (
     <>
-      <h2>Scan a code</h2>
-      <p className="muted">Scan a learner’s ID card or the code on a family’s phone.</p>
-      <label className="check"><input type="checkbox" checked={mark} onChange={(e) => setMark(e.target.checked)} /> Mark present when I scan an ID card</label>
+      <h2>{t('Scan a code')}</h2>
+      <p className="muted">{t('Scan a learner’s ID card or the code on a family’s phone.')}</p>
+      <label className="check"><input type="checkbox" checked={mark} onChange={(e) => setMark(e.target.checked)} />{' '}{t('Mark present when I scan an ID card')}</label>
       <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; void submit(val(e, 'token')).then(() => f.reset()); }}>
-        <label>Code<input name="token" required autoComplete="off" /></label><button className="btn">Check</button>
-        {canScan() && !cam && <button type="button" className="btn secondary" onClick={() => setCam(true)}>Scan with camera</button>}
+        <label>{t('Code')}<input name="token" required autoComplete="off" /></label><button className="btn">{t('Check')}</button>
+        {canScan() && !cam && <button type="button" className="btn secondary" onClick={() => setCam(true)}>{t('Scan with camera')}</button>}
       </form>
       {cam && <Scanner onCode={(c) => void submit(c)} onClose={() => setCam(false)} />}
       <ul className="plain" aria-live="polite">{log.map((l) => <li key={l.id} className={l.ok ? undefined : 'muted'}>{l.ok ? '✓' : '✕'} {l.text}</li>)}</ul>
@@ -68,31 +69,31 @@ export function GateScreen() {
     <>
       <PageHead title="Gate" sub="Visitors, pickup, early leave and QR check-in." />
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      {report.data && <ul className="cards"><li className="card static"><b>Today</b><span>{report.data.visitors} visitors, {report.data.stillInside} still inside</span><span>{report.data.pickups} pickups, {report.data.scans + (report.data.cardScans ?? 0)} QR scans, {report.data.earlyLeaveApproved} early leaves approved</span></li></ul>}
+      {report.data && <ul className="cards"><li className="card static"><b>{t('Today')}</b><span>{t('{visitors} visitors, {stillInside} still inside', { visitors: report.data.visitors, stillInside: report.data.stillInside })}</span><span>{t('{pickups} pickups,', { pickups: report.data.pickups })}{' '}{report.data.scans + (report.data.cardScans ?? 0)}{' '}{t('QR scans, {earlyLeaveApproved} early leaves approved', { earlyLeaveApproved: report.data.earlyLeaveApproved })}</span></li></ul>}
       <ScanDesk onDone={report.reload} />
-      <h2>Visitors inside</h2>
+      <h2>{t('Visitors inside')}</h2>
       <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; void post('/gate/visitors', { name: val(e, 'name'), purpose: val(e, 'purpose'), badgeNo: val(e, 'badge') || undefined, phone: val(e, 'phone') || undefined }, 'Signed in.', () => { f.reset(); inside.reload(); report.reload(); }); }}>
-        <label>Name<input name="name" required minLength={2} /></label><label>Purpose<input name="purpose" required minLength={2} /></label><label>Phone<input name="phone" type="tel" /></label><label>Badge<input name="badge" maxLength={20} /></label><button className="btn">Sign in</button></form>
-      {inside.loading && !inside.data ? <Loading /> : !inside.data?.visitors.length ? <Empty title="Nobody is signed in" /> : <ul className="plain">{inside.data.visitors.map((v) => <li key={v.id}><b>{v.name}</b> {v.badgeNo ? `badge ${v.badgeNo}` : ''} · {v.purpose} · since {fmtTime(v.inAt)} <button className="link" onClick={() => post(`/gate/visitors/${v.id}/out`, {}, 'Signed out.', () => { inside.reload(); report.reload(); })}>Sign out</button></li>)}</ul>}
-      <h2>Who may collect a child</h2>
-      <label>Learner<select value={lid} onChange={(e) => setLid(e.target.value)}><option value="">Choose…</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+        <label>{t('Name')}<input name="name" required minLength={2} /></label><label>{t('Purpose')}<input name="purpose" required minLength={2} /></label><label>{t('Phone')}<input name="phone" type="tel" /></label><label>{t('Badge')}<input name="badge" maxLength={20} /></label><button className="btn">{t('Sign in')}</button></form>
+      {inside.loading && !inside.data ? <Loading /> : !inside.data?.visitors.length ? <Empty title={t('Nobody is signed in')} /> : <ul className="plain">{inside.data.visitors.map((v) => <li key={v.id}><b>{v.name}</b> {v.badgeNo ? t('badge {badgeNo}', { badgeNo: v.badgeNo }) : ''}{' '}{t('· {purpose} · since {date}', { purpose: v.purpose, date: fmtTime(v.inAt) })} <button className="link" onClick={() => post(`/gate/visitors/${v.id}/out`, {}, 'Signed out.', () => { inside.reload(); report.reload(); })}>{t('Sign out')}</button></li>)}</ul>}
+      <h2>{t('Who may collect a child')}</h2>
+      <label>{t('Learner')}<select value={lid} onChange={(e) => setLid(e.target.value)}><option value="">{t('Choose…')}</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
       {lid && <>
-        {!pickup.data?.authorised.length ? <Empty title="Nobody is authorised yet" hint="Authorise a named person below. Restricted people are refused." /> : <ul className="plain">{pickup.data.authorised.map((a) => (
-          <li key={a.id}><b>{a.personName}</b> ({a.relationship}){a.validTo ? ` until ${a.validTo}` : ''}
-            <button className="btn secondary" onClick={() => post('/gate/pickups', { learnerId: lid, authorisationId: a.id }, `Released to ${a.personName}.`, report.reload)}>Release to this person</button>
-            <button className="link" onClick={async () => { const reason = await promptDialog('Why is this authorisation withdrawn?', 'Reason', 'Withdraw'); if (reason) void post(`/pickup/${a.id}/revoke`, { reason }, 'Withdrawn.', pickup.reload); }}>Withdraw</button></li>))}</ul>}
+        {!pickup.data?.authorised.length ? <Empty title={t('Nobody is authorised yet')} hint={t('Authorise a named person below. Restricted people are refused.')} /> : <ul className="plain">{pickup.data.authorised.map((a) => (
+          <li key={a.id}><b>{a.personName}</b> ({a.relationship}){a.validTo ? t(' until {validTo}', { validTo: a.validTo }) : ''}
+            <button className="btn secondary" onClick={() => post('/gate/pickups', { learnerId: lid, authorisationId: a.id }, `Released to ${a.personName}.`, report.reload)}>{t('Release to this person')}</button>
+            <button className="link" onClick={async () => { const reason = await promptDialog('Why is this authorisation withdrawn?', 'Reason', 'Withdraw'); if (reason) void post(`/pickup/${a.id}/revoke`, { reason }, 'Withdrawn.', pickup.reload); }}>{t('Withdraw')}</button></li>))}</ul>}
         <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; void post(`/learners/${lid}/pickup`, { personName: val(e, 'name'), relationship: val(e, 'rel'), phone: val(e, 'phone') || undefined, validTo: val(e, 'to') || undefined }, 'Authorised.', () => { f.reset(); pickup.reload(); }); }}>
-          <label>Name<input name="name" required minLength={2} /></label><label>Relationship<input name="rel" required /></label><label>Phone<input name="phone" type="tel" /></label><label>Until (optional)<input name="to" type="date" /></label><button className="btn secondary">Authorise</button></form></>}
-      <h2>ID cards</h2>
-      <p className="muted">Pick a learner above, then issue a card. A new card cancels the old one, so a lost card stops working. Scan cards in the box at the top to check someone in.</p>
-      {lid && <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { setCard(await api('POST', `/learners/${lid}/id-card`, {})); return 'Card issued. Any earlier card no longer works.'; })}>Issue ID card</button>}
-      {card && (<article className="paper id-card" aria-label={`ID card for ${card.name}`}><header><h3>{card.institution}</h3></header>
-        <p><b>{card.name}</b></p><p className="muted">{card.class ?? 'No class'}{card.studentId ? ` · ID ${card.studentId}` : ''} · Card {card.serial}</p>
-        <Qr value={card.token} label={`ID card code for ${card.name}`} size={160} /><button className="btn secondary" onClick={() => window.print()}>Print</button></article>)}
-      <h2>Early leave requests</h2>
-      {!early.data?.requests.length ? <Empty title="No requests" /> : <table className="table"><thead><tr><th>Learner</th><th>When</th><th>Reason</th><th>From</th><th>State</th><th /></tr></thead><tbody>{early.data.requests.map((r) => (
+          <label>{t('Name')}<input name="name" required minLength={2} /></label><label>{t('Relationship')}<input name="rel" required /></label><label>{t('Phone')}<input name="phone" type="tel" /></label><label>{t('Until (optional)')}<input name="to" type="date" /></label><button className="btn secondary">{t('Authorise')}</button></form></>}
+      <h2>{t('ID cards')}</h2>
+      <p className="muted">{t('Pick a learner above, then issue a card. A new card cancels the old one, so a lost card stops working. Scan cards in the box at the top to check someone in.')}</p>
+      {lid && <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { setCard(await api('POST', `/learners/${lid}/id-card`, {})); return t('Card issued. Any earlier card no longer works.'); })}>{t('Issue ID card')}</button>}
+      {card && (<article className="paper id-card" aria-label={t('ID card for {name}', { name: card.name })}><header><h3>{card.institution}</h3></header>
+        <p><b>{card.name}</b></p><p className="muted">{card.class ?? t('No class')}{card.studentId ? t(' · ID {studentId}', { studentId: card.studentId }) : ''}{' '}{t('· Card {serial}', { serial: card.serial })}</p>
+        <Qr value={card.token} label={t('ID card code for {name}', { name: card.name })} size={160} /><button className="btn secondary" onClick={() => window.print()}>{t('Print')}</button></article>)}
+      <h2>{t('Early leave requests')}</h2>
+      {!early.data?.requests.length ? <Empty title={t('No requests')} /> : <table className="table"><thead><tr><th>{t('Learner')}</th><th>{t('When')}</th><th>{t('Reason')}</th><th>{t('From')}</th><th>{t('State')}</th><th /></tr></thead><tbody>{early.data.requests.map((r) => (
         <tr key={r.id}><td>{r.learner}</td><td>{r.leaveOn} {r.leaveAt}</td><td>{r.reason}</td><td>{r.requestedBy}</td><td>{r.state}</td>
-          <td>{r.state === 'requested' && <><button className="btn secondary" onClick={() => post(`/gate/early-leave/${r.id}/decide`, { decision: 'approved' }, 'Approved.', early.reload)}>Approve</button> <button className="btn secondary" onClick={() => post(`/gate/early-leave/${r.id}/decide`, { decision: 'rejected' }, 'Rejected.', early.reload)}>Reject</button></>}</td></tr>))}</tbody></table>}
+          <td>{r.state === 'requested' && <><button className="btn secondary" onClick={() => post(`/gate/early-leave/${r.id}/decide`, { decision: 'approved' }, 'Approved.', early.reload)}>{t('Approve')}</button> <button className="btn secondary" onClick={() => post(`/gate/early-leave/${r.id}/decide`, { decision: 'rejected' }, 'Rejected.', early.reload)}>{t('Reject')}</button></>}</td></tr>))}</tbody></table>}
     </>
   );
 }
@@ -116,18 +117,18 @@ export function GuardianGate() {
   return (
     <>
       <PageHead title="School gate" sub="Show this code at the gate. It works once and expires in two minutes." />
-      {kids.data && kids.data.learners.length > 1 && <label>Child<select value={id} onChange={(e) => { setTok(null); setLid(e.target.value); }}>{kids.data.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>}
-      {tok ? <div><Qr value={tok.token} label="Check-in code for the school gate" /><p className="muted">Refreshes automatically. {left > 0 ? `${left} seconds left on this code.` : 'Refreshing…'}</p><details><summary>Code as text</summary><code className="mail">{tok.token}</code></details></div> : <Loading />}
+      {kids.data && kids.data.learners.length > 1 && <label>{t('Child')}<select value={id} onChange={(e) => { setTok(null); setLid(e.target.value); }}>{kids.data.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>}
+      {tok ? <div><Qr value={tok.token} label={t('Check-in code for the school gate')} /><p className="muted">{t('Refreshes automatically.')}{' '}{left > 0 ? t('{left} seconds left on this code.', { left }) : t('Refreshing…')}</p><details><summary>{t('Code as text')}</summary><code className="mail">{tok.token}</code></details></div> : <Loading />}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      {card.data?.issued === false && <><h2>ID card</h2><p className="muted">No ID card has been issued for this child yet. Ask the school office.</p></>}
-      {card.data?.issued && card.data.token && <><h2>ID card</h2><div className="card static"><b>{card.data.name}</b><span className="muted">{card.data.institution}{card.data.class ? `, ${card.data.class}` : ''}{card.data.studentId ? `, ID ${card.data.studentId}` : ''}, card no. {card.data.serial}</span><Qr value={card.data.token} label="ID card code. For identification at the gate, not for check-in." /></div></>}
+      {card.data?.issued === false && <><h2>{t('ID card')}</h2><p className="muted">{t('No ID card has been issued for this child yet. Ask the school office.')}</p></>}
+      {card.data?.issued && card.data.token && <><h2>{t('ID card')}</h2><div className="card static"><b>{card.data.name}</b><span className="muted">{card.data.institution}{card.data.class ? `, ${card.data.class}` : ''}{card.data.studentId ? t(', ID {studentId}', { studentId: card.data.studentId }) : ''}{t(', card no. {serial}', { serial: card.data.serial })}</span><Qr value={card.data.token} label={t('ID card code. For identification at the gate, not for check-in.')} /></div></>}
       {card.error && <p className="muted">{card.error}</p>}
-      <h2>Your child's own sign-in</h2>
-      <p className="muted">If the school gave your child a sign-in, you can switch it off here at any time.</p>
-      <button className="btn secondary" disabled={!id} onClick={async () => { if (await confirmDialog('Switch off this child’s own sign-in? Their open sessions stop at once.', 'Switch off', true)) act.run(async () => { await api('POST', `/learners/${id}/portal-revoke`); return 'Switched off.'; }); }}>Switch off sign-in</button>
-      <h2>Ask for early leave</h2>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', '/guardian/early-leave', { learnerId: id, reason: val(e, 'reason'), leaveOn: val(e, 'on'), leaveAt: val(e, 'at') }); f.reset(); return 'Requested. The school will confirm.'; }); }}>
-        <label>Day<input name="on" type="date" required /></label><label>Time<input name="at" type="time" required /></label><label>Reason<input name="reason" required minLength={3} maxLength={200} /></label><button className="btn" disabled={act.busy || !id}>Ask</button></form>
+      <h2>{t('Your child\'s own sign-in')}</h2>
+      <p className="muted">{t('If the school gave your child a sign-in, you can switch it off here at any time.')}</p>
+      <button className="btn secondary" disabled={!id} onClick={async () => { if (await confirmDialog('Switch off this child’s own sign-in? Their open sessions stop at once.', 'Switch off', true)) act.run(async () => { await api('POST', `/learners/${id}/portal-revoke`); return t('Switched off.'); }); }}>{t('Switch off sign-in')}</button>
+      <h2>{t('Ask for early leave')}</h2>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', '/guardian/early-leave', { learnerId: id, reason: val(e, 'reason'), leaveOn: val(e, 'on'), leaveAt: val(e, 'at') }); f.reset(); return t('Requested. The school will confirm.'); }); }}>
+        <label>{t('Day')}<input name="on" type="date" required /></label><label>{t('Time')}<input name="at" type="time" required /></label><label>{t('Reason')}<input name="reason" required minLength={3} maxLength={200} /></label><button className="btn" disabled={act.busy || !id}>{t('Ask')}</button></form>
     </>
   );
 }

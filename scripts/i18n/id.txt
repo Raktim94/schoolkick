@@ -940,3 +940,1114 @@
 940|Masukkan ke tahun lama
 941|{year} belum punya kelas.
 942|Buat kelas yang sama di sana
+943|Akun ini dinonaktifkan
+944|Tanyakan orang tua atau kantor sekolah.
+945|Halo, {name}
+946|Hari ini,
+947|Pelajaran
+948|bersama {teacher}
+949|Tidak ada pelajaran hari ini.
+950|· tenggat {dueOn}
+951|Buka lembar kerja
+952|Belum ada PR
+953|Tidak ada pengumuman
+954|Kehadiran saya, 30 hari terakhir
+955|{present} hadir, {late} terlambat, {absent} absen, {excused} izin.
+956|Belum ada catatan.
+957|Hasil saya
+958|Rapor, versi {version}, {date}
+959|Belum ada hasil yang dirilis
+960|Belum ada siswa yang terhubung ke akun Anda
+961|Minta kantor sekolah menautkan email Anda ke data anak Anda.
+962|Kehadiran {name}, dua minggu terakhir
+963|✓ hadir   ○ absen   L terlambat   E izin. Hari tanpa tanda tidak ditampilkan.
+964|Luring: tanda Anda disimpan di perangkat ini dan dikirim saat tersambung.
+965|Kehadiran {n} siswa disimpan.
+966|Kehadiran {n} siswa disimpan.
+967|{n} koreksi dicatat.
+968|{n} koreksi dicatat.
+969|Kembali ke kelas
+970|{done} dari {total} ditandai
+971|Anda luring. Ini daftar yang terakhir dilihat di perangkat ini. Tanda yang disimpan tetap di sini dan dikirim saat tersambung.
+972|Kelas tidak dapat dimuat ulang: {error}. Daftar mungkin usang.
+973|Anda luring. Tanda disimpan di perangkat ini dan dikirim saat tersambung.
+974|Belum ada siswa di kelas ini
+975|Minta administrator mendaftarkan siswa.
+976|Siswa ditandai
+977|Dikoreksi
+978|Alasan mengubah {status} menjadi {status2}
+979|Misalnya: salah menandai siswa
+980|Simpan {n} perubahan
+981|Simpan {n} perubahan
+982|Isi alasan untuk {n} koreksi
+983|Sembunyikan
+984|Tampilkan
+985|riwayat hari ini
+986|Belum ada catatan hari ini
+987|Kelas Anda
+988|Belum ada kelas untuk Anda
+989|Administrator dapat menugaskan Anda ke kelas.
+990|{markedToday} dari {learners} ditandai
+991|Progres presensi {name}
+992|Tinjau
+993|Mata pelajaran
+994|Apa saja
+995|Beri PR
+996|Belum ada PR
+997|{done} dari {learners} selesai
+998|Tutup daftar
+999|Tandai siapa yang mengumpulkan
+1000|Status {name}
+1001|Cakupan silabus
+1002|Unit
+1003|Tambah unit
+1004|Belum ada unit silabus
+1005|{percent}% tercakup dari {units} unit. Guru:
+1006|tidak ada
+1007|% tercakup
+1008|Progres disimpan.
+1009|Rencana pelajaran
+1010|Hari
+1011|Tujuan
+1012|Simpan rencana
+1013|Belum ada rencana pelajaran.
+1014|Status:
+1015|Disimpan sebagai draf. Terbitkan jika sudah siap.
+1016|Kepada
+1017|Semua keluarga
+1018|Kelas terpilih
+1019|Kelas (jika dipilih)
+1020|Kirim nanti (opsional)
+1021|Simpan draf
+1022|Belum ada pengumuman
+1023|diterbitkan {date}
+1024|dijadwalkan {date}
+1025|semua keluarga
+1026|{n} kelas
+1027|{reads} dari {recipients} keluarga sudah membaca
+1028|Diterbitkan. Keluarga sudah diberi tahu.
+1029|Terbitkan sekarang
+1030| · baru
+1031|Tandai sudah dibaca
+1032|Acara ditambahkan.
+1033|Jawaban Anda disimpan.
+1034|Acara dihapus.
+1035|Yang akan datang di sekolah. Beri tahu apakah Anda hadir.
+1036|Semua
+1037|Program
+1038|Rute bus
+1039|Tambah acara
+1040|Tidak ada acara mendatang
+1041|Buka tautan terlampir
+1042|Apakah Anda akan datang ke {title}?
+1043|{yes} hadir, {maybe} mungkin, {no} tidak
+1044|{total} keluarga diberi tahu: {sent} terkirim, {waiting} menunggu, {failed} gagal.
+1045|Pengiriman
+1046|Pesan terkirim.
+1047|Terkirim.
+1048|Kantor sekolah kini dapat membaca percakapan ini.
+1049|Tulis kepada guru anak Anda. Pesan bersifat pribadi.
+1050|Pesan dari orang tua kelas Anda. Kantor hanya melihat jika salah satu pihak meminta.
+1051|{teacher} · {class} · tentang {learner}
+1052|Belum ada percakapan
+1053|{unread} baru
+1054|Dibagikan ke kantor
+1055|Percakapan
+1056|{guardian} dan {teacher}, tentang {learner}. Guru membalas pada {workingHours}.
+1057|Anda
+1058| · dikirim di luar jam sekolah
+1059|Balas
+1060|Minta kantor sekolah turun tangan
+1061|Penilaian dibuat.
+1062|Mata pelajaran ditambahkan.
+1063|Skema penilaian disimpan.
+1064|Penilaian baru
+1065|Tambahkan dulu satu mata pelajaran dan satu skema nilai
+1066| (formulir di bawah)
+1067| (minta administrator)
+1068|Penilaian
+1069|Ulangan 1
+1070|Nilai maksimum
+1071|Bobot %
+1072|Buat
+1073|Mata pelajaran baru
+1074|Tambah mata pelajaran
+1075|Nama skema
+1076|Standar
+1077|Rentang (nilai:minimum %)
+1078|Simpan skema
+1079|Belum ada penilaian
+1080|Buat satu di atas untuk mulai mengisi nilai.
+1081|{class} · {subject} · maks. {maxMarks}
+1082|. {entered} terisi.
+1083|Lembar tidak dapat dimuat.
+1084|{saved} baris diimpor.
+1085|{rows} baris diperiksa. Tidak ada masalah.
+1086|Nilai maks. {max}.
+1087|Semua penilaian
+1088|Lembar ini sudah dikirim. Registrar atau administrator dapat mengoreksinya.
+1089|Setujui
+1090|Impor dari CSV
+1091|Kolom:
+1092|, opsional
+1093|. Diperiksa penuh sebelum disimpan.
+1094|Isi CSV
+1095|Periksa berkas
+1096|Impor
+1097|{n} masalah
+1098|Persentase
+1099|Nilai
+1100|{n} penilaian
+1101| (bobot {weight})
+1102|tanpa hasil
+1103|di bawah nilai lulus
+1104|Keseluruhan
+1105|(rata-rata {subjects} mapel
+1106|; {n} tanpa data tidak dihitung
+1107|Lulus
+1108|Tidak lulus
+1109|Tahun
+1110|Semester
+1111|Setahun penuh
+1112|% kelulusan (opsional)
+1113|Alasan (hanya saat menerbitkan ulang)
+1114|Pratinjau
+1115|Rapor diterbitkan.
+1116|Terbitkan
+1117|Pratinjau {name}
+1118|Belum ada hasil {name} pada periode ini.
+1119|Terbitkan untuk satu kelas
+1120|Memberi rapor pertama kepada setiap siswa yang punya hasil. Rapor yang ada tidak diubah.
+1121|{issued} diterbitkan, {had} sudah punya.
+1122|Belum ada hasil untuk {names}.
+1123|Terbitkan untuk kelas
+1124|Belum ada rapor diterbitkan
+1125|, versi {version}
+1126|, ditarik: {withdrawnReason}
+1127|Keseluruhan {percent}%, nilai {grade}
+1128|Rapor PDF
+1129|Ditarik.
+1130|Saat sekolah menerbitkan rapor, akan tampil di sini dengan semua mapel.
+1131|Diterbitkan {date}.
+1132|Dari
+1133|Kelas dibuat.
+1134|Guru ditugaskan.
+1135|Siswa didaftarkan.
+1136|Kelas baru
+1137|Kelas 6A
+1138|Buat kelas
+1139|Buat kelas, tugaskan guru, lalu daftarkan siswa.
+1140|Lihat kehadiran
+1141|{learners} siswa
+1142|Belum ada guru
+1143|Kehadiran {name} hari ini
+1144|Presensi hari ini selesai
+1145|{markedToday} dari {learners} ditandai hari ini
+1146|Guru dan siswa
+1147|Tugaskan guru
+1148|Tugaskan
+1149|Daftarkan
+1150|Siswa ditambahkan. Formulir siap untuk berikutnya.
+1151|Tambah siswa
+1152|Impor CSV
+1153|ID siswa (opsional)
+1154|Email orang tua (opsional)
+1155|Simpan siswa
+1156|Belum ada siswa
+1157|Tambahkan yang pertama di atas, atau impor lembar kerja.
+1158|Cari siswa
+1159|{n} dari {n2}
+1160|{n} siswa
+1161|{n} siswa
+1162|Tidak ada siswa yang cocok dengan “{q}”.
+1163|Akun dibuat. Sampaikan sandi sementara secara pribadi.
+1164|Wali ditautkan ke siswa.
+1165|Tambah orang
+1166|Tautkan orang tua
+1167|Pesan telepon
+1168|Peran
+1169|Buat akun
+1170|Email akun orang tua
+1171|Tautkan
+1172|Cari orang
+1173|{shown} dari {total}
+1174|{n} orang
+1175|Tidak ada yang cocok dengan “{q}”.
+1176|Siapa
+1177|Tindakan
+1178|Wali
+1179|Tanggal
+1180|sampai
+1181|Catatan
+1182|hari
+1183|Ujian
+1184|Ditolak.
+1185|Tolak
+1186|Penerimaan
+1187|Jumlah ({currency})
+1188|Jumlah
+1189|Status
+1190|Disetujui
+1191|Menunggu persetujuan
+1192|Tidak ada biaya
+1193|Tagihan sekolah akan muncul di sini beserta kuitansi setelah dibayar.
+1194|Anda juga bisa membayar tunai di kantor sekolah.
+1195|Bayar di kantor sekolah.
+1196|Staf mencatatnya dan kuitansi muncul di sini untuk dicetak.
+1197|Sekolah ini memakai penyedia pembayaran uji. Tidak ada uang sungguhan.
+1198|{number} · jatuh tempo {date}
+1199|sisa dari {amount}
+1200|Jangan bayar lagi dulu.
+1201|Kami menerima pesan pembayaran yang perlu diperiksa manual.
+1202|Pembayaran Anda masih dikonfirmasi.
+1203|Jika uang sudah terpotong, tidak akan hilang. Sebutkan referensi ini:
+1204|Kabar dari sekolah
+1205| Diperkirakan {date}.
+1206|Dimulai {date}.
+1207|Lanjutkan atau batalkan pembayaran
+1208|Bayar {amount} lewat UPI
+1209|Bayar {amount} online
+1210|Akun Anda bisa melihat tagihan ini tetapi tidak bisa membayar. Tanyakan kantor.
+1211|Dibayar {amount} pada {date}
+1212|· dikembalikan {amount}
+1213|Kuitansi {receiptNumber}
+1214|{n} percobaan sebelumnya tidak selesai.
+1215|Setelah bayar, masukkan ID transaksi UPI (UTR)
+1216|Ada di detail pembayaran aplikasi UPI. Ini tidak menandai lunas; hanya memberi tahu kantor apa yang dicari.
+1217|Saya sudah bayar
+1218|Referensi {providerRef}
+1219|QR UPI {amount} untuk {payee}
+1220|Pindai dengan aplikasi UPI apa pun, atau
+1221|buka aplikasi UPI Anda
+1222|di ponsel ini. Bayar ke
+1223|). Jumlah dan referensi sudah terisi; jangan diubah.
+1224|Anda menyatakan sudah membayar. Kantor memeriksa rekening lalu mengonfirmasi. Baru setelah itu tercatat lunas dan kuitansi muncul.
+1225|Terima kasih.
+1226|Lihat kuitansi {receiptNumber}
+1227|Bank belum mengonfirmasi. Halaman ini diperbarui otomatis.
+1228|Sekolah akan memeriksa dan mengabari Anda. Simpan referensinya.
+1229|Pembayaran tidak selesai, tidak ada yang ditagih. Silakan coba lagi.
+1230|Penyedia uji (bukan uang asli)
+1231|Penyedia asli menampilkan halamannya di sini. Pilih hasilnya.
+1232|Laporkan berhasil
+1233|Laporkan “diproses”
+1234|Laporkan gagal
+1235|Saya tidak membayar, batalkan
+1236|Kembali ke biaya
+1237|Kuitansi {number}
+1238|Unduh PDF
+1239|Kuitansi pembayaran
+1240|Nomor kuitansi
+1241|Tanggal dan waktu
+1242|Dibayar oleh
+1243|Metode
+1244|ID transaksi UPI
+1245|Referensi kantor
+1246|Referensi transaksi
+1247|dibayar
+1248|Pengembalian tercatat
+1249|Pengembalian tidak mengubah kuitansi. Neto dibayar: {amount}.
+1250|Pindai untuk memeriksa keaslian kuitansi
+1251|Pindai untuk memeriksa keaslian kuitansi.
+1252|Tagihan dibuat.
+1253|Buat tagihan
+1254|SPP semester 1
+1255|Saring menurut status
+1256|Tidak ada tagihan yang cocok
+1257|Buat tagihan pertama di atas.
+1258|{n} tagihan
+1259|Dicatat. Kuitansi {receiptNumber} diterbitkan.
+1260|Tagihan dibatalkan.
+1261|Pembayaran online atau UPI:
+1262|Catat pembayaran
+1263|Pembayaran
+1264|UPI (tampilkan QR)
+1265|Jumlah diterima ({currency})
+1266|ID transaksi UPI (UTR) dari bank
+1267|Referensi (slip, UTR, no. cek)
+1268|QR UPI {amount}
+1269|Minta pembayar memindai. Bayar ke
+1270|). Catat hanya setelah uang terlihat di bank.
+1271|Alasan pembatalan
+1272|Catat dan terbitkan kuitansi
+1273|Batalkan tagihan
+1274|Buka kuitansi {number} untuk dicetak
+1275| (dikembalikan {amount})
+1276|Jumlah dibalik ({currency})
+1277|Kirim untuk disetujui
+1278|Disetujui dan dicatat. Jika uang diterima, kembalikan lewat cara yang sama.
+1279|Tidak ada permintaan pengembalian
+1280|Ajukan dari tagihan lunas di Biaya, lalu Pembayaran.
+1281|Ditolak
+1282|{invoice} · diminta {requestedBy} · {date}
+1283|oleh {decidedBy}: {decisionNote}
+1284|Metode pembayaran
+1285|Tunai di kantor selalu aktif dan memberi kuitansi.
+1286|Penyedia pembayaran online terhubung.
+1287|Tidak ada penyedia online, tidak masalah.
+1288|Tambahkan UPI ID sekolah untuk menampilkan QR.
+1289| UPI hanya untuk tagihan INR.
+1290|UPI ID
+1291|sekolah@bank
+1292|Nama di aplikasi UPI
+1293|{created} tagihan dibuat.
+1294|Tagih satu kelas
+1295|Jumlah per siswa ({currency})
+1296|Buat tagihan
+1297|Tidak ada yang perlu direkonsiliasi
+1298|Semua pembayaran online sudah dikonfirmasi atau gagal.
+1299|pembayar tidak dikenal
+1300|· dimulai
+1301|kurang dari sejam
+1302|lalu · ref
+1303|Pembayar menyebut UTR:
+1304|. Cek di rekening, lalu konfirmasi di bawah.
+1305|Mengapa di sini:
+1306|Catatan kasus:
+1307|, diperkirakan {date}
+1308|Kabari keluarga
+1309|Catatan yang dilihat keluarga
+1310|Diperkirakan
+1311|Simpan kabar
+1312|Konfirmasi uang diterima
+1313|Bukti (baris rekening, UTR)
+1314|Apa yang Anda periksa
+1315|Tandai lunas dan terbitkan kuitansi
+1316|Uang tidak diterima
+1317|Tandai belum dibayar
+1318|Dinonaktifkan.
+1319|Matikan akses masuk
+1320|Profil disimpan.
+1321|Catatan ditambahkan. Keluarga tidak pernah melihatnya.
+1322|Peringatan medis: {medicalAlert}
+1323|Kehadiran, 30 hari terakhir
+1324|Belum ada kehadiran
+1325|Ditagih {amount}, dibayar {amount2}, sisa {amount3}
+1326|Tidak ada tagihan
+1327|Belum ada yang tertaut
+1328|Kelola keluarga
+1329|Versi {version}, terbit {date}
+1330|Belum ada
+1331|Profil
+1332|Tidak dicatat
+1333|Perempuan
+1334|Laki-laki
+1335|Tidak ingin menyebutkan
+1336|Peringatan medis (singkat)
+1337|Simpan profil
+1338|Lahir {date}.
+1339|tidak dicatat
+1340|Sekolah sebelumnya: {school}.
+1341|Belum ada detail profil.
+1342|Akses masuk siswa
+1343|Di bawah 13 tahun atau tanpa tanggal lahir, wali tertaut harus setuju dulu. Orang tua dapat mematikannya kapan saja. Siswa tidak pernah melihat biaya.
+1344|Akses dibuat. Sampaikan sandi langsung, bukan lewat email.
+1345|Sandi (10+ karakter)
+1346|Wali yang menyetujui
+1347|Tidak perlu (13 ke atas)
+1348|Buat akses
+1349|Catatan staf
+1350|Kategori
+1351|Akademik
+1352|Bimbingan
+1353|Kehadiran
+1354|Keluarga
+1355|Tambah catatan
+1356|Belum ada catatan
+1357|Catatan tidak bisa diubah atau dihapus. Tambahkan yang baru.
+1358|nama
+1359|Diminta {days} hari.
+1360|Jenis cuti ditambahkan.
+1361|Belum ada jenis cuti
+1362|Tambahkan di bawah.
+1363|Minta HR menyiapkan jenis cuti.
+1364|Sisa {remaining} dari {allowance} hari tahun ini
+1365|Setengah hari
+1366|Ajukan cuti
+1367|Jenis cuti baru
+1368|Cuti biasa
+1369|Hari per tahun
+1370|Tambah jenis
+1371|Hari
+1372|{fromDay} sampai {toDay}
+1373| oleh {decidedBy}
+1374|Dibatalkan.
+1375|Batalkan punya saya
+1376|Tidak ada pengajuan cuti
+1377|{saved} perubahan disimpan.
+1378|Tugas ditetapkan.
+1379|Kehadiran {day}
+1380|cuti disetujui
+1381|Belum ditandai
+1382|Sedang cuti
+1383|Simpan kehadiran
+1384|Jadwal tugas
+1385|Tugas
+1386|Gerbang utama
+1387|{startsAt}–{endsAt}: {duty} ({person})
+1388|Tidak ada tugas hari ini.
+1389|Data
+1390|Bergabung
+1391|Selesai
+1392|Semua tagihan dan pembayaran
+1393|Halaman ini tidak ada
+1394|Gunakan menu untuk mencari yang Anda perlukan.
+1395|Ke awal
+1396|Ctrl K
+1397|Masukkan kode 6 digit dari aplikasi autentikator, atau kode pemulihan.
+1398|SchoolKick
+1399|AGPL-3.0
+1400|Rilis awal: tinjau catatan keamanan dan aturan privasi setempat sebelum memakai data asli.
+1401|Ya
+1402|Tidak
+1403|apa saja
+1404|Claude Code
+1405|Nama kelas diubah.
+1406|Kelas dihapus.
+1407|Dikeluarkan dari kelas.
+1408|Juga perlu disiapkan
+1409|Konteks akademik
+1410|Tahun ajaran
+1411|· {dueDays} hari
+1412|tersisa
+1413|Tidak ada tahun ajaran aktif
+1414|Angka utama
+1415|Pelajaran Anda hari ini
+1416|sampai {endsAt}
+1417|Pengganti
+1418|Jawab
+1419|Jadwalkan
+1420|{startsAt}–{endsAt}
+1421|Disetujui.
+1422|PR diberikan. Keluarga diberi tahu.
+1423|Unit ditambahkan.
+1424|Rencana pelajaran disimpan.
+1425|Ambil formulir pertanyaan situs
+1426|Tempel di situs Anda. Bot yang mengisi kolom tersembunyi diabaikan.
+1427|Dikirim untuk disetujui.
+1428|Dirilis untuk keluarga.
+1429|SMS
+1430|WhatsApp
+1431|Tidak ada modul yang cocok
+1432|Coba kata yang lebih pendek, misalnya fees atau marks.
+1433|Belum ada tambahan di sini
+1434|Semua yang bisa Anda pakai ada di menu.
+1435|judul
+1436|Tambah
+1437|Nomor
+1438|Acara
+1439|{done} dari {n} langkah selesai. Berikutnya:
+1440|Lanjutkan penyiapan
+1441|Mulai penyiapan
+1442|Tambahkan kelas dan siswa untuk memulai
+1443|Panduan membawa sekolah kosong hingga presensi dalam lima langkah, masing-masing satu lembar kerja.
+1444|hadir atau terlambat, {marked} dari {expected} siswa ditandai
+1445|{marked} dari {learners} ditandai
+1446|diubah dari {from} ke {to}
+1447|{learnersWithoutGuardian} siswa
+1448|belum ada wali tertaut
+1449|Halaman
+1450|Tampilan
+1451|Tema terang
+1452|Tema gelap
+1453|Ikuti sistem
+1454|Tidak ada tunggakan
+1455|Menyiapkan QR…
+1456|Belum ada apa-apa
+1457|Selesai.
+1458|Keranjang sampah kosong
+1459|Acara terhapus, laporan, sesi ujian, skala nilai lama, dan tempat kelas setelah pindah disimpan 30 hari.
+1460|Laporan
+1461|Daftar siswa (CSV)
+1462|Laporan disimpan.
+1463|Simpan setelan ini sebagai
+1464|Tidak ada yang dilaporkan
+1465|Tidak ada baris yang cocok.
+1466|Belum ada laporan tersimpan
+1467|Ingatkan saya
+1468|Pengingat {name}
+1469|Pengingat dimatikan.
+1470|Anda akan menerima email {value} bahwa laporan siap. Datanya tidak dikirim.
+1471|Mati
+1472|Mingguan
+1473|Bulanan
+1474|CSV
+1475|Dihapus.
+1476|Tampilan kamera untuk memindai QR
+1477|Matikan kamera
+1478|Notifikasi aktif di peramban ini.
+1479|Notifikasi nonaktif di peramban ini.
+1480|Kirimi saya email soal kehadiran, biaya, dan nilai
+1481|Tanpa email mulai (waktu sekolah)
+1482|Sampai
+1483|Peran Anda wajib memakai verifikasi dua langkah. Aktifkan di bawah.
+1484|Masuk dua langkah
+1485|Simpan kode pemulihan ini sekarang.
+1486|Masing-masing sekali pakai jika ponsel hilang. Tidak akan ditampilkan lagi.
+1487|Sudah saya simpan
+1488|Masuk dua langkah nonaktif.
+1489|Masuk dua langkah
+1490|aktif
+1491|. Untuk mematikan, konfirmasi sandi dan kode saat ini (atau kode pemulihan).
+1492|Matikan
+1493|Tambahkan kunci ke aplikasi autentikator (Google Authenticator, Aegis, 1Password), lalu masukkan kode 6 digit.
+1494|Buka di aplikasi autentikator
+1495|Kode 6 digit
+1496|Aktifkan
+1497|Siapkan masuk dua langkah
+1498|Sandi diubah. Perangkat lain telah dikeluarkan.
+1499|Sandi saat ini
+1500|Sandi baru (minimal 10 karakter)
+1501|SMS atau WhatsApp
+1502|Perangkat yang masuk
+1503|Tidak ada sesi lain
+1504| (perangkat ini)
+1505|alamat tidak dikenal
+1506|· aktif terakhir {date}
+1507|Perangkat dikeluarkan.
+1508|Keluar di semua perangkat
+1509|Pengganti diatur. Yang terdampak diberi tahu.
+1510|Pelajaran dibatalkan. Yang terdampak diberi tahu.
+1511|Pelajaran saya
+1512|Minggu lalu
+1513|Minggu ini
+1514|Minggu depan
+1515|Tidak ada pelajaran
+1516|tanpa ruang
+1517|Pengganti: {substitute} (sebelumnya {teacher})
+1518|Libur: {holiday}
+1519|Ganti atau batalkan
+1520|Jam dan ruang ({n} jam, {n2} ruang)
+1521|Jam ditambahkan.
+1522|Jam 1
+1523|Tambah jam
+1524|Ruang ditambahkan.
+1525|Tambah ruang
+1526|Jadwalkan pelajaran
+1527|Tambahkan jam dulu
+1528|Pelajaran dijadwalkan.
+1529|Tanpa ruang
+1530|· {class} · {period} pada {date}. Guru: {teacher}.
+1531|Siapa yang menggantikan?
+1532|Tidak ada: batalkan
+1533|mis. cuti sakit
+1534|Konfirmasi
+1535|Tetap sesuai rencana
+1536|pengumuman menunggu
+1537|pengumuman menunggu
+1538|{name}: {amount} harus dibayar, lewat tempo
+1539|{name}: {amount} harus dibayar
+1540|{name}, {date}. Beri tahu sekolah apakah Anda hadir.
+1541|{name}, {date}
+1542|Sekolah mengoreksi entri ini. Riwayat disimpan.
+1543|Lihat sebagai grafik
+1544|Tren muncul setelah kehadiran dicatat pada dua hari berbeda.
+1545|Porsi siswa yang hadir atau terlambat. Hari dengan catatan kehadiran.
+1546|Ditandai
+1547|Hadir atau terlambat
+1548|Tingkat
+1549| Gunakan tombol panah kiri dan kanan.
+1550|{attended} dari {marked} hadir atau terlambat
+1551|Belum ada kelas.
+1552|Tiap sel satu kelas pada satu hari. Makin gelap makin tinggi. Kosong berarti belum dicatat.
+1553|Tingkat kehadiran per kelas dan hari
+1554|Buka {name}
+1555|Skala warna
+1556|Tidak ada catatan
+1557|Dihapus.
+1558|Tahun diaktifkan.
+1559|Tahun diarsipkan.
+1560|Tutup kenaikan
+1561|Naik ke tahun berikutnya
+1562|Tahun direncanakan.
+1563|Nama tahun
+1564|Rencanakan tahun
+1565|Belum ada tahun ajaran
+1566|Rencanakan tahun pertama di atas, lalu tambahkan semesternya.
+1567|{startsOn} sampai {endsOn}.
+1568| (berlangsung hari ini)
+1569|Semester
+1570|Hapus {name}
+1571|Hari libur
+1572|Semester ditambahkan.
+1573|Semester 1
+1574|Tambah semester
+1575|Hari libur ditambahkan.
+1576|Hari libur
+1577|Diwali
+1578|Tambah hari libur
+1579|Jadikan tahun aktif
+1580|Arsipkan tahun
+1581|Panduan kenaikan
+1582|Pilih kedua tahun
+1583|Petakan tiap kelas
+1584|Pratinjau, lalu terapkan
+1585|Tidak ada kelas di tahun asal
+1586|Kelas masuk tahun aktif saat dibuat.
+1587|Tujuan tiap kelas
+1588|Tahun berikutnya
+1589|Tujuan {name}
+1590|Belum dipilih
+1591|Lulus (keluar)
+1592|Pratinjau (tanpa perubahan)
+1593|Pratinjau kenaikan
+1594|naik,
+1595|tinggal,
+1596|lulus
+1597|, {skipped} dilewati
+1598|Naik
+1599|Luluskan
+1600|Akan lulus
+1601|Perbaiki dulu:
+1602|Terapkan kenaikan
+1603|Hanya administrator yang bisa menerapkan. Minta mereka membuka halaman ini.
+1604|{child} sekarang siswa.
+1605|Program
+1606|{held} dari {capacity} kursi terisi
+1607|{n} dokumen di daftar
+1608|Program atau pertanyaan baru
+1609|Program dibuat.
+1610|Penerimaan kelas 1 2027
+1611|Kursi
+1612|Buat program
+1613|Pertanyaan dicatat.
+1614|Catat pertanyaan
+1615|Belum ada pendaftaran
+1616|Catat pertanyaan di atas.
+1617|Dihapus
+1618|{n} dokumen kurang
+1619|{n} dokumen kurang
+1620|Daftarkan ke
+1621|Pilih kelas…
+1622|Belum ada wali
+1623|Akses
+1624|Membayar
+1625|Tujuan
+1626|Dibatasi: tanpa akses
+1627|Berlaku
+1628|Tidak berlaku
+1629|terbuka
+1630|oleh {authorizedBy}
+1631|Akses dicabut.
+1632|Dibatasi (blokir)
+1633|Ibu
+1634|Diizinkan oleh
+1635|Formulir pendaftaran
+1636|Bisa membayar biaya
+1637|Kontak darurat
+1638|Belum ada kontak darurat
+1639|disimpan sampai {retainUntil}
+1640|Kontak ditambahkan.
+1641|Hubungan
+1642|Tambah kontak
+1643|Riwayat
+1644|Belum ada perubahan
+1645|{date}: {change} untuk {person} oleh {actor}
+1646|Belum ada yang dikirim.
+1647|Menunggu dikirim
+1648|Gagal permanen
+1649|Dilewati
+1650|Tidak ada pesan
+1651|tentang {learner}
+1652|, {attempts} percobaan
+1653|Diantrekan lagi.
+1654|Isi tiap pesan
+1655|Dicatat.
+1656|Terakhir berhasil {date}
+1657|Belum ada yang berhasil
+1658|Terlambat: minimal tiap {staleAfterDays} hari.
+1659|Sesuai jadwal.
+1660|Unduh semua data (JSON)
+1661|Yang dijalankan
+1662|Hasil
+1663|Berhasil
+1664|Lama (detik)
+1665|Catat proses
+1666|Belum ada catatan
+1667|Jalankan deploy/backup.sh lalu catat di sini.
+1668|Lama
+1669|Tidak ada
+1670|Siapkan program dan mata kuliah
+1671|SKS untuk lulus
+1672|SKS maksimum per semester
+1673|Mata kuliah dibuat.
+1674|SKS
+1675|Wajib
+1676|Pilihan
+1677|Kode prasyarat (pisahkan koma)
+1678|Buat mata kuliah
+1679|Kelas dibuka.
+1680|Mata kuliah
+1681|Kelas
+1682|Buka kelas
+1683|Kelas
+1684|Belum ada kelas
+1685|kelas {section} · {term} · {credits} SKS
+1686|{taken} dari {capacity} kursi terisi
+1687|Terdaftar.
+1688|Daftar
+1689|Pilih siswa…
+1690|Tutup daftar
+1691|Daftar dan nilai
+1692|Nilai {name}
+1693|Nilai disimpan.
+1694|Belum dinilai
+1695|Mata kuliah
+1696|Perlu
+1697|Belum ada mata kuliah
+1698|· IPK
+1699|· {creditsEarned} SKS diperoleh
+1700|Mengulang:
+1701|{term}: IP
+1702|dari {creditsAttempted} SKS
+1703|Belum ada nilai
+1704|Audit kelulusan: {programme}
+1705|{creditsEarned} dari {creditsRequired} SKS (kurang {creditsRemaining}).
+1706|Memenuhi syarat lulus.
+1707|Mata kuliah wajib tersisa: {list}.
+1708|Akan dihapus: {messages} pesan, {visitors} data tamu.
+1709|Dihapus: {messages} pesan, {visitors} data tamu.
+1710|Lama penyimpanan data
+1711|Hapus otomatis tiap hari
+1712|Pratinjau penghapusan
+1713|: {notifications} pesan, {visitors} data tamu
+1714|Daftar persetujuan
+1715|Foto di situs
+1716|Diberikan
+1717|Ditarik
+1718|Nama orang tua
+1719|Catat
+1720|Belum ada persetujuan
+1721|Permintaan keluarga
+1722|Permintaan dicatat.
+1723|Diminta oleh
+1724|Catat permintaan hapus
+1725|Salinan data siswa
+1726|Unduh
+1727|Tidak ada permintaan hapus
+1728|diminta {requestedBy}, {date}
+1729|Detail dihapus.
+1730|Ditolak.
+1731|Menunggu pemilik
+1732|Ujian dijadwalkan.
+1733|Ujian semester 1
+1734|Belum ada ruang
+1735|Kapasitas disimpan.
+1736|Atur kapasitas
+1737|Belum ada ujian
+1738|Pengawas
+1739|Kursi dibagikan.
+1740|Bagikan kursi
+1741|Sembunyikan kursi
+1742|Denah tempat duduk
+1743|Pengawas
+1744|Pengawas ditugaskan.
+1745|Tambah…
+1746|Dihapus. Pakai Urungkan untuk mengembalikan ujian beserta kursi dan pengawas.
+1747|Kursi {seatNo}: {name}
+1748|Analisis hasil
+1749|Tanpa semester
+1750|Semester ini
+1751|Semester lalu
+1752|Belum ada nilai dirilis.
+1753|Tingkat lulus {passRate}% dari {entries} nilai pada {assessments} penilaian.
+1754|Nilai:
+1755|Rata-rata per mapel:
+1756|Teratas:
+1757|Perlu bantuan:
+1758|Tidak ada ujian terbuka
+1759|Saat pendaftaran dibuka, akan tampil di sini untuk tiap anak.
+1760|Terdaftar. Bayar biaya ujian di menu Biaya untuk lanjut.
+1761| · ujian {date}
+1762|· daftar sebelum {date}
+1763| (terlambat s.d. {date}, tambahan {amount})
+1764|Mapel:
+1765|. Biaya {amount} ({invoice})
+1766|, terlambat
+1767|Buka Biaya untuk membayar
+1768|Buka kartu ujian {hallTicket}
+1769|Sekolah tidak menerima pendaftaran: {decisionNote}
+1770|Mapel
+1771|Akomodasi (opsional)
+1772|Pilih mapel untuk melihat biaya
+1773|Daftar dan buat tagihan
+1774|Kartu ujian {hallTicket}
+1775|Kartu ujian · {exam}
+1776|Peserta
+1777|Nomor kartu ujian
+1778|Tanggal ujian
+1779|Bawa kartu ini dan kartu pelajar. Sekolah dapat meminta identitas.
+1780|Ujian dibuat.
+1781|Buat ujian
+1782|Mapel (pisahkan koma)
+1783|Matematika, IPA, Inggris
+1784|Biaya dasar ({currency})
+1785|Biaya per mapel
+1786|Denda (opsional)
+1787|Pendaftaran dibuka
+1788|Ditutup
+1789|Akhir masa terlambat (opsional)
+1790|Tanggal ujian (opsional)
+1791|Kehadiran minimum % (opsional)
+1792|Buat ujian
+1793|Belum ada ujian
+1794|Buat ujian pertama di atas.
+1795|Masa terlambat
+1796|Belum dibuka
+1797|Ditutup
+1798|{date} sampai {date2}
+1799| (terlambat s.d. {date})
+1800|· {registered} terdaftar
+1801| · perlu kehadiran {minAttendancePct}%
+1802|pendaftaran
+1803|Disetujui. Kartu ujian {hallTicket}.
+1804|Belum ada pendaftaran.
+1805| · terlambat
+1806| · perlu: {accommodations}
+1807| · syarat dikesampingkan: {overrideReason}
+1808|Setujui dan terbitkan kartu
+1809|Rencana disimpan. Tambah cicilan dengan menyimpan memakai nama sama (versi baru).
+1810|Diterbitkan. Mengulang hanya membuat yang belum ada.
+1811|Keringanan diajukan. Harus disetujui administrator.
+1812|Unduh CSV akuntansi
+1813|Anda dapat melihat rencana biaya. Pemilik dan tim keuangan yang membuat dan menerbitkan.
+1814|Nama rencana
+1815|SPP kelas 5
+1816|Cicilan
+1817|Belum ada rencana biaya
+1818|{label}: {amount} jatuh tempo {dueDate}
+1819|Terbitkan ke kelas
+1820|Keringanan
+1821|Beasiswa
+1822|Pembebasan
+1823|Persen potongan
+1824|atau jumlah ({currency})
+1825|Ajukan
+1826|Tidak ada keringanan
+1827|Pindai kode
+1828|Pindai kartu pelajar atau kode di ponsel keluarga.
+1829|Tandai hadir saat kartu dipindai
+1830|Pindai dengan kamera
+1831|{visitors} tamu, {stillInside} masih di dalam
+1832|{pickups} penjemputan,
+1833|pindai QR, {earlyLeaveApproved} izin pulang awal
+1834|Tamu di dalam
+1835|Sudah masuk.
+1836|Tanda pengenal
+1837|Tidak ada yang tercatat
+1838|tanda {badgeNo}
+1839|· {purpose} · sejak {date}
+1840|Sudah keluar.
+1841|Siapa boleh menjemput
+1842|Belum ada yang diberi izin
+1843|Beri izin seseorang di bawah. Orang yang dibatasi ditolak.
+1844| sampai {validTo}
+1845|Serahkan ke orang ini
+1846|Sampai (opsional)
+1847|Beri izin
+1848|Kartu pelajar
+1849|Pilih siswa lalu terbitkan kartu. Kartu baru membatalkan yang lama, jadi kartu hilang tak berlaku. Pindai di kotak atas untuk check-in.
+1850|Kartu diterbitkan. Kartu lama tidak berlaku.
+1851|Terbitkan kartu
+1852|Kartu {name}
+1853|Tanpa kelas
+1854| · ID {studentId}
+1855|· Kartu {serial}
+1856|Kode kartu {name}
+1857|Permintaan pulang awal
+1858|Tidak ada permintaan
+1859|Kode masuk gerbang
+1860|Diperbarui otomatis.
+1861|Sisa {left} detik.
+1862|Memperbarui…
+1863|Kode sebagai teks
+1864|Kartu pelajar
+1865|Kartu anak ini belum terbit. Tanyakan kantor sekolah.
+1866|, ID {studentId}
+1867|, kartu no. {serial}
+1868|Kode kartu. Untuk identifikasi di gerbang, bukan check-in.
+1869|Akses masuk anak Anda
+1870|Jika sekolah memberi anak Anda akses, Anda bisa mematikannya di sini kapan saja.
+1871|Minta pulang awal
+1872|Diajukan. Sekolah akan mengonfirmasi.
+1873|Minta
+1874|label
+1875|Kunjungan UKS
+1876|Diterapkan
+1877|Rute
+1878|Nama rute
+1879|Pagi (HH:MM)
+1880|Sore (HH:MM)
+1881|Rute
+1882|Pagi
+1883|Sore
+1884|Halte
+1885|Penumpang
+1886|Tagih penumpang
+1887|Halte
+1888|Urutan
+1889|Jemput (HH:MM)
+1890|Jemput
+1891|Kendaraan
+1892|Nomor polisi
+1893|Kendaraan
+1894|Sisa kursi
+1895|Dokumen akan habis
+1896|noPol
+1897|Berlaku s.d.
+1898|Kendaraan / sopir
+1899|Dokumen
+1900|Katalog
+1901|Penulis
+1902|ISBN
+1903|Barcode eksemplar pertama
+1904|Di rak
+1905|Eksemplar
+1906|Barcode
+1907|Peminjam
+1908|Kembalikan
+1909|Reservasi
+1910|Pesan
+1911|Sejak
+1912|Cek stok
+1913|Tandai hilang
+1914|Kamar dan ranjang
+1915|Ranjang
+1916|Alokasikan
+1917|Blok
+1918|Penghuni asrama
+1919|Tambah blok / kamar
+1920|Blok baru
+1921|Tambah blok
+1922|Izin keluar
+1923|Cuti
+1924|Kembali sebelum
+1925|Menu kantin
+1926|Waktu makan
+1927|Menu
+1928|Tamu
+1929|Mengunjungi
+1930|Tamu
+1931|Hubungan
+1932|Masuk
+1933|Keluar
+1934|Keluhan
+1935|Keluhan
+1936|Catat
+1937|Penyelesaian
+1938|Selesaikan
+1939|Insiden dan disiplin
+1940|Tingkat keparahan
+1941|Apa yang terjadi
+1942|Beri tahu keluarga
+1943|Peringatan kesehatan
+1944|Rincian
+1945|Tampilkan sebagai peringatan ke guru
+1946|Peringatan
+1947|Stok
+1948|Barang
+1949|Pesan ulang di
+1950|Tambah barang
+1951|Tersedia
+1952|Menipis
+1953|Aset
+1954|Label
+1955|Aset
+1956|Dipegang oleh
+1957|Lokasi
+1958|Pada
+1959|Servis terakhir
+1960|Pemasok
+1961|Pemasok
+1962|Pembelian
+1963|Apa
+1964|Jumlah
+1965|Perkiraan biaya (satuan terkecil)
+1966|Jml
+1967|Perkiraan
+1968|Kegiatan (partisipasi saja)
+1969|Kode verifikasi
+1970|Diterbitkan
+1971|Klub dan olahraga
+1972|Anggota
+1973|Gabung / prestasi
+1974|Klub atau olahraga
+1975|Prestasi
+1976|Peran khusus
+1977|Nama peran
+1978|Izin
+1979|Kegunaannya
+1980|Buat peran
+1981|Tentang
+1982|Beri peran
+1983|Kampus baru
+1984|Tambah kampus
+1985|Kampus
+1986|Departemen
+1987|Batasi orang ke satu kampus
+1988|Batasi
+1989|Pindahkan siswa
+1990|Ke kampus
+1991|Pindahkan
+1992|Proses bulanan
+1993|Bulan (YYYY-MM)
+1994|Hari kerja
+1995|Mulai proses
+1996|Bulan
+1997|Total bersih
+1998|Hitung ulang
+1999|Kunci
+2000|Aturan gaji
+2001|Nama versi
+2002|Komponen pertama
+2003|Pendapatan atau potongan
+2004|Cara
+2005|Nilai
+2006|Tambah versi
+2007|Versi
+2008|Komponen
+2009|Dimasukkan
+2010|Struktur gaji
+2011|Gaji pokok (satuan terkecil)
+2012|Aturan
+2013|Rekening bank
+2014|Pokok
+2015|Versi aturan
+2016|Penyesuaian
+2017|Diterapkan bulan (YYYY-MM)
+2018|Untuk apa
+2019|Jumlah (negatif memotong)
+2020|Bimbingan
+2021|Pembimbing
+2022|Dimulai
+2023|Kalender departemen
+2024|Notulen rapat
+2025|Rapat
+2026|Diadakan
+2027|Peserta
+2028|Notulen
+2029|Arsipkan
+2030|Rekrutmen
+2031|Perusahaan
+2032|IPK minimum
+2033|Maks. mata ulang
+2034|Buka rekrutmen
+2035|IPK min.
+2036|Tawaran
+2037|Perusahaan
+2038|Sektor
+2039|Kontak
+2040|Persetujuan dan lamaran
+2041|Diberikan oleh
+2042|Setuju dibagikan ke perekrut
+2043|Catat persetujuan
+2044|Alumni
+2045|Pemberi kerja
+2046|Cantumkan di direktori
+2047|Lulus
+2048|Beasiswa luar
+2049|Penyedia
+2050|Jumlah (satuan terkecil)
+2051|Pantau
+2052|Tandai diterima
+2053|Ada ketikan yang belum disimpan. Tinggalkan halaman?

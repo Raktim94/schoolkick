@@ -15,7 +15,7 @@ export function Guardian() {
   const [pick, setPick] = useState(() => { try { return localStorage.getItem(KEY) ?? ''; } catch { return ''; } });
   if (loading && !data) return <Loading />;
   if (error && !data) return <Status kind="error">{error}</Status>;
-  if (!data?.learners.length) return <Empty title="No learners are linked to your account yet" hint="Ask the school office to link your email address to your child’s record." />;
+  if (!data?.learners.length) return <Empty title={t('No learners are linked to your account yet')} hint={t('Ask the school office to link your email address to your child’s record.')} />;
   const kid = data.learners.find((l) => l.id === pick) ?? data.learners[0]!;
   const choose = (id: string) => { setPick(id); try { localStorage.setItem(KEY, id); } catch { /* ignore */ } };
   return (
@@ -35,10 +35,10 @@ export function Guardian() {
         {kid.recent.length > 0 && (
           <>
             <h3>{t('Last two weeks')}</h3>
-            <ul className="strip" aria-label={`Attendance for ${kid.name}, last two weeks`}>
+            <ul className="strip" aria-label={t('Attendance for {name}, last two weeks', { name: kid.name })}>
               {kid.recent.map((r) => <li key={r.day} className={`mark ${r.status}`} title={`${fmtDay(r.day, { weekday: 'long', month: 'long', day: 'numeric' })}: ${STATUS[r.status].label}`}><small>{fmtDay(r.day, { weekday: 'narrow' })}</small><i aria-hidden="true">{STATUS[r.status].glyph}</i><span className="sr">{fmtDay(r.day)}: {STATUS[r.status].label}</span></li>)}
             </ul>
-            <p className="muted small-print">✓ present &nbsp; ○ absent &nbsp; L late &nbsp; E excused. Days with no mark are not shown.</p>
+            <p className="muted small-print">{t('✓ present   ○ absent   L late   E excused. Days with no mark are not shown.')}</p>
           </>
         )}
       </section>
