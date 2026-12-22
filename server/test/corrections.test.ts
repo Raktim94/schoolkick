@@ -104,6 +104,8 @@ describe('year end', () => {
     const s = client(env.app), a = api(s);
     await a.ok('/tenants', { institution: 'Year School', name: 'Year Owner', email: 'y@fix.test', password: PW, timezone: 'UTC' });
     const before = (await a.ok('/classes', { name: 'Class 1' })).id;
+    const campus = (await a.ok('/campuses', { name: 'North' })).id;
+    await a.ok('/campuses/tag', { kind: 'class', id: before, campusId: campus });
     const y1 = (await a.ok('/academic/years', { name: 'Y1', startsOn: '2030-04-01', endsOn: '2031-03-31' })).id;
     await a.ok(`/academic/years/${y1}/status`, { status: 'active' });
     await a.ok('/classes', { name: 'Class 2' });
@@ -112,6 +114,8 @@ describe('year end', () => {
     const y2 = (await a.ok('/academic/years', { name: 'Y2', startsOn: '2031-04-01', endsOn: '2032-03-31' })).id;
     assert.equal((await a.ok(`/academic/years/${y2}/classes`, { copyFrom: y1 })).added, 2);
     assert.equal((await a.ok(`/academic/years/${y2}/classes`, { copyFrom: y1 })).added, 0, 'copying twice adds nothing');
+    const copied = await env.db.query(`select count(*)::int n from classes where year_id = $1 and campus_id = $2`, [y2, campus]);
+    assert.equal(copied.rows[0].n, 1, 'a copied class keeps its campus');
     await a.ok(`/academic/years/${y1}/status`, { status: 'archived' });
     classes = (await a.get('/classes')).classes;
     assert.equal(classes.length, 2); assert.ok(classes.every((c: { id: string; year: string }) => c.year === 'Y2' && c.id !== before));

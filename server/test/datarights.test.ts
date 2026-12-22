@@ -48,6 +48,7 @@ describe('data rights', () => {
     const reg = (await s.o.get('/api/v1/data-rights/consents')).data.consents;
     assert.equal(reg.length, 1); assert.equal(reg[0].granted, false);
 
+    assert.equal((await s.o.post(`/api/v1/learners/${s.learner}/leave`, { reason: 'Moved to Pune with the Rao family' })).status, 200);
     const req = await s.o.post('/api/v1/data-rights/deletion-requests', { learnerId: s.learner, requestedBy: 'Mother', reason: 'Left the area' });
     assert.equal(req.status, 201);
     assert.equal((await s.o.post(`/api/v1/data-rights/deletion-requests/${req.data.id}/decide`, { decision: 'approve' })).status, 400);
@@ -57,6 +58,7 @@ describe('data rights', () => {
     const after = (await s.o.get(`/api/v1/data-rights/learners/${s.learner}/export`)).data.data;
     assert.equal(after.learner.name, 'Erased learner');
     assert.equal(after.learner.externalId, null);
+    assert.equal((await env.db.query('select left_on, left_reason from learners where id = $1', [s.learner])).rows[0].left_reason, null, 'the free-text reason for leaving is erased too');
     assert.equal(after.invoices.length, 1, 'financial records are kept');
   });
   it('erases staff notes and a guardian account used only for that learner, but keeps a shared guardian', async () => {

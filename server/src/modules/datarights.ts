@@ -152,7 +152,7 @@ export function dataRightsModule(k: Kernel) {
     if (!d) throw new ApiError(404, 'not_found', 'No pending request with that id');
     if (b.decision === 'approve') {
       const t = x.p.tenantId, id = d.learner_id;
-      await x.q.query(`update learners set name = 'Erased learner', external_id = null, archived = true where id = $1 and tenant_id = $2`, [id, t]);
+      await x.q.query(`update learners set name = 'Erased learner', external_id = null, archived = true, left_on = null, left_reason = null where id = $1 and tenant_id = $2`, [id, t]);
       await x.q.query('update learner_profiles set dob = null, gender = null, address = null, previous_school = null, medical_alert = null, pen = null, apaar_id = null where learner_id = $1 and tenant_id = $2', [id, t]);
       await x.q.query(`delete from profile_history where subject_kind = 'learner' and subject_id = $1 and tenant_id = $2`, [id, t]);
       await x.q.query('delete from progress_cards where learner_id = $1 and tenant_id = $2', [id, t]);

@@ -77,10 +77,10 @@ export function academicModule(k: Kernel) {
     let added = 0;
     if (b.copyFrom) {
       const from = await yearOf(q, p.tenantId, String(b.copyFrom));
-      const have = new Set((await q.query('select lower(name) n from classes where year_id = $1', [y.id])).rows.map((r) => r.n as string));
-      for (const c of (await q.query('select id, name from classes where tenant_id = $1 and year_id = $2 order by name', [p.tenantId, from.id])).rows) {
-        if (have.has((c.name as string).toLowerCase())) continue;
-        const made = (await q.query('insert into classes (tenant_id, name, year_id) values ($1,$2,$3) returning id', [p.tenantId, c.name, y.id])).rows[0].id;
+      const have = new Set((await q.query("select lower(name) || ':' || coalesce(campus_id::text, '') n from classes where year_id = $1", [y.id])).rows.map((r) => r.n as string));
+      for (const c of (await q.query('select id, name, campus_id from classes where tenant_id = $1 and year_id = $2 order by name', [p.tenantId, from.id])).rows) {
+        if (have.has(`${(c.name as string).toLowerCase()}:${c.campus_id ?? ''}`)) continue;
+        const made = (await q.query('insert into classes (tenant_id, name, year_id, campus_id) values ($1,$2,$3,$4) returning id', [p.tenantId, c.name, y.id, c.campus_id])).rows[0].id;
         await q.query('insert into class_teachers (tenant_id, class_id, user_id) select tenant_id, $2, user_id from class_teachers where class_id = $1', [c.id, made]);
         added++;
       }
