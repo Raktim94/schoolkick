@@ -3,7 +3,7 @@ import { localeTag } from './i18n';
 import type { FormEvent } from 'react';
 import { api } from './api';
 import { Link } from './router';
-import { money } from './Fees';
+import { money } from './money';
 import { Empty, Loading, PageHead, Status, useAction, useApi } from './ui';
 
 const val = (f: FormEvent, n: string) => ((f.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement).value;

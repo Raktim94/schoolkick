@@ -101,3 +101,5 @@ export function menuFor(role: Role): Item[] {
 
 /** Is this menu entry the current place? A hub entry also stays lit on every module inside it. */
 export const isOn = (i: Item, path: string) => (i.match ?? [i.to]).some((m) => m === '/' ? path === '/' : path === m || path.startsWith(m + '/'));
+
+export const ROLE_LABEL: Record<Role, string> = { owner: 'Administrator', registrar: 'Registrar', teacher: 'Teacher', finance: 'Finance', guardian: 'Parent or guardian', learner: 'Learner' };

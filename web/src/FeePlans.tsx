@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import { api } from './api';
-import { money } from './Fees';
+import { money } from './money';
 import { Empty, Loading, PageHead, Status, useAction, useApi } from './ui';
 
 type Structure = { id: string; name: string; version: number; currency: string; kind: string; instalments: { label: string; amountMinor: number; dueDate: string }[] };

@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import { api } from './api';
-import { money } from './Fees';
+import { money } from './money';
 import { confirmDialog } from './dialogs';
 import { IndiaDetails } from './India';
 import { ProfileHistory } from './ProfileHistory';

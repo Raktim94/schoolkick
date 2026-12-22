@@ -1,4 +1,5 @@
 import { confirmDialog } from './dialogs';
+import { digits, money } from './money';
 import { useEffect, useState } from 'react';
 import { localeTag } from './i18n';
 import type { FormEvent, ReactNode } from 'react';
@@ -7,9 +8,6 @@ import { Qr } from './Qr';
 import { Link, navigate } from './router';
 import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
 
-/* ---------- money: integer minor units on the wire, formatted for display only ---------- */
-const digits = (cur: string) => new Intl.NumberFormat('en', { style: 'currency', currency: cur }).resolvedOptions().maximumFractionDigits ?? 2;
-export const money = (minor: number, cur: string) => new Intl.NumberFormat(localeTag(), { style: 'currency', currency: cur }).format(minor / 10 ** digits(cur));
 const toMinor = (text: string, cur: string) => Math.round(Number(text) * 10 ** digits(cur));
 const day = (iso: string) => new Date(iso + (iso.length === 10 ? 'T00:00:00' : '')).toLocaleDateString(localeTag(), { day: 'numeric', month: 'short', year: 'numeric' });
 const val = (f: FormEvent, n: string) => ((f.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement | HTMLSelectElement).value;

@@ -1,23 +1,19 @@
-import { Dialog, DialogTrigger, Heading, Modal, ModalOverlay, Button } from 'react-aria-components';
-import { helpFor, wikiUrl } from './help';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { helpFor } from './help';
 import { t } from './i18n';
 
+export const loadHelp = () => import('./HelpDrawer');
+const HelpDrawer = lazy(() => loadHelp().then((m) => ({ default: m.HelpDrawer })));
+
 export function HelpButton({ path, title }: { path: string; title: string }) {
-  const e = helpFor(path);
-  if (!e) return null;
+  const [open, setOpen] = useState(false), button = useRef<HTMLButtonElement>(null);
+  useEffect(() => setOpen(false), [path]);
+  const entry = helpFor(path);
+  if (!entry) return null;
   return (
-    <DialogTrigger key={path}>
-      <Button className="btn secondary help-btn">{t('Help')}</Button>
-      <ModalOverlay isDismissable className="dlg-back drawer">
-        <Modal className="dlg">
-          <Dialog className="dlg-body">{({ close }) => (<>
-            <Heading slot="title">{t(title)}</Heading>
-            <ol lang="en" dir="ltr">{e.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-            <p><a href={wikiUrl(e)} target="_blank" rel="noreferrer">{t('Read more')}</a></p>
-            <p className="dlg-actions"><button type="button" className="btn" onClick={close}>{t('Close')}</button></p>
-          </>)}</Dialog>
-        </Modal>
-      </ModalOverlay>
-    </DialogTrigger>
+    <>
+      <button type="button" ref={button} className="btn secondary help-btn" aria-haspopup="dialog" onClick={() => setOpen(true)}>{t('Help')}</button>
+      {open && <Suspense fallback={null}><HelpDrawer entry={entry} title={title} onClose={() => { setOpen(false); requestAnimationFrame(() => button.current?.focus()); }} /></Suspense>}
+    </>
   );
 }

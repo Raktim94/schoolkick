@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from './router';
-import { money } from './Fees';
+import { money } from './money';
 import { Empty, fmtTime, Loading, PageHead, Status, useApi } from './ui';
 
 type Slip = { learnerId: string; name: string; studentId: string | null; invoices: { number: string; description: string; currency: string; dueDate: string; dueMinor: number }[] };

@@ -7,19 +7,17 @@ import { api } from './api';
 import type { Me, Role } from './api';
 import { Link, navigate, usePath } from './router';
 import { RiSearchLine, RiMoonLine, RiSunLine, RiComputerLine, RiLogoutBoxRLine, RiExchangeLine } from '@remixicon/react';
-import { SegmentedControl, SegmentedControlItem } from '@/components/base/segmented-control/segmented-control';
 import { Avatar } from '@/components/base/avatar/avatar';
-import { CommandPalette, CommandPaletteItem, CommandPaletteSection } from '@/components/base/command-palette/command-palette';
 import { Empty, Loading, PageHead, Status, useAction, useDensity, useLoadFailed, useTheme, who } from './ui';
-import { HUBS, MODULES, isOn, menuFor } from './nav';
+import { HUBS, MODULES, ROLE_LABEL, isOn, menuFor } from './nav';
 import type { Hub } from './nav';
 import { Modules } from './Modules';
 import { NextStepCard } from './NextStep';
 import { useRecordSearch } from './useSearch';
 import { Worklist } from './Worklist';
 import { ToastHost } from './toast';
-import { DialogHost } from './dialogs';
-import { HelpButton } from './HelpButton';
+import { DialogHost, loadDialogs } from './dialogs';
+import { HelpButton, loadHelp } from './HelpButton';
 import type { Theme } from './ui';
 
 // Each screen is its own chunk, so the first paint only loads the shell.
@@ -89,6 +87,11 @@ const ProgressCards = lazy(() => import('./ProgressCard').then((m) => ({ default
 const ProgressCardPaper = lazy(() => import('./ProgressCard').then((m) => ({ default: m.ProgressCardPaper })));
 const FeeSlips = lazy(() => import('./Print').then((m) => ({ default: m.FeeSlips })));
 const NoticePaper = lazy(() => import('./Print').then((m) => ({ default: m.NoticePaper })));
+// Parts of the shell that need the larger widget library. They are fetched just after the first screen is up, so it is not held back by them.
+const loadPalette = () => import('./Palette'), loadTheme = () => import('./ThemeSwitch');
+const Palette = lazy(() => loadPalette().then((m) => ({ default: m.Palette })));
+const ThemeSwitch = lazy(() => loadTheme().then((m) => ({ default: m.ThemeSwitch })));
+const warm = () => { void loadPalette(); void loadTheme(); void loadDialogs(); void loadHelp(); };
 const Security = lazy(() => import('./Security').then((m) => ({ default: m.Security })));
 
 const Logo = ({ size = 28 }: { size?: number }) => <img className="app-mark" src="/app/icon-192.png" width={size} height={size} alt="" />;
@@ -137,7 +140,6 @@ export function App() {
   return me ? <Shell me={me} refresh={refresh} onSignOut={() => { setMe(null); navigate('/', true); }} /> : <Auth onAuthed={refresh} />;
 }
 
-const ROLE_LABEL: Record<Role, string> = { owner: 'Administrator', registrar: 'Registrar', teacher: 'Teacher', finance: 'Finance', guardian: 'Parent or guardian', learner: 'Learner' };
 const ORDER: Role[] = ['owner', 'registrar', 'teacher', 'guardian', 'finance', 'learner'];
 function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refresh: () => void }) {
   const lang = useLocale();
@@ -147,6 +149,9 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const [theme, setTheme] = useTheme();
   const [compact, setCompact] = useDensity();
   const [palette, setPalette] = useState(false);
+  const [paletteUsed, setPaletteUsed] = useState(false);
+  useEffect(() => { if (palette) setPaletteUsed(true); }, [palette]);
+  useEffect(() => { const id = setTimeout(warm, 800); return () => clearTimeout(id); }, []);
   const [query, setQuery] = useState('');
   const search = useRecordSearch(query, palette && active !== 'learner');
   const path = usePath();
@@ -265,11 +270,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
     <div className="account">
       {roles.length > 1 && <label>{t('Viewing as')}<select value={active} onChange={(e) => switchRole(e.target.value as Role)}>{roles.map((r) => <option key={r} value={r}>{t(ROLE_LABEL[r])}</option>)}</select></label>}
       <div className="theme-ctl"><span id="theme-l">{t('Theme')}</span>
-        <SegmentedControl aria-labelledby="theme-l" selectedKeys={[theme]} onSelectionChange={(k) => { const v = [...k][0]; if (v) setTheme(String(v) as Theme); }} className="w-full">
-          <SegmentedControlItem id="auto" className="flex-1">{t('System')}</SegmentedControlItem>
-          <SegmentedControlItem id="light" className="flex-1">{t('Light')}</SegmentedControlItem>
-          <SegmentedControlItem id="dark" className="flex-1">{t('Dark')}</SegmentedControlItem>
-        </SegmentedControl></div>
+        <Suspense fallback={null}><ThemeSwitch theme={theme} setTheme={setTheme} /></Suspense></div>
       <p className="who-row"><Avatar size="md" color="blue" initials={me.name.trim().charAt(0).toUpperCase()} aria-hidden="true" /><span className="who"><b>{me.name}</b><span className="muted">{t(ROLE_LABEL[active])}</span></span></p>
       <label className="inline"><input type="checkbox" checked={compact} onChange={(e) => setCompact(e.target.checked)} /> {t('Compact layout')}</label>
       <label>{t('Language')}<select value={lang} onChange={(e) => setLocale(e.target.value as Locale)}>{LOCALES.map((l) => <option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label>
@@ -302,28 +303,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
           <details className="menu"><summary>{t('Account')}</summary>{account}</details>
         </span>
       </header>
-      <CommandPalette isOpen={palette} onOpenChange={setPalette} aria-label={t('Search people, invoices and pages')} placeholder={t(active === 'learner' ? 'Go to a page or run an action…' : 'Search people, invoices, pages and actions…')}
-        inputValue={query} onInputChange={setQuery} filter={null}
-        emptyState={query.trim().length >= 2 ? (search.state === 'loading' ? t('Searching…') : search.state === 'error' ? t('Search is not available right now.') : t('Nothing found. Try a name, an admission number, a phone number or an invoice number.')) : t('Nothing found.')}
-        onAction={(k) => { const id = String(k);
-          if (id.startsWith('go:')) navigate(id.slice(3));
-          else if (id.startsWith('rec:')) navigate(id.slice(id.indexOf('|') + 1));
-          else if (id.startsWith('theme:')) setTheme(id.slice(6) as Theme);
-          else if (id.startsWith('role:')) switchRole(id.slice(5) as Role);
-          else if (id === 'out') void out(); }}>
-        {search.groups.map((g) => (
-          <CommandPaletteSection key={g.type} title={t(g.type === 'learner' ? 'Learners' : g.type === 'staff' ? 'Staff' : 'Invoices')}>
-            {g.items.map((h) => <CommandPaletteItem key={`${g.type}:${h.id}`} id={`rec:${g.type}:${h.id}|${h.to}`} textValue={h.title}><span className="hit"><b>{h.title}</b><small>{`${t(h.matched)}${h.subtitle ? ` · ${h.subtitle}` : ''}`}</small></span></CommandPaletteItem>)}
-          </CommandPaletteSection>))}
-        {pages.length > 0 && <CommandPaletteSection title="Pages">{pages.map((i) => <CommandPaletteItem key={i.to} id={`go:${i.to}`}>{t(i.label)}</CommandPaletteItem>)}</CommandPaletteSection>}
-        {roles.length > 1 && has('View as') && <CommandPaletteSection title="View as">{roles.filter((r) => r !== active).map((r) => <CommandPaletteItem key={r} id={`role:${r}`} icon={RiExchangeLine}>{t(ROLE_LABEL[r])}</CommandPaletteItem>)}</CommandPaletteSection>}
-        {(has('Light theme') || has('Dark theme') || has('Match system theme')) && <CommandPaletteSection title="Appearance">
-          {has('Light theme') && <CommandPaletteItem id="theme:light" icon={RiSunLine}>Light theme</CommandPaletteItem>}
-          {has('Dark theme') && <CommandPaletteItem id="theme:dark" icon={RiMoonLine}>Dark theme</CommandPaletteItem>}
-          {has('Match system theme') && <CommandPaletteItem id="theme:auto" icon={RiComputerLine}>Match system theme</CommandPaletteItem>}
-        </CommandPaletteSection>}
-        {has('Sign out') && <CommandPaletteSection title="Account"><CommandPaletteItem id="out" icon={RiLogoutBoxRLine}>Sign out</CommandPaletteItem></CommandPaletteSection>}
-      </CommandPalette>
+      {paletteUsed && <Suspense fallback={null}><Palette open={palette} setOpen={setPalette} query={query} setQuery={setQuery} search={search} pages={pages} roles={roles} active={active} has={has} setTheme={setTheme} switchRole={switchRole} out={out} /></Suspense>}
       {conflicts > 0 && <p className="offline-bar" role="alert">{t('{n} marks you saved offline replaced a different mark that was recorded in the meantime. They are saved as corrections with a reason; check the class history.', { n: conflicts })} <button className="btn secondary" onClick={() => setConflicts(0)}>{t('Dismiss')}</button></p>}
       {(!online || queued > 0) && <p className="offline-bar" role="status">{!online ? t('You are offline. Attendance you save is kept on this device and sent when you reconnect.') : t('{n} saved attendance sheets are waiting to be sent.', { n: queued })}</p>}
       <main id="main" tabIndex={-1}>

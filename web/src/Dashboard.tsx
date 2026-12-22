@@ -1,4 +1,4 @@
-import { money } from './Fees';
+import { money } from './money';
 import { Link } from './router';
 import { fmtDay } from './charts';
 import { Empty, Loading, Status, useApi } from './ui';

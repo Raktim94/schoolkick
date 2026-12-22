@@ -1,6 +1,6 @@
 import { t } from './i18n';
 import { fmtDay } from './charts';
-import { money } from './Fees';
+import { money } from './money';
 import { Link } from './router';
 import { Loading, Status, useApi } from './ui';
 
