@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Everyday corrections (2026-12-22, `docs/ux-audit-2027.md`, migration 055):
+  - An administrator can correct a person's name, email and roles, set a temporary password, and switch an account off or on.
+  - A learner can be recorded as left and re-admitted; name and student ID can be corrected. Unpaid fees and history are kept, and their own sign-in is switched off.
+  - Classes can be renamed, emptied and deleted; teachers and learners can be taken off. Homework and draft notices can be edited and deleted (with Undo); events, application details and assessment names can be edited; a mistyped term or holiday can be removed.
+  - Fixed: long names no longer push phone screens sideways; disabled buttons are readable; money and dates no longer break mid-number; invoices and learner pickers can be searched; fee slips load for finance; the offline message no longer claims other forms were saved.
 - Hardening and finishing (2026-12-22):
   - **Privacy:** a deletion request now also reaches the learner's sign-in, account requests, applications, report cards, certificates, pickup and early-leave records, parent messages, hostel complaints and the recycle bin (migration 054). The owner's export covers every table of the school, without passwords or secrets. Restoring a profile no longer brings back an APAAR ID whose consent was refused.
   - **Security:** another school's ids answer "not found" on every by-id read. Webhooks are refused for private addresses however they are written, and checked again when the connection is made. The public enquiry form has a size limit and uses the same trusted client address as sign-in. Every CSV export has the same spreadsheet-formula guard.

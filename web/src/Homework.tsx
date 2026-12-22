@@ -1,4 +1,5 @@
 import { Link } from './router';
+import { EditBox } from './Corrections';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
@@ -37,7 +38,10 @@ export function HomeworkScreen() {
         <ul className="cards wide">{hw.data.homework.map((h) => (
           <li key={h.id} className="card static"><b>{h.title}</b><span className="muted">{h.class}{h.subject ? ` · ${h.subject}` : ''} · due {h.dueOn}</span><span>{h.done} of {h.learners} done</span>
             <button className="btn secondary" aria-expanded={open === h.id} onClick={() => setOpen(open === h.id ? '' : h.id)}>{open === h.id ? 'Close list' : 'Mark who handed in'}</button>
-            {open === h.id && (sheet.loading && !sheet.data ? <Loading /> : <ul className="plain">{sheet.data?.roster.map((r) => <li key={r.learnerId}>{r.name} <select aria-label={`Status for ${r.name}`} defaultValue="" onChange={(e) => e.target.value && mark(h, r.learnerId, e.target.value)}><option value="">Choose…</option><option value="done">Done</option><option value="late">Late</option><option value="missing">Missing</option></select></li>)}</ul>)}</li>))}</ul>
+            {open === h.id && (sheet.loading && !sheet.data ? <Loading /> : <ul className="plain">{sheet.data?.roster.map((r) => <li key={r.learnerId}>{r.name} <select aria-label={`Status for ${r.name}`} defaultValue="" onChange={(e) => e.target.value && mark(h, r.learnerId, e.target.value)}><option value="">Choose…</option><option value="done">Done</option><option value="late">Late</option><option value="missing">Missing</option></select></li>)}</ul>)}
+            <EditBox title={h.title} path={`/homework/${h.id}/update`} done={hw.reload} remove={{ path: `/homework/${h.id}/delete`, ask: 'Delete this homework? You can undo it.' }} fields={[
+              { name: 'title', label: 'Title', value: h.title, required: true, max: 150 }, { name: 'details', label: 'Details', value: h.details, type: 'textarea', max: 2000 },
+              { name: 'link', label: 'Link (optional)', value: h.link, type: 'url', max: 500 }, { name: 'dueOn', label: 'Due', value: h.dueOn, type: 'date', required: true }]} /></li>))}</ul>
       )}
       <h2>Syllabus coverage</h2>
       <form className="row" onSubmit={add('/syllabus/units', { classId: 'classId', subjectId: 'subjectId', title: 'title' }, 'Unit added.', cov.reload)}>
@@ -87,7 +91,9 @@ export function NoticesScreen({ staff }: { staff: boolean }) {
       {list.loading && !list.data ? <Loading /> : !list.data?.announcements.length ? <Empty title="No notices yet" /> : <ul className="cards wide">{list.data.announcements.map((a) => (
         <li key={a.id} className="card static"><b>{a.title}</b><span className="muted">{a.author} · {a.state === 'published' ? `published ${fmtTime(a.publishedAt!)}` : a.publishAt ? `scheduled ${fmtTime(a.publishAt)}` : 'draft'} · {a.audience.kind === 'all' ? 'all families' : `${a.audience.classIds?.length} class(es)`}</span><span>{a.body}</span>
           <Link className="link" to={`/notices/${a.id}/print`}>Print</Link>
-          {a.state === 'published' ? <span>{a.reads} read of {a.recipients} families reached</span> : <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { await api('POST', `/announcements/${a.id}/publish`); list.reload(); return 'Published. Families are notified.'; })}>Publish now</button>}</li>))}</ul>}
+          {a.state === 'published' ? <span>{a.reads} read of {a.recipients} families reached</span> : <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { await api('POST', `/announcements/${a.id}/publish`); list.reload(); return 'Published. Families are notified.'; })}>Publish now</button>}
+          {a.state === 'draft' && <EditBox title={a.title} path={`/announcements/${a.id}/update`} done={list.reload} remove={{ path: `/announcements/${a.id}/delete`, ask: 'Delete this draft notice? You can undo it.' }} fields={[
+            { name: 'title', label: 'Title', value: a.title, required: true, max: 150 }, { name: 'body', label: 'Message', value: a.body, type: 'textarea', required: true, max: 4000 }]} />}</li>))}</ul>}
     </>
   );
 }

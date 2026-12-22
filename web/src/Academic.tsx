@@ -1,3 +1,4 @@
+import { confirmDialog } from './dialogs';
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
@@ -22,6 +23,7 @@ export function AcademicYears({ canDecide }: { canDecide: boolean }) {
     e.preventDefault(); const f = e.currentTarget as HTMLFormElement;
     act.run(async () => { await api('POST', path, Object.fromEntries(fields.map((n) => [n, val(e, n)]))); f.reset(); years.reload(); return done; });
   };
+  const drop = async (path: string, ask: string) => { if (await confirmDialog(ask, 'Remove', true)) act.run(async () => { await api('POST', `/academic/${path}/delete`); years.reload(); return 'Removed.'; }); };
   const setStatus = (id: string, status: 'active' | 'archived') => act.run(async () => { await api('POST', `/academic/years/${id}/status`, { status }); years.reload(); return status === 'active' ? 'Year activated.' : 'Year archived.'; });
   return (
     <>
@@ -42,8 +44,8 @@ export function AcademicYears({ canDecide }: { canDecide: boolean }) {
             <li key={y.id} className="card static">
               <b>{y.name}</b>
               <span className="muted">{y.startsOn} to {y.endsOn}. <b>{STATUS_TEXT[y.status]}</b>{y.current ? ' (in session today)' : ''}</span>
-              {y.terms.length > 0 && <table className="table"><caption>Terms</caption><thead><tr><th>Term</th><th>From</th><th>To</th></tr></thead><tbody>{y.terms.map((t) => <tr key={t.id}><td>{t.name}</td><td>{t.startsOn}</td><td>{t.endsOn}</td></tr>)}</tbody></table>}
-              {y.holidays.length > 0 && <table className="table"><caption>Holidays</caption><thead><tr><th>Day</th><th>Name</th></tr></thead><tbody>{y.holidays.map((h) => <tr key={h.id}><td>{h.day}</td><td>{h.name}</td></tr>)}</tbody></table>}
+              {y.terms.length > 0 && <table className="table"><caption>Terms</caption><thead><tr><th>Term</th><th>From</th><th>To</th><th><span className="sr">Actions</span></th></tr></thead><tbody>{y.terms.map((t) => <tr key={t.id}><td>{t.name}</td><td className="nw">{t.startsOn}</td><td className="nw">{t.endsOn}</td><td>{y.status !== 'archived' && <button className="link" aria-label={`Remove ${t.name}`} onClick={() => drop(`terms/${t.id}`, `Remove ${t.name}?`)}>Remove</button>}</td></tr>)}</tbody></table>}
+              {y.holidays.length > 0 && <table className="table"><caption>Holidays</caption><thead><tr><th>Day</th><th>Name</th><th><span className="sr">Actions</span></th></tr></thead><tbody>{y.holidays.map((h) => <tr key={h.id}><td className="nw">{h.day}</td><td>{h.name}</td><td>{y.status !== 'archived' && <button className="link" aria-label={`Remove ${h.name}`} onClick={() => drop(`holidays/${h.id}`, `Remove ${h.name}?`)}>Remove</button>}</td></tr>)}</tbody></table>}
               {y.status !== 'archived' && <>
                 <form className="row" onSubmit={submit(`/academic/years/${y.id}/terms`, ['name', 'startsOn', 'endsOn'], 'Term added.')}>
                   <label>Term<input name="name" required maxLength={60} placeholder="Term 1" /></label>
@@ -58,7 +60,7 @@ export function AcademicYears({ canDecide }: { canDecide: boolean }) {
                 </form>
               </>}
               {canDecide && y.status === 'planned' && <button className="btn secondary" disabled={act.busy} onClick={() => setStatus(y.id, 'active')}>Make this the active year</button>}
-              {canDecide && y.status === 'active' && <button className="btn secondary" disabled={act.busy} onClick={() => { if (confirm(`Archive ${y.name}? It becomes read-only and cannot be reopened.`)) setStatus(y.id, 'archived'); }}>Archive year</button>}
+              {canDecide && y.status === 'active' && <button className="btn secondary" disabled={act.busy} onClick={async () => { if (await confirmDialog(`Archive ${y.name}? It becomes read-only and cannot be reopened.`, 'Archive year', true)) setStatus(y.id, 'archived'); }}>Archive year</button>}
             </li>
           ))}
         </ul>

@@ -19,6 +19,7 @@ import { admissionsModule } from './modules/admissions.ts';
 import { dashboardModule } from './modules/dashboard.ts';
 import { playbooksModule } from './modules/playbooks.ts';
 import { searchModule } from './modules/search.ts';
+import { correctionsModule } from './modules/corrections.ts';
 import { recycleModule } from './modules/recycle.ts';
 import { exportModule } from './modules/export.ts';
 import { examsModule } from './modules/exams.ts';
@@ -117,6 +118,7 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   playbooksModule(k);
   searchModule(k);
   recycleModule(k);
+  correctionsModule(k);
   notificationsModule(k, opts.siteUrl ?? 'http://localhost:3847', pusher, messenger);
   k.app.get('/healthz', (c) => c.json({ ok: true }));
   k.app.get('/readyz', async (c) => {

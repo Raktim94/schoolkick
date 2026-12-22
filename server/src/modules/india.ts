@@ -69,7 +69,7 @@ export function indiaModule(k: Kernel) {
 
   const learner = async (x: Ctx) => {
     const id = uuid(x.param('id'), 'id');
-    const l = (await x.q.query('select l.id, p.dob::text as dob, p.pen from learners l left join learner_profiles p on p.learner_id = l.id where l.id = $1 and l.tenant_id = $2 and not l.archived', [id, x.p.tenantId])).rows[0];
+    const l = (await x.q.query('select l.id, p.dob::text as dob, p.pen from learners l left join learner_profiles p on p.learner_id = l.id where l.id = $1 and l.tenant_id = $2 and (not l.archived or l.left_on is not null)', [id, x.p.tenantId])).rows[0];
     if (!l) throw new ApiError(404, 'not_found', 'Learner not found');
     return l as { id: string; dob: string | null; pen: string | null };
   };

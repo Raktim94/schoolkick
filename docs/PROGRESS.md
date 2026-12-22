@@ -60,3 +60,9 @@ Dev loop note: restart the server after `npm run build`; it caches index.html wi
 ## Where to resume
 - Check CI on the latest main commit (`gh run list -R Raktim94/schoolkick`).
 - Linux: embedded-postgres binaries work; `TEST_ADMIN_URL=postgres://postgres@127.0.0.1:54329/postgres`. Restart the server after `npm run build`.
+
+## UI/UX and loophole audit (2026-12-22)
+
+Findings, status and tests: `docs/ux-audit-2027.md`. Phase 1 fixes (migration 055, `modules/corrections.ts`, `web/src/Corrections.tsx`, `e2e/corrections.mjs`) done.
+
+Open: real end-to-end jobs in the browser (exam to report card, promotion, mistake recovery), two-people editing, typed text lost on navigation; translating the older screens and tightening `lint:i18n` (#84); Lighthouse numbers; tutorial videos (#80); security review; closing or commenting #77-#81, #84, #85; traceability, wiki, #86.

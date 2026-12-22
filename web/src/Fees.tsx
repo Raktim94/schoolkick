@@ -1,4 +1,6 @@
 import { confirmDialog } from './dialogs';
+import { LearnerSelect } from './Corrections';
+import { t } from './i18n';
 import { digits, money } from './money';
 import { useEffect, useState } from 'react';
 import { localeTag } from './i18n';
@@ -167,7 +169,7 @@ export function Receipt({ id }: { id: string }) {
           <div><dt>Learner</dt><dd>{s.learner}</dd></div>
           {s.payer && <div><dt>Paid by</dt><dd>{s.payer}</dd></div>}
           <div><dt>For</dt><dd>{s.description} ({s.invoice})</dd></div>
-          <div><dt>Method</dt><dd>{(s.method ?? '').replace('_', ' ')}</dd></div>
+          <div><dt>Method</dt><dd>{t(METHOD[s.method ?? ''] ?? s.method ?? '')}</dd></div>
           {s.utr && <div><dt>UPI transaction ID</dt><dd><code>{s.utr}</code></dd></div>}
           {s.reference && <div><dt>Office reference</dt><dd>{s.reference}</dd></div>}
           {s.providerRef && <div><dt>Transaction reference</dt><dd><code>{s.providerRef}</code></dd></div>}
@@ -185,12 +187,15 @@ export function Receipt({ id }: { id: string }) {
   );
 }
 
+const METHOD: Record<string, string> = { cash: 'Cash', upi: 'UPI', bank_transfer: 'Bank transfer', cheque: 'Cheque', other: 'Other', card: 'Card', online: 'Online' };
+
 /* ================= Staff: invoices ================= */
 type SInvoice = { id: string; number: string; description: string; currency: string; amountMinor: number; paidMinor: number; dueDate: string; learner: string; status: string; openPayment: string | null };
 const FILTERS = ['all', 'overdue', 'due', 'partial', 'paid', 'void'];
 
 export function StaffFees({ canEdit, currency, head = true }: { canEdit: boolean; currency: string; head?: boolean }) {
   const [filter, setFilter] = useState('all');
+  const [q, setQ] = useState('');
   const { data, loading, error, reload } = useApi<{ invoices: SInvoice[]; counts: Record<string, number>; total: number }>('/fees/invoices');
   const learners = useApi<{ learners: { id: string; name: string; external_id: string | null }[] }>(canEdit ? '/learners' : null);
   const act = useAction();
@@ -202,7 +207,8 @@ export function StaffFees({ canEdit, currency, head = true }: { canEdit: boolean
       f.reset(); reload(); return 'Invoice created.';
     });
   };
-  const rows = (data?.invoices ?? []).filter((i) => filter === 'all' || i.status === filter);
+  const needle = q.trim().toLowerCase();
+  const rows = (data?.invoices ?? []).filter((i) => (filter === 'all' || i.status === filter) && (!needle || `${i.learner} ${i.number} ${i.description}`.toLowerCase().includes(needle)));
   return (
     <>
       {head && <PageHead title="Fees" sub="Invoices, payments and receipts for this institution."><Link className="btn secondary" to="/fee-slips">Fee slips</Link></PageHead>}
@@ -210,7 +216,7 @@ export function StaffFees({ canEdit, currency, head = true }: { canEdit: boolean
         <details className="import" open={!data?.total}>
           <summary>Create an invoice</summary>
           <form className="grid-form" onSubmit={create}>
-            <label>Learner<select name="learner" required defaultValue=""><option value="" disabled>Choose…</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}{l.external_id ? ` (${l.external_id})` : ''}</option>)}</select></label>
+            <LearnerSelect name="learner" label="Learner" learners={learners.data?.learners ?? []} />
             <label>Description<input name="description" required minLength={2} maxLength={200} placeholder="Term 1 tuition" /></label>
             <label>Type<select name="kind" defaultValue="tuition"><option value="tuition">Tuition</option><option value="admission">Admission</option><option value="exam">Exam</option><option value="transport">Transport</option><option value="other">Other</option></select></label>
             <label>Amount ({currency})<input name="amount" type="number" inputMode="decimal" min="0.01" step={1 / 10 ** digits(currency)} required /></label>
@@ -221,6 +227,8 @@ export function StaffFees({ canEdit, currency, head = true }: { canEdit: boolean
       )}
       {canEdit && <><BulkInvoice currency={currency} onDone={reload} /><FeeSettings currency={currency} /></>}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
+      {!!data?.total && <div className="list-tools"><label className="sr" htmlFor="iq">{t('Search invoices')}</label>
+        <input id="iq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search by learner, invoice number or description')} autoComplete="off" /></div>}
       <div className="toolbar" role="group" aria-label="Filter by status">
         {FILTERS.map((f) => <button key={f} className={`chip${filter === f ? ' on' : ''}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'all' ? 'All' : INV[f].word} <span className="muted">{f === 'all' ? data?.total ?? 0 : data?.counts[f] ?? 0}</span></button>)}
       </div>
@@ -260,7 +268,7 @@ function InvoiceRow({ i, canEdit, onDone }: { i: SInvoice; canEdit: boolean; onD
     <>
       <tr>
         <td><b>{i.number}</b><br /><span className="muted">{i.description}</span></td>
-        <td>{i.learner}</td><td>{day(i.dueDate)}</td>
+        <td>{i.learner}</td><td className="nw">{day(i.dueDate)}</td>
         <td className="num">{money(i.amountMinor, i.currency)}</td><td className="num">{money(i.paidMinor, i.currency)}</td>
         <td><Badge k={i.status} />{i.openPayment && <div className="small-print">Online or UPI payment: {PAY[i.openPayment]?.word.toLowerCase()}</div>}</td>
         <td>
@@ -300,16 +308,17 @@ function PaymentsPanel({ invoiceId, canEdit, currency, onDone }: { invoiceId: st
   const [ask, setAsk] = useState<string | null>(null);
   const act = useAction();
   if (loading && !data) return <Loading />;
-  const submit = (e: FormEvent, id: string) => { e.preventDefault(); act.run(async () => { await api('POST', `/fees/payments/${id}/refund`, { amountMinor: toMinor(val(e, 'amount'), currency), reason: val(e, 'reason') }); setAsk(null); reload(); onDone(); return 'Refund requested. The owner must approve it before it is recorded.'; }); };
+  const submit = (e: FormEvent, id: string) => { e.preventDefault(); act.run(async () => { await api('POST', `/fees/payments/${id}/refund`, { amountMinor: toMinor(val(e, 'amount'), currency), reason: val(e, 'reason') }); setAsk(null); reload(); onDone(); return t('Sent to the owner for approval. Nothing changes until it is approved.'); }); };
   return (
     <div className="stack">
       <ul className="plain-rows">
         {data?.payments.filter((p) => p.status !== 'failed').map((p) => (
-          <li key={p.id}><span>{p.method.replace('_', ' ')} · <Badge k={p.status} map={PAY} /> · {money(p.amountMinor, currency)}{p.refundedMinor > 0 && ` (refunded ${money(p.refundedMinor, currency)})`}{p.receiptId && <> · <Link className="link" to={`/receipts/${p.receiptId}`}>{p.receiptNumber}</Link></>}</span>
-            {canEdit && p.status === 'settled' && <button className="btn secondary" onClick={() => setAsk(ask === p.id ? null : p.id)}>Request refund</button>}
+          <li key={p.id}><span>{t(METHOD[p.method] ?? p.method)} · <Badge k={p.status} map={PAY} /> · {money(p.amountMinor, currency)}{p.refundedMinor > 0 && ` (refunded ${money(p.refundedMinor, currency)})`}{p.receiptId && <> · <Link className="link" to={`/receipts/${p.receiptId}`}>{p.receiptNumber}</Link></>}</span>
+            {canEdit && p.status === 'settled' && <button className="btn secondary" onClick={() => setAsk(ask === p.id ? null : p.id)}>{t('Reverse or refund')}</button>}
             {ask === p.id && (
               <form className="grid-form" onSubmit={(e) => submit(e, p.id)}>
-                <label>Refund amount ({currency})<input name="amount" type="number" min="0.01" step={1 / 10 ** digits(currency)} required max={(p.amountMinor - p.refundedMinor) / 10 ** digits(currency)} /></label>
+                <p className="muted small-print">{t('Use this for money paid back, and also to cancel a payment typed in by mistake. The owner approves it and the receipt stays on record.')}</p>
+                <label>Amount to reverse ({currency})<input name="amount" type="number" min="0.01" step={1 / 10 ** digits(currency)} required max={(p.amountMinor - p.refundedMinor) / 10 ** digits(currency)} /></label>
                 <label>Reason<input name="reason" required minLength={3} maxLength={300} /></label>
                 <button className="btn" disabled={act.busy}>Send for approval</button>
               </form>
@@ -329,7 +338,7 @@ export function Refunds({ canDecide }: { canDecide: boolean }) {
   const act = useAction();
   if (loading && !data) return <Loading />;
   if (error && !data) return <Status kind="error">{error}</Status>;
-  const decide = (e: FormEvent, id: string, decision: string) => { e.preventDefault(); act.run(async () => { await api('POST', `/fees/refunds/${id}/decide`, { decision, note: val(e, 'note') }); reload(); return decision === 'approved' ? 'Approved and recorded. Pay the money back by the original method.' : 'Rejected.'; }); };
+  const decide = (e: FormEvent, id: string, decision: string) => { e.preventDefault(); act.run(async () => { await api('POST', `/fees/refunds/${id}/decide`, { decision, note: val(e, 'note') }); reload(); return decision === 'approved' ? 'Approved and recorded. If money was received, pay it back the way it came.' : 'Rejected.'; }); };
   return (
     <>
       <PageHead title="Refunds" sub="Finance requests a refund; the owner approves it. An approved refund is recorded against the receipt, which itself never changes. Paying the money back is done outside SchoolKick." />

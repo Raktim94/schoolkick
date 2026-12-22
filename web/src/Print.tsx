@@ -9,7 +9,7 @@ type Slip = { learnerId: string; name: string; studentId: string | null; invoice
 /** One paper slip per student with unpaid amounts, for families who do not use email or a smartphone. */
 export function FeeSlips({ institution }: { institution: string }) {
   const [classId, setClassId] = useState('');
-  const classes = useApi<{ classes: { id: string; name: string }[] }>('/classes');
+  const classes = useApi<{ classes: { id: string; name: string }[] }>('/fees/classes');
   const d = useApi<{ slips: Slip[] }>(`/fees/slips${classId ? `?classId=${classId}` : ''}`);
   return (
     <>

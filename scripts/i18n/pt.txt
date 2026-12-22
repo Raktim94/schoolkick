@@ -869,3 +869,68 @@
 869|gênero
 870|turma
 871|consentimento APAAR
+872|Desativada
+873|Editar
+874|Escolha pelo menos um papel.
+875|Senha definida. Partilhe-a em privado.
+876|Editar pessoa
+877|Papéis
+878|Guardar alterações
+879|Definir senha temporária
+880|Desativar conta
+881|Ativar conta
+882|Professores
+883|Remover
+884|Mudar nome da turma
+885|Eliminar turma
+886|Alunos que saíram
+887|Por cobrar:
+888|Livros da biblioteca por devolver:
+889|Saída registada.
+890|Readmitido.
+891|Este aluno saiu.
+892|Turma (opcional)
+893|Ainda sem turma
+894|Readmitir
+895|Nome, número de aluno e saída
+896|Registar saída
+897|Desativar esta conta? A sessão é terminada de imediato e não poderá entrar. Os registos são mantidos.
+898|Eliminar esta turma?
+899|Eliminar
+900|Defina uma senha temporária. As sessões são terminadas em todo o lado.
+901|Definir senha
+902|Mudar o nome desta turma
+903|Nome da turma
+904|Registar a saída deste aluno? Sai das listas de turma e das novas cobranças. O histórico e as dívidas são mantidos.
+905|Motivo da saída
+906|Título
+907|Detalhes
+908|Ligação (opcional)
+909|Mensagem
+910|Local
+911|Começa
+912|Termina (opcional)
+913|Ligação (https)
+914|Encarregado de educação
+915|E-mail do encarregado
+916|Eliminar este trabalho de casa? Pode anular.
+917|Eliminar este rascunho de aviso? Pode anular.
+918|Eliminar esta avaliação? Não há notas lançadas.
+919|Procurar aluno
+920|Nome ou número de aluno
+921|Sem resultados
+922|Dinheiro
+923|UPI
+924|Transferência bancária
+925|Cheque
+926|Outro
+927|Online
+928|Inscrever aluno
+929|Procurar faturas
+930|Por aluno, número ou descrição
+931|Enviado ao administrador para aprovação. Nada muda até ser aprovado.
+932|Estornar ou reembolsar
+933|Use para devolver dinheiro e também para anular um pagamento lançado por engano. O administrador aprova e o recibo mantém-se.
+934|Desativar o acesso deste aluno? As sessões abertas terminam de imediato.
+935|Divulgar estas notas às famílias? Serão avisadas.
+936|Divulgar às famílias

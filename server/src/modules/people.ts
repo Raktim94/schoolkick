@@ -28,7 +28,7 @@ export function peopleModule(k: Kernel) {
     learners: (await q.query(
       `select l.id, l.name, l.external_id, coalesce(array_agg(u.email) filter (where u.id is not null), '{}') as guardians
          from learners l left join guardianships g on g.learner_id = l.id left join users u on u.id = g.user_id
-        where l.tenant_id = $1 and not l.archived group by l.id order by l.name limit 1000`, [p.tenantId])).rows,
+        where l.tenant_id = $1 and not l.archived group by l.id order by l.name limit 5000`, [p.tenantId])).rows,
   }));
 
   k.secure('post', '/learners', ['owner', 'registrar'], 'Add a learner', async ({ q, p, body, audit, c }) => {

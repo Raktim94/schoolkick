@@ -69,7 +69,7 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
       `select l.id as "learnerId", l.name, l.external_id as "studentId", i.number, i.description, i.currency, i.due_date::text as "dueDate",
               (i.amount_minor - coalesce((select sum(y.amount_minor) from payments y where y.invoice_id = i.id and y.status = 'settled'), 0))::float8 as "dueMinor"
          from invoices i join learners l on l.id = i.learner_id
-        where i.tenant_id = $1 and not l.archived and not exists (select 1 from invoice_voids v where v.invoice_id = i.id)
+        where i.tenant_id = $1 and (not l.archived or l.left_on is not null) and not exists (select 1 from invoice_voids v where v.invoice_id = i.id)
           and ($2::uuid is null or exists (select 1 from enrollments e where e.learner_id = l.id and e.class_id = $2))
         order by l.name, l.id, i.due_date limit 5000`, [p.tenantId, classId])).rows.filter((r) => r.dueMinor > 0);
     const slips = new Map<string, { learnerId: string; name: string; studentId: string | null; invoices: object[] }>();
@@ -159,7 +159,7 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
     return x.c.json(inv, 201);
   });
 
-  k.secure('get', '/fees/classes', [...MONEY_ROLES], 'Classes with learner counts, for invoicing a whole class', async (x) => ({
+  k.secure('get', '/fees/classes', [...MONEY_ROLES, 'registrar'], 'Classes with learner counts, for invoicing a whole class', async (x) => ({
     classes: (await x.q.query(`select c.id, c.name, count(l.id)::int as learners from classes c left join enrollments e on e.class_id = c.id left join learners l on l.id = e.learner_id and not l.archived where c.tenant_id = $1 group by c.id order by c.name`, [x.p.tenantId])).rows,
   }));
 

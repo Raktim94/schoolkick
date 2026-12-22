@@ -4,6 +4,9 @@ import type { FormEvent } from 'react';
 import { api } from './api';
 import type { Me } from './api';
 import { Link } from './router';
+import { ClassMembers, LearnerSelect, LeftLearners, PersonEditor } from './Corrections';
+import type { Person } from './Corrections';
+import { t } from './i18n';
 import { Empty, fmtTime, Loading, Meter, PageHead, Status, useAction, useApi } from './ui';
 
 const Field = ({ label, ...p }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) => <label>{label}<input {...p} /></label>;
@@ -15,6 +18,7 @@ export function Classes() {
   const learners = useApi<{ learners: { id: string; name: string }[] }>('/learners');
   const act = useAction();
   const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState('');
   const none = !classes.loading && !classes.data?.classes.length;
   const create = (e: FormEvent) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', '/classes', { name: val(e, 'name') }); f.reset(); classes.reload(); setAdding(false); return 'Class created.'; }); };
   const link = (e: FormEvent, id: string, path: 'teachers' | 'enrollments', field: 'userId' | 'learnerId') => {
@@ -45,15 +49,16 @@ export function Classes() {
                   <Link className={done ? 'btn secondary sm' : 'btn sm'} to={`/classes/${c.id}`}>{done ? 'View attendance' : c.learners ? 'Take attendance' : 'Open'}</Link></div>
                 <span className="muted">{c.learners} learner{c.learners === 1 ? '' : 's'} · {c.teachers.join(', ') || 'No teacher yet'}</span>
                 {c.learners > 0 && <><Meter value={c.markedToday} max={c.learners} label={`${c.name} attendance today`} /><small className="muted">{done ? 'Attendance done today' : `${c.markedToday} of ${c.learners} marked today`}</small></>}
-                <details className="manage"><summary>Teachers and learners</summary>
+                <details className="manage" onToggle={(e) => { if (e.currentTarget.open) setOpen(c.id); }}><summary>Teachers and learners</summary>
                   <form className="row" onSubmit={(e) => link(e, c.id, 'teachers', 'userId')}>
                     <label>Assign teacher<select name="pick" required defaultValue=""><option value="" disabled>Choose…</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
                     <button className="btn secondary">Assign</button>
                   </form>
                   <form className="row" onSubmit={(e) => link(e, c.id, 'enrollments', 'learnerId')}>
-                    <label>Enrol learner<select name="pick" required defaultValue=""><option value="" disabled>Choose…</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+                    <LearnerSelect name="pick" label="Enrol learner" learners={learners.data?.learners ?? []} />
                     <button className="btn secondary">Enrol</button>
                   </form>
+                  {open === c.id && <ClassMembers key={`${c.id}:${c.learners}:${c.teachers.length}`} id={c.id} name={c.name} onChange={classes.reload} />}
                 </details>
               </li>);
           })}
@@ -114,14 +119,16 @@ export function Learners() {
             </ul>)}
         </>
       )}
+      <LeftLearners link={(l) => <Link to={`/learners/${l.id}`}>{l.name}</Link>} />
     </>
   );
 }
 
 export function People({ canAdd }: { canAdd: boolean }) {
-  const { data, loading, reload } = useApi<{ users: { id: string; name: string; email: string; roles: string[] }[] }>('/users');
+  const { data, loading, reload } = useApi<{ users: Person[] }>('/users');
   const learners = useApi<{ learners: { id: string; name: string }[] }>('/learners');
   const act = useAction();
+  const [editing, setEditing] = useState('');
   const [panel, setPanel] = useState<'add' | 'link' | 'phone' | null>(null);
   const [family, setFamily] = useState('');
   const [q, setQ] = useState('');
@@ -152,7 +159,7 @@ export function People({ canAdd }: { canAdd: boolean }) {
       )}
       {panel === 'link' && (
         <form className="row quick-add" onSubmit={link}>
-          <label>Learner<select name="learner" required defaultValue="" autoFocus><option value="" disabled>Choose…</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+          <LearnerSelect name="learner" label="Learner" learners={learners.data?.learners ?? []} />
           <Field label="Parent’s account email" name="gemail" type="email" required /><button className="btn" disabled={act.busy}>Link parent</button><button type="button" className="btn secondary" onClick={() => setPanel(null)}>Cancel</button>
         </form>
       )}
@@ -172,7 +179,9 @@ export function People({ canAdd }: { canAdd: boolean }) {
             <ul className="people-list">{shown.map((u) => (
               <li key={u.id}><div className="row-item"><span className="avatar" aria-hidden="true">{u.name.trim().charAt(0).toUpperCase()}</span>
                 <span className="who"><b>{u.name}</b><span className="muted">{u.email}</span></span>
-                <span className="chips">{u.roles.map((r) => <span key={r} className="role-chip">{roleName(r)}</span>)}</span></div></li>))}
+                <span className="chips">{!u.active && <span className="role-chip">{t('Switched off')}</span>}{u.roles.map((r) => <span key={r} className="role-chip">{roleName(r)}</span>)}</span>
+                {canAdd && !u.roles.includes('learner') && <button type="button" className="btn secondary sm" aria-expanded={editing === u.id} aria-label={`${t('Edit')} ${u.name}`} onClick={() => setEditing((v) => (v === u.id ? '' : u.id))}>{t('Edit')}</button>}</div>
+                {editing === u.id && <PersonEditor person={u} done={(changed) => { setEditing(''); if (changed) reload(); }} />}</li>))}
             </ul>)}
         </>
       )}

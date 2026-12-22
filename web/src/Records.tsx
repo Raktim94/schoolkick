@@ -61,12 +61,12 @@ function SectionView({ s, quiet }: { s: Section; quiet?: boolean }) {
 }
 
 /** A screen made of tabs, each a form plus a table. Server enforces who may do what. */
-export function RecordsScreen({ title, sub, sections }: { title: string; sub: string; sections: Section[] }) {
+export function RecordsScreen({ title, sub, sections, head = true }: { title: string; sub: string; sections: Section[]; head?: boolean }) {
   const [tab, setTab] = useState(sections[0].id);
   const cur = sections.find((s) => s.id === tab) ?? sections[0];
   return (
     <>
-      <PageHead title={title} sub={sub} />
+      {head && <PageHead title={title} sub={sub} />}
       {sections.length > 1 && <div className="tabs" role="tablist">{sections.map((s) => <button key={s.id} role="tab" aria-selected={s.id === tab} className={s.id === tab ? 'on' : ''} onClick={() => setTab(s.id)}>{s.label}</button>)}</div>}
       <SectionView key={cur.id} s={cur} quiet={sections.length > 1} />
     </>

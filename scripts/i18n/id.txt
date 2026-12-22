@@ -869,3 +869,68 @@
 869|jenis kelamin
 870|kelas
 871|persetujuan APAAR
+872|Dinonaktifkan
+873|Ubah
+874|Pilih minimal satu peran.
+875|Kata sandi ditetapkan. Bagikan secara pribadi.
+876|Ubah data orang
+877|Peran
+878|Simpan perubahan
+879|Setel kata sandi sementara
+880|Nonaktifkan akun
+881|Aktifkan akun
+882|Guru
+883|Keluarkan
+884|Ganti nama kelas
+885|Hapus kelas
+886|Siswa yang sudah keluar
+887|Masih harus ditagih:
+888|Buku perpustakaan belum dikembalikan:
+889|Tercatat sudah keluar.
+890|Diterima kembali.
+891|Siswa ini sudah keluar.
+892|Kelas (opsional)
+893|Belum ada kelas
+894|Terima kembali
+895|Nama, ID siswa, dan keluar
+896|Catat keluar
+897|Nonaktifkan akun ini? Pemiliknya langsung keluar dan tidak bisa masuk. Catatannya tetap disimpan.
+898|Hapus kelas ini?
+899|Hapus
+900|Setel kata sandi sementara. Pemiliknya keluar di semua perangkat.
+901|Setel kata sandi
+902|Ganti nama kelas ini
+903|Nama kelas
+904|Catat siswa ini sudah keluar? Ia dikeluarkan dari daftar kelas dan tagihan baru. Riwayat dan tunggakan tetap disimpan.
+905|Alasan keluar
+906|Judul
+907|Rincian
+908|Tautan (opsional)
+909|Pesan
+910|Tempat
+911|Mulai
+912|Selesai (opsional)
+913|Tautan (https)
+914|Wali
+915|Email wali
+916|Hapus PR ini? Bisa dibatalkan.
+917|Hapus draf pengumuman ini? Bisa dibatalkan.
+918|Hapus penilaian ini? Belum ada nilai.
+919|Cari siswa
+920|Nama atau ID siswa
+921|Tidak ada yang cocok
+922|Tunai
+923|UPI
+924|Transfer bank
+925|Cek
+926|Lainnya
+927|Daring
+928|Daftarkan siswa
+929|Cari tagihan
+930|Cari menurut siswa, nomor tagihan, atau keterangan
+931|Dikirim ke administrator untuk disetujui. Tidak ada yang berubah sampai disetujui.
+932|Batalkan atau kembalikan
+933|Gunakan untuk uang yang dikembalikan, juga untuk membatalkan pembayaran yang salah catat. Administrator menyetujui dan kuitansi tetap disimpan.
+934|Matikan akses masuk anak ini? Sesi yang terbuka langsung berakhir.
+935|Rilis nilai ini kepada keluarga? Mereka akan diberi tahu.
+936|Rilis ke keluarga

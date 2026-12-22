@@ -1,3 +1,4 @@
+import { EditBox } from './Corrections';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
@@ -39,7 +40,11 @@ export function EventsScreen({ guardian, canRoutes = false }: { guardian: boolea
           <li key={ev.id} className="card static"><b>{ev.title}</b><span className="muted">{when(ev.startsOn, ev.endsOn)}{ev.location ? ` · ${ev.location}` : ''}</span>{ev.details && <span>{ev.details}</span>}{ev.link && <a href={ev.link} target="_blank" rel="noreferrer noopener">Open attached link</a>}
             {guardian ? (
               <div className="seg-ctl" role="group" aria-label={`Will you come to ${ev.title}?`}>{(['yes', 'maybe', 'no'] as const).map((r) => <button key={r} aria-pressed={ev.myResponse === r} className={ev.myResponse === r ? 'on' : ''} onClick={() => rsvp(ev.id, r)}>{{ yes: 'Coming', maybe: 'Maybe', no: 'Not coming' }[r]}</button>)}</div>
-            ) : (<><span>{ev.yes} coming, {ev.maybe} maybe, {ev.no} not coming</span><button className="btn secondary" onClick={() => act.run(async () => { const r = await api<{ recipients: { status: string }[] }>('GET', `/events/${ev.id}/delivery`); const n = (st: string) => r.recipients.filter((x) => x.status === st).length; return `Notified ${r.recipients.length} families: ${n('sent')} sent, ${n('pending')} waiting, ${n('dead') + n('skipped')} not delivered.`; })}>Delivery</button><button className="btn secondary" onClick={() => remove(ev.id)}>Remove</button></>)}
+            ) : (<><span>{ev.yes} coming, {ev.maybe} maybe, {ev.no} not coming</span><button className="btn secondary" onClick={() => act.run(async () => { const r = await api<{ recipients: { status: string }[] }>('GET', `/events/${ev.id}/delivery`); const n = (st: string) => r.recipients.filter((x) => x.status === st).length; return `Notified ${r.recipients.length} families: ${n('sent')} sent, ${n('pending')} waiting, ${n('dead') + n('skipped')} not delivered.`; })}>Delivery</button><button className="btn secondary" onClick={() => remove(ev.id)}>Remove</button>
+              <EditBox title={ev.title} path={`/events/${ev.id}/update`} done={list.reload} fields={[
+                { name: 'title', label: 'Title', value: ev.title, required: true, max: 150 }, { name: 'location', label: 'Where', value: ev.location, max: 150 },
+                { name: 'startsOn', label: 'Starts', value: ev.startsOn, type: 'date', required: true }, { name: 'endsOn', label: 'Ends (optional)', value: ev.endsOn, type: 'date' },
+                { name: 'details', label: 'Details', value: ev.details ?? null, type: 'textarea', max: 2000 }, { name: 'link', label: 'Link (https)', value: ev.link ?? null, type: 'url', max: 500 }]} /></>)}
           </li>))}</ul>
       )}
     </>

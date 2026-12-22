@@ -1,4 +1,4 @@
-import { promptDialog } from './dialogs';
+import { confirmDialog, promptDialog } from './dialogs';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
@@ -30,7 +30,7 @@ export function HouseholdScreen() {
           <label>Purpose<input name="purpose" required minLength={3} placeholder="Mother" /></label><label>Authorised by<input name="by" required minLength={2} placeholder="Admission form" /></label>
           <label className="check"><input name="pay" type="checkbox" defaultChecked /> Can pay fees</label><button className="btn">Save</button></form>
         <h2>Emergency contacts</h2>
-        {!h.data.emergencyContacts.length ? <Empty title="No emergency contacts" /> : <ul className="plain">{h.data.emergencyContacts.map((c) => <li key={c.id}>{c.name} ({c.relationship}): <a href={`tel:${c.phone}`}>{c.phone}</a> <span className="muted">kept until {c.retainUntil}</span> <button className="link" onClick={() => { if (confirm(`Remove ${c.name} and erase the number?`)) act.run(async () => { await api('POST', `/emergency-contacts/${c.id}/remove`); h.reload(); return 'Removed.'; }); }}>Remove</button></li>)}</ul>}
+        {!h.data.emergencyContacts.length ? <Empty title="No emergency contacts" /> : <ul className="plain">{h.data.emergencyContacts.map((c) => <li key={c.id}>{c.name} ({c.relationship}): <a href={`tel:${c.phone}`}>{c.phone}</a> <span className="muted">kept until {c.retainUntil}</span> <button className="link" onClick={async () => { if (await confirmDialog(`Remove ${c.name} and erase the number?`, 'Remove', true)) act.run(async () => { await api('POST', `/emergency-contacts/${c.id}/remove`); h.reload(); return 'Removed.'; }); }}>Remove</button></li>)}</ul>}
         <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; void call('POST', 'emergency-contacts', { name: val(e, 'name'), relationship: val(e, 'rel'), phone: val(e, 'phone') }, 'Contact added.').then(() => f.reset()); }}>
           <label>Name<input name="name" required /></label><label>Relationship<input name="rel" required /></label><label>Phone<input name="phone" type="tel" required /></label><button className="btn secondary">Add contact</button></form>
         <h2>History</h2>
@@ -55,12 +55,12 @@ export function NotificationsScreen() {
       <label>Show<select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All</option><option value="pending">Waiting to send</option><option value="sent">Sent</option><option value="dead">Failed for good</option><option value="skipped">Skipped</option></select></label>
       {n.loading && !n.data ? <Loading /> : !n.data?.notifications.length ? <Empty title="No messages" /> : (
         <table className="table"><thead><tr><th>When</th><th>To</th><th>Message</th><th>Status</th><th /></tr></thead><tbody>{n.data.notifications.map((m) => (
-          <tr key={m.id}><td>{fmtTime(m.createdAt)}</td><td>{m.recipient}{m.learner ? <><br /><span className="muted">about {m.learner}</span></> : null}</td><td>{m.template}</td>
+          <tr key={m.id}><td>{fmtTime(m.createdAt)}</td><td>{m.recipient}{m.learner ? <><br /><span className="muted">about {m.learner}</span></> : null}</td><td>{tpl.data?.templates.find((x) => x.template === m.template)?.subject ?? m.template.replace(/_/g, ' ')}</td>
             <td>{m.status}{m.attempts > 1 ? `, ${m.attempts} tries` : ''}{m.skippedReason ? `: ${m.skippedReason}` : ''}{m.lastError ? `: ${m.lastError}` : ''}</td>
             <td>{m.status === 'dead' && <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { await api('POST', `/notifications/${m.id}/retry`); n.reload(); return 'Queued again.'; })}>Retry</button>}</td></tr>))}</tbody></table>
       )}
       <details className="import"><summary>What each message says</summary>
-        {tpl.data?.templates.map((t) => <div key={t.template}><h3>{t.template}</h3><p><b>{t.subject}</b></p><pre className="mail">{t.text}</pre></div>)}</details>
+        {tpl.data?.templates.map((t) => <div key={t.template}><h3>{t.subject}</h3><pre className="mail">{t.text}</pre></div>)}</details>
     </>
   );
 }

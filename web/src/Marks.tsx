@@ -1,4 +1,5 @@
-import { promptDialog } from './dialogs';
+import { EditBox } from './Corrections';
+import { confirmDialog, promptDialog } from './dialogs';
 import { FamilyProgressCards } from './ProgressCard';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ClipboardEvent, FormEvent, KeyboardEvent } from 'react';
@@ -59,7 +60,8 @@ export function Marks({ staff }: { staff: boolean }) {
       {list.loading ? <Loading /> : !list.data?.assessments.length ? <Empty title="No assessments yet" hint="Create one above to start entering marks." /> : (
         <ul className="cards wide">{list.data.assessments.map((a) => (
           <li key={a.id} className="card static"><b>{a.name}</b><span className="muted">{a.class} · {a.subject} · out of {a.maxMarks}</span>
-            <span>{STATE[a.state]}. {a.entered} entered.</span><Link className="btn secondary" to={`/marks/${a.id}`}>{a.state === 'draft' ? 'Enter marks' : 'Open'}</Link></li>
+            <span>{STATE[a.state]}. {a.entered} entered.</span><Link className="btn secondary" to={`/marks/${a.id}`}>{a.state === 'draft' ? 'Enter marks' : 'Open'}</Link>
+            {a.state === 'draft' && <EditBox title={a.name} path={`/assessments/${a.id}/rename`} done={list.reload} remove={a.entered ? undefined : { path: `/assessments/${a.id}/delete`, ask: 'Delete this assessment? No marks have been entered.' }} fields={[{ name: 'name', label: 'Name', value: a.name, required: true, max: 120 }]} />}</li>
         ))}</ul>
       )}
     </>
@@ -225,7 +227,7 @@ export function MarkSheet({ id, staff, canApprove }: { id: string; staff: boolea
         {draft && <button className="btn" disabled={act.busy || dirty.length > 0 || bad.length > 0 || missing > 0 || saving !== 'idle'} onClick={() => move('submit', 'Submitted for approval.')}>{t('Submit for approval')}</button>}
         {draft && missing > 0 && <span className="muted">{t('{n} learners still have no mark.', { n: missing })}</span>}
         {a.state === 'submitted' && canApprove && <button className="btn" disabled={act.busy} onClick={() => move('approve', 'Approved.')}>Approve</button>}
-        {a.state === 'approved' && canApprove && <button className="btn" disabled={act.busy} onClick={() => { if (confirm('Release these marks to families? They are notified.')) void move('release', 'Released to families.'); }}>Release to families</button>}
+        {a.state === 'approved' && canApprove && <button className="btn" disabled={act.busy} onClick={async () => { if (await confirmDialog('Release these marks to families? They are notified.', 'Release to families')) void move('release', 'Released to families.'); }}>Release to families</button>}
       </div>
       <details className="import" onToggle={(e) => setShowHistory((e.currentTarget as HTMLDetailsElement).open)}><summary>{t('History of every entry')}</summary>{showHistory && <MarkHistory id={id} key={saves} />}</details>
       {a.state === 'draft' && <details className="import"><summary>Import from CSV</summary>

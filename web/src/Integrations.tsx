@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from './api';
-import { Status, useAction } from './ui';
+import { PageHead, Status, useAction } from './ui';
 import { RecordsScreen } from './Records';
 import { ConnectPanel } from './Connect';
 import type { Section } from './Records';
@@ -29,6 +29,7 @@ export function IntegrationsScreen({ owner }: { owner: boolean }) {
   ];
   return (
     <>
+      <PageHead title="Website and AI" sub="Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks." />
       {owner && (
         <div className="row">
           <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { const r = await api<{ html: string }>('POST', '/enquiry-form'); setSnippet(r.html); })}>Get the website enquiry form</button>
@@ -36,7 +37,7 @@ export function IntegrationsScreen({ owner }: { owner: boolean }) {
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {snippet && <><p className="muted">Paste this into your website. Bots that fill the hidden field are ignored.</p><pre tabIndex={0}>{snippet}</pre></>}
       {owner && <ConnectPanel onCreated={() => setKeysTick((n) => n + 1)} />}
-      <RecordsScreen key={keysTick} title="Website and AI" sub="Connect your website or an AI assistant, see enquiries, manage keys and signed webhooks." sections={sections} />
+      <RecordsScreen key={keysTick} head={false} title="Website and AI" sub="" sections={sections} />
     </>
   );
 }

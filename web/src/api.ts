@@ -27,7 +27,7 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
     });
   } catch (e) {
     if ((e as { name?: string })?.name === 'AbortError') throw e;      // a superseded request, not an outage
-    throw new ApiError(0, 'offline', 'No connection. Your changes are kept on this device; try again when you are back online.');
+    throw new ApiError(0, 'offline', 'No connection, so this was not saved. Keep this page open and try again when you are back online.');
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'error', data?.error?.message ?? `Request failed (${res.status})`, data?.error);

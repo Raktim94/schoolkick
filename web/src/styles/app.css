@@ -78,6 +78,10 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
   .people-list .row-item { display: flex; align-items: center; gap: .85rem; padding: .7rem 1rem; min-height: 56px; } .people-list .chips { margin-inline-start: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; }
   @media (max-width: 560px) { .people-list .row-item { flex-wrap: wrap; } .people-list .chips { margin-inline-start: 3.1rem; justify-content: flex-start; flex-basis: 100%; } }
   .people-list a:hover { background: var(--muted-bg); }
+  .edit-panel { padding: 0 1rem 1rem; } .edit-panel .row { margin: .5rem 0; }
+  .checks { border: 0; padding: 0; margin: .25rem 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; } .checks legend { font-weight: 600; font-size: .875rem; } .checks label { display: flex; align-items: center; gap: .4rem; min-height: 44px; }
+  .members { max-height: 16rem; overflow: auto; margin: .25rem 0; } .members li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; border-top: 1px solid var(--line); min-height: 44px; }
+  .members li > span { min-width: 0; overflow-wrap: anywhere; } .members button { min-height: 44px; flex: none; white-space: nowrap; }
   .people-list .who { display: grid; min-width: 0; } .people-list .who b { font-weight: 600; } .people-list .who .muted { font-size: .8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--info-bg); color: var(--brand); font-weight: 700; }
   .class-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
@@ -107,7 +111,15 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
   .btn.secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--color-border-button-default); background-image: none; }
   .btn.secondary:hover { background: var(--muted-bg); border-color: var(--color-border-button-hover); }
   .rows a.btn { color: #fff; padding: 0 1rem; } .rows a.btn.secondary { color: var(--ink); }
-  .btn:disabled { opacity: .55; }
+  .btn:disabled, .btn:disabled:hover { opacity: 1; background: var(--muted-bg); color: var(--ink-2); border-color: var(--line); box-shadow: none; }
+  /* A long name in a picker must never push the screen sideways. */
+  select { max-width: min(100%, calc(100vw - 2.5rem)); text-overflow: ellipsis; }
+  label:has(> select) { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  label > select { min-width: 0; width: 100%; }
+  .row > label, .grid-form > label, .list-tools > label { min-width: 0; max-width: 100%; }
+  .pick { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; min-width: 0; max-width: 100%; flex: 1 1 14rem; } .pick > label { flex: 1 1 12rem; min-width: 0; }
+  /* Money and dates never break in the middle; the table scrolls instead. */
+  .table .num, .table .nw { white-space: nowrap; }
   @media (max-width: 860px) { .btn, input, select, textarea { min-height: 44px; } }
 
   /* segmented controls and filter chips: BoardUI pill style */

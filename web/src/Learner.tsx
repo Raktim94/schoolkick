@@ -2,6 +2,7 @@ import { t } from './i18n';
 import type { FormEvent } from 'react';
 import { api } from './api';
 import { money } from './money';
+import { LearnerRecord } from './Corrections';
 import { confirmDialog } from './dialogs';
 import { IndiaDetails } from './India';
 import { ProfileHistory } from './ProfileHistory';
@@ -35,6 +36,7 @@ export function Learner360({ id, staff }: { id: string; staff: boolean }) {
       <PageHead title={l.name} sub={`${l.studentId ? `Student ID ${l.studentId}. ` : ''}${d.data.classes.map((c) => c.name).join(', ') || 'Not in a class'}`}><Link className="btn secondary" to={staff ? '/learners' : '/'}>Back</Link></PageHead>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {p?.medicalAlert && <Status kind="error">Medical alert: {p.medicalAlert}</Status>}
+      {staff && <LearnerRecord id={id} name={l.name} studentId={l.studentId} left={l.archived} classes={d.data.classes} reload={d.reload} owed={(due) => due.map((x) => money(x.dueMinor, x.currency)).join(', ')} />}
       <ul className="cards">
         <li className="card static"><b>Attendance, last 30 days</b><span>{marked ? `${a.present ?? 0} present, ${a.late ?? 0} late, ${a.absent ?? 0} absent, ${a.excused ?? 0} excused` : 'No attendance recorded'}</span></li>
         {d.data.fees && <li className="card static"><b>Fees</b>{d.data.fees.length ? d.data.fees.map((f) => <span key={f.currency}>Billed {money(f.billedMinor, f.currency)}, paid {money(f.paidMinor, f.currency)}, due {money(f.dueMinor, f.currency)}</span>) : <span>No invoices</span>}</li>}

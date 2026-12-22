@@ -13,6 +13,8 @@ export const KINDS = {
   exam_session: { tables: ['exam_sessions', 'exam_seats', 'exam_invigilators'], title: 'Exam session' },
   grade_scale: { tables: ['grade_scale'], title: 'Grading scale', replace: true },
   enrollments: { tables: ['enrollments'], title: 'Class places' },
+  homework: { tables: ['homework', 'homework_status'], title: 'Homework' },
+  announcement: { tables: ['announcements'], title: 'Draft notice' },
 } as const;
 export type Kind = keyof typeof KINDS;
 

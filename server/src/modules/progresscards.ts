@@ -32,7 +32,7 @@ const SELECT = `select g.id, g.learner_id as "learnerId", l.name as learner, l.e
 export function progressCardsModule(k: Kernel) {
   /** Staff see every learner; a teacher only learners in a class they are assigned to. */
   const mine = async (x: Ctx, learnerId: string) => {
-    const ok = await x.q.query(`select 1 from learners l where l.id = $1 and l.tenant_id = $2 and not l.archived and ($3 or exists (select 1 from enrollments e join class_teachers ct on ct.class_id = e.class_id where e.learner_id = l.id and ct.user_id = $4))`,
+    const ok = await x.q.query(`select 1 from learners l where l.id = $1 and l.tenant_id = $2 and (not l.archived or l.left_on is not null) and ($3 or exists (select 1 from enrollments e join class_teachers ct on ct.class_id = e.class_id where e.learner_id = l.id and ct.user_id = $4))`,
       [learnerId, x.p.tenantId, x.staff, x.p.userId]);
     if (!ok.rowCount) throw new ApiError(404, 'not_found', 'Learner not found, or not in a class you teach');
   };

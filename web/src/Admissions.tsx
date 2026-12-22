@@ -1,3 +1,4 @@
+import { EditBox } from './Corrections';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
@@ -45,6 +46,9 @@ export function AdmissionsScreen() {
           <section key={c} className="card static" aria-label={`${LABEL[c]}, ${col.length}`}><b>{LABEL[c]} <span className="muted">({col.length})</span></b>
             <ul className="plain">{col.map((a) => (
               <li key={a.id}><b>{a.erased ? 'Erased' : a.child}</b><br /><span className="muted">{a.erased ? '' : a.guardian}{a.documentsOutstanding ? ` · ${a.documentsOutstanding} document${a.documentsOutstanding === 1 ? '' : 's'} outstanding` : ''}</span>
+                {!a.erased && a.state !== 'enrolled' && <EditBox title={a.child} path={`/admissions/applications/${a.id}/update`} done={reload} fields={[
+                  { name: 'childName', label: 'Child', value: a.child, required: true, max: 120 }, { name: 'guardianName', label: 'Guardian', value: a.guardian, required: true, max: 120 },
+                  { name: 'guardianEmail', label: 'Guardian email', value: a.guardianEmail, type: 'email', required: true }]} />}
                 {(NEXT[a.state] ?? []).length > 0 && <div className="row">{NEXT[a.state]!.map((to) => <button key={to} className="btn secondary" disabled={act.busy} onClick={() => move(a, to)}>{LABEL[to]}</button>)}</div>}
                 {a.state === 'accepted' && <label>Enrol in<select defaultValue="" onChange={(e) => e.target.value && enrol(a, e.target.value)}><option value="">Choose a class…</option>{classes.data?.classes.map((k2) => <option key={k2.id} value={k2.id}>{k2.name}</option>)}</select></label>}</li>))}</ul></section>); })}</div>
       )}

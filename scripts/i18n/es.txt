@@ -869,3 +869,68 @@
 869|género
 870|clase
 871|consentimiento APAAR
+872|Desactivada
+873|Editar
+874|Elija al menos un rol.
+875|Contraseña establecida. Compártala en privado.
+876|Editar persona
+877|Roles
+878|Guardar cambios
+879|Poner contraseña temporal
+880|Desactivar cuenta
+881|Activar cuenta
+882|Profesores
+883|Quitar
+884|Cambiar nombre de la clase
+885|Eliminar clase
+886|Alumnos que se han ido
+887|Pendiente de cobro:
+888|Libros de biblioteca sin devolver:
+889|Registrado como baja.
+890|Readmitido.
+891|Este alumno se ha ido.
+892|Clase (opcional)
+893|Sin clase todavía
+894|Readmitir
+895|Nombre, número de alumno y baja
+896|Registrar baja
+897|¿Desactivar esta cuenta? Se cerrará su sesión de inmediato y no podrá entrar. Sus registros se conservan.
+898|¿Eliminar esta clase?
+899|Eliminar
+900|Ponga una contraseña temporal. Se cerrará su sesión en todas partes.
+901|Poner contraseña
+902|Cambiar el nombre de esta clase
+903|Nombre de la clase
+904|¿Registrar que este alumno se ha ido? Saldrá de las listas de clase y de los nuevos cobros. Se conservan el historial y las deudas.
+905|Motivo de la baja
+906|Título
+907|Detalles
+908|Enlace (opcional)
+909|Mensaje
+910|Lugar
+911|Comienza
+912|Termina (opcional)
+913|Enlace (https)
+914|Tutor
+915|Correo del tutor
+916|¿Eliminar esta tarea? Puede deshacerlo.
+917|¿Eliminar este borrador de aviso? Puede deshacerlo.
+918|¿Eliminar esta evaluación? No hay notas introducidas.
+919|Buscar alumno
+920|Nombre o número de alumno
+921|Sin coincidencias
+922|Efectivo
+923|UPI
+924|Transferencia bancaria
+925|Cheque
+926|Otro
+927|En línea
+928|Inscribir alumno
+929|Buscar facturas
+930|Buscar por alumno, número o descripción
+931|Enviado al administrador para su aprobación. Nada cambia hasta que se apruebe.
+932|Anular o reembolsar
+933|Úselo para devolver dinero y también para anular un pago anotado por error. El administrador lo aprueba y el recibo se conserva.
+934|¿Desactivar el acceso propio de este alumno? Sus sesiones se cierran de inmediato.
+935|¿Publicar estas notas a las familias? Se les avisará.
+936|Publicar a las familias

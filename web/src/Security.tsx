@@ -5,6 +5,12 @@ import { t } from './i18n';
 import { MessagingForm } from './Messaging';
 import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
 
+/** "Chrome on Windows" rather than the raw browser string. */
+const device = (ua: string | null) => {
+  const browser = /Edg\//.test(ua ?? '') ? 'Edge' : /OPR\//.test(ua ?? '') ? 'Opera' : /Firefox\//.test(ua ?? '') ? 'Firefox' : /Chrome\//.test(ua ?? '') ? 'Chrome' : /Safari\//.test(ua ?? '') ? 'Safari' : '';
+  const system = /Android/.test(ua ?? '') ? 'Android' : /iPhone|iPad/.test(ua ?? '') ? 'iOS' : /Windows/.test(ua ?? '') ? 'Windows' : /Mac OS/.test(ua ?? '') ? 'macOS' : /Linux/.test(ua ?? '') ? 'Linux' : '';
+  return [browser, system].filter(Boolean).join(' on ') || 'Unknown device';
+};
 type Sess = { id: string; ip: string | null; userAgent: string | null; createdAt: string; lastSeen: string; current: boolean };
 const field = (e: FormEvent, n: string) => ((e.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement | null)?.value ?? '';
 
@@ -110,7 +116,7 @@ export function Security({ mfaEnabled, setupRequired, onChanged }: { mfaEnabled:
         <ul className="rows">
           {sessions.data.sessions.map((s) => (
             <li key={s.id}>
-              <div className="grow"><b>{s.userAgent ?? 'Unknown device'}{s.current && ' (this device)'}</b><span className="muted">{s.ip ?? 'unknown address'} · last active {fmtTime(s.lastSeen)}</span></div>
+              <div className="grow"><b>{device(s.userAgent)}{s.current && ' (this device)'}</b><span className="muted">{s.ip ?? 'unknown address'} · last active {fmtTime(s.lastSeen)}</span></div>
               {!s.current && <button className="btn secondary" disabled={sess.busy} onClick={() => sess.run(async () => { await api('POST', `/auth/sessions/${s.id}/revoke`); sessions.reload(); return 'Device signed out.'; })}>Sign out</button>}
             </li>
           ))}
