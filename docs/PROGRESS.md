@@ -30,7 +30,7 @@ Read this first after any context reset, then `git log -20`, then continue from 
 ## Still open (needs people or outside access)
 - #82 independent accessibility audit and real-device testing.
 - #83 Reddit and forum evidence (reddit.com refuses the research tool).
-- Not deployed. Deploying is a separate, explicit step.
+- Deploys follow CI-green main (acweb workflows schoolkick.nodedr.com.yml and schoolkick-demo.yml).
 - `e2e/teacher-speed.mjs` flake of 2026-12-22 (typed marks read as 0): cause was the sheet clearing typed values before its reload returned. Fixed in `web/src/Marks.tsx`; `e2e/screens-new.mjs` holds the reload back to keep it fixed.
 - Main bundle: 557.01 kB (176.29 gzip) before, 327.10 kB (103.51 gzip) after splitting the palette, dialogs, help and theme switch.
 
@@ -67,4 +67,8 @@ Findings, status and tests: `docs/ux-audit-2027.md`. Phase 1 fixes (migration 05
 
 Done since: year end from the screens (056), exam-to-report-card job in the browser (`e2e/exam-job.mjs`), older screens translated with a lint ratchet, one type and spacing scale (`server/test/scale.test.ts`), sortable react-aria module tables, Lighthouse numbers (in the audit file), five tutorial videos, security review (tables without RLS are the sign-in tables; export carries no secrets; erasure gap fixed in 057).
 
-Open: two people editing the same record, typed text lost on navigation, real phones and screen reader (#82), video links from the help panel (#80), UDISE+ and board formats (#77 #78), real import files (#79), a real SMS/WhatsApp provider (#81), native-speaker review of translations. Nothing deployed.
+Deployed 2026-12-22 (78be1a7, site and demo). Both redeploy on a schedule to the newest CI-green commit, so anything pushed here goes live by itself.
+Since done: stale-save refusal (profiles, staff, India IDs, marks), unsaved-typing guard on Back/Forward and tabs, help videos, translated hints and dashboard, optional Meta WhatsApp.
+
+Open: real phones and screen reader (#82), forum evidence (#83), UDISE+ and board formats (#77 #78), real import files (#79), a real SMS/WhatsApp account (#81),
+native-speaker review of translations, stale-save checks on less-shared records (fee settings, library, hostel), help videos for other screens (#80).
