@@ -20,7 +20,6 @@ const api = async (method, path, body, type = 'application/json') => {
   assert.ok(r.ok, `${method} ${path} -> ${r.status} ${JSON.stringify(data)}`);
   return data;
 };
-await api('POST', '/tenants', { institution: 'Gaps Demo School (synthetic data)', name: 'Dana Demo', email: owner, password: PW, timezone: 'Asia/Kolkata' });
 await api('POST', '/tenants', { institution: 'Screens Demo School (synthetic data)', name: 'Dana Demo', email: email('owner'), password: PW, timezone: 'Asia/Kolkata' });
 for (const [role, name] of [['registrar', 'Reena Registrar'], ['teacher', 'Tara Teacher'], ['guardian', 'Gita Guardian']])
   await api('POST', '/users', { email: email(role), name, password: PW, roles: [role] });
@@ -36,6 +35,10 @@ const card = (await api('PUT', `/learners/${learner}/progress-cards`, { period: 
 await api('POST', `/progress-cards/${card}/publish`);
 const notice = (await api('POST', '/announcements', { title: 'Sports day', body: 'Bring a water bottle.', audience: { kind: 'all' } })).id;
 await api('POST', `/announcements/${notice}/publish`);
+
+const subjectId = (await api('POST', '/subjects', { name: 'Maths' })).id;
+const schemeId = (await api('POST', '/grading-schemes', { name: 'Standard', bands: [{ min: 0, grade: 'F' }, { min: 40, grade: 'C' }] })).id;
+const sheet = (await api('POST', '/assessments', { classId, subjectId, schemeId, name: 'Slow network test', maxMarks: 50, weight: 100 })).id;
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 const problems = [];
@@ -86,8 +89,8 @@ await session('guardian', 375, 'light', 'en', async (page, h) => {
 
 for (const [width, scheme] of [[375, 'dark'], [1440, 'light']]) await session('registrar', width, scheme, 'en', async (page, h) => {
   await h.open('/staff');
-  await h.click('^Tara Teacher'); await h.click('^Profile history$');
-  assert.match(await h.text(), /Designation: Teacher · Phone: 9000000001/);
+  await h.click('^Tara Teacher'); await h.click('^Profile history$', 'main details[open]');
+  assert.match(await h.text(), /Phone: 9000000001 · Designation: Teacher/);
   await h.check('staff-history');
   await h.open('/india');
   assert.match(await h.text(), /Asha Rao/);
@@ -144,6 +147,33 @@ for (const lang of ['ar', 'hi']) await session('registrar', 375, 'light', lang, 
   assert.doesNotMatch(await h.text(), /student records are complete/, 'the screen is translated');
   await h.click(lang === 'ar' ? '^مساعدة$' : '^.{1,12}$', 'main .help-row');
   assert.doesNotMatch(await page.$eval('[role=dialog]', (d) => d.innerText), /Record the school UDISE code/, 'help is translated too');
+});
+
+await session('registrar', 1440, 'light', 'en', async (page, h) => {
+  await h.open('/staff');
+  const duty = 'form.row';
+  await page.select(`${duty} select[name=user]`, uid('teacher'));
+  for (const [n, v] of [['from', '08:00'], ['to', '09:00'], ['duty', 'Main gate']]) await page.$eval(`${duty} input[name=${n}]`, (i, value) => { i.value = value; }, v);
+  await page.$eval(`${duty} button`, (b) => { b.click(); b.click(); }); await wait(1200);
+  const day = await page.$eval('main input[type=date]', (i) => i.value);
+  assert.equal((await api('GET', `/duty-roster?from=${day}&to=${day}`)).duties.length, 1, 'a double click records one duty');
+});
+
+// On a slow connection a saved mark must not blank out while the sheet is being read again.
+await session('teacher', 375, 'light', 'en', async (page, h) => {
+  await h.open(`/marks/${sheet}`);
+  await page.waitForSelector('input[data-marks]');
+  let saved = false, held = 0;
+  await page.setRequestInterception(true);
+  page.on('request', (r) => {
+    if (r.method() === 'PUT') saved = true;
+    if (saved && r.method() === 'GET' && r.url().includes(`/assessments/${sheet}`)) { held++; setTimeout(() => r.continue(), 2500); } else r.continue();
+  });
+  await page.click('input[data-marks]'); await page.keyboard.type('42');
+  const values = new Set();
+  for (let i = 0; i < 40; i++) { await wait(100); values.add(await page.$eval('input[data-marks]', (e) => e.value)); }
+  assert.ok(held > 0, 'the sheet was read again after saving, slowly');
+  assert.deepEqual([...values], ['42'], 'the typed mark stayed on screen the whole time');
 });
 
 await browser.close();

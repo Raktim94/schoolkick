@@ -152,6 +152,13 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const [paletteUsed, setPaletteUsed] = useState(false);
   useEffect(() => { if (palette) setPaletteUsed(true); }, [palette]);
   useEffect(() => { const id = setTimeout(warm, 800); return () => clearTimeout(id); }, []);
+  // The palette listens for Ctrl K itself once it has loaded; until it has been opened, the shell listens for it.
+  useEffect(() => {
+    if (paletteUsed) return;
+    const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette(true); } };
+    addEventListener('keydown', key);
+    return () => removeEventListener('keydown', key);
+  }, [paletteUsed]);
   const [query, setQuery] = useState('');
   const search = useRecordSearch(query, palette && active !== 'learner');
   const path = usePath();

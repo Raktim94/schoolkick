@@ -49,10 +49,14 @@ export function progressCardsModule(k: Kernel) {
   k.secure('put', '/learners/:id/progress-cards', [...EDIT], 'Save the card for one period (a published card must be reopened first)', async (x) => {
     const id = uuid(x.param('id'), 'id'), b = await x.body(); await mine(x, id);
     if (!STAGES.includes(b.stage as never)) throw bad(`stage must be one of ${STAGES.join(', ')}`);
-    const period = str(b.period, 'period', 1, 60);
+    const period = str(b.period, 'period', 1, 60), body = content(b);
+    // Saving over an existing card must name the version it was edited from, so one person cannot silently wipe another's work.
+    const old = (await x.q.query('select updated_at as at, published_at from progress_cards where tenant_id = $1 and learner_id = $2 and period = $3 for update', [x.p.tenantId, id, period])).rows[0];
+    if (old && !old.published_at && b.updatedAt !== old.at.toISOString())
+      throw new ApiError(409, 'changed', b.updatedAt ? 'Someone else saved this card while you were editing. Reload it, then add your changes again.' : 'A card for this period already exists. Choose it from the list to change it.');
     const r = await x.q.query(`insert into progress_cards (tenant_id, learner_id, period, stage, content, updated_by) values ($1,$2,$3,$4,$5,$6)
       on conflict (tenant_id, learner_id, period) do update set stage = $4, content = $5, updated_by = $6, updated_at = now() where progress_cards.published_at is null returning id`,
-      [x.p.tenantId, id, period, b.stage, JSON.stringify(content(b)), x.p.userId]);
+      [x.p.tenantId, id, period, b.stage, JSON.stringify(body), x.p.userId]);
     if (!r.rowCount) throw new ApiError(409, 'published', 'This card is already with the family. Reopen it before changing it.');
     await x.audit('progress_card.save', 'progress_card', r.rows[0].id, { period });
     return { id: r.rows[0].id };

@@ -71,6 +71,11 @@ describe('progress card', () => {
     assert.equal((await teacherless.put(`/api/v1/learners/${learner}/progress-cards`, card)).status, 404, 'not a teacher of this learner');
     const id = (await owner.put(`/api/v1/learners/${learner}/progress-cards`, card)).data.id;
     assert.equal((await parent.get(`/api/v1/progress-cards/${id}`)).status, 404);
+    // Two people editing: a save must name the version it started from.
+    const seen = (await owner.get(`/api/v1/progress-cards/${id}`)).data.updatedAt;
+    assert.equal((await owner.put(`/api/v1/learners/${learner}/progress-cards`, card)).data.error.code, 'changed', 'a "new" card cannot replace an existing one');
+    assert.equal((await owner.put(`/api/v1/learners/${learner}/progress-cards`, { ...card, updatedAt: seen })).status, 200);
+    assert.equal((await owner.put(`/api/v1/learners/${learner}/progress-cards`, { ...card, updatedAt: seen })).data.error.code, 'changed', 'a stale copy is refused');
     assert.equal((await owner.post(`/api/v1/progress-cards/${id}/publish`)).status, 200);
     assert.equal((await parent.get(`/api/v1/progress-cards/${id}`)).data.content.areas[0].levels.creativity, 'advanced');
     assert.equal((await parent.get('/api/v1/guardian/progress-cards')).data.cards.length, 1);

@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import './formGuard';
 import { App } from './App';
 import './styles/app.css';
 

@@ -21,7 +21,7 @@ function Editor({ learnerId, card, onSaved }: { learnerId: string; card?: Card; 
   const save = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const g = (n: string) => (e.currentTarget.elements.namedItem(n) as HTMLInputElement).value;
-    const body = { period: g('period'), stage: g('stage'), aboutMe: g('aboutMe'), ambition: g('ambition'), parentNote: g('parentNote'), areas: areas.filter((a) => a.area.trim()) };
+    const body = { updatedAt: card?.period === g('period') ? card.updatedAt : undefined, period: g('period'), stage: g('stage'), aboutMe: g('aboutMe'), ambition: g('ambition'), parentNote: g('parentNote'), areas: areas.filter((a) => a.area.trim()) };
     act.run(async () => { const x = await api<{ id: string }>('PUT', `/learners/${learnerId}/progress-cards`, body); onSaved(x.id); });
   };
   return (

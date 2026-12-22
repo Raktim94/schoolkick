@@ -225,7 +225,5 @@ main{padding:1.5rem;max-width:72rem;width:100%;min-width:0} main:focus{outline:n
 .table.nowrap th,.table.nowrap td{white-space:nowrap}
 .wide-form{max-width:48rem} fieldset.card{min-width:0} .pre{white-space:pre-wrap}
 .slip{margin-bottom:1rem}
-.compact{font-size:93.75%} .compact .table th,.compact .table td{padding:.25rem .5rem} .compact .card{padding:.65rem;gap:.3rem} .compact main{padding:1rem}
-@media (pointer:fine){.compact input,.compact select,.compact textarea,.compact .btn{min-height:34px;padding-block:.25rem}}
 @media print{.help-row,.help-btn,.next-step,.offline-bar,label.page-actions{display:none!important}.slip{break-inside:avoid}}
 .help-btn{float:inline-end;margin-inline-start:.75rem}
