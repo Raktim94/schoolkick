@@ -104,7 +104,12 @@ export function MarkSheet({ id, staff, canApprove }: { id: string; staff: boolea
   const a = sheet.data?.assessment, roster = sheet.data?.roster ?? [];
   const max = a?.maxMarks ?? 100, draft = a?.state === 'draft', editable = !!a && (draft || staff), needReason = !draft;
 
-  const rows = roster.map((r) => {
+  // What the server has accepted but the reloaded sheet does not show yet. Without it the fields would blank between a save and the reload.
+  const [saved, setSaved] = useState<Record<string, { status: string; score: number | null }>>({});
+  useEffect(() => { setSaved({}); }, [sheet.data]);
+
+  const rows = roster.map((row) => {
+    const r = saved[row.learnerId] ? { ...row, ...saved[row.learnerId] } : row;
     const server = cellText(r.status, r.score), text = cells[r.learnerId] ?? server, parsed = parseCell(text, max), had = r.status !== null;
     const same = parsed.kind === 'ok' && parsed.status === (r.status ?? '') && (parsed.score ?? null) === (r.score ?? null);
     const dirty = parsed.kind === 'ok' && !same;
@@ -125,6 +130,7 @@ export function MarkSheet({ id, staff, canApprove }: { id: string; staff: boolea
     busy.current = true; setSaving('saving');
     try {
       await api('PUT', `/assessments/${id}/marks`, { entries: todo.map((t) => ({ learnerId: t.id, status: t.parsed.status, ...(t.parsed.status === 'scored' && { score: t.parsed.score }), ...(needReason && { reason: t.reason }) })) });
+      setSaved((s) => ({ ...s, ...Object.fromEntries(todo.map((t) => [t.id, { status: t.parsed.status, score: t.parsed.score }])) }));
       // Forget only what was sent and has not been changed since; anything typed meanwhile is still waiting.
       setCells((c) => { const n = { ...c }; for (const t of todo) if (n[t.id] === t.text) delete n[t.id]; return n; });
       if (needReason) setReasons((rs) => { const n = { ...rs }; for (const t of todo) delete n[t.id]; return n; });

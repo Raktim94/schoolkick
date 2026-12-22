@@ -98,6 +98,16 @@ export function dataRightsModule(k: Kernel) {
       notes: await rows('select category, body, created_at as "createdAt" from learner_notes where learner_id = $1 and tenant_id = $2 order by id'),
       invoices: await rows('select number, kind, description, currency, amount_minor as "amountMinor", due_date as "dueDate" from invoices where learner_id = $1 and tenant_id = $2 order by created_at'),
       payments: await rows('select p.* from payments p join invoices i on i.id = p.invoice_id where i.learner_id = $1 and i.tenant_id = $2'),
+      marks: await rows('select a.name as assessment, m.status, m.score, m.reason, m.created_at as "at" from mark_entries m join assessments a on a.id = m.assessment_id where m.learner_id = $1 and m.tenant_id = $2 order by m.id'),
+      reportCards: await rows('select version, data, created_at as "issuedAt" from report_cards where learner_id = $1 and tenant_id = $2 order by created_at'),
+      certificates: await rows('select number, kind, body, issued_at as "issuedAt" from certificates where learner_id = $1 and tenant_id = $2 order by issued_at'),
+      homework: await rows('select h.title, s.status, s.created_at as "at" from homework_status s join homework h on h.id = s.homework_id where s.learner_id = $1 and s.tenant_id = $2 order by s.id'),
+      messages: await rows('select t.subject, m.body, m.created_at as "at" from parent_messages m join parent_threads t on t.id = m.thread_id where t.learner_id = $1 and t.tenant_id = $2 order by m.id'),
+      earlyLeave: await rows('select reason, leave_on as "leaveOn", state from early_leave_requests where learner_id = $1 and tenant_id = $2 order by created_at'),
+      pickup: await rows('select person_name as name, relationship, phone, valid_from as "validFrom", valid_to as "validTo" from pickup_authorisations where learner_id = $1 and tenant_id = $2 order by created_at'),
+      healthNotes: await rows('select kind, body, created_at as "createdAt" from health_notes where learner_id = $1 and tenant_id = $2 and removed_at is null order by created_at'),
+      clinicVisits: await rows('select complaint, action, visited_at as "visitedAt" from clinic_visits where learner_id = $1 and tenant_id = $2 order by visited_at'),
+      incidents: await rows('select kind, description, action_taken as "actionTaken", created_at as "createdAt" from incidents where learner_id = $1 and tenant_id = $2 order by created_at'),
       consents: await rows('select purpose, granted, given_by as "givenBy", note, created_at as "createdAt" from consents where learner_id = $1 and tenant_id = $2 order by id'),
     };
     await x.audit('subject_access.export', 'learner', l.id);
@@ -160,6 +170,29 @@ export function dataRightsModule(k: Kernel) {
       await x.q.query('delete from clinic_visits where learner_id = $1 and tenant_id = $2', [id, t]);
       await x.q.query(`update incidents set description = '[Erased on request]', action_taken = null where learner_id = $1 and tenant_id = $2`, [id, t]);
       await x.q.query(`update hostel_visitors set visitor_name = 'Erased', relation = null where learner_id = $1 and tenant_id = $2`, [id, t]);
+      // The learner's own sign-in is their personal data too.
+      const own = (await x.q.query(`update users u set name = 'Erased learner', email = 'erased-' || u.id || '@erased.invalid', pw_hash = '!', active = false
+        from learner_accounts a where a.user_id = u.id and a.learner_id = $1 and u.tenant_id = $2 returning u.id`, [id, t])).rows.map((r: any) => r.id);
+      if (own.length) {
+        await x.q.query('delete from sessions where user_id = any($1::uuid[])', [own]);
+        await x.q.query('delete from contact_channels where user_id = any($1::uuid[])', [own]);
+        await x.q.query('update learner_accounts set revoked_at = coalesce(revoked_at, now()) where learner_id = $1 and tenant_id = $2', [id, t]);
+      }
+      // Copies of the name and other details held elsewhere.
+      for (const sql of [
+        `update learner_account_requests set email = 'erased-' || id || '@erased.invalid', notify_error = null where learner_id = $1 and tenant_id = $2`,
+        `update applications set child_name = null, child_dob = null, guardian_name = null, guardian_email = null, guardian_phone = null, dedupe_key = id::text, erased_at = coalesce(erased_at, now()) where learner_id = $1 and tenant_id = $2`,
+        `update report_cards set data = jsonb_set(data, '{learner}', jsonb_build_object('id', learner_id, 'name', 'Erased learner', 'studentId', null)) where learner_id = $1 and tenant_id = $2`,
+        `update certificates set body = '[Erased on request]', detail = null where learner_id = $1 and tenant_id = $2`,
+        `update pickup_authorisations set person_name = 'Erased', phone = null, revoked_at = coalesce(revoked_at, now()), revoked_reason = coalesce(revoked_reason, 'Deletion request') where learner_id = $1 and tenant_id = $2`,
+        `update early_leave_requests set reason = '[Erased on request]' where learner_id = $1 and tenant_id = $2`,
+        `update parent_messages set body = '[Erased on request]' where tenant_id = $2 and thread_id in (select id from parent_threads where learner_id = $1)`,
+        `update parent_threads set subject = '[Erased on request]' where learner_id = $1 and tenant_id = $2`,
+        `update hostel_complaints set body = '[Erased on request]', resolution = null where learner_id = $1 and tenant_id = $2`,
+        `update alumni set employer = null, role_title = null, show_in_directory = false where learner_id = $1 and tenant_id = $2`,
+        // The recycle bin holds whole rows that could otherwise be put back.
+        `delete from recycle_items where tenant_id = $2 and position($1::text in payload::text) > 0`,
+      ]) await x.q.query(sql, [id, t]);
       await x.q.query('delete from guardianships where learner_id = $1 and tenant_id = $2', [id, t]);
     }
     await x.audit('deletion.decide', 'learner', d.learner_id, { decision: b.decision });

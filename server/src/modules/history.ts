@@ -1,6 +1,7 @@
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { uuid } from '../validate.ts';
+import { APAAR_PURPOSE } from './india.ts';
 
 /** The columns a history entry keeps, per kind of profile. Only these are ever written back by a restore. */
 const PROFILES = {
@@ -40,9 +41,12 @@ export function historyModule(k: Kernel) {
       const e = (await x.q.query('select previous from profile_history where id::text = $1 and tenant_id = $2 and subject_kind = $3 and subject_id = $4', [x.param('entry'), x.p.tenantId, kind, id])).rows[0];
       if (!e) throw new ApiError(404, 'not_found', 'No such history entry');
       const save = await keepHistory(x, kind, id);
+      // Putting an old profile back must not bring back an APAAR ID whose consent has since been refused or withdrawn.
+      const previous = { ...e.previous };
+      if (kind === 'learner' && previous.apaar_id && (await x.q.query(`select granted from consents where learner_id = $1 and purpose = $2 order by id desc limit 1`, [id, APAAR_PURPOSE])).rows[0]?.granted === false) previous.apaar_id = null;
       // Column names come from the fixed list above, never from the stored JSON.
       await x.q.query(`update ${p.table} set ${p.cols.map((c) => `${c} = r.${c}`).join(', ')}, updated_at = now() from jsonb_populate_record(null::${p.table}, $3::jsonb) r where ${p.table}.${p.key} = $1 and ${p.table}.tenant_id = $2`,
-        [id, x.p.tenantId, JSON.stringify(e.previous)]);
+        [id, x.p.tenantId, JSON.stringify(previous)]);
       await save();
       await x.audit(`${kind}.profile.restore`, kind, id, { entry: Number(x.param('entry')) });
       return { ok: true };

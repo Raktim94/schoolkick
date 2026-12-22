@@ -32,12 +32,13 @@ const channelOf = async (x: Ctx, userId: string) => (await x.q.query('select cha
 export function notificationsModule(k: Kernel, siteUrl: string, pusher?: Pusher, messenger?: Messenger) {
   k.secure('get', '/me/messaging', [], 'My SMS or WhatsApp number for notices', async (x) => ({ ...(await channelOf(x, x.p.userId)), available: !!messenger?.configured }));
   k.secure('put', '/me/messaging', [], 'Set or remove my SMS or WhatsApp number', async (x) => setChannel(x, x.p.userId, 'Entered by the person themselves'));
-  k.secure('get', '/users/:id/messaging', ['owner', 'registrar'], 'A family’s SMS or WhatsApp number', async (x) => ({ ...(await channelOf(x, uuid(x.param('id'), 'id'))), available: !!messenger?.configured }));
-  k.secure('put', '/users/:id/messaging', ['owner', 'registrar'], 'Record a guardian’s SMS or WhatsApp number, with how they agreed', async (x) => {
+  const guardian = async (x: Ctx) => {
     const id = uuid(x.param('id'), 'id');
     if (!(await x.q.query(`select 1 from users where id = $1 and tenant_id = $2 and 'guardian' = any(roles) and active`, [id, x.p.tenantId])).rowCount) throw new ApiError(404, 'not_found', 'No active guardian account with that id');
-    return setChannel(x, id, '');
-  });
+    return id;
+  };
+  k.secure('get', '/users/:id/messaging', ['owner', 'registrar'], 'A family’s SMS or WhatsApp number', async (x) => ({ ...(await channelOf(x, await guardian(x))), available: !!messenger?.configured }));
+  k.secure('put', '/users/:id/messaging', ['owner', 'registrar'], 'Record a guardian’s SMS or WhatsApp number, with how they agreed', async (x) => setChannel(x, await guardian(x), ''));
   k.secure('get', '/notifications', ['owner', 'registrar', 'finance'], 'Delivery status of notifications (no message bodies)', async ({ q, p, qs }) => {
     const st = qs('status');
     const rows = (await q.query(

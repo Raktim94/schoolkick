@@ -2,19 +2,24 @@ import type { Kernel } from '../kernel.ts';
 
 /**
  * Machine-readable, tenant-scoped export. Row-level security restricts every query to the caller's institution.
- * Password hashes, sessions and server secrets are never exported. Schema is documented in docs/wiki/10-security-privacy-operations.md.
+ * Every table that carries an institution id is included, so a new feature cannot be left out by accident; only the sign-in
+ * tables below are skipped, and secret columns are removed. Schema is documented in docs/wiki/10-security-privacy-operations.md.
  */
 export const EXPORT_SCHEMA_VERSION = 1;
-export const EXPORT_TABLES = [
-  'learners', 'classes', 'class_teachers', 'enrollments', 'guardianship_grants', 'guardianship_history', 'emergency_contacts', 'attendance_events',
-  'invoices', 'invoice_voids', 'payments', 'payment_events', 'receipts', 'refund_requests', 'refund_decisions', 'refunds',
-  'periods', 'rooms', 'timetable_slots', 'substitutions', 'session_attendance', 'admission_programs', 'admission_requirements', 'applications', 'application_events', 'application_documents', 'exams', 'exam_registrations', 'exam_decisions', 'audit_events',
-] as const;
+/** Credentials and one-time tokens: of no use in a copy of the school's records, and dangerous in one. `users` is added separately. */
+export const EXPORT_SKIP = ['sessions', 'sso_tokens', 'push_subscriptions', 'qr_keys', 'qr_nonces', 'users'];
+export const EXPORT_REDACT: Record<string, string[]> = { api_keys: ['secret_hash'], webhook_endpoints: ['secret'], enquiry_form_settings: ['public_token'] };
 
 export function exportModule(k: Kernel) {
   k.secure('get', '/export', ['owner'], 'Download every record of this institution as JSON (owner only, audited)', async ({ q, p, audit, c }) => {
+    const tables = (await q.query(
+      `select table_name as t from information_schema.columns where table_schema = 'public' and column_name = 'tenant_id' and table_name <> all($1) order by 1`, [EXPORT_SKIP])).rows.map((r) => r.t as string);
     const data: Record<string, unknown[]> = {};
-    for (const t of EXPORT_TABLES) data[t] = (await q.query(`select * from ${t}`)).rows;
+    for (const t of tables) {
+      const rows = (await q.query(`select * from "${t}" where tenant_id = $1`, [p.tenantId])).rows;
+      for (const col of EXPORT_REDACT[t] ?? []) for (const r of rows) delete r[col];
+      data[t] = rows;
+    }
     data.users = (await q.query('select id, email, name, roles, active, created_at from users')).rows;
     const tenant = (await q.query('select id, name, timezone, country, currency, created_at from tenants where id = $1', [p.tenantId])).rows[0];
     const counts = Object.fromEntries(Object.entries(data).map(([t, rows]) => [t, rows.length]));
