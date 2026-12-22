@@ -19,8 +19,7 @@ const RANGES = [7, 14, 30];
 type Setup = { steps: { id: string; done: boolean }[] };
 const NEXT: Record<string, string> = { classes: 'Add your classes', teachers: 'Add teachers and give them their classes', students: 'Add students, their class and their parents', parents: 'Link the parents who are still missing', invite: 'Invite everyone' };
 /** Shown until the first four setup steps are done; says what to do next and goes straight there. */
-function SetupBanner() {
-  const { data } = useApi<Setup>('/setup/status');
+function SetupBanner({ data }: { data?: Setup | null }) {
   const core = data?.steps.filter((s) => s.id !== 'invite') ?? [], left = core.filter((s) => !s.done);
   if (!data || !left.length) return null;
   const done = data.steps.filter((s) => s.done).length;
@@ -37,7 +36,9 @@ export function Overview({ canAudit = false }: { canAudit?: boolean }) {
   useLocale();
   const [days, setDays] = useState(14);
   const { data, error, loading, reload } = useApi<Data>(`/insights/overview?days=${days}`);
-  if (!data) return <><PageHead title="Overview" />{error ? <Status kind="error">{error}</Status> : <Loading />}</>;
+  // Asked for up front: a banner that arrives after the dashboard pushes the whole page down under the reader's finger.
+  const setup = useApi<Setup>('/setup/status');
+  if (!data || (!setup.data && !setup.error)) return <><PageHead title="Overview" />{error ? <Status kind="error">{error}</Status> : <Loading />}</>;
   const td = data.today, marked = td.expected - td.unmarked, attended = td.present + td.late;
   const parts: Part[] = [
     { key: 'present', label: t('Present'), n: td.present, css: 'c-present' }, { key: 'absent', label: t('Absent'), n: td.absent, css: 'c-absent' },
@@ -56,7 +57,7 @@ export function Overview({ canAudit = false }: { canAudit?: boolean }) {
         </div>
         <button className="btn secondary" onClick={reload}>{t('Refresh')}</button>
       </PageHead>
-      <SetupBanner />
+      <SetupBanner data={setup.data} />
 
       {empty ? (
         <Empty title="Add your classes and students to get started" hint="The setup guide takes you from an empty school to teachers taking attendance in five short steps, each one a spreadsheet.">

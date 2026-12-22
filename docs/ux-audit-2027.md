@@ -36,7 +36,20 @@ Status: `open`, `fixed` (with test), `issue` (too large, tracked).
 | 26 | H | owner | Rollover | "Graduating (leaves)" left the learner on the books as a current pupil. | fixed | `server/test/academic.test.ts` |
 | 27 | H | all staff | Classes, attendance | After a rollover the old year's classes stay listed beside the new ones with the same names. | fixed | `server/test/corrections.test.ts` |
 | 28 | M | owner | Report cards | The learner picker cannot be searched; "issue for the class" would skip graduates. | fixed | `e2e/exam-job.mjs` (class issue); graduate case not tested |
+| 29 | M | owner | Today | The setup banner arrived late and pushed the dashboard down (layout shift 0.15). | fixed | `e2e/corrections.mjs` |
 
 ## Not covered yet
 
 Real phones, a screen reader, two people editing the same record at once, and typed text in quick-add forms being lost on navigation have not been checked. The new edit controls for notices, events, assessments, applications, terms and holidays are tested through the API, not all through the screen. The older screens are still largely untranslated (Phase 2).
+
+## Lighthouse 12, mobile preset, 2026-12-22
+
+| Page | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| Website, live (schoolkick.nodedr.com) | 95 | 100 | 96 | 100 |
+| Website, this build on a plain local server (no compression, no HTTP/2) | 77 | 100 | 96 | 100 |
+| Sign-in, local | 96 | 100 | 100 | 66 |
+| Learners, signed in, local | 94 | 100 | 100 | 66 |
+| Today, signed in, local, after #29 (was 88) | 94 | 100 | 100 | not run |
+
+The app's SEO score is low because signed-in screens are not meant to be indexed. The live website is the deployed version, not this commit.

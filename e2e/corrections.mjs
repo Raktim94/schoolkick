@@ -164,6 +164,16 @@ for (const width of [375, 1440]) {
   const after = (await api('GET', `/learners/${kid}/360`)).classes;
   assert.ok(after.some((c) => c.year === 'Year 2999'), `${width}: the learner is in the new year's class`);
 
+  // The Today page does not jump: a setup banner that arrives late used to push the whole dashboard down.
+  await page.setRequestInterception(true);
+  const slow = (r) => r.url().includes('/setup/status') ? setTimeout(() => r.continue(), 900) : r.continue();
+  page.on('request', slow);
+  await page.evaluateOnNewDocument(() => { window.__shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+  await open(page, '/app/'); await wait(1500);
+  const shift = await page.evaluate(() => window.__shift);
+  assert.ok(shift < 0.05, `${width}: the Today page shifted by ${shift.toFixed(3)}`);
+  page.off('request', slow); await page.setRequestInterception(false);
+
   // A disabled button is still readable.
   await open(page, '/app/imports');
   assert.equal(await page.$eval('main button:disabled', (b) => getComputedStyle(b).opacity), '1', `${width}: disabled buttons are not faded out`);

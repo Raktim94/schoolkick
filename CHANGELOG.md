@@ -7,6 +7,7 @@
   - A learner can be recorded as left and re-admitted; name and student ID can be corrected. Unpaid fees and history are kept, and their own sign-in is switched off.
   - Classes can be renamed, emptied and deleted; teachers and learners can be taken off. Homework and draft notices can be edited and deleted (with Undo); events, application details and assessment names can be edited; a mistyped term or holiday can be removed.
   - Year end works from the screens (migration 056): classes join the year in session, the rollover can create next year's classes with their teachers, graduating learners are recorded as left, and archived years' classes drop off daily lists.
+  - Five short action-only tutorial videos can be recorded with `scripts/tutorials.mjs`; the Today page no longer jumps as it loads; erasing a learner also clears the reason they left.
   - Fixed: long names no longer push phone screens sideways; disabled buttons are readable; money and dates no longer break mid-number; invoices and learner pickers can be searched; fee slips load for finance; the offline message no longer claims other forms were saved.
 - Hardening and finishing (2026-12-22):
   - **Privacy:** a deletion request now also reaches the learner's sign-in, account requests, applications, report cards, certificates, pickup and early-leave records, parent messages, hostel complaints and the recycle bin (migration 054). The owner's export covers every table of the school, without passwords or secrets. Restoring a profile no longer brings back an APAAR ID whose consent was refused.
