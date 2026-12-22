@@ -1,3 +1,4 @@
+import { Link } from './router';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
@@ -85,6 +86,7 @@ export function NoticesScreen({ staff }: { staff: boolean }) {
         <label>Send later (optional)<input name="at" type="datetime-local" /></label><button className="btn" disabled={act.busy}>Save draft</button></form>
       {list.loading && !list.data ? <Loading /> : !list.data?.announcements.length ? <Empty title="No notices yet" /> : <ul className="cards wide">{list.data.announcements.map((a) => (
         <li key={a.id} className="card static"><b>{a.title}</b><span className="muted">{a.author} · {a.state === 'published' ? `published ${fmtTime(a.publishedAt!)}` : a.publishAt ? `scheduled ${fmtTime(a.publishAt)}` : 'draft'} · {a.audience.kind === 'all' ? 'all families' : `${a.audience.classIds?.length} class(es)`}</span><span>{a.body}</span>
+          <Link className="link" to={`/notices/${a.id}/print`}>Print</Link>
           {a.state === 'published' ? <span>{a.reads} read of {a.recipients} families reached</span> : <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { await api('POST', `/announcements/${a.id}/publish`); list.reload(); return 'Published. Families are notified.'; })}>Publish now</button>}</li>))}</ul>}
     </>
   );
@@ -97,6 +99,7 @@ export function GuardianNotices() {
       <PageHead title="Notices" sub="From your child's school." />
       {list.loading && !list.data ? <Loading /> : !list.data?.announcements.length ? <Empty title="No notices" /> : <ul className="cards wide">{list.data.announcements.map((a) => (
         <li key={a.id} className="card static"><b>{a.title}</b><span className="muted">{fmtTime(a.publishedAt)}{a.read ? '' : ' · new'}</span><span>{a.body}</span>
+          <Link className="link" to={`/notices/${a.id}/print`}>Print</Link>
           {!a.read && <button className="btn secondary" onClick={() => api('POST', `/guardian/announcements/${a.id}/read`).then(list.reload)}>Mark as read</button>}</li>))}</ul>}
     </>
   );

@@ -2,6 +2,8 @@ import { ApiError } from '../kernel.ts';
 import type { Kernel } from '../kernel.ts';
 import { bad, isoDay, shiftDay, str, todayIn, uuid } from '../validate.ts';
 
+import { keepHistory } from './history.ts';
+
 const STAFF_ROLES = ['owner', 'registrar', 'teacher', 'finance'] as const;
 const HR = ['owner', 'registrar'] as const;
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -15,11 +17,13 @@ export function staffModule(k: Kernel) {
     const id = uuid(x.param('id'), 'id'), b = await x.body();
     if (!(await x.q.query(`select 1 from users where id = $1 and tenant_id = $2 and roles && array['owner','registrar','teacher','finance']::text[]`, [id, x.p.tenantId])).rowCount) throw new ApiError(404, 'not_found', 'No such staff member');
     const opt = (v: unknown, f: string, max: number) => (v ? str(v, f, 1, max) : null);
+    const save = await keepHistory(x, 'staff', id);
     try {
       await x.q.query(`insert into staff_profiles (user_id, tenant_id, employee_no, designation, department, phone, joined_on) values ($1,$2,$3,$4,$5,$6,$7)
         on conflict (user_id) do update set employee_no = $3, designation = $4, department = $5, phone = $6, joined_on = $7, updated_at = now()`,
         [id, x.p.tenantId, opt(b.employeeNo, 'employeeNo', 40), opt(b.designation, 'designation', 80), opt(b.department, 'department', 80), opt(b.phone, 'phone', 30), b.joinedOn ? isoDay(b.joinedOn, 'joinedOn') : null]);
     } catch (e: any) { if (e.code === '23505') throw new ApiError(409, 'duplicate', 'That employee number is already used'); throw e; }
+    await save();
     await x.audit('staff.profile', 'user', id);
     return { ok: true };
   });

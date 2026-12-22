@@ -53,12 +53,18 @@ import { examScheduleModule } from './modules/examschedule.ts';
 import { collegeModule } from './modules/college.ts';
 import { reportsModule } from './modules/reports.ts';
 import { learnerPortalModule } from './modules/learnerportal.ts';
+import { historyModule } from './modules/history.ts';
+import { indiaModule } from './modules/india.ts';
+import { progressCardsModule } from './modules/progresscards.ts';
+import { messengerFromEnv } from './messenger.ts';
+import type { Messenger } from './messenger.ts';
 import { learnerConsentModule } from './modules/learnerconsent.ts';
 
 /** Compose the API. Each module registers its own routes on the kernel. */
-export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; hstsMaxAge?: number; trustProxy?: boolean; requireStaffMfa?: boolean; mailer?: Mailer; pusher?: Pusher; siteUrl?: string; payments?: PaymentsConfig } = {}) {
+export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; hstsMaxAge?: number; trustProxy?: boolean; requireStaffMfa?: boolean; mailer?: Mailer; pusher?: Pusher; messenger?: Messenger; siteUrl?: string; payments?: PaymentsConfig } = {}) {
   const mailer = opts.mailer ?? mailerFromEnv();
   const pusher = opts.pusher ?? pusherFromEnv();
+  const messenger = opts.messenger ?? messengerFromEnv();
   const k = createKernel(db, { log: opts.log, hstsMaxAge: opts.hstsMaxAge, trustProxy: opts.trustProxy, requireStaffMfa: opts.requireStaffMfa });
   authModule(k, db, { allowSignup: opts.allowSignup !== false, mailer, siteUrl: opts.siteUrl ?? 'http://localhost:3847', requireStaffMfa: !!opts.requireStaffMfa });
   peopleModule(k);
@@ -70,6 +76,9 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   exportModule(k);
   opsModule(k);
   learner360Module(k);
+  historyModule(k);
+  indiaModule(k);
+  progressCardsModule(k);
   staffModule(k);
   homeworkModule(k);
   announcementsModule(k);
@@ -108,11 +117,11 @@ export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; h
   playbooksModule(k);
   searchModule(k);
   recycleModule(k);
-  notificationsModule(k, opts.siteUrl ?? 'http://localhost:3847', pusher);
+  notificationsModule(k, opts.siteUrl ?? 'http://localhost:3847', pusher, messenger);
   k.app.get('/healthz', (c) => c.json({ ok: true }));
   k.app.get('/readyz', async (c) => {
     try { await db.query('select 1'); return c.json({ ok: true }); } catch { return c.json({ ok: false }, 503); }
   });
   k.app.all('/api/*', (c) => c.json({ error: { code: 'not_found', message: 'No such endpoint' } }, 404));
-  return Object.assign(k.app, { registry: k.routes, mailer, pusher });
+  return Object.assign(k.app, { registry: k.routes, mailer, pusher, messenger });
 }

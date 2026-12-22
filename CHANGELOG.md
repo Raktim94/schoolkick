@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Progress cards, India records, moving in, and families without email (2026-12-22, #77 #78 #79 #80 #81 #84 #85):
+  - **Competency progress card** in the shape of the PARAKH Holistic Progress Card: per student and period, drafted by teachers, published by the office, printable. Not an NCERT or board certified document. Migration 052.
+  - **India records**: UDISE code, PEN and APAAR ID with parental consent, a missing-data report and a CSV working list (not an official upload format). No Aadhaar numbers are stored. Migration 051. Rules and sources: `docs/wiki/22-progress-cards-and-india.md`.
+  - **Import from other systems**: title rows skipped, common column names recognised, a "which column is which?" step, day-first dates, rupee amounts and closing balances. Not tested against real Tally or ERP files.
+  - **SMS and WhatsApp** through a webhook (`MESSAGE_WEBHOOK_URL`), recorded with consent; **fee slips** and **notice** print views. Tested with a mock provider only. Migration 053.
+  - **Profile history** for learner and staff profiles with restore; erasure removes it. Migration 050.
+  - **Help** on the main screens, confirm and reason boxes in the app's own dialogs, a compact layout switch. Help text is English only.
+  - New translations are drafts with no native-speaker review.
 - Workflow (2026-12-21, #70 #72 #76 and #69 for teachers and parents):
   - **Menu by job.** Owner and registrar: Today, Admissions, Students, Teaching, Money, Communicate, Admin (was about 40 destinations). Teacher, finance and parent menus have at most seven entries and end with **Modules**, a searchable page of everything the role may use with one line each. The phone tab bar is four entries plus More. Every old address still opens its screen. `e2e/nav-clicks.mjs` fails if a menu has more than seven entries or a common task takes more than two clicks.
   - **Next-step cards.** After a completed action one card says what happened and offers the single next step (14 states, role-aware). It lives on the screen where it appeared and is remembered once followed, dismissed or moved past (migration 047, `next_step_dismissals`, row-level security with a cross-school test). API: `GET /next-step`, `POST /next-step/dismiss`.

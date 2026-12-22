@@ -2,6 +2,8 @@ import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, isoDay, shiftDay, str, todayIn, uuid } from '../validate.ts';
 
+import { keepHistory } from './history.ts';
+
 const CATEGORIES = ['academic', 'pastoral', 'attendance', 'family', 'other'];
 const GENDERS = ['female', 'male', 'other', 'undisclosed'];
 
@@ -23,10 +25,12 @@ export function learner360Module(k: Kernel) {
     const gender = b.gender ? String(b.gender) : null;
     if (gender && !GENDERS.includes(gender)) throw bad(`gender must be one of ${GENDERS.join(', ')}`);
     const opt = (v: unknown, f: string, max: number) => (v ? str(v, f, 1, max) : null);
+    const save = await keepHistory(x, 'learner', id);
     await x.q.query(
       `insert into learner_profiles (learner_id, tenant_id, dob, gender, address, previous_school, medical_alert, updated_by) values ($1,$2,$3,$4,$5,$6,$7,$8)
        on conflict (learner_id) do update set dob = $3, gender = $4, address = $5, previous_school = $6, medical_alert = $7, updated_by = $8, updated_at = now()`,
       [id, x.p.tenantId, dob, gender, opt(b.address, 'address', 300), opt(b.previousSchool, 'previousSchool', 150), opt(b.medicalAlert, 'medicalAlert', 200), x.p.userId]);
+    await save();
     await x.audit('learner.profile', 'learner', id);
     return { ok: true };
   });

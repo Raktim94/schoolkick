@@ -686,5 +686,16 @@
 "removed by {name}",
 "Things removed in the last 30 days. Put them back exactly as they were, or delete them for good.",
 "This permanently erases messages and visitor entries that are older than their retention period. It cannot be undone and is recorded in the audit log. Use Preview erase first to see the numbers. Type ERASE to confirm.",
-"Type “{name}” to delete it for good. This cannot be undone."
+"Type “{name}” to delete it for good. This cannot be undone.",
+"Help",
+"Read more",
+"Compact layout",
+"Which column is which?",
+"Continue",
+"Fee slips",
+"What is still unpaid, one slip per student.",
+"India records",
+"UDISE code, PEN and APAAR ID for each student, with parental consent.",
+"Progress card",
+"Competency-based, in the shape of the PARAKH Holistic Progress Card."
 ]

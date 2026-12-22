@@ -1,3 +1,4 @@
+import { promptDialog } from './dialogs';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
@@ -69,8 +70,8 @@ export function DataRightsScreen({ owner }: { owner: boolean }) {
       {reqs.loading && !reqs.data ? <Loading /> : !reqs.data?.requests.length ? <Empty title="No deletion requests" /> : (
         <ul className="plain">{reqs.data.requests.map((r) => (
           <li key={r.id}><b>{r.learner}</b> <span className="muted">asked by {r.requestedBy}, {fmtTime(r.createdAt)}{r.reason ? ` · ${r.reason}` : ''}</span> {r.status === 'pending' ? (owner ? <>
-            <button className="btn secondary" onClick={() => { const note = window.prompt('Why are you approving this? Personal details will be erased; invoices and payments are kept.'); if (note) act.run(async () => { await api('POST', `/data-rights/deletion-requests/${r.id}/decide`, { decision: 'approve', note }); reqs.reload(); return 'Details erased.'; }); }}>Approve</button>{' '}
-            <button className="link" onClick={() => { const note = window.prompt('Why are you declining?'); if (note) act.run(async () => { await api('POST', `/data-rights/deletion-requests/${r.id}/decide`, { decision: 'reject', note }); reqs.reload(); return 'Declined.'; }); }}>Decline</button></> : <span className="muted">Waiting for the owner</span>) : <b>{r.status === 'approved' ? 'Erased' : 'Declined'}</b>}</li>))}</ul>)}
+            <button className="btn secondary" onClick={async () => { const note = await promptDialog('Why are you approving this? Personal details will be erased; invoices and payments are kept.', 'Reason', 'Erase'); if (note) act.run(async () => { await api('POST', `/data-rights/deletion-requests/${r.id}/decide`, { decision: 'approve', note }); reqs.reload(); return 'Details erased.'; }); }}>Approve</button>{' '}
+            <button className="link" onClick={async () => { const note = await promptDialog('Why are you declining?', 'Reason', 'Decline'); if (note) act.run(async () => { await api('POST', `/data-rights/deletion-requests/${r.id}/decide`, { decision: 'reject', note }); reqs.reload(); return 'Declined.'; }); }}>Decline</button></> : <span className="muted">Waiting for the owner</span>) : <b>{r.status === 'approved' ? 'Erased' : 'Declined'}</b>}</li>))}</ul>)}
     </>
   );
 }

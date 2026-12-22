@@ -686,3 +686,14 @@
 686|Itens removidos nos últimos 30 dias. Restaure-os exatamente como estavam ou elimine-os em definitivo.
 687|Isto apaga em definitivo as mensagens e as entradas de visitantes mais antigas do que o prazo de conservação. Não pode ser desfeito e fica registado no registo de auditoria. Use primeiro a «Pré-visualização do apagamento» para ver os números. Escreva ERASE para confirmar.
 688|Escreva «{name}» para eliminar em definitivo. Não pode ser desfeito.
+689|Ajuda
+690|Ler mais
+691|Layout compacto
+692|Qual coluna é qual?
+693|Continuar
+694|Guias de cobrança
+695|O que falta pagar, uma guia por aluno.
+696|Registos da Índia
+697|Código UDISE, PEN e APAAR ID de cada aluno, com consentimento dos pais.
+698|Ficha de progresso
+699|Baseado em competências, no formato do Holistic Progress Card do PARAKH.

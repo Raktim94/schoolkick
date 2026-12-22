@@ -686,3 +686,14 @@
 686|Éléments supprimés ces 30 derniers jours. Rétablissez-les tels quels ou supprimez-les définitivement.
 687|Cela efface définitivement les messages et les entrées de visiteurs plus anciens que leur durée de conservation. C’est irréversible et consigné dans le journal d’audit. Utilisez d’abord « Aperçu de l’effacement » pour voir les chiffres. Tapez ERASE pour confirmer.
 688|Tapez « {name} » pour le supprimer définitivement. C’est irréversible.
+689|Aide
+690|En savoir plus
+691|Affichage compact
+692|Quelle colonne correspond à quoi ?
+693|Continuer
+694|Avis de paiement
+695|Ce qui reste à payer, un avis par élève.
+696|Dossiers Inde
+697|Code UDISE, PEN et APAAR ID de chaque élève, avec l’accord des parents.
+698|Livret de progrès
+699|Fondé sur les compétences, sur le modèle de la Holistic Progress Card du PARAKH.

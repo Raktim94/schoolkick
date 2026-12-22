@@ -88,7 +88,9 @@ export function dataRightsModule(k: Kernel) {
     const rows = async (sql: string) => (await x.q.query(sql, [l.id, x.p.tenantId])).rows;
     const data = {
       learner: l,
-      profile: await rows('select dob, gender, address, previous_school as "previousSchool", medical_alert as "medicalAlert" from learner_profiles where learner_id = $1 and tenant_id = $2'),
+      profile: await rows('select dob, gender, address, previous_school as "previousSchool", medical_alert as "medicalAlert", pen, apaar_id as "apaarId" from learner_profiles where learner_id = $1 and tenant_id = $2'),
+      profileHistory: await rows(`select previous, changed_at as "changedAt" from profile_history where subject_kind = 'learner' and subject_id = $1 and tenant_id = $2 order by id`),
+      progressCards: await rows('select period, stage, content, published_at as "publishedAt" from progress_cards where learner_id = $1 and tenant_id = $2 order by period'),
       guardians: await rows('select u.name, u.email from guardianships g join users u on u.id = g.user_id where g.learner_id = $1 and g.tenant_id = $2'),
       emergencyContacts: await rows('select name, relationship, phone from emergency_contacts where learner_id = $1 and tenant_id = $2 and removed_at is null'),
       enrollments: await rows('select c.name as class from enrollments e join classes c on c.id = e.class_id where e.learner_id = $1 and e.tenant_id = $2'),
@@ -141,7 +143,9 @@ export function dataRightsModule(k: Kernel) {
     if (b.decision === 'approve') {
       const t = x.p.tenantId, id = d.learner_id;
       await x.q.query(`update learners set name = 'Erased learner', external_id = null, archived = true where id = $1 and tenant_id = $2`, [id, t]);
-      await x.q.query('update learner_profiles set dob = null, gender = null, address = null, previous_school = null, medical_alert = null where learner_id = $1 and tenant_id = $2', [id, t]);
+      await x.q.query('update learner_profiles set dob = null, gender = null, address = null, previous_school = null, medical_alert = null, pen = null, apaar_id = null where learner_id = $1 and tenant_id = $2', [id, t]);
+      await x.q.query(`delete from profile_history where subject_kind = 'learner' and subject_id = $1 and tenant_id = $2`, [id, t]);
+      await x.q.query('delete from progress_cards where learner_id = $1 and tenant_id = $2', [id, t]);
       await x.q.query(`update emergency_contacts set name = 'Erased', phone = null, removed_at = coalesce(removed_at, now()), removal_reason = coalesce(removal_reason, 'Deletion request') where learner_id = $1 and tenant_id = $2`, [id, t]);
       await x.q.query(`update learner_notes set body = '[Erased on request]' where learner_id = $1 and tenant_id = $2 and body <> '[Erased on request]'`, [id, t]);
       // A guardian account that belongs to no other learner is personal data of its own: anonymise, lock and sign out.
@@ -150,6 +154,7 @@ export function dataRightsModule(k: Kernel) {
           and exists (select 1 from guardianships g where g.user_id = u.id and g.learner_id = $1)
           and not exists (select 1 from guardianships g where g.user_id = u.id and g.learner_id <> $1)
         returning u.id`, [id, t])).rows.map((r: any) => r.id);
+      if (gone.length) await x.q.query('delete from contact_channels where user_id = any($1::uuid[])', [gone]);
       if (gone.length) await x.q.query('delete from sessions where user_id = any($1::uuid[])', [gone]);
       await x.q.query('delete from health_notes where learner_id = $1 and tenant_id = $2', [id, t]);
       await x.q.query('delete from clinic_visits where learner_id = $1 and tenant_id = $2', [id, t]);

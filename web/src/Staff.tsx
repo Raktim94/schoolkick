@@ -1,3 +1,4 @@
+import { ProfileHistory } from './ProfileHistory';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
@@ -61,7 +62,7 @@ export function StaffScreen() {
       <h2>Records</h2>
       {staff.data?.staff.map((s) => (
         <details key={s.id} className="import"><summary>{s.name} <span className="muted">{s.designation ?? s.roles.join(', ')}</span></summary>
-          <form className="row" onSubmit={saveProfile(s.id)}><label>Employee no.<input name="no" defaultValue={s.employeeNo ?? ''} maxLength={40} /></label><label>Designation<input name="des" defaultValue={s.designation ?? ''} maxLength={80} /></label><label>Department<input name="dep" defaultValue={s.department ?? ''} maxLength={80} /></label><label>Phone<input name="phone" type="tel" defaultValue={s.phone ?? ''} /></label><label>Joined<input name="joined" type="date" defaultValue={s.joinedOn ?? ''} /></label><button className="btn secondary">Save</button></form></details>))}
+          <form className="row" key={JSON.stringify(s)} onSubmit={saveProfile(s.id)}><label>Employee no.<input name="no" defaultValue={s.employeeNo ?? ''} maxLength={40} /></label><label>Designation<input name="des" defaultValue={s.designation ?? ''} maxLength={80} /></label><label>Department<input name="dep" defaultValue={s.department ?? ''} maxLength={80} /></label><label>Phone<input name="phone" type="tel" defaultValue={s.phone ?? ''} /></label><label>Joined<input name="joined" type="date" defaultValue={s.joinedOn ?? ''} /></label><button className="btn secondary">Save</button></form><ProfileHistory base={`/staff/${s.id}`} onRestored={staff.reload} /></details>))}
     </>
   );
 }

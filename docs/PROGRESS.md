@@ -18,13 +18,20 @@ Read this first after any context reset, then `git log -20`, then continue from 
 | Phase | Status | Commits | Notes |
 |---|---|---|---|
 | 0 Orient | done | - | baseline above |
-| 1 Bugs | done | 2f90fb7, 9ec0727, 5dee289 | CI green on 5dee289 |
-| 2 Workflow (#70 #72 #76) | done, issues closed | fad9f07, 1227bff, 5dee289 | CI green on 5dee289 |
-| 3 Teacher speed (#73) | built, pushed; CI result on 6982fff NOT confirmed; issue #73 not yet commented | 6982fff | docs/teacher-speed.md |
-| 4 Search + safety (#74 #75) | built + tested locally, pushed at end of session; CI not confirmed; issues not commented | see git log | docs/destructive-actions-audit.md |
-| 5 India compliance (#77 #78) | not started | | |
-| 6 UI quality (#84) | not started | | |
-| 7 Onboarding + help (#79 #80 #81) | not started | | |
+| 1 Bugs | done | 2f90fb7, 9ec0727, 5dee289 | CI green |
+| 2 Workflow (#70 #72 #76) | done, closed | fad9f07, 1227bff, 5dee289 | CI green |
+| 3 Teacher speed (#73) | done, closed | 6982fff | docs/teacher-speed.md |
+| 4 Search + safety (#74 #75) | done, closed | 61a46fd | docs/destructive-actions-audit.md |
+| 5 India compliance (#77 #78) | built 2026-12-22 | see git log | docs/wiki/22; official upload format and non-middle-stage card wording unverified |
+| 6 UI quality (#84) | partly | see git log | own dialogs and compact layout done; react-aria tables and forms, Lighthouse not done |
+| 7 Onboarding + help (#79 #80 #81) | built 2026-12-22 | see git log | no real Tally/ERP files, no real SMS provider, no videos, help text English only |
+| Profile history (#85) | built 2026-12-22 | see git log | migration 050 |
+
+## Still open (needs people or outside access)
+- #82 independent accessibility audit and real-device testing.
+- #83 Reddit and forum evidence (reddit.com refuses the research tool).
+- Not deployed. Deploying is a separate, explicit step.
+- `e2e/teacher-speed.mjs` failed once on 2026-12-22 in a long local run (typed marks read as 0); it passed 5 reruns. Watch for it in CI.
 
 ## Decisions
 (none yet)
@@ -49,10 +56,6 @@ Not tested in phase 1: keyboard-only walk of every screen (e2e/keyboard.mjs cove
 Bundle after phase 1: index JS 468,569 B (146,367 B gzip), CSS 170,359 B.
 Dev loop note: restart the server after `npm run build`; it caches index.html with the old asset hashes.
 
-## Where to resume (session stopped early, token limit)
-- Check CI on the latest main commit (`gh run list -R Raktim94/schoolkick`); if red read `gh run view --log-failed`. The CI browser step is slow (~45 min).
-- Comment on / close #73, #74, #75 with commit hashes once CI is green. Phase 4 open items: only 3 of 5 `e2e` for phase 4 were run in CI-order locally (search, safety, roles pass; nav-clicks was still running); screen-reader check not done; profile edit history is issue #85.
-- Phases 5 (India compliance #77 #78), 6 (UI quality #84: react-aria tables/forms, density switch, Lighthouse), 7 (import mappings #79, help drawer #80, SMS/WhatsApp adapters + print #81) are NOT started.
-- Dev loop: throwaway Postgres on 54329 (db sk_dev), `restart.sh` style: rebuild web, restart server (it caches index.html). Login rate limit is per email (10 per 15 min); signup 5 per hour per IP.
-- Known: server/test/reports.test.ts fails on macOS only (collation).
-- Bundle at phase 1: index JS 468,569 B; later phases not re-measured.
+## Where to resume
+- Check CI on the latest main commit (`gh run list -R Raktim94/schoolkick`).
+- Linux: embedded-postgres binaries work; `TEST_ADMIN_URL=postgres://postgres@127.0.0.1:54329/postgres`. Restart the server after `npm run build`.

@@ -1,3 +1,4 @@
+import { promptDialog } from './dialogs';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
@@ -79,7 +80,7 @@ export function GateScreen() {
         {!pickup.data?.authorised.length ? <Empty title="Nobody is authorised yet" hint="Authorise a named person below. Restricted people are refused." /> : <ul className="plain">{pickup.data.authorised.map((a) => (
           <li key={a.id}><b>{a.personName}</b> ({a.relationship}){a.validTo ? ` until ${a.validTo}` : ''}
             <button className="btn secondary" onClick={() => post('/gate/pickups', { learnerId: lid, authorisationId: a.id }, `Released to ${a.personName}.`, report.reload)}>Release to this person</button>
-            <button className="link" onClick={() => { const reason = prompt('Why is this authorisation withdrawn?'); if (reason) void post(`/pickup/${a.id}/revoke`, { reason }, 'Withdrawn.', pickup.reload); }}>Withdraw</button></li>))}</ul>}
+            <button className="link" onClick={async () => { const reason = await promptDialog('Why is this authorisation withdrawn?', 'Reason', 'Withdraw'); if (reason) void post(`/pickup/${a.id}/revoke`, { reason }, 'Withdrawn.', pickup.reload); }}>Withdraw</button></li>))}</ul>}
         <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; void post(`/learners/${lid}/pickup`, { personName: val(e, 'name'), relationship: val(e, 'rel'), phone: val(e, 'phone') || undefined, validTo: val(e, 'to') || undefined }, 'Authorised.', () => { f.reset(); pickup.reload(); }); }}>
           <label>Name<input name="name" required minLength={2} /></label><label>Relationship<input name="rel" required /></label><label>Phone<input name="phone" type="tel" /></label><label>Until (optional)<input name="to" type="date" /></label><button className="btn secondary">Authorise</button></form></>}
       <h2>ID cards</h2>

@@ -1,14 +1,43 @@
 import { ApiError } from '../kernel.ts';
-import type { Kernel } from '../kernel.ts';
+import type { Ctx, Kernel } from '../kernel.ts';
+import type { Messenger } from '../messenger.ts';
 import { queueFeeReminders } from './fees.ts';
 import { enqueueForGuardians, render, TEMPLATES } from '../notify.ts';
 import type { Template } from '../notify.ts';
 import type { Pusher } from '../push.ts';
-import { bad, str, todayIn } from '../validate.ts';
+import { bad, str, todayIn, uuid } from '../validate.ts';
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-export function notificationsModule(k: Kernel, siteUrl: string, pusher?: Pusher) {
+const PHONE = /^\+[1-9][0-9]{7,14}$/;
+/** Save or remove one person's SMS / WhatsApp number. Recording it needs a note of how they agreed. */
+async function setChannel(x: Ctx, userId: string, note: string) {
+  const b = await x.body();
+  if (!b.channel) {
+    await x.q.query('delete from contact_channels where user_id = $1 and tenant_id = $2', [userId, x.p.tenantId]);
+    await x.audit('notification.channel_off', 'user', userId);
+    return { channel: null, phone: null };
+  }
+  const phone = String(b.phone ?? '').replace(/[\s()-]/g, '');
+  if (b.channel !== 'sms' && b.channel !== 'whatsapp') throw bad('channel must be sms or whatsapp');
+  if (!PHONE.test(phone)) throw bad('phone must include the country code, for example +919800000000');
+  await x.q.query(`insert into contact_channels (user_id, tenant_id, channel, phone, consent_note, recorded_by) values ($1,$2,$3,$4,$5,$6)
+    on conflict (user_id) do update set channel = $3, phone = $4, consent_note = $5, recorded_by = $6, updated_at = now()`,
+    [userId, x.p.tenantId, b.channel, phone, note || str(b.consentNote, 'consentNote', 3, 200), x.p.userId]);
+  await x.audit('notification.channel_set', 'user', userId, { channel: b.channel });
+  return { channel: b.channel, phone };
+}
+const channelOf = async (x: Ctx, userId: string) => (await x.q.query('select channel, phone from contact_channels where user_id = $1 and tenant_id = $2', [userId, x.p.tenantId])).rows[0] ?? { channel: null, phone: null };
+
+export function notificationsModule(k: Kernel, siteUrl: string, pusher?: Pusher, messenger?: Messenger) {
+  k.secure('get', '/me/messaging', [], 'My SMS or WhatsApp number for notices', async (x) => ({ ...(await channelOf(x, x.p.userId)), available: !!messenger?.configured }));
+  k.secure('put', '/me/messaging', [], 'Set or remove my SMS or WhatsApp number', async (x) => setChannel(x, x.p.userId, 'Entered by the person themselves'));
+  k.secure('get', '/users/:id/messaging', ['owner', 'registrar'], 'A family’s SMS or WhatsApp number', async (x) => ({ ...(await channelOf(x, uuid(x.param('id'), 'id'))), available: !!messenger?.configured }));
+  k.secure('put', '/users/:id/messaging', ['owner', 'registrar'], 'Record a guardian’s SMS or WhatsApp number, with how they agreed', async (x) => {
+    const id = uuid(x.param('id'), 'id');
+    if (!(await x.q.query(`select 1 from users where id = $1 and tenant_id = $2 and 'guardian' = any(roles) and active`, [id, x.p.tenantId])).rowCount) throw new ApiError(404, 'not_found', 'No active guardian account with that id');
+    return setChannel(x, id, '');
+  });
   k.secure('get', '/notifications', ['owner', 'registrar', 'finance'], 'Delivery status of notifications (no message bodies)', async ({ q, p, qs }) => {
     const st = qs('status');
     const rows = (await q.query(
@@ -80,5 +109,4 @@ export function notificationsModule(k: Kernel, siteUrl: string, pusher?: Pusher)
     await audit('settings.automations', 'tenant', p.tenantId, { feeReminders: b.feeReminders, attendanceNudge: b.attendanceNudge });
     return (await q.query('select auto_fee_reminders as "feeReminders", auto_attendance_nudge as "attendanceNudge" from tenants where id = $1', [p.tenantId])).rows[0];
   });
-  void str;
 }

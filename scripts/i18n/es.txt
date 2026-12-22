@@ -686,3 +686,14 @@
 686|Elementos eliminados en los últimos 30 días. Restáuralos exactamente como estaban o elimínalos para siempre.
 687|Esto borra de forma permanente los mensajes y las entradas de visitantes anteriores a su plazo de conservación. No se puede deshacer y queda en el registro de auditoría. Usa antes «Vista previa del borrado» para ver las cifras. Escribe ERASE para confirmar.
 688|Escribe «{name}» para eliminarlo para siempre. No se puede deshacer.
+689|Ayuda
+690|Leer más
+691|Vista compacta
+692|¿Qué columna es cada una?
+693|Continuar
+694|Recibos de cobro
+695|Lo que falta por pagar, un recibo por alumno.
+696|Registros de India
+697|Código UDISE, PEN y APAAR ID de cada alumno, con consentimiento de los padres.
+698|Boletín de progreso
+699|Basado en competencias, con la estructura de la Holistic Progress Card de PARAKH.

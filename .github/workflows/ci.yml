@@ -72,3 +72,4 @@ jobs:
           node e2e/teacher-speed.mjs || { cat /tmp/server.log; exit 1; }
           node e2e/search.mjs || { cat /tmp/server.log; exit 1; }
           node e2e/safety.mjs || { cat /tmp/server.log; exit 1; }
+          node e2e/gaps.mjs || { cat /tmp/server.log; exit 1; }

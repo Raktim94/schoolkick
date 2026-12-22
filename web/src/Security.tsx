@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
 import { t } from './i18n';
+import { MessagingForm } from './Messaging';
 import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
 
 type Sess = { id: string; ip: string | null; userAgent: string | null; createdAt: string; lastSeen: string; current: boolean };
@@ -101,6 +102,8 @@ export function Security({ mfaEnabled, setupRequired, onChanged }: { mfaEnabled:
 
       <h2>Notifications</h2>
       <Notifications />
+      <h2>SMS or WhatsApp</h2>
+      <MessagingForm />
 
       <h2>Signed-in devices</h2>
       {sessions.loading && !sessions.data ? <Loading /> : !sessions.data?.sessions.length ? <Empty title="No other sessions" /> : (

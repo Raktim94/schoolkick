@@ -1,3 +1,4 @@
+import { promptDialog } from './dialogs';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
@@ -23,7 +24,7 @@ export function HouseholdScreen() {
         <h2>Guardians</h2>
         {!h.data.grants.length ? <Empty title="No guardian linked" /> : <table className="table"><thead><tr><th>Person</th><th>Access</th><th>Pays</th><th>Dates</th><th>Purpose</th><th /></tr></thead><tbody>{h.data.grants.map((g) => (
           <tr key={g.userId}><td>{g.name}<br /><span className="muted">{g.email}</span></td><td>{g.kind === 'restricted' ? 'Restricted: no access' : g.inForce ? 'In force' : 'Not in force'}</td><td>{g.canPay ? 'Yes' : 'No'}</td><td>{g.startsOn ?? 'any'} to {g.endsOn ?? 'open'}</td><td>{g.purpose}<br /><span className="muted">by {g.authorizedBy}</span></td>
-            <td>{g.kind === 'guardian' && g.inForce && <button className="btn secondary" onClick={() => { const reason = prompt(`Withdraw ${g.name}'s access now. Reason?`); if (reason) void call('POST', 'household/withdraw', { userId: g.userId, reason }, 'Access withdrawn.'); }}>Withdraw</button>}</td></tr>))}</tbody></table>}
+            <td>{g.kind === 'guardian' && g.inForce && <button className="btn secondary" onClick={async () => { const reason = await promptDialog(`Withdraw ${g.name}'s access now?`, 'Reason', 'Withdraw'); if (reason) void call('POST', 'household/withdraw', { userId: g.userId, reason }, 'Access withdrawn.'); }}>Withdraw</button>}</td></tr>))}</tbody></table>}
         <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; void call('PUT', 'household/guardians', { email: val(e, 'email'), kind: val(e, 'kind'), purpose: val(e, 'purpose'), authorizedBy: val(e, 'by'), canPay: (f.elements.namedItem('pay') as HTMLInputElement).checked }, 'Saved.').then(() => f.reset()); }}>
           <label>Guardian email<input name="email" type="email" required /></label><label>Access<select name="kind"><option value="guardian">Guardian</option><option value="restricted">Restricted (block)</option></select></label>
           <label>Purpose<input name="purpose" required minLength={3} placeholder="Mother" /></label><label>Authorised by<input name="by" required minLength={2} placeholder="Admission form" /></label>

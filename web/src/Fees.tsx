@@ -1,3 +1,4 @@
+import { confirmDialog } from './dialogs';
 import { useEffect, useState } from 'react';
 import { localeTag } from './i18n';
 import type { FormEvent, ReactNode } from 'react';
@@ -206,7 +207,7 @@ export function StaffFees({ canEdit, currency, head = true }: { canEdit: boolean
   const rows = (data?.invoices ?? []).filter((i) => filter === 'all' || i.status === filter);
   return (
     <>
-      {head && <PageHead title="Fees" sub="Invoices, payments and receipts for this institution." />}
+      {head && <PageHead title="Fees" sub="Invoices, payments and receipts for this institution."><Link className="btn secondary" to="/fee-slips">Fee slips</Link></PageHead>}
       {canEdit && (
         <details className="import" open={!data?.total}>
           <summary>Create an invoice</summary>
@@ -379,11 +380,13 @@ export function FeeSettings({ currency }: { currency: string }) {
 export function BulkInvoice({ currency, onDone }: { currency: string; onDone: () => void }) {
   const classes = useApi<{ classes: { id: string; name: string; learners: number }[] }>('/fees/classes');
   const act = useAction();
-  const go = (e: FormEvent) => {
+  const go = async (e: FormEvent) => {
     e.preventDefault();
-    const n = classes.data?.classes.find((c) => c.id === val(e, 'class'));
-    if (!window.confirm(`Create this invoice for all ${n?.learners ?? ''} learners in ${n?.name}?`)) return;
-    act.run(async () => { const r = await api<{ created: number }>('POST', '/fees/invoices/bulk', { classId: val(e, 'class'), description: val(e, 'description'), kind: val(e, 'kind'), amountMinor: toMinor(val(e, 'amount'), currency), dueDate: val(e, 'due') }); onDone(); return `${r.created} invoices created.`; });
+    const form = e.currentTarget as HTMLFormElement;
+    const v = Object.fromEntries(['class', 'description', 'kind', 'amount', 'due'].map((k) => [k, val(e, k)])) as Record<string, string>;   // read before the question: the event is gone after it
+    const n = classes.data?.classes.find((c) => c.id === v['class']);
+    if (!(await confirmDialog(`Create this invoice for all ${n?.learners ?? ''} learners in ${n?.name}?`, 'Create invoices'))) return;
+    act.run(async () => { const r = await api<{ created: number }>('POST', '/fees/invoices/bulk', { classId: v['class'], description: v['description'], kind: v['kind'], amountMinor: toMinor(v['amount'], currency), dueDate: v['due'] }); onDone(); return `${r.created} invoices created.`; });
   };
   return (
     <details className="import">

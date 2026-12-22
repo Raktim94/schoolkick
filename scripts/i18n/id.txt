@@ -686,3 +686,14 @@
 686|Hal yang dihapus dalam 30 hari terakhir. Pulihkan persis seperti semula, atau hapus selamanya.
 687|Ini menghapus permanen pesan dan entri pengunjung yang lebih lama dari masa penyimpanannya. Tidak dapat dibatalkan dan dicatat dalam log audit. Gunakan Pratinjau penghapusan lebih dulu untuk melihat jumlahnya. Ketik ERASE untuk mengonfirmasi.
 688|Ketik “{name}” untuk menghapus selamanya. Tidak dapat dibatalkan.
+689|Bantuan
+690|Selengkapnya
+691|Tata letak ringkas
+692|Kolom mana untuk apa?
+693|Lanjutkan
+694|Slip tagihan
+695|Yang belum dibayar, satu slip per siswa.
+696|Data India
+697|Kode UDISE, PEN, dan APAAR ID tiap siswa, dengan persetujuan orang tua.
+698|Kartu perkembangan
+699|Berbasis kompetensi, mengikuti bentuk Holistic Progress Card PARAKH.

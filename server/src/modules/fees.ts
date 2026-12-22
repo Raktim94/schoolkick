@@ -63,6 +63,19 @@ const num = (v: unknown) => Number(v);
 
 
 export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
+  k.secure('get', '/fees/slips', ['owner', 'registrar', 'finance'], 'Unpaid amounts per student, for printing fee slips (optionally one class)', async ({ q, p, qs }) => {
+    const classId = qs('classId') ? uuid(qs('classId'), 'classId') : null;
+    const rows = (await q.query(
+      `select l.id as "learnerId", l.name, l.external_id as "studentId", i.number, i.description, i.currency, i.due_date::text as "dueDate",
+              (i.amount_minor - coalesce((select sum(y.amount_minor) from payments y where y.invoice_id = i.id and y.status = 'settled'), 0))::float8 as "dueMinor"
+         from invoices i join learners l on l.id = i.learner_id
+        where i.tenant_id = $1 and not l.archived and not exists (select 1 from invoice_voids v where v.invoice_id = i.id)
+          and ($2::uuid is null or exists (select 1 from enrollments e where e.learner_id = l.id and e.class_id = $2))
+        order by l.name, l.id, i.due_date limit 5000`, [p.tenantId, classId])).rows.filter((r) => r.dueMinor > 0);
+    const slips = new Map<string, { learnerId: string; name: string; studentId: string | null; invoices: object[] }>();
+    for (const { learnerId, name, studentId, ...invoice } of rows) (slips.get(learnerId) ?? slips.set(learnerId, { learnerId, name, studentId, invoices: [] }).get(learnerId)!).invoices.push(invoice);
+    return { slips: [...slips.values()] };
+  });
   const hookLimit = limiter(db, 'hook', 300, 60_000);
   const readers = ['owner', 'registrar', 'finance'] as const;
   const onlineReady = !!(cfg.sandbox && cfg.webhookSecret);

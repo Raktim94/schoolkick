@@ -84,6 +84,12 @@ export function greeting(date = new Date()) {
 }
 export const fmtTime = (iso: string) => new Date(iso).toLocaleString(localeTag(), { dateStyle: 'medium', timeStyle: 'short' });
 
+/** Comfortable by default; compact tightens controls and tables for people who work in them all day. Touch screens keep full-size targets. */
+export function useDensity(): [boolean, (v: boolean) => void] {
+  const [compact, set] = useState(() => { try { return localStorage.getItem('schoolkick:density') === 'compact'; } catch { return false; } });
+  useEffect(() => { document.documentElement.classList.toggle('compact', compact); try { localStorage.setItem('schoolkick:density', compact ? 'compact' : 'comfortable'); } catch { /* storage unavailable */ } }, [compact]);
+  return [compact, set];
+}
 export type Theme = 'auto' | 'light' | 'dark';
 export function useTheme(): [Theme, (t: Theme) => void] {
   const [t, setT] = useState<Theme>(() => { try { return (localStorage.getItem('schoolkick:theme') as Theme) || 'auto'; } catch { return 'auto'; } });

@@ -1,3 +1,4 @@
+import { MessagingForm } from './Messaging';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
@@ -121,7 +122,8 @@ export function People({ canAdd }: { canAdd: boolean }) {
   const { data, loading, reload } = useApi<{ users: { id: string; name: string; email: string; roles: string[] }[] }>('/users');
   const learners = useApi<{ learners: { id: string; name: string }[] }>('/learners');
   const act = useAction();
-  const [panel, setPanel] = useState<'add' | 'link' | null>(null);
+  const [panel, setPanel] = useState<'add' | 'link' | 'phone' | null>(null);
+  const [family, setFamily] = useState('');
   const [q, setQ] = useState('');
   const add = (e: FormEvent) => {
     e.preventDefault();
@@ -129,7 +131,7 @@ export function People({ canAdd }: { canAdd: boolean }) {
     act.run(async () => { await api('POST', '/users', { name: val(e, 'name'), email: val(e, 'email'), password: val(e, 'pw'), roles: [val(e, 'role')] }); f.reset(); reload(); setPanel(null); return 'Account created. Share the temporary password privately.'; });
   };
   const link = (e: FormEvent) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', `/learners/${val(e, 'learner')}/guardians`, { email: val(e, 'gemail') }); f.reset(); setPanel(null); return 'Guardian linked to learner.'; }); };
-  const toggle = (k: 'add' | 'link') => setPanel((v) => (v === k ? null : k));
+  const toggle = (k: 'add' | 'link' | 'phone') => setPanel((v) => (v === k ? null : k));
   const needle = q.trim().toLowerCase();
   const shown = (data?.users ?? []).filter((u) => !needle || `${u.name} ${u.email} ${u.roles.join(' ')}`.toLowerCase().includes(needle));
   const roleName = (r: string) => (r === 'guardian' ? 'Parent' : r === 'owner' ? 'Administrator' : r.charAt(0).toUpperCase() + r.slice(1));
@@ -138,6 +140,7 @@ export function People({ canAdd }: { canAdd: boolean }) {
       <PageHead title="People" sub="Staff and guardian accounts, and which guardian belongs to which learner.">
         {canAdd && <button className="btn" aria-expanded={panel === 'add'} onClick={() => toggle('add')}>Add person</button>}
         <button className="btn secondary" aria-expanded={panel === 'link'} onClick={() => toggle('link')}>Link a parent</button>
+        <button className="btn secondary" aria-expanded={panel === 'phone'} onClick={() => toggle('phone')}>Phone messages</button>
       </PageHead>
       {panel === 'add' && canAdd && (
         <form className="row quick-add" onSubmit={add}>
@@ -152,6 +155,12 @@ export function People({ canAdd }: { canAdd: boolean }) {
           <label>Learner<select name="learner" required defaultValue="" autoFocus><option value="" disabled>Choose…</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
           <Field label="Parent’s account email" name="gemail" type="email" required /><button className="btn" disabled={act.busy}>Link parent</button><button type="button" className="btn secondary" onClick={() => setPanel(null)}>Cancel</button>
         </form>
+      )}
+      {panel === 'phone' && (
+        <div className="quick-add">
+          <label>Parent or guardian<select value={family} onChange={(e) => setFamily(e.target.value)} autoFocus><option value="">Choose…</option>{data?.users.filter((u) => u.roles.includes('guardian')).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
+          {family && <MessagingForm key={family} userId={family} />}
+        </div>
       )}
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {loading ? <Loading /> : (

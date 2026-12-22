@@ -8,6 +8,7 @@ import { bad, todayIn, uuid } from '../validate.ts';
 import { ageOn, MIN_AGE_WITHOUT_CONSENT } from './learnerportal.ts';
 import { nextNumber } from '../numbering.ts';
 import { sha } from '../totp.ts';
+import { fieldsOf, mapGrid } from '../importmap.ts';
 
 export const KINDS = ['learners', 'guardians', 'staff', 'classes', 'fees', 'links', 'enrolments', 'learner_accounts'] as const;
 export type Kind = (typeof KINDS)[number];
@@ -45,10 +46,12 @@ const nameFromEmail = (e: string) => { const n = e.split('@')[0]!.replace(/[._-]
 
 type Person = { email: string; name: string };
 /** Check every row of a file against what is already in the school. Returns clean rows, every issue found, and a plain summary of what applying would do. */
-async function validate(a: Actor, kind: Kind, grid: string[][]) {
-  const head = (grid.shift() ?? []).map((h) => h.trim().toLowerCase().replace(/[\s-]+/g, '_'));
+async function validate(a: Actor, kind: Kind, input: string[][], chosen: Record<string, string> = {}) {
+  const currency = (await a.q.query('select currency from tenants where id = $1', [a.p.tenantId])).rows[0].currency as string;
+  const { grid, offset, used, headers } = mapGrid(kind, input, chosen, new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits);
+  const head = grid.shift() ?? [];
   const missing = REQUIRED[kind].filter((c) => !head.includes(c));
-  if (missing.length) throw bad(`The file needs a header row with: ${TEMPLATES[kind]} (missing ${missing.join(', ')})`);
+  if (missing.length) throw new ApiError(400, 'invalid_request', `The file needs a header row with: ${TEMPLATES[kind]} (missing ${missing.join(', ')})`, { columns: { headers, missing, fields: fieldsOf(kind), used } });
   if (grid.length > 2000) throw bad('Import at most 2000 rows at a time');
   const get = (r: string[], n: string) => (head.indexOf(n) >= 0 ? r[head.indexOf(n)] ?? '' : '').trim();
   const t = a.p.tenantId, issues: Issue[] = [], rows: Record<string, unknown>[] = [], seen = new Set<string>();
@@ -166,7 +169,9 @@ async function validate(a: Actor, kind: Kind, grid: string[][]) {
     }
   });
   const summary = { newClasses: newClasses.size, newGuardians: newGuardians.size, links: linkCount.n, enrolments: enrolCount.n, ...(kind === 'learner_accounts' ? { newLearnerAccounts: consent.ready, consentRequests: consent.waiting } : {}) };
-  return { rows, issues, summary, waiting };
+  // Row numbers must match the person's own file, including any title rows above the header.
+  for (const x of [...issues, ...waiting]) x.row += offset;
+  return { rows, issues, summary, waiting, mapping: used };
 }
 
 const mustBeOwner = (a: Actor, kind: Kind) => {
@@ -174,12 +179,12 @@ const mustBeOwner = (a: Actor, kind: Kind) => {
 };
 
 /** Check a CSV and store it as a batch. Nothing is created yet. */
-export async function previewImport(a: Actor, kind: Kind, csv: string) {
+export async function previewImport(a: Actor, kind: Kind, csv: string, chosen: Record<string, string> = {}) {
   mustBeOwner(a, kind);
-  const { rows, issues, summary, waiting } = await validate(a, kind, parseCsv(csv));
+  const { rows, issues, summary, waiting, mapping } = await validate(a, kind, parseCsv(csv), chosen);
   const r = await a.q.query('insert into import_batches (tenant_id, kind, row_count, issues, payload, created_by) values ($1,$2,$3,$4,$5,$6) returning id', [a.p.tenantId, kind, rows.length, JSON.stringify(issues), JSON.stringify({ rows, summary, waiting }), a.p.userId]);
   await a.audit('import.preview', 'import_batch', r.rows[0].id, { kind, rows: rows.length, issues: issues.length });
-  return { batchId: r.rows[0].id as string, kind, rows: rows.length, issues, summary, waiting, canApply: !issues.length && rows.length > 0 };
+  return { batchId: r.rows[0].id as string, kind, rows: rows.length, issues, summary, waiting, mapping, canApply: !issues.length && rows.length > 0 };
 }
 
 export type NewAccount = { id: string; email: string; name: string };
@@ -328,6 +333,13 @@ export async function rollbackBatch(a: Actor, batchId: string) {
   return { rolledBack: true, removed: items.length };
 }
 
+const chosenColumns = (raw: string | undefined): Record<string, string> => {
+  if (!raw) return {};
+  let v: unknown;
+  try { v = JSON.parse(raw); } catch { throw bad('map must be JSON'); }
+  if (!v || typeof v !== 'object' || Array.isArray(v) || !Object.values(v).every((s) => typeof s === 'string' && s.length <= 100)) throw bad('map must be an object of field to column name');
+  return v as Record<string, string>;
+};
 export const kindOf = (v: unknown) => { if (!KINDS.includes(v as Kind)) throw bad(`kind must be one of ${KINDS.join(', ')}`); return v as Kind; };
 
 export function importsModule(k: Kernel, opts: { db: { query: (s: string, v?: unknown[]) => Promise<any> }; mailer: Mailer; siteUrl: string }) {
@@ -335,7 +347,7 @@ export function importsModule(k: Kernel, opts: { db: { query: (s: string, v?: un
 
   k.secure('get', '/imports/templates', [...ADMIN], 'The header row and a plain-English description of each import kind', async () => ({ templates: TEMPLATES, help: KIND_HELP }));
   k.secure('post', '/imports/preview', [...ADMIN], 'Check a CSV and store it as a batch (nothing is created yet). Body is the CSV; ?kind=learners|guardians|staff|classes|fees|links|enrolments', async (x) =>
-    x.c.json(await previewImport(x, kindOf(x.qs('kind')), await x.c.req.text()), 201));
+    x.c.json(await previewImport(x, kindOf(x.qs('kind')), await x.c.req.text(), chosenColumns(x.qs('map'))), 201));
   k.secure('post', '/imports/:id/apply', [...ADMIN], 'Create everything in a clean batch, all or nothing. ?invite=1 emails new accounts a link to choose a password', async (x) => {
     const r = await applyBatch(x, x.param('id'));
     let invited = 0;

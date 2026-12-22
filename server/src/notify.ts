@@ -1,6 +1,7 @@
 import type { Db, Tx } from './db.ts';
 import type { Mailer } from './mail.ts';
 import type { Pusher } from './push.ts';
+import type { Messenger } from './messenger.ts';
 
 export type Template = 'attendance_missing' | 'attendance_absent' | 'attendance_corrected' | 'fee_reminder' | 'results_released' | 'substitution' | 'homework_assigned' | 'announcement' | 'transport_change' | 'library_overdue' | 'outpass' | 'incident_notice' | 'new_event' | 'new_message' | 'report_ready';
 /** Wording is deliberately generic: no learner names, marks, amounts or dates, because email passes through third parties. */
@@ -42,21 +43,22 @@ const minutes = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); 
 const localMinutes = (tz: string, at: Date) => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at).split(':').map(Number); return p[0]! * 60 + p[1]!; };
 
 /** Deliver due notifications. Safe to run from several processes (rows are locked), and a crash mid-send is retried, not lost. */
-export async function deliverDue(db: Db, mailer: Mailer, siteUrl: string, now = new Date(), batch = 25, pusher?: Pusher): Promise<{ sent: number; failed: number; skipped: number; deferred: number }> {
+export async function deliverDue(db: Db, mailer: Mailer, siteUrl: string, now = new Date(), batch = 25, pusher?: Pusher, messenger?: Messenger): Promise<{ sent: number; failed: number; skipped: number; deferred: number }> {
   const out = { sent: 0, failed: 0, skipped: 0, deferred: 0 };
   const c = await db.connect();
   try {
     await c.query('begin');
     const due = (await c.query(
-      `select n.id, n.attempts, n.template, n.learner_id, n.recipient_user_id, u.email, u.active, t.name as institution, t.timezone, p.email_enabled, p.quiet_start::text as qs, p.quiet_end::text as qe,
+      `select n.id, n.attempts, n.template, n.learner_id, n.recipient_user_id, u.email, u.active, t.name as institution, t.timezone, p.email_enabled, p.quiet_start::text as qs, p.quiet_end::text as qe, ch.channel, ch.phone,
               (n.learner_id is null or exists (select 1 from guardianships g where g.user_id = n.recipient_user_id and g.learner_id = n.learner_id)) as "linked"
-         from notifications n join users u on u.id = n.recipient_user_id join tenants t on t.id = n.tenant_id left join notification_prefs p on p.user_id = n.recipient_user_id
+         from notifications n join users u on u.id = n.recipient_user_id join tenants t on t.id = n.tenant_id left join notification_prefs p on p.user_id = n.recipient_user_id left join contact_channels ch on ch.user_id = n.recipient_user_id
         where n.status = 'pending' and n.next_attempt_at <= $1 order by n.created_at limit $2 for update of n skip locked`, [now, batch])).rows;
     for (const n of due) {
       const skip = (why: string) => { out.skipped++; return c.query(`update notifications set status = 'skipped', skipped_reason = $2 where id = $1`, [n.id, why]); };
       if (!n.active) { await skip('account inactive'); continue; }
       const subs = pusher?.configured && (n.attempts === 0 || n.email_enabled === false) ? (await c.query('select id, endpoint, p256dh, auth from push_subscriptions where user_id = $1', [n.recipient_user_id])).rows : [];
-      if (n.email_enabled === false && !subs.length) { await skip('recipient turned email off'); continue; }
+      const byPhone = !!(messenger?.configured && n.phone);
+      if (n.email_enabled === false && !subs.length && !byPhone) { await skip('recipient turned email off'); continue; }
       // Guardian access may have changed since the event: never send to someone no longer linked to the learner.
       if (!n.linked) { await skip('no longer linked to the learner'); continue; }
       if (n.qs && n.qe) {
@@ -74,7 +76,13 @@ export async function deliverDue(db: Db, mailer: Mailer, siteUrl: string, now = 
             if (r.gone) { dead++; await c.query('delete from push_subscriptions where id = $1', [sub.id]); } else pushed++;
           } catch { /* try again next time through the email path only */ }
         }
-        if (n.email_enabled === false) { if (!pushed && dead === subs.length) { await skip('email is off and the browser was unsubscribed'); continue; } if (!pushed) throw new Error('push failed'); }
+        // SMS / WhatsApp: sent once. When it is the only way to reach the person, a failure is retried like a failed email.
+        const emailing = n.email_enabled !== false && mailer.configured;
+        if (byPhone && (n.attempts === 0 || !emailing)) {
+          try { await messenger!.send(n.channel, n.phone, `${n.institution}: ${TEMPLATES[n.template as Template].body}`); pushed++; }
+          catch (e) { if (!emailing) throw e; }
+        }
+        if (n.email_enabled === false) { if (!pushed && !byPhone && dead === subs.length) { await skip('email is off and the browser was unsubscribed'); continue; } if (!pushed) throw new Error('push failed'); }
         else if (!mailer.configured) { if (!pushed) throw new Error('email is not configured'); }
         else await mailer.send(n.email, m.subject, m.text);
         out.sent++; await c.query(`update notifications set status = 'sent', sent_at = $2, attempts = attempts + 1, last_error = null where id = $1`, [n.id, now]);

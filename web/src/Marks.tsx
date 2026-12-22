@@ -1,3 +1,5 @@
+import { promptDialog } from './dialogs';
+import { FamilyProgressCards } from './ProgressCard';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ClipboardEvent, FormEvent, KeyboardEvent } from 'react';
 import { api } from './api';
@@ -299,7 +301,7 @@ export function ReportCards() {
             <span>{c.data.subjects.map((s) => `${s.subject} ${s.grade ?? 'n/a'}`).join(' · ')}</span>
             {c.data.overall && <span><b>Overall {c.data.overall.percent}%, grade {c.data.overall.grade}{c.data.overall.result ? `, ${c.data.overall.result === 'pass' ? 'pass' : 'did not pass'}` : ''}</b></span>}
             <a className="btn secondary" href={`/api/v1/report-cards/${c.id}/pdf`} target="_blank" rel="noreferrer">Report card PDF</a>
-            {!c.withdrawn && <button className="btn secondary" disabled={act.busy} onClick={() => { const reason = prompt('Why is this card being withdrawn?'); if (reason && reason.length >= 3) act.run(async () => { await api('POST', `/report-cards/${c.id}/withdraw`, { reason }); cards.reload(); return 'Withdrawn.'; }); }}>Withdraw</button>}</li>
+            {!c.withdrawn && <button className="btn secondary" disabled={act.busy} onClick={async () => { const reason = await promptDialog('Why is this card being withdrawn?', 'Reason', 'Withdraw'); if (reason && reason.length >= 3) act.run(async () => { await api('POST', `/report-cards/${c.id}/withdraw`, { reason }); cards.reload(); return 'Withdrawn.'; }); }}>Withdraw</button>}</li>
         ))}</ul>
       )}
     </>
@@ -314,6 +316,7 @@ export function FamilyResults() {
   return (
     <>
       <PageHead title="Report cards" />
+      <FamilyProgressCards />
       {!list.length ? <Empty title="No results released yet" hint="When the school issues a report card it appears here, with every subject." /> : list.map((c) => (
         <section key={c.id} className="panel">
           <h2>{c.learner}</h2>

@@ -30,7 +30,13 @@ export function ImportBox({ kind, help, header, mailConfigured, onDone, lines }:
   const [invite, setInvite] = useState(true);
   const act = useAction();
   const body = () => (lines && text.trim() && !/^name\s*(,|$)/i.test(text.trim()) ? `name\n${text.trim()}` : text);   // one class per line is fine
-  const preview = () => act.run(async () => { setPrev(await api<Preview>('POST', `/imports/preview?kind=${kind}`, body(), 'text/csv')); });
+  // When the header cannot be understood, the server says which columns it saw and the person says which is which.
+  const [cols, setCols] = useState<{ headers: string[]; missing: string[]; fields: string[]; used: Record<string, string> } | null>(null);
+  const [map, setMap] = useState<Record<string, string>>({});
+  const preview = () => act.run(async () => {
+    try { setPrev(await api<Preview>('POST', `/imports/preview?kind=${kind}${Object.keys(map).length ? `&map=${encodeURIComponent(JSON.stringify(map))}` : ''}`, body(), 'text/csv')); setCols(null); }
+    catch (e: any) { if (e.details?.columns) { setCols(e.details.columns); setPrev(null); } throw e; }
+  });
   const apply = () => act.run(async () => {
     const r = await api<{ created: number; newAccounts: number; invited: number }>('POST', `/imports/${prev!.batchId}/apply${invite && mailConfigured ? '?invite=1' : ''}`);
     setPrev(null); setText(''); onDone?.();
@@ -43,13 +49,16 @@ export function ImportBox({ kind, help, header, mailConfigured, onDone, lines }:
       {help && <p className="muted">{t(help)}</p>}
       <div className="ibox-actions">
         <button type="button" className="btn secondary" onClick={() => download(`schoolkick-${kind}-template.csv`, SAMPLES[kind] ?? `${header}\n`)}>{t('Download example')}</button>
-        <label className="file-btn btn secondary">{t('Choose a file')}<input type="file" accept=".csv,text/csv,text/plain" onChange={(e) => { const f = e.target.files?.[0]; if (f) f.text().then((x) => { setText(x); setPrev(null); }); e.target.value = ''; }} /></label>
+        <label className="file-btn btn secondary">{t('Choose a file')}<input type="file" accept=".csv,text/csv,text/plain" onChange={(e) => { const f = e.target.files?.[0]; if (f) f.text().then((x) => { setText(x); setPrev(null); setCols(null); setMap({}); }); e.target.value = ''; }} /></label>
       </div>
       {header && !lines && <p className="muted small">{t('First row:')} <code>{header}</code>. {t('Only the first columns marked in the example are required.')}</p>}
       <label>{lines ? t('Type one class per line, or paste a file') : t('Or paste the rows here')}
-        <textarea value={text} onChange={(e) => { setText(e.target.value); setPrev(null); }} rows={5} spellCheck={false} placeholder={lines ? 'Class 6A\nClass 6B' : (SAMPLES[kind] ?? '').trim()} /></label>
+        <textarea value={text} onChange={(e) => { setText(e.target.value); setPrev(null); setCols(null); setMap({}); }} rows={5} spellCheck={false} placeholder={lines ? 'Class 6A\nClass 6B' : (SAMPLES[kind] ?? '').trim()} /></label>
       <p><button className="btn" disabled={act.busy || !text.trim()} onClick={preview}>{t('Check')}</button></p>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
+      {cols && <fieldset className="row card static"><legend>{t('Which column is which?')}</legend>
+        {cols.fields.map((f) => <label key={f}>{f.replace(/_/g, ' ')}{cols.missing.includes(f) ? ' *' : ''}<select value={map[f] ?? cols.used[f] ?? ''} onChange={(e) => setMap({ ...map, [f]: e.target.value })}><option value="">—</option>{cols.headers.filter(Boolean).map((h) => <option key={h} value={h}>{h}</option>)}</select></label>)}
+        <button type="button" className="btn" disabled={act.busy || !Object.keys(map).length} onClick={preview}>{t('Check')}</button></fieldset>}
       {prev && (
         <section aria-live="polite" className="ibox-result">
           {prev.issues.length ? (

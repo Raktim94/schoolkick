@@ -21,6 +21,9 @@ Canonical project documentation, kept in the repository so it is versioned with 
 | 15 | [Feature catalog (researched backlog)](15-feature-catalog.md) | Product |
 | 16 | [Page-by-page audit and UX specification](16-page-audit.md) | Designers |
 | 21 | [Menu, Modules, Playbooks and next steps](21-menu-playbooks-next-steps.md) | Everyone |
+| 22 | [Progress cards and India records](22-progress-cards-and-india.md) | Registrars, teachers |
+| 23 | [Moving from another system](23-moving-from-another-system.md) | Administrators |
+| 24 | [Families without email: phone messages and printing](24-messaging-and-printing.md) | Operators, offices |
 
 Also: [AI implementation brief](../AI-IMPLEMENTATION-BRIEF.md) · [design system](../design.md) · [architecture](../architecture.md) · [roadmap](../roadmap.md).
 

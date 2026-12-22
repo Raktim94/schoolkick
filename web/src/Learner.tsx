@@ -1,6 +1,9 @@
 import type { FormEvent } from 'react';
 import { api } from './api';
 import { money } from './Fees';
+import { confirmDialog } from './dialogs';
+import { IndiaDetails } from './India';
+import { ProfileHistory } from './ProfileHistory';
 import { Link } from './router';
 import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
 
@@ -39,7 +42,7 @@ export function Learner360({ id, staff }: { id: string; staff: boolean }) {
       </ul>
       <h2>Profile</h2>
       {staff ? (
-        <form className="row" onSubmit={saveProfile}>
+        <form className="row" key={JSON.stringify(p)} onSubmit={saveProfile}>
           <label>Date of birth<input name="dob" type="date" defaultValue={p?.dob ?? ''} /></label>
           <label>Gender<select name="gender" defaultValue={p?.gender ?? ''}><option value="">Not recorded</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option><option value="undisclosed">Prefer not to say</option></select></label>
           <label>Address<input name="address" maxLength={300} defaultValue={p?.address ?? ''} /></label>
@@ -53,7 +56,9 @@ export function Learner360({ id, staff }: { id: string; staff: boolean }) {
         <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', `/learners/${id}/portal-account`, { email: val(e, 'email'), password: val(e, 'pw'), guardianConsentUserId: val(e, 'consent') || undefined }); f.reset(); return 'Sign-in created. Share the password in person, not by email.'; }); }}>
           <label>Email<input name="email" type="email" required /></label><label>Password (10+ characters)<input name="pw" type="password" minLength={10} required autoComplete="new-password" /></label>
           <label>Consenting guardian<select name="consent" defaultValue=""><option value="">Not needed (13 or over)</option>{d.data.guardians.map((g) => <option key={g.userId} value={g.userId}>{g.name}</option>)}</select></label><button className="btn secondary" disabled={act.busy}>Create sign-in</button></form>
-        <button className="link" onClick={() => { if (confirm('Switch off this learner’s sign-in?')) act.run(async () => { await api('POST', `/learners/${id}/portal-revoke`); return 'Switched off.'; }); }}>Switch off sign-in</button></details>}
+        <button className="link" onClick={async () => { if (await confirmDialog('Switch off this learner’s sign-in?', 'Switch off', true)) act.run(async () => { await api('POST', `/learners/${id}/portal-revoke`); return 'Switched off.'; }); }}>Switch off sign-in</button></details>}
+      {staff && <><ProfileHistory base={`/learners/${id}`} onRestored={d.reload} /><IndiaDetails id={id} /></>}
+      <p><Link className="btn secondary" to={`/learners/${id}/progress`}>Progress card</Link></p>
       <h2>Staff notes</h2>
       <form className="row" onSubmit={addNote}>
         <label>Category<select name="category"><option value="academic">Academic</option><option value="pastoral">Pastoral</option><option value="attendance">Attendance</option><option value="family">Family</option><option value="other">Other</option></select></label>

@@ -10,7 +10,7 @@ import { RiSearchLine, RiMoonLine, RiSunLine, RiComputerLine, RiLogoutBoxRLine, 
 import { SegmentedControl, SegmentedControlItem } from '@/components/base/segmented-control/segmented-control';
 import { Avatar } from '@/components/base/avatar/avatar';
 import { CommandPalette, CommandPaletteItem, CommandPaletteSection } from '@/components/base/command-palette/command-palette';
-import { Empty, Loading, PageHead, Status, useAction, useLoadFailed, useTheme, who } from './ui';
+import { Empty, Loading, PageHead, Status, useAction, useDensity, useLoadFailed, useTheme, who } from './ui';
 import { HUBS, MODULES, isOn, menuFor } from './nav';
 import type { Hub } from './nav';
 import { Modules } from './Modules';
@@ -18,6 +18,8 @@ import { NextStepCard } from './NextStep';
 import { useRecordSearch } from './useSearch';
 import { Worklist } from './Worklist';
 import { ToastHost } from './toast';
+import { DialogHost } from './dialogs';
+import { HelpButton } from './HelpButton';
 import type { Theme } from './ui';
 
 // Each screen is its own chunk, so the first paint only loads the shell.
@@ -82,6 +84,11 @@ const Overview = lazy(() => import('./Overview').then((m) => ({ default: m.Overv
 const RecycleScreen = lazy(() => import('./Recycle').then((m) => ({ default: m.RecycleScreen })));
 const PlaybooksScreen = lazy(() => import('./Playbooks').then((m) => ({ default: m.PlaybooksScreen })));
 const SetupScreen = lazy(() => import('./Setup').then((m) => ({ default: m.SetupScreen })));
+const IndiaScreen = lazy(() => import('./India').then((m) => ({ default: m.IndiaScreen })));
+const ProgressCards = lazy(() => import('./ProgressCard').then((m) => ({ default: m.ProgressCards })));
+const ProgressCardPaper = lazy(() => import('./ProgressCard').then((m) => ({ default: m.ProgressCardPaper })));
+const FeeSlips = lazy(() => import('./Print').then((m) => ({ default: m.FeeSlips })));
+const NoticePaper = lazy(() => import('./Print').then((m) => ({ default: m.NoticePaper })));
 const Security = lazy(() => import('./Security').then((m) => ({ default: m.Security })));
 
 const Logo = ({ size = 28 }: { size?: number }) => <img className="app-mark" src="/app/icon-192.png" width={size} height={size} alt="" />;
@@ -138,6 +145,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const [active, setActive] = useState<Role>(() => { try { const s = localStorage.getItem('schoolkick:role') as Role; return roles.includes(s) ? s : roles[0]; } catch { return roles[0]; } });
   who.name = me.name;
   const [theme, setTheme] = useTheme();
+  const [compact, setCompact] = useDensity();
   const [palette, setPalette] = useState(false);
   const [query, setQuery] = useState('');
   const search = useRecordSearch(query, palette && active !== 'learner');
@@ -174,6 +182,10 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   const learnerId = /^\/learners\/([0-9a-f-]{36})$/.exec(path)?.[1];
   const classId = /^\/classes\/([0-9a-f-]{36})$/.exec(path)?.[1];
 
+  const progressOf = /^\/learners\/([0-9a-f-]{36})\/progress$/.exec(path)?.[1];
+  const cardId = /^\/progress-cards\/([0-9a-f-]{36})$/.exec(path)?.[1];
+  const noticeId = /^\/notices\/([0-9a-f-]{36})\/print$/.exec(path)?.[1];
+
   const onSignOutOrRefresh = () => { refresh(); };
   let page: ReactNode, title = 'Not found';
   const staff = active === 'owner' || active === 'registrar';
@@ -181,7 +193,13 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (path === '/') {
     page = staff ? <Overview canAudit={active === 'owner'} /> : active === 'learner' ? <LearnerHome /> : active === 'teacher' ? <Today /> : active === 'guardian' ? <Guardian /> : <><PageHead title="Finance" sub="Collections, overdue fees and decisions waiting." /><Worklist role="finance" /><p><Link className="btn secondary" to="/fees">All invoices and payments</Link></p></>;
     title = items[0]!.label;
-  } else if (path === '/fees' && active === 'guardian') { page = <GuardianFees />; title = 'Fees'; }
+  }
+  else if (progressOf && (staff || active === 'teacher')) { page = <ProgressCards key={progressOf} id={progressOf} staff={staff} />; title = 'Progress card'; }
+  else if (cardId && active !== 'finance' && active !== 'learner') { page = <ProgressCardPaper key={cardId} id={cardId} />; title = 'Progress card'; }
+  else if (noticeId && active !== 'learner' && active !== 'finance') { page = <NoticePaper key={noticeId} id={noticeId} guardian={active === 'guardian'} institution={me.institution} />; title = 'Notices'; }
+  else if (path === '/fee-slips' && (staff || active === 'finance')) { page = <FeeSlips institution={me.institution} />; title = 'Fee slips'; }
+  else if (staff && path === '/india') { page = <IndiaScreen owner={active === 'owner'} />; title = 'India records'; }
+  else if (path === '/fees' && active === 'guardian') { page = <GuardianFees />; title = 'Fees'; }
   else if (path === '/fees' && (staff || active === 'finance')) { page = <StaffFees canEdit={active === 'owner' || active === 'finance'} currency={me.currency} />; title = 'Fees'; }
   else if (path === '/exams' && active === 'guardian') { page = <GuardianExams />; title = 'Exams'; }
   else if (path === '/exams' && staff) { page = <StaffExams currency={me.currency} />; title = 'Exams'; }
@@ -253,6 +271,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
           <SegmentedControlItem id="dark" className="flex-1">{t('Dark')}</SegmentedControlItem>
         </SegmentedControl></div>
       <p className="who-row"><Avatar size="md" color="blue" initials={me.name.trim().charAt(0).toUpperCase()} aria-hidden="true" /><span className="who"><b>{me.name}</b><span className="muted">{t(ROLE_LABEL[active])}</span></span></p>
+      <label className="inline"><input type="checkbox" checked={compact} onChange={(e) => setCompact(e.target.checked)} /> {t('Compact layout')}</label>
       <label>{t('Language')}<select value={lang} onChange={(e) => setLocale(e.target.value as Locale)}>{LOCALES.map((l) => <option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label>
       {install && <button className="btn secondary" onClick={() => void install()}>{t('Install app')}</button>}
       <Link className="btn secondary" to="/security">{t('Security')}</Link>
@@ -309,9 +328,11 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
       {(!online || queued > 0) && <p className="offline-bar" role="status">{!online ? t('You are offline. Attendance you save is kept on this device and sent when you reconnect.') : t('{n} saved attendance sheets are waiting to be sent.', { n: queued })}</p>}
       <main id="main" tabIndex={-1}>
         {loadFailed && <p className="status error" role="alert"><b>{t('Problem. ')}</b>{t('Some of this page could not be loaded. Your data is safe.')} <button type="button" className="btn small secondary" onClick={() => setPageKey((k) => k + 1)}>{t('Try again')}</button></p>}
+        <div className="help-row"><HelpButton path={path} title={title} /></div>
         {active !== 'learner' && <NextStepCard path={path} />}
         <Suspense fallback={<Loading />}><Fragment key={pageKey}>{page}</Fragment></Suspense></main>
       <ToastHost />
+      <DialogHost />
       <nav className="tabbar" aria-label={t('Main')}><ul>
         {links('tab', items.slice(0, 4))}
         {items.length > 4 && <li className="more-item"><details className="more-nav" key={path}>

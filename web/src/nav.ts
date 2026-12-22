@@ -65,6 +65,7 @@ export const MODULES: Mod[] = [
   { to: '/recycle', label: 'Recycle bin', sub: 'Things removed in the last 30 days. Put them back exactly as they were, or delete them for good.', hub: 'admin', roles: [O] },
   { to: '/audit', label: 'Audit log', sub: 'The latest 200 events. Entries cannot be edited or deleted.', hub: 'admin', roles: [O] },
   { to: '/data-safety', label: 'Data safety', sub: 'Backups, restore drills and a full export. A backup you have never restored is a guess.', hub: 'admin', roles: [O] },
+  { to: '/india', label: 'India records', sub: 'UDISE code, PEN and APAAR ID for each student, with parental consent.', hub: 'admin', roles: [O, R] },
   { to: '/data-rights', label: 'Data rights', sub: 'Keep personal data only as long as you need it, record consent, and answer requests from families.', hub: 'admin', roles: [O, R] },
 ];
 
