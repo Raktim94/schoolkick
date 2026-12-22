@@ -43,6 +43,7 @@ assert.equal(await path(), '/app/teaching', 'Leave goes back');
 
 // A tab inside a screen.
 await page.goto(BASE + '/app/welfare', { waitUntil: 'networkidle0' });
+await page.waitForSelector('main form textarea', { visible: true });
 await page.type('main form textarea', 'Half typed');
 const tab = (i) => page.$$eval('[role="tab"]', (t, n) => t[n].click(), i);
 const selected = () => page.$$eval('[role="tab"]', (t) => t.findIndex((x) => x.getAttribute('aria-selected') === 'true'));
@@ -53,6 +54,7 @@ assert.equal(await selected(), 1);
 
 // Help video.
 await page.goto(BASE + '/app/learners', { waitUntil: 'networkidle0' });
+await page.waitForSelector('.help-btn', { visible: true });
 await page.click('.help-btn');
 await page.waitForSelector('video.help-video');
 assert.ok(await page.waitForFunction(() => document.querySelector('video.help-video').readyState >= 1, { timeout: 10000 }), 'video metadata loads');
