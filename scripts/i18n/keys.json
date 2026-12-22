@@ -2146,5 +2146,15 @@
 "Flag below (%)",
 "Enrolment by class",
 "Someone else changed the mark for {name}. Their mark is shown; you had typed {value}.",
-"Short video for this screen"
+"Short video for this screen",
+"{amount} this month",
+"{n} invoices",
+"{held} of {seats}",
+"{n} on waitlist",
+"{n} queued",
+"{n} failed",
+"Email off",
+"Set SMTP_URL to send",
+"No parent linked",
+"Link the parents who are still missing"
 ]

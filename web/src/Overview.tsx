@@ -25,7 +25,7 @@ function SetupBanner({ data }: { data?: Setup | null }) {
   const done = data.steps.filter((s) => s.done).length;
   return (
     <section className="setup-banner" aria-labelledby="sb-h">
-      <div><h2 id="sb-h">{t('Finish setting up your school')}</h2><p className="muted">{t('{done} of {n} steps done. Next:', { done, n: data.steps.length })}{' '}<b>{NEXT[left[0]!.id]}</b></p></div>
+      <div><h2 id="sb-h">{t('Finish setting up your school')}</h2><p className="muted">{t('{done} of {n} steps done. Next:', { done, n: data.steps.length })}{' '}<b>{t(NEXT[left[0]!.id] ?? '')}</b></p></div>
       <Link className="btn" to="/setup">{done ? t('Continue setup') : t('Start setup')}</Link>
       <Meter value={done} max={data.steps.length} label={t('Setup progress')} />
     </section>

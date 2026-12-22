@@ -2146,3 +2146,13 @@
 2146|Effectifs par classe
 2147|Quelqu’un d’autre a modifié la note de {name}. Sa note est affichée ; vous aviez saisi {value}.
 2148|Courte vidéo pour cet écran
+2149|{amount} ce mois-ci
+2150|{n} factures
+2151|{held} sur {seats}
+2152|{n} en liste d’attente
+2153|{n} en file
+2154|{n} en échec
+2155|E-mail désactivé
+2156|Définissez SMTP_URL pour envoyer
+2157|Aucun parent lié
+2158|Liez les parents manquants

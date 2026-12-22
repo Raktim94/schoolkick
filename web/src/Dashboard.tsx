@@ -1,4 +1,4 @@
-import { t } from './i18n';
+import { pl, t } from './i18n';
 import { money } from './money';
 import { Link } from './router';
 import { fmtDay } from './charts';
@@ -74,10 +74,10 @@ export function StaffBrief({ role }: { role: 'owner' | 'registrar' | 'finance' }
           {s.year.year ? <>{t('Academic year')}{' '}<b>{s.year.year.name}</b>{s.year.term ? <> · {s.year.term.name}{dueDays !== null && <>{' '}{t('· {dueDays} day', { dueDays })}{dueDays === 1 ? '' : 's'}{' '}{t('left')}</>}</> : null}</> : t('No active academic year')}
         </p>)}
       <ul className="figs" aria-label={t('Key figures')}>
-        {m && <Figure label={t('Collected today')} value={money(m.collectedToday, cur)} note={`${money(m.collectedMonth, cur)} this month`} to="/fees" />}
-        {m && <Figure label={t('Overdue')} value={money(m.overdueMinor, cur)} note={`${m.overdueCount} invoice${m.overdueCount === 1 ? '' : 's'}`} to="/fees" />}
-        {adm && role !== 'finance' && <Figure label={t('Seats held')} value={`${adm.held} of ${adm.seats}`} note={`${adm.byState.waitlisted ?? 0} on waitlist`} />}
-        {s.alerts && role !== 'finance' && <Figure label={t('Messages')} value={s.alerts.emailConfigured ? `${s.alerts.pendingMessages} queued` : 'Email off'} note={s.alerts.emailConfigured ? `${s.alerts.failedMessages} failed` : 'Set SMTP_URL to send'} />}
+        {m && <Figure label={t('Collected today')} value={money(m.collectedToday, cur)} note={t('{amount} this month', { amount: money(m.collectedMonth, cur) })} to="/fees" />}
+        {m && <Figure label={t('Overdue')} value={money(m.overdueMinor, cur)} note={pl('{n} invoice', '{n} invoices', m.overdueCount)} to="/fees" />}
+        {adm && role !== 'finance' && <Figure label={t('Seats held')} value={t('{held} of {seats}', { held: adm.held, seats: adm.seats })} note={t('{n} on waitlist', { n: adm.byState.waitlisted ?? 0 })} />}
+        {s.alerts && role !== 'finance' && <Figure label={t('Messages')} value={s.alerts.emailConfigured ? t('{n} queued', { n: s.alerts.pendingMessages }) : t('Email off')} note={s.alerts.emailConfigured ? t('{n} failed', { n: s.alerts.failedMessages }) : t('Set SMTP_URL to send')} />}
       </ul>
       <Decisions s={s} />
       {s.setup && <Setup items={s.setup} />}

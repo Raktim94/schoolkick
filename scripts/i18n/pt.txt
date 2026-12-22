@@ -2146,3 +2146,13 @@
 2146|Matrículas por turma
 2147|Outra pessoa mudou a nota de {name}. A nota dela está exibida; você havia digitado {value}.
 2148|Vídeo curto desta tela
+2149|{amount} neste mês
+2150|{n} faturas
+2151|{held} de {seats}
+2152|{n} na lista de espera
+2153|{n} na fila
+2154|{n} com falha
+2155|E-mail desativado
+2156|Defina SMTP_URL para enviar
+2157|Nenhum responsável vinculado
+2158|Vincule os responsáveis que faltam

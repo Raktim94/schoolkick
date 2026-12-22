@@ -379,3 +379,6 @@ main pre { max-width: 100%; min-width: 0; overflow-x: auto; white-space: pre; }
 @media (pointer: fine) { .compact input, .compact select, .compact textarea, .compact .btn { min-height: 34px; padding-block: var(--space-1); } }
 
 .help-video { display: block; width: 100%; aspect-ratio: 16 / 9; margin-block-end: var(--space-4); border-radius: 8px; background: #000; }
+
+/* A field never spills into its neighbour: inside a row it takes the width of its label, not the browser's built-in width. */
+.row > label > input:not([type=checkbox]):not([type=radio]), .row > label > textarea { width: 100%; min-width: 0; box-sizing: border-box; }

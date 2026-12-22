@@ -2146,3 +2146,13 @@
 2146|Matrícula por clase
 2147|Otra persona cambió la nota de {name}. Se muestra la suya; usted había escrito {value}.
 2148|Vídeo breve de esta pantalla
+2149|{amount} este mes
+2150|{n} facturas
+2151|{held} de {seats}
+2152|{n} en lista de espera
+2153|{n} en cola
+2154|{n} con error
+2155|Correo desactivado
+2156|Configure SMTP_URL para enviar
+2157|Sin padres vinculados
+2158|Vincule a los padres que faltan

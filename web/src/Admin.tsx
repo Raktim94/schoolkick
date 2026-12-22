@@ -115,7 +115,7 @@ export function Learners() {
           {!shown.length ? <p className="muted">{t('No learner matches “{q}”.', { q })}</p> : (
             <ul className="people-list">{shown.map((l) => (
               <li key={l.id}><Link to={`/learners/${l.id}`}><span className="avatar" aria-hidden="true">{l.name.trim().charAt(0).toUpperCase()}</span>
-                <span className="who"><b>{l.name}</b><span className="muted">{[l.external_id, l.guardians.join(', ') || 'No parent linked'].filter(Boolean).join(' · ')}</span></span></Link></li>))}
+                <span className="who"><b>{l.name}</b><span className="muted">{[l.external_id, l.guardians.join(', ') || t('No parent linked')].filter(Boolean).join(' · ')}</span></span></Link></li>))}
             </ul>)}
         </>
       )}

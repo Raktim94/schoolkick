@@ -2146,3 +2146,13 @@
 2146|Jumlah siswa per kelas
 2147|Orang lain mengubah nilai {name}. Nilai mereka ditampilkan; Anda tadi mengetik {value}.
 2148|Video singkat untuk layar ini
+2149|{amount} bulan ini
+2150|{n} tagihan
+2151|{held} dari {seats}
+2152|{n} di daftar tunggu
+2153|{n} dalam antrean
+2154|{n} gagal
+2155|Email nonaktif
+2156|Atur SMTP_URL untuk mengirim
+2157|Belum ada orang tua tertaut
+2158|Tautkan orang tua yang belum ada
