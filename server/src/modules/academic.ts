@@ -57,6 +57,7 @@ export function academicModule(k: Kernel) {
       if (other) throw new ApiError(409, 'active_exists', `${other.name} is still active. Archive it first (after the rollover).`);
     }
     await q.query('update academic_years set status = $2 where id = $1', [y.id, to]);
+    if (to === 'active') await q.query('update classes set year_id = $2 where tenant_id = $1 and year_id is null', [p.tenantId, y.id]);
     await audit(`year.${to}`, 'academic_year', y.id);
     return { ok: true };
   });
@@ -70,8 +71,26 @@ export function academicModule(k: Kernel) {
     return { ok: true };
   });
 
+  k.secure('post', '/academic/years/:id/classes', ['owner', 'registrar'], 'Fill a year with classes: copy the names and teachers of another year, or take in the classes that have no year', async ({ q, p, body, audit, param }) => {
+    const y = await yearOf(q, p.tenantId, param('id')), b = await body();
+    if (y.status === 'archived') throw new ApiError(409, 'archived', 'This year is archived and read-only');
+    let added = 0;
+    if (b.copyFrom) {
+      const from = await yearOf(q, p.tenantId, String(b.copyFrom));
+      const have = new Set((await q.query('select lower(name) n from classes where year_id = $1', [y.id])).rows.map((r) => r.n as string));
+      for (const c of (await q.query('select id, name from classes where tenant_id = $1 and year_id = $2 order by name', [p.tenantId, from.id])).rows) {
+        if (have.has((c.name as string).toLowerCase())) continue;
+        const made = (await q.query('insert into classes (tenant_id, name, year_id) values ($1,$2,$3) returning id', [p.tenantId, c.name, y.id])).rows[0].id;
+        await q.query('insert into class_teachers (tenant_id, class_id, user_id) select tenant_id, $2, user_id from class_teachers where class_id = $1', [c.id, made]);
+        added++;
+      }
+    } else added = (await q.query('update classes set year_id = $2 where tenant_id = $1 and year_id is null', [p.tenantId, y.id])).rowCount ?? 0;
+    await audit('year.classes', 'academic_year', y.id, { added });
+    return { added };
+  });
+
   /** Work out what a rollover would do without changing anything. */
-  async function plan(q: Ctx['q'], tenantId: string, b: Record<string, unknown>): Promise<{ plan: Plan; from: { id: string; status: string }; to: { id: string; status: string; name: string } }> {
+  async function plan(q: Ctx['q'], tenantId: string, b: Record<string, unknown>): Promise<{ plan: Plan; graduates: string[]; from: { id: string; status: string }; to: { id: string; status: string; name: string } }> {
     const from = await yearOf(q, tenantId, String(b.fromYearId)), to = await yearOf(q, tenantId, String(b.toYearId));
     const problems: string[] = [];
     if (from.id === to.id) problems.push('From and to year must differ');
@@ -85,7 +104,7 @@ export function academicModule(k: Kernel) {
     }
     const fromClasses = (await q.query('select id, name from classes where tenant_id = $1 and year_id = $2 order by name', [tenantId, from.id])).rows;
     const toClasses = new Map((await q.query('select id, name from classes where tenant_id = $1 and year_id = $2', [tenantId, to.id])).rows.map((r) => [r.id, r.name as string]));
-    const classes: Plan['classes'] = [], moves: Plan['moves'] = [];
+    const classes: Plan['classes'] = [], moves: Plan['moves'] = [], graduates: string[] = [];
     const totals = { promote: 0, retain: 0, graduate: 0, skipped: 0 };
     for (const fc of fromClasses) {
       const target = maps.has(fc.id) ? maps.get(fc.id)! : undefined;
@@ -96,7 +115,7 @@ export function academicModule(k: Kernel) {
       for (const l of learners) {
         const o = overrides.get(l.id);
         const action = o?.action ?? (target ? 'promote' : 'graduate');
-        if (action === 'graduate') { row.learners.graduate++; totals.graduate++; continue; }
+        if (action === 'graduate') { row.learners.graduate++; totals.graduate++; graduates.push(l.id); continue; }
         const dest = action === 'retain' ? (o?.toClassId ?? target) : (o?.toClassId ?? target);
         if (!dest || !toClasses.has(dest)) { problems.push(`Learner ${l.id}: ${action} needs a destination class in ${to.name}`); totals.skipped++; continue; }
         row.learners[action as 'promote' | 'retain']++; totals[action as 'promote' | 'retain']++;
@@ -104,7 +123,7 @@ export function academicModule(k: Kernel) {
       }
       classes.push(row);
     }
-    return { plan: { classes, totals, problems, moves }, from, to };
+    return { plan: { classes, totals, problems, moves }, graduates, from, to };
   }
   const publicPlan = ({ moves: _m, ...rest }: Plan) => rest;
 
@@ -117,13 +136,19 @@ export function academicModule(k: Kernel) {
     const b = await body(), key = str(b.idempotencyKey, 'idempotencyKey', 8, 80);
     const prior = (await q.query('select summary from rollovers where tenant_id = $1 and idempotency_key = $2', [p.tenantId, key])).rows[0];
     if (prior) return { ...prior.summary, repeated: true };
-    const { plan: pl, from, to } = await plan(q, p.tenantId, b);
+    const { plan: pl, graduates, from, to } = await plan(q, p.tenantId, b);
     if (pl.problems.length) throw new ApiError(400, 'invalid_request', `Fix these first: ${pl.problems.slice(0, 5).join('; ')}`);
     const done = await q.query('select 1 from rollovers where from_year_id = $1 and to_year_id = $2', [from.id, to.id]);
     if (done.rowCount) throw new ApiError(409, 'already_rolled', 'These two years have already been rolled over');
     // Everything below runs in the request's single transaction: any failure rolls the whole rollover back.
     let enrolled = 0;
     for (const m of pl.moves) enrolled += (await q.query('insert into enrollments (tenant_id, class_id, learner_id) values ($1,$2,$3) on conflict do nothing', [p.tenantId, m.toClassId, m.learnerId])).rowCount ?? 0;
+    // Graduating means leaving: off registers and new fee runs, listed with those who left, history and unpaid fees kept.
+    const fromName = (await q.query('select name from academic_years where id = $1', [from.id])).rows[0].name as string;
+    await q.query('update learners set archived = true, left_on = $3, left_reason = $4 where tenant_id = $1 and id = any($2)', [p.tenantId, graduates, todayIn(p.timezone), `Graduated (${fromName})`]);
+    const accounts = (await q.query('update learner_accounts set revoked_at = now(), revoked_by = $2 where learner_id = any($1) and revoked_at is null returning user_id', [graduates, p.userId])).rows.map((r) => r.user_id);
+    await q.query('update users set active = false where id = any($1)', [accounts]);
+    await q.query('delete from sessions where user_id = any($1)', [accounts]);
     const summary = { fromYearId: from.id, toYearId: to.id, totals: pl.totals, enrolled };
     await q.query('insert into rollovers (tenant_id, from_year_id, to_year_id, idempotency_key, summary, created_by) values ($1,$2,$3,$4,$5,$6)', [p.tenantId, from.id, to.id, key, summary, p.userId]);
     await audit('year.rollover', 'academic_year', to.id, summary);

@@ -3,15 +3,15 @@ import type { Kernel } from '../kernel.ts';
 import { str, todayIn, uuid } from '../validate.ts';
 
 export function classesModule(k: Kernel) {
-  k.secure('get', '/classes', ['owner', 'registrar', 'teacher'], 'Classes you can see, with today’s attendance progress', async ({ q, p, staff }) => ({
+  k.secure('get', '/classes', ['owner', 'registrar', 'teacher'], 'Classes you can see, with today’s attendance progress', async ({ q, p, staff, qs }) => ({
     classes: (await q.query(
-      `select c.id, c.name, c.year_id as "yearId",
+      `select c.id, c.name, c.year_id as "yearId", y.name as year,
               (select count(*)::int from enrollments e where e.class_id = c.id) as learners,
               (select count(distinct a.learner_id)::int from attendance_events a where a.class_id = c.id and a.day = $4) as "markedToday",
               coalesce((select array_agg(u.name order by u.name) from class_teachers ct join users u on u.id = ct.user_id where ct.class_id = c.id), '{}') as teachers
-         from classes c
-        where c.tenant_id = $1 and ($2 or exists (select 1 from class_teachers ct where ct.class_id = c.id and ct.user_id = $3)) order by c.name`,
-      [p.tenantId, staff, p.userId, todayIn(p.timezone)])).rows,
+         from classes c left join academic_years y on y.id = c.year_id
+        where c.tenant_id = $1 and ($5 or y.status is distinct from 'archived') and ($2 or exists (select 1 from class_teachers ct where ct.class_id = c.id and ct.user_id = $3)) order by c.name`,
+      [p.tenantId, staff, p.userId, todayIn(p.timezone), qs('past') === '1'])).rows,
   }));
 
   k.secure('post', '/classes', ['owner', 'registrar'], 'Create a class', async ({ q, p, body, audit, c }) => {

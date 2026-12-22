@@ -936,4 +936,10 @@ export const zh: Record<string, string> = {
   'Switch off this child’s own sign-in? Their open sessions stop at once.': '停用该学生的登录？已打开的会话会立即结束。',
   'Release these marks to families? They are notified.': '向家长发布这些成绩？家长会收到通知。',
   'Release to families': '向家长发布',
+  'Rollover done. Now archive the old year and make the new one active.': '升级完成。请归档旧学年并启用新学年。',
+  'Classes added.': '班级已添加。',
+  '{n} classes are not in any year.': '有 {n} 个班级不属于任何学年。',
+  'Put them in the old year': '归入旧学年',
+  '{year} has no classes yet.': '{year} 还没有班级。',
+  'Make the same classes in it': '在其中创建相同班级',
 };

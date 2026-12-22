@@ -936,4 +936,10 @@ export const ar: Record<string, string> = {
   'Switch off this child’s own sign-in? Their open sessions stop at once.': 'إيقاف دخول هذا الطفل؟ تنتهي جلساته المفتوحة فورًا.',
   'Release these marks to families? They are notified.': 'نشر هذه الدرجات للأسر؟ سيتم إشعارهم.',
   'Release to families': 'نشر للأسر',
+  'Rollover done. Now archive the old year and make the new one active.': 'تم الترحيل. أرشف العام القديم وفعّل الجديد.',
+  'Classes added.': 'أضيفت الصفوف.',
+  '{n} classes are not in any year.': '{n} صفوف ليست في أي عام.',
+  'Put them in the old year': 'ضعها في العام القديم',
+  '{year} has no classes yet.': 'لا توجد صفوف في {year} بعد.',
+  'Make the same classes in it': 'أنشئ فيه الصفوف نفسها',
 };

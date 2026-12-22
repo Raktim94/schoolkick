@@ -936,4 +936,10 @@ export const ru: Record<string, string> = {
   'Switch off this child’s own sign-in? Their open sessions stop at once.': 'Отключить вход этого ребёнка? Открытые сеансы завершатся сразу.',
   'Release these marks to families? They are notified.': 'Открыть эти оценки семьям? Они получат уведомление.',
   'Release to families': 'Открыть семьям',
+  'Rollover done. Now archive the old year and make the new one active.': 'Перевод выполнен. Теперь архивируйте старый год и сделайте новый активным.',
+  'Classes added.': 'Классы добавлены.',
+  '{n} classes are not in any year.': 'Классы без учебного года: {n}.',
+  'Put them in the old year': 'Отнести к старому году',
+  '{year} has no classes yet.': 'В {year} пока нет классов.',
+  'Make the same classes in it': 'Создать в нём те же классы',
 };

@@ -13,7 +13,7 @@ const Field = ({ label, ...p }: { label: string } & React.InputHTMLAttributes<HT
 const val = (f: FormEvent, n: string) => ((f.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement).value;
 
 export function Classes() {
-  const classes = useApi<{ classes: { id: string; name: string; learners: number; markedToday: number; teachers: string[] }[] }>('/classes');
+  const classes = useApi<{ classes: { id: string; name: string; learners: number; markedToday: number; teachers: string[]; year: string | null }[] }>('/classes');
   const users = useApi<{ users: { id: string; name: string; email: string; roles: string[] }[] }>('/users');
   const learners = useApi<{ learners: { id: string; name: string }[] }>('/learners');
   const act = useAction();
@@ -47,7 +47,7 @@ export function Classes() {
               <li key={c.id} className="card static class-card">
                 <div className="class-top"><Link className="class-name" to={`/classes/${c.id}`}>{c.name}</Link>
                   <Link className={done ? 'btn secondary sm' : 'btn sm'} to={`/classes/${c.id}`}>{done ? 'View attendance' : c.learners ? 'Take attendance' : 'Open'}</Link></div>
-                <span className="muted">{c.learners} learner{c.learners === 1 ? '' : 's'} · {c.teachers.join(', ') || 'No teacher yet'}</span>
+                <span className="muted">{new Set(classes.data!.classes.map((x) => x.year)).size > 1 && c.year ? `${c.year} · ` : ''}{c.learners} learner{c.learners === 1 ? '' : 's'} · {c.teachers.join(', ') || 'No teacher yet'}</span>
                 {c.learners > 0 && <><Meter value={c.markedToday} max={c.learners} label={`${c.name} attendance today`} /><small className="muted">{done ? 'Attendance done today' : `${c.markedToday} of ${c.learners} marked today`}</small></>}
                 <details className="manage" onToggle={(e) => { if (e.currentTarget.open) setOpen(c.id); }}><summary>Teachers and learners</summary>
                   <form className="row" onSubmit={(e) => link(e, c.id, 'teachers', 'userId')}>

@@ -934,3 +934,9 @@
 934|Matikan akses masuk anak ini? Sesi yang terbuka langsung berakhir.
 935|Rilis nilai ini kepada keluarga? Mereka akan diberi tahu.
 936|Rilis ke keluarga
+937|Kenaikan selesai. Arsipkan tahun lama dan aktifkan yang baru.
+938|Kelas ditambahkan.
+939|{n} kelas belum masuk tahun mana pun.
+940|Masukkan ke tahun lama
+941|{year} belum punya kelas.
+942|Buat kelas yang sama di sana

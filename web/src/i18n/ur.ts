@@ -936,4 +936,10 @@ export const ur: Record<string, string> = {
   'Switch off this child’s own sign-in? Their open sessions stop at once.': 'اس بچے کا سائن ان بند کریں؟ کھلے سیشن فوراً ختم ہو جائیں گے۔',
   'Release these marks to families? They are notified.': 'یہ نمبر خاندانوں کو جاری کریں؟ انہیں اطلاع دی جائے گی۔',
   'Release to families': 'خاندانوں کو جاری کریں',
+  'Rollover done. Now archive the old year and make the new one active.': 'رول اوور ہو گیا۔ اب پرانا سال محفوظ کریں اور نیا سال فعال کریں۔',
+  'Classes added.': 'جماعتیں شامل ہو گئیں۔',
+  '{n} classes are not in any year.': '{n} جماعتیں کسی سال میں نہیں۔',
+  'Put them in the old year': 'انہیں پرانے سال میں رکھیں',
+  '{year} has no classes yet.': '{year} میں ابھی کوئی جماعت نہیں۔',
+  'Make the same classes in it': 'اس میں وہی جماعتیں بنائیں',
 };

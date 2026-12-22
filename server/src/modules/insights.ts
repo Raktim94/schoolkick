@@ -17,7 +17,7 @@ export function insightsModule(k: Kernel) {
     const classes = (await q.query(
       `select c.id, c.name, count(l.id)::int as learners from classes c
          left join enrollments e on e.class_id = c.id left join learners l on l.id = e.learner_id and not l.archived
-        where c.tenant_id = $1 group by c.id order by c.name`, [p.tenantId])).rows;
+        where c.tenant_id = $1 and not exists (select 1 from academic_years y where y.id = c.year_id and y.status = 'archived') group by c.id order by c.name`, [p.tenantId])).rows;
     const corrections = (await q.query(
       `select a.created_at as "at", u.name as actor, l.name as learner, c.name as class, a.meta->>'from' as "from", a.meta->>'to' as "to", a.meta->>'reason' as reason
          from audit_events a join users u on u.id = a.actor_id

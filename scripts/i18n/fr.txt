@@ -934,3 +934,9 @@
 934|Désactiver la connexion de cet élève ? Ses sessions s’arrêtent aussitôt.
 935|Communiquer ces notes aux familles ? Elles sont prévenues.
 936|Communiquer aux familles
+937|Passage effectué. Archivez l’ancienne année et activez la nouvelle.
+938|Classes ajoutées.
+939|{n} classes ne sont dans aucune année.
+940|Les mettre dans l’ancienne année
+941|{year} n’a pas encore de classes.
+942|Y créer les mêmes classes

@@ -1,4 +1,4 @@
-import { EditBox } from './Corrections';
+import { EditBox, LearnerSelect } from './Corrections';
 import { confirmDialog, promptDialog } from './dialogs';
 import { FamilyProgressCards } from './ProgressCard';
 import { Fragment, useEffect, useRef, useState } from 'react';
@@ -270,7 +270,7 @@ export function ReportCards() {
   const cards = useApi<{ reportCards: Card[] }>('/report-cards');
   const years = useApi<{ years: Year[] }>('/academic/years');
   const learners = useApi<{ learners: { id: string; name: string }[] }>('/learners');
-  const classes = useApi<{ classes: { id: string; name: string }[] }>('/classes');
+  const classes = useApi<{ classes: { id: string; name: string; year: string | null }[] }>('/classes?past=1');
   const [yearId, setYearId] = useState('');
   const [prev, setPrev] = useState<{ learner: { name: string }; subjects: Subj[]; overall: Overall } | null>(null);
   const act = useAction();
@@ -288,7 +288,7 @@ export function ReportCards() {
       <PageHead title="Report cards" sub="Built only from marks already released. A new version withdraws the old one, with a reason." />
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; act.run(async () => { setPrev(await api('POST', '/report-cards/preview', one(f))); }); }}>
-        <label>Learner<select name="learnerId" required defaultValue=""><option value="" disabled>Choose…</option>{learners.data?.learners.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+        <LearnerSelect name="learnerId" label="Learner" learners={learners.data?.learners ?? []} />
         {period$}
         <label>Reason (only when reissuing)<input name="reason" maxLength={300} /></label>
         <button className="btn secondary" disabled={act.busy}>Preview</button>
@@ -300,7 +300,7 @@ export function ReportCards() {
         <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; act.run(async () => {
           const r = await api<{ issued: number; alreadyIssued: number; noResults: string[] }>('POST', '/report-cards/issue-class', { classId: g(f, 'classId'), ...body(f) });
           cards.reload(); return `${r.issued} issued, ${r.alreadyIssued} already had one${r.noResults.length ? `, no released results yet for ${r.noResults.join(', ')}` : ''}.`; }); }}>
-          <label>Class<select name="classId" required defaultValue=""><option value="" disabled>Choose…</option>{classes.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <label>Class<select name="classId" required defaultValue=""><option value="" disabled>Choose…</option>{classes.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}{c.year ? ` (${c.year})` : ''}</option>)}</select></label>
           {period$}
           <button className="btn" disabled={act.busy}>Issue for the class</button></form></details>
       {cards.loading ? <Loading /> : !cards.data?.reportCards.length ? <Empty title="No report cards issued" /> : (

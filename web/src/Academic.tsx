@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { confirmDialog } from './dialogs';
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -44,7 +45,7 @@ export function AcademicYears({ canDecide }: { canDecide: boolean }) {
             <li key={y.id} className="card static">
               <b>{y.name}</b>
               <span className="muted">{y.startsOn} to {y.endsOn}. <b>{STATUS_TEXT[y.status]}</b>{y.current ? ' (in session today)' : ''}</span>
-              {y.terms.length > 0 && <table className="table"><caption>Terms</caption><thead><tr><th>Term</th><th>From</th><th>To</th><th><span className="sr">Actions</span></th></tr></thead><tbody>{y.terms.map((t) => <tr key={t.id}><td>{t.name}</td><td className="nw">{t.startsOn}</td><td className="nw">{t.endsOn}</td><td>{y.status !== 'archived' && <button className="link" aria-label={`Remove ${t.name}`} onClick={() => drop(`terms/${t.id}`, `Remove ${t.name}?`)}>Remove</button>}</td></tr>)}</tbody></table>}
+              {y.terms.length > 0 && <table className="table"><caption>Terms</caption><thead><tr><th>Term</th><th>From</th><th>To</th><th><span className="sr">Actions</span></th></tr></thead><tbody>{y.terms.map((tm) => <tr key={tm.id}><td>{tm.name}</td><td className="nw">{tm.startsOn}</td><td className="nw">{tm.endsOn}</td><td>{y.status !== 'archived' && <button className="link" aria-label={`Remove ${tm.name}`} onClick={() => drop(`terms/${tm.id}`, `Remove ${tm.name}?`)}>Remove</button>}</td></tr>)}</tbody></table>}
               {y.holidays.length > 0 && <table className="table"><caption>Holidays</caption><thead><tr><th>Day</th><th>Name</th><th><span className="sr">Actions</span></th></tr></thead><tbody>{y.holidays.map((h) => <tr key={h.id}><td className="nw">{h.day}</td><td>{h.name}</td><td>{y.status !== 'archived' && <button className="link" aria-label={`Remove ${h.name}`} onClick={() => drop(`holidays/${h.id}`, `Remove ${h.name}?`)}>Remove</button>}</td></tr>)}</tbody></table>}
               {y.status !== 'archived' && <>
                 <form className="row" onSubmit={submit(`/academic/years/${y.id}/terms`, ['name', 'startsOn', 'endsOn'], 'Term added.')}>
@@ -81,7 +82,10 @@ function Rollover({ years, classes, canCommit, onDone }: { years: Year[]; classe
   const toClasses = useMemo(() => classes.filter((c) => c.yearId === to), [classes, to]);
   const payload = () => ({ fromYearId: from, toYearId: to, mappings: fromClasses.filter((c) => map[c.id]).map((c) => ({ fromClassId: c.id, toClassId: map[c.id] === '__grad' ? null : map[c.id] })), idempotencyKey: key });
   const preview = () => act.run(async () => { setPlan(await api<Plan>('POST', '/academic/rollover/preview', payload())); });
-  const commit = () => act.run(async () => { await api('POST', '/academic/rollover/commit', payload()); setPlan(null); onDone(); return 'Rollover done. Learners are enrolled in the new year.'; });
+  const commit = () => act.run(async () => { await api('POST', '/academic/rollover/commit', payload()); setPlan(null); onDone(); return t('Rollover done. Now archive the old year and make the new one active.'); });
+  const fill = (yearId: string, body: object) => act.run(async () => { await api('POST', `/academic/years/${yearId}/classes`, body); setPlan(null); onDone(); return t('Classes added.'); });
+  const loose = classes.filter((c) => !c.yearId).length;
+  const toName = years.find((y) => y.id === to)?.name ?? '';
   return (
     <section className="card static" aria-labelledby="ro-h">
       <h2 id="ro-h">Rollover wizard</h2>
@@ -90,7 +94,9 @@ function Rollover({ years, classes, canCommit, onDone }: { years: Year[]; classe
         <label>From<select value={from} onChange={(e) => { setFrom(e.target.value); setPlan(null); setMap({}); }}><option value="">Choose…</option>{open.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
         <label>To<select value={to} onChange={(e) => { setTo(e.target.value); setPlan(null); }}><option value="">Choose…</option>{open.filter((y) => y.id !== from).map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
       </div>
-      {from && to && (fromClasses.length === 0 ? <Empty title="No classes in the from-year" hint="Assign classes to that year on the Classes page first." /> : (
+      {from && loose > 0 && <p className="row tight"><span>{t('{n} classes are not in any year.', { n: loose })}</span><button type="button" className="btn secondary" disabled={act.busy} onClick={() => fill(from, {})}>{t('Put them in the old year')}</button></p>}
+      {from && to && fromClasses.length > 0 && toClasses.length === 0 && <p className="row tight"><span>{t('{year} has no classes yet.', { year: toName })}</span><button type="button" className="btn" disabled={act.busy} onClick={() => fill(to, { copyFrom: from })}>{t('Make the same classes in it')}</button></p>}
+      {from && to && (fromClasses.length === 0 ? <Empty title="No classes in the from-year" hint="Classes join the year that is active when they are made." /> : (
         <table className="table"><caption>Where each class goes</caption><thead><tr><th>Class</th><th>Learners</th><th>Next year</th></tr></thead><tbody>
           {fromClasses.map((c) => <tr key={c.id}><td>{c.name}</td><td>{c.learners}</td><td>
             <select aria-label={`Destination for ${c.name}`} value={map[c.id] ?? ''} onChange={(e) => { setMap({ ...map, [c.id]: e.target.value }); setPlan(null); }}>

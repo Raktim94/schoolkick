@@ -936,4 +936,10 @@ export const bn: Record<string, string> = {
   'Switch off this child’s own sign-in? Their open sessions stop at once.': 'এই শিশুর সাইন-ইন বন্ধ করবেন? খোলা সেশন সঙ্গে সঙ্গে বন্ধ হবে।',
   'Release these marks to families? They are notified.': 'এই নম্বর পরিবারগুলোকে প্রকাশ করবেন? তাদের জানানো হবে।',
   'Release to families': 'পরিবারকে প্রকাশ করুন',
+  'Rollover done. Now archive the old year and make the new one active.': 'রোলওভার হয়েছে। এখন পুরোনো বছর আর্কাইভ করে নতুনটি সক্রিয় করুন।',
+  'Classes added.': 'ক্লাস যোগ হয়েছে।',
+  '{n} classes are not in any year.': '{n}টি ক্লাস কোনো বছরে নেই।',
+  'Put them in the old year': 'পুরোনো বছরে রাখুন',
+  '{year} has no classes yet.': '{year}-এ এখনো কোনো ক্লাস নেই।',
+  'Make the same classes in it': 'সেখানে একই ক্লাস তৈরি করুন',
 };

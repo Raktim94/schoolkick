@@ -936,4 +936,10 @@ export const id: Record<string, string> = {
   'Switch off this child’s own sign-in? Their open sessions stop at once.': 'Matikan akses masuk anak ini? Sesi yang terbuka langsung berakhir.',
   'Release these marks to families? They are notified.': 'Rilis nilai ini kepada keluarga? Mereka akan diberi tahu.',
   'Release to families': 'Rilis ke keluarga',
+  'Rollover done. Now archive the old year and make the new one active.': 'Kenaikan selesai. Arsipkan tahun lama dan aktifkan yang baru.',
+  'Classes added.': 'Kelas ditambahkan.',
+  '{n} classes are not in any year.': '{n} kelas belum masuk tahun mana pun.',
+  'Put them in the old year': 'Masukkan ke tahun lama',
+  '{year} has no classes yet.': '{year} belum punya kelas.',
+  'Make the same classes in it': 'Buat kelas yang sama di sana',
 };

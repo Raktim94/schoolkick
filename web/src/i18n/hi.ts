@@ -822,4 +822,10 @@ export const hi: Record<string, string> = {
   'Switch off this child’s own sign-in? Their open sessions stop at once.': 'इस बच्चे का साइन-इन बंद करें? खुले सत्र तुरंत रुक जाएंगे।',
   'Release these marks to families? They are notified.': 'ये अंक परिवारों को जारी करें? उन्हें सूचना जाएगी।',
   'Release to families': 'परिवारों को जारी करें',
+  'Rollover done. Now archive the old year and make the new one active.': 'रोलओवर हो गया। अब पुराने साल को संग्रहित करें और नए साल को सक्रिय करें।',
+  'Classes added.': 'कक्षाएँ जोड़ी गईं।',
+  '{n} classes are not in any year.': '{n} कक्षाएँ किसी साल में नहीं हैं।',
+  'Put them in the old year': 'उन्हें पुराने साल में रखें',
+  '{year} has no classes yet.': '{year} में अभी कोई कक्षा नहीं है।',
+  'Make the same classes in it': 'उसमें वही कक्षाएँ बनाएँ',
 };

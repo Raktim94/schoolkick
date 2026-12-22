@@ -934,3 +934,9 @@
 934|¿Desactivar el acceso propio de este alumno? Sus sesiones se cierran de inmediato.
 935|¿Publicar estas notas a las familias? Se les avisará.
 936|Publicar a las familias
+937|Traspaso hecho. Ahora archive el año anterior y active el nuevo.
+938|Clases añadidas.
+939|{n} clases no están en ningún año.
+940|Ponerlas en el año anterior
+941|{year} todavía no tiene clases.
+942|Crear las mismas clases en él

@@ -235,7 +235,7 @@ export function marksModule(k: Kernel) {
     if (!(await x.q.query('select 1 from classes where id = $1 and tenant_id = $2', [classId, x.p.tenantId])).rowCount) throw new ApiError(404, 'not_found', 'Class not found');
     await period(x, yearId, termId);
     const passPercent = passOf(b.passPercent);
-    const ls = (await x.q.query('select l.id, l.name, l.external_id from enrollments e join learners l on l.id = e.learner_id where e.class_id = $1 and not l.archived order by l.name', [classId])).rows;
+    const ls = (await x.q.query('select l.id, l.name, l.external_id from enrollments e join learners l on l.id = e.learner_id where e.class_id = $1 and (not l.archived or l.left_on is not null) order by l.name', [classId])).rows;
     const out = { issued: 0, alreadyIssued: 0, noResults: [] as string[] };
     for (const l of ls) {
       const r = await issueCard(x, l, yearId, termId, null, 'skip', passPercent);

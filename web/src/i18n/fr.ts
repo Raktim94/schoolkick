@@ -936,4 +936,10 @@ export const fr: Record<string, string> = {
   'Switch off this child’s own sign-in? Their open sessions stop at once.': 'Désactiver la connexion de cet élève ? Ses sessions s’arrêtent aussitôt.',
   'Release these marks to families? They are notified.': 'Communiquer ces notes aux familles ? Elles sont prévenues.',
   'Release to families': 'Communiquer aux familles',
+  'Rollover done. Now archive the old year and make the new one active.': 'Passage effectué. Archivez l’ancienne année et activez la nouvelle.',
+  'Classes added.': 'Classes ajoutées.',
+  '{n} classes are not in any year.': '{n} classes ne sont dans aucune année.',
+  'Put them in the old year': 'Les mettre dans l’ancienne année',
+  '{year} has no classes yet.': '{year} n’a pas encore de classes.',
+  'Make the same classes in it': 'Y créer les mêmes classes',
 };

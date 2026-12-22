@@ -934,3 +934,9 @@
 934|Desativar o acesso deste aluno? As sessões abertas terminam de imediato.
 935|Divulgar estas notas às famílias? Serão avisadas.
 936|Divulgar às famílias
+937|Transição feita. Agora arquive o ano antigo e ative o novo.
+938|Turmas adicionadas.
+939|{n} turmas não estão em nenhum ano.
+940|Colocá-las no ano antigo
+941|{year} ainda não tem turmas.
+942|Criar nele as mesmas turmas

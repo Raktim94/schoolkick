@@ -144,6 +144,26 @@ for (const width of [375, 1440]) {
   const head = await page.evaluate(() => ({ title: document.querySelector('main h1').getBoundingClientRect().top, help: document.querySelector('.help-btn')?.getBoundingClientRect().bottom }));
   assert.ok(head.help === undefined || head.title < head.help, `${width}: the title is beside Help, not below it`);
 
+  // Year end from the screens: next year gets the same classes, every class is mapped, preview, commit.
+  await api('POST', `/classes/${cls}/enrollments`, { learnerId: kid });
+  const next = (await api('POST', '/academic/years', { name: 'Year 2999', startsOn: '2999-04-01', endsOn: '3000-03-31' })).id;
+  await open(page, '/app/years');
+  await press(page, 'Roll over to next year');
+  const pick = async (label, value) => {
+    const found = await page.evaluate((l, v) => { const s = [...document.querySelectorAll('main select')].find((e) => e.getAttribute('aria-label') === l || e.closest('label')?.firstChild?.textContent.trim() === l); if (!s) return false; const o = [...s.options].find((x) => x.value === v || x.text === v); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, o.value); s.dispatchEvent(new Event('change', { bubbles: true })); return true; }, label, value);
+    assert.ok(found, `${width}: a "${label}" choice`); await wait(300);
+  };
+  await pick('From', year); await pick('To', next);
+  await press(page, 'Make the same classes in it');
+  await pick('Destination for Class 1B', 'Class 1B');
+  await press(page, 'Preview (changes nothing)');
+  assert.match(await text(page), /1 promoted/, `${width}: the preview counts the move`);
+  await press(page, 'Commit rollover');
+  assert.match(await text(page), /Rollover done/, `${width}: committed`);
+  await fits(page, 'years');
+  const after = (await api('GET', `/learners/${kid}/360`)).classes;
+  assert.ok(after.some((c) => c.year === 'Year 2999'), `${width}: the learner is in the new year's class`);
+
   // A disabled button is still readable.
   await open(page, '/app/imports');
   assert.equal(await page.$eval('main button:disabled', (b) => getComputedStyle(b).opacity), '1', `${width}: disabled buttons are not faded out`);

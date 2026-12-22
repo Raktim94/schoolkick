@@ -49,6 +49,8 @@ describe('academic years and rollover', () => {
     assert.equal(Number((await env.db.query('select count(*) from enrollments where class_id = any($1)', [[n5, n6]])).rows[0].count), 0, 'preview changes nothing');
     const done = await o.post('/api/v1/academic/rollover/commit', { ...good, idempotencyKey: 'key-one-1234' });
     assert.equal(done.status, 201); assert.equal(done.data.enrolled, 2);
+    const left = (await o.get('/api/v1/learners/left')).data.learners as { name: string; reason: string }[];
+    assert.equal(left.length, 2, 'graduates are recorded as having left'); assert.match(left[0]!.reason, /^Graduated/);
     const again = await o.post('/api/v1/academic/rollover/commit', { ...good, idempotencyKey: 'key-one-1234' });
     assert.equal(again.data.repeated, true);
     assert.equal(Number((await env.db.query('select count(*) from enrollments where class_id = any($1)', [[n5, n6]])).rows[0].count), 2);

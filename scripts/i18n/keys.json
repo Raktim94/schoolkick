@@ -934,5 +934,11 @@
 "Use this for money paid back, and also to cancel a payment typed in by mistake. The owner approves it and the receipt stays on record.",
 "Switch off this child’s own sign-in? Their open sessions stop at once.",
 "Release these marks to families? They are notified.",
-"Release to families"
+"Release to families",
+"Rollover done. Now archive the old year and make the new one active.",
+"Classes added.",
+"{n} classes are not in any year.",
+"Put them in the old year",
+"{year} has no classes yet.",
+"Make the same classes in it"
 ]

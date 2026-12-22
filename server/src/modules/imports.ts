@@ -63,7 +63,7 @@ async function validate(a: Actor, kind: Kind, input: string[][], chosen: Record<
   const accounts = new Map<string, { roles: string[] }>(); // every account named in this file, by email
   const wantEmails = [...col('guardian_email'), ...col('email')].map((e) => e.toLowerCase());
   if (wantEmails.length) for (const r of (await a.q.query('select lower(email) e, roles from users where tenant_id = $1 and lower(email) = any($2)', [t, wantEmails])).rows) accounts.set(r.e, { roles: r.roles });
-  const knownClasses = new Set((await a.q.query('select lower(name) n from classes where tenant_id = $1', [t])).rows.map((r) => r.n as string));
+  const knownClasses = new Set((await a.q.query('select lower(name) n from classes where tenant_id = $1 and (year_id is null or year_id not in (select id from academic_years where status = \'archived\'))', [t])).rows.map((r) => r.n as string));
   const newClasses = new Set<string>(), newGuardians = new Set<string>(), linkCount = { n: 0 }, enrolCount = { n: 0 };
   const classNames = (row: number, v: string) => { const out = list(v); for (const c of out) { if (c.length > 120) flag(row, 'class', 'Class names can be at most 120 characters'); if (!knownClasses.has(c.toLowerCase())) newClasses.add(c); } return out; };
   const guardianFor = (row: number, em: string, nm: string, field: string): Person | null => {
@@ -200,7 +200,7 @@ export async function applyBatch(a: Actor, batchId: string): Promise<{ created: 
   const classId = async (name: string) => {
     const key = name.toLowerCase(); let id = classIds.get(key);
     if (!id) {
-      id = (await q.query('select id from classes where tenant_id = $1 and lower(name) = $2', [t, key])).rows[0]?.id as string | undefined;
+      id = (await q.query('select id from classes where tenant_id = $1 and lower(name) = $2 and (year_id is null or year_id not in (select id from academic_years where status = \'archived\')) order by created_at desc', [t, key])).rows[0]?.id as string | undefined;
       if (!id) { id = (await q.query('insert into classes (tenant_id, name) values ($1,$2) returning id', [t, name])).rows[0].id as string; items.push(['classes', id, null]); }
       classIds.set(key, id);
     }

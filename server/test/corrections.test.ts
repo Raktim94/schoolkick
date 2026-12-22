@@ -99,6 +99,26 @@ describe('classes', () => {
   });
 });
 
+describe('year end', () => {
+  it('a class made while a year is in session belongs to it; next year can copy the classes; archived classes drop off', async () => {
+    const s = client(env.app), a = api(s);
+    await a.ok('/tenants', { institution: 'Year School', name: 'Year Owner', email: 'y@fix.test', password: PW, timezone: 'UTC' });
+    const before = (await a.ok('/classes', { name: 'Class 1' })).id;
+    const y1 = (await a.ok('/academic/years', { name: 'Y1', startsOn: '2030-04-01', endsOn: '2031-03-31' })).id;
+    await a.ok(`/academic/years/${y1}/status`, { status: 'active' });
+    await a.ok('/classes', { name: 'Class 2' });
+    let classes = (await a.get('/classes')).classes;
+    assert.deepEqual(classes.map((c: { year: string }) => c.year), ['Y1', 'Y1'], 'earlier and later classes are both in the year');
+    const y2 = (await a.ok('/academic/years', { name: 'Y2', startsOn: '2031-04-01', endsOn: '2032-03-31' })).id;
+    assert.equal((await a.ok(`/academic/years/${y2}/classes`, { copyFrom: y1 })).added, 2);
+    assert.equal((await a.ok(`/academic/years/${y2}/classes`, { copyFrom: y1 })).added, 0, 'copying twice adds nothing');
+    await a.ok(`/academic/years/${y1}/status`, { status: 'archived' });
+    classes = (await a.get('/classes')).classes;
+    assert.equal(classes.length, 2); assert.ok(classes.every((c: { id: string; year: string }) => c.year === 'Y2' && c.id !== before));
+    assert.equal((await a.get('/classes?past=1')).classes.length, 4);
+  });
+});
+
 describe('homework, notices, events, years, assessments', () => {
   it('homework can be corrected, deleted and put back', async () => {
     const id = (await api(teacher).ok('/homework', { classId: ids.cls, title: 'Raed ch 1', dueOn: '2999-01-01' })).id;

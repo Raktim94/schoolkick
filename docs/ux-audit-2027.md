@@ -32,6 +32,10 @@ Status: `open`, `fixed` (with test), `issue` (too large, tracked).
 | 22 | M | owner, registrar | Admissions | A typo in an application (child or guardian name, email) cannot be corrected. | fixed | `server/test/corrections.test.ts` |
 | 23 | M | owner, registrar | Years | A mistyped term or holiday cannot be removed. | fixed | `server/test/corrections.test.ts` |
 | 24 | M | owner, registrar, teacher | Marks | An assessment created by mistake cannot be renamed or removed. | fixed | `server/test/corrections.test.ts` |
+| 25 | C | owner | Academic years | No screen puts a class into a year, so the year-end rollover cannot be done at all. | fixed | `server/test/corrections.test.ts`, `e2e/corrections.mjs` |
+| 26 | H | owner | Rollover | "Graduating (leaves)" left the learner on the books as a current pupil. | fixed | `server/test/academic.test.ts` |
+| 27 | H | all staff | Classes, attendance | After a rollover the old year's classes stay listed beside the new ones with the same names. | fixed | `server/test/corrections.test.ts` |
+| 28 | M | owner | Report cards | The learner picker cannot be searched; "issue for the class" would skip graduates. | fixed | `e2e/exam-job.mjs` (class issue); graduate case not tested |
 
 ## Not covered yet
 
