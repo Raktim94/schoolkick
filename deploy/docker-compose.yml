@@ -19,6 +19,7 @@ services:
       SITE_ONLY: ${SITE_ONLY:-0}
       DEMO_URL: ${DEMO_URL:-}
       DEMO_MODE: ${DEMO_MODE:-0}
+      DEMO_SEED: ${DEMO_SEED:-0} # 1 = fill an empty database with the fictional US demo school (public demo only)
       TRUST_PROXY: ${TRUST_PROXY:-1}
       REQUIRE_STAFF_MFA: ${REQUIRE_STAFF_MFA:-0}
       SMTP_URL: ${SMTP_URL:-}

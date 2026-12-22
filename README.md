@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/Raktim94/schoolkick/blob/main/LICENSE"><img alt="License: AGPL-3.0-only" src="https://img.shields.io/github/license/Raktim94/schoolkick"></a>
-  <img alt="Version 0.5.0 in source" src="https://img.shields.io/badge/version-0.5.0%20(early%20release)-blue">
+  <img alt="Version 0.6.0 in source" src="https://img.shields.io/badge/version-0.6.0%20(early%20release)-blue">
   <img alt="Node.js 22.18 or newer" src="https://img.shields.io/badge/node-%E2%89%A522.18-339933">
   <img alt="PostgreSQL 16" src="https://img.shields.io/badge/postgresql-16-336791">
   <a href="https://github.com/Raktim94/schoolkick/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/Raktim94/schoolkick/actions/workflows/ci.yml/badge.svg"></a>
@@ -40,7 +40,7 @@ Looking for the best free school management software for your school? Compare Sc
 > **Before using real learner data:** this release has had no independent security, accessibility or legal audit, and you, the operator, are responsible for HTTPS, backups, access control and local children's-data requirements. See [security, privacy and operations](docs/wiki/10-security-privacy-operations.md).
 
 <p align="center">
-  <img src="docs/features-animated.svg" alt="Animated strip of five working features: attendance, corrections, family view, fees with UPI, and CSV import" width="100%">
+  <img src="docs/features-animated.svg" alt="Animated strip of five working features: attendance, corrections, family view, fees, and CSV import" width="100%">
 </p>
 
 ## What this is
@@ -51,7 +51,7 @@ It is built around one job per role, so each person sees only what they need:
 
 - a **teacher** marks only the exceptions in a class, from a phone;
 - a **guardian** opens a browser link and sees only their own learners (no app to install);
-- the **office** imports learners from CSV, issues numbered fee invoices, confirms cash and UPI QR payments, prints receipts, and runs exam registration;
+- the **office** imports learners from CSV, issues numbered fee invoices, confirms cash, check and ACH payments, prints receipts, and runs exam registration;
 - the **registrar and academic staff** run admissions, the timetable, marks and report cards, transport, the library, hostel, certificates and staff records;
 - the **owner** reviews the school overview and the audit log, sets roles and campuses, and runs payroll.
 
@@ -68,7 +68,7 @@ Your data lives in a PostgreSQL database you administer. There is no subscriptio
 
 - **A correction history nobody can edit.** Useful when attendance drives exam eligibility or fee disputes.
 - **Families without another app.** Guardians use a normal browser link; learners and guardians are linked explicitly.
-- **UPI-first fee collection (India).** A UPI QR payment is recorded by the guardian and confirmed by the office against the bank statement, then a PDF receipt with a verification code is issued. No gateway fees. A card or bank payment gateway is not available yet.
+- **Fees in your own currency (US dollars by default).** Finance creates invoices and records check, ACH, wire or cash payments against them; a numbered PDF receipt with a verification code follows. No gateway fees. Card payments are not available yet (a test provider only). Schools in India can switch an institution to INR to use UPI QR payments.
 - **Safe imports.** CSV import shows a row-by-row preview of errors first; invalid input creates no partial records.
 - **One command to run.** Ubuntu or Debian one-liner, a CasaOS/ZimaOS import, Docker Compose, or from source.
 - **Small and inspectable.** TypeScript, Hono, React and PostgreSQL; AGPL-3.0-only source you can read.
@@ -80,7 +80,7 @@ Your data lives in a PostgreSQL database you administer. There is no subscriptio
 3. **Add classes and people.** Create classes and teacher accounts; add learners one by one or import a CSV (`name`, `external_id`, `guardian_email`) and fix any row the preview flags.
 4. **Link guardians.** Each learner is linked to a guardian account, who then sees only that learner.
 5. **Take attendance.** A teacher opens a class on a phone, marks the exceptions and saves. To change a saved mark they enter a reason; the original stays in the history.
-6. **Run fees.** Finance creates invoices, records cash or confirms a guardian's UPI payment, and the guardian can download the receipt.
+6. **Run fees.** Finance creates invoices and records a check, ACH or cash payment; the guardian can download the receipt.
 7. **Register exams.** The registrar opens a registration window; eligibility uses attendance and fees; hall tickets are generated with room, seat and time.
 8. **Enter marks.** Teachers enter marks per assessment; a registrar approves and releases them, and report cards are issued from released marks.
 9. **Review.** The owner checks the overview and the audit log of recent changes.
@@ -94,7 +94,7 @@ Each item is backed by a named test in the status ledger, [`docs/traceability.md
 - **Guided workflow:** a short menu per role (at most seven entries, every common task within two clicks), a searchable Modules page, a "Needs you today" worklist for teachers, finance and parents, Playbooks (standard procedures with live status, including a teacher's day and a family's), and one next-step card after a completed action. See [menu, playbooks and next steps](docs/wiki/21-menu-playbooks-next-steps.md).
 - **Family view:** guardians see only linked learners, with attendance, fees, exams, report cards, events (with yes/maybe/no answers) and conversations with teachers. Learners aged 13 and over can have their own sign-in.
 - **People and records:** learner profiles with a 30-day summary and append-only staff notes, households and custody restrictions, ID cards, admissions pipeline with waitlist, CSV and import centre, staff records and leave, data-rights requests.
-- **Fees:** fee plans with instalments, concessions needing a second approver, class-wide invoicing, cash and UPI QR payments confirmed by the office, PDF receipts with a verification code, refunds, reconciliation, accounting CSV, and a guardian statement. Online card or bank checkout exists only against a **test provider**; no live payment gateway has been run.
+- **Fees:** fee plans with instalments, concessions needing a second approver, class-wide invoicing, cash, check and ACH payments recorded by the office, PDF receipts with a verification code, refunds, reconciliation, accounting CSV, and a guardian statement. Online card or bank checkout exists only against a **test provider**; no live payment gateway has been run.
 - **Academics:** years and terms with rollover, a conflict-free timetable with substitutions, homework, notices, exam schedule and hall tickets, marks entry with submit, approve and release, versioned report cards with a mark sheet PDF, and college programmes, transcripts, faculty and placements.
 - **Progress cards and India records:** a competency card in the shape of the PARAKH Holistic Progress Card (not board certified), and PEN, APAAR ID and UDISE code with parental consent and a CSV working list (not an official upload format). [Details](docs/wiki/22-progress-cards-and-india.md).
 - **Moving in and reaching families:** imports that recognise common column names, fee slip and notice printing, and SMS or WhatsApp through your own provider webhook (tested against a mock only). [Importing](docs/wiki/23-moving-from-another-system.md), [messaging](docs/wiki/24-messaging-and-printing.md).
@@ -112,7 +112,7 @@ Each item is backed by a named test in the status ledger, [`docs/traceability.md
 | Administrator (owner) | Set up the institution, accounts and classes; review overview, audit log; approve refunds |
 | Registrar | Manage learners, classes, imports and exams |
 | Teacher | Take and correct attendance for assigned classes |
-| Finance | Invoice, record cash/UPI, reconcile, request refunds |
+| Finance | Invoice, record cash/check/ACH, reconcile, request refunds |
 | Parent or guardian | See linked learners, pay or check fees, register for exams |
 
 Permissions in detail: [roles and data boundaries](docs/wiki/04-roles-and-permissions.md).
@@ -125,17 +125,13 @@ Recorded from the running app with fictional demonstration data. Each clip comes
 |---|---|
 | ![Teacher takes a class register on a phone, saves it, then corrects one mark with a reason that is kept in the history](docs/gifs/attendance.gif) | ![Guardian signs in on a phone and sees only their own learner, a corrected mark, fees and exam registration](docs/gifs/family.gif) |
 
-| Fees: UPI payment confirmed by the office | Import: CSV preview before anything is saved |
+| Import: CSV preview before anything is saved | Overview, Ctrl+K search and dark theme |
 |---|---|
-| ![Guardian pays a fee with a UPI QR code and enters the transaction ID; finance confirms it against the bank statement and a receipt is issued](docs/gifs/upi-payment.gif) | ![Owner pastes a CSV, sees the problem row in the preview, fixes it and imports two learners](docs/gifs/csv-import.gif) |
-
-| Overview, Ctrl+K search and dark theme |
-|---|
-| ![Owner overview with an animated attendance figure, then a Ctrl+K command palette to jump to Fees, then the dark theme](docs/gifs/overview-palette.gif) |
+| ![Owner pastes a CSV, sees the problem row in the preview, fixes it and imports two learners](docs/gifs/csv-import.gif) | ![Owner overview with an animated attendance figure, then a Ctrl+K command palette to jump to Fees, then the dark theme](docs/gifs/overview-palette.gif) |
 
 ## Screenshots
 
-All names and records in screenshots are fictional demonstration data. They are retaken from the running app by `e2e/run.mjs`, `e2e/fees.mjs` and `e2e/module-shots.mjs`.
+All names and records in screenshots are fictional demonstration data. They are retaken from the running app (a fictional US school, amounts in dollars) by `scripts/us-shots.mjs`; start the server with `DEMO_SEED=1` on an empty database first.
 
 ![SchoolKick school overview on desktop in the redesigned interface](docs/screenshots/dashboard-desktop.png)
 
@@ -254,8 +250,8 @@ Yes. A changed mark needs a reason. The original entry, the new entry, the perso
 **Do parents need to install an app?**
 No. Guardians sign in from a phone or computer browser and see only their linked learners' attendance, fees and exams.
 
-**Can I collect school fees with UPI?**
-You can record cash and UPI QR payments. A guardian submits the UPI transaction ID and the office confirms it against the bank statement before a receipt is issued. A card or bank payment gateway is not available yet.
+**Can I collect tuition and fees?**
+You can create invoices in dollars (or any ISO currency) and record check, ACH, wire or cash payments; the office issues a numbered receipt. UPI QR payments exist for INR schools only. A card payment gateway is not available yet.
 
 **Can I import students from Excel?**
 Export the sheet as CSV with `name`, `external_id` and `guardian_email` columns. SchoolKick previews every row and reports problems before saving anything.
@@ -279,7 +275,7 @@ It is self-hosted, so it runs on your own network without any cloud service. A t
 
 [OrderRestro](https://github.com/Raktim94/nodedr-restaurant-pos) (restaurant POS) · [Rechvix](https://rechvix.nodedr.com/) (GST billing) · [KinetiRx](https://kinetirx.nodedr.com/) (pharmacy) · [Submify](https://submify.nodedr.com/) (forms) · [all products](https://www.nodedr.com/).
 
-**Topics:** school management software, school attendance app, open source school ERP, self-hosted, guardian portal, school fee management, UPI QR, exam registration, CSV import, PostgreSQL, TypeScript, CasaOS, ZimaOS, Docker.
+**Topics:** school management software, school attendance app, open source school ERP, self-hosted, guardian portal, school fee management, US dollar invoices, check and ACH payments, exam registration, CSV import, PostgreSQL, TypeScript, CasaOS, ZimaOS, Docker.
 
 ## Technology
 

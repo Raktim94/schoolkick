@@ -38,7 +38,7 @@ describe('fees and verified payments', () => {
 
   before(async () => {
     owner = client(env.app);
-    assert.equal((await owner.post('/api/v1/tenants', { institution: 'Fee School', name: 'Owner', email: 'o@fee.test', password: PW, timezone: 'Asia/Kolkata' })).status, 201);
+    assert.equal((await owner.post('/api/v1/tenants', { institution: 'Fee School', name: 'Owner', email: 'o@fee.test', password: PW, timezone: 'Asia/Kolkata', currency: 'INR' })).status, 201);
     finance = await mk(owner, 'fin@fee.test', ['finance']);
     teacher = await mk(owner, 'teach@fee.test', ['teacher']);
     parent = await mk(owner, 'parent@fee.test', ['guardian']);
@@ -251,7 +251,7 @@ describe('fees and verified payments', () => {
 
   it('keeps one school’s money invisible to another', async () => {
     const other = client(env.app);
-    assert.equal((await other.post('/api/v1/tenants', { institution: 'Rival', name: 'Rita', email: 'r@rival.test', password: PW })).status, 201);
+    assert.equal((await other.post('/api/v1/tenants', { institution: 'Rival', name: 'Rita', email: 'r@rival.test', password: PW, currency: 'INR' })).status, 201);
     assert.equal((await other.get('/api/v1/fees/invoices')).data.total, 0);
     assert.equal((await other.get('/api/v1/fees/reconciliation')).data.items.length, 0);
     const rid = (await env.db.query('select id from receipts limit 1')).rows[0].id;
@@ -263,7 +263,7 @@ describe('fees and verified payments', () => {
     try {
       const app = buildApp(off.db);
       const o = client(app);
-      await o.post('/api/v1/tenants', { institution: 'Offline', name: 'Olga', email: 'o@off.test', password: PW });
+      await o.post('/api/v1/tenants', { institution: 'Offline', name: 'Olga', email: 'o@off.test', password: PW, currency: 'INR' });
       await o.post('/api/v1/users', { email: 'g@off.test', name: 'Gita', password: PW, roles: ['guardian'] });
       const l = (await o.post('/api/v1/learners', { name: 'Kid' })).data.id;
       await o.post(`/api/v1/learners/${l}/guardians`, { email: 'g@off.test' });
@@ -285,7 +285,7 @@ describe('fees and verified payments', () => {
     try {
       const app = buildApp(off.db);
       const o = client(app);
-      await o.post('/api/v1/tenants', { institution: 'No Gateway School', name: 'Olga Owner', email: 'o@ng.test', password: PW });
+      await o.post('/api/v1/tenants', { institution: 'No Gateway School', name: 'Olga Owner', email: 'o@ng.test', password: PW, currency: 'INR' });
       for (const [mail, role] of [['fin@ng.test', 'finance'], ['g@ng.test', 'guardian']]) await o.post('/api/v1/users', { email: mail, name: 'User ' + role, password: PW, roles: [role] });
       const l = (await o.post('/api/v1/learners', { name: 'Kiran Kid' })).data.id;
       await o.post(`/api/v1/learners/${l}/guardians`, { email: 'g@ng.test' });

@@ -65,7 +65,7 @@ function Setup({ items }: { items: { key: string; label: string }[] }) {
 export function StaffBrief({ role }: { role: 'owner' | 'registrar' | 'finance' }) {
   const { data: s, error, loading } = useApi<Summary>('/dashboard/summary');
   if (!s) return error ? <Status kind="error">{error}</Status> : <Loading />;
-  const m = s.money, adm = s.admissions, cur = m?.currency ?? 'INR';
+  const m = s.money, adm = s.admissions, cur = m?.currency ?? 'USD';
   const dueDays = s.year?.term ? Math.max(0, Math.round((Date.parse(s.year.term.endsOn) - Date.parse(s.today)) / 86_400_000)) : null;
   return (
     <div className={loading ? 'dim' : ''}>

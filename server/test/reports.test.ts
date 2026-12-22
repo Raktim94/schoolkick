@@ -11,7 +11,7 @@ after(async () => { await env.close(); });
 describe('reports', () => {
   it('lists defaulters with ageing, attendance below threshold, csv without formula injection, saved reports and role limits', async () => {
     const o = client(env.app);
-    await o.post('/api/v1/tenants', { institution: 'Report School', name: 'Owner', email: 'o@r.test', password: PW, timezone: 'Asia/Kolkata' });
+    await o.post('/api/v1/tenants', { institution: 'Report School', name: 'Owner', email: 'o@r.test', password: PW, timezone: 'Asia/Kolkata', currency: 'INR' });
     const cls = (await o.post('/api/v1/classes', { name: '4A' })).data.id;
     const a = (await o.post('/api/v1/learners', { name: '=cmd|calc', externalId: 'A' })).data.id, b = (await o.post('/api/v1/learners', { name: 'Ben', externalId: 'B' })).data.id;
     for (const l of [a, b]) await o.post(`/api/v1/classes/${cls}/enrollments`, { learnerId: l });

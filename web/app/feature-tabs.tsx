@@ -20,7 +20,7 @@ const GROUPS: { id: string; label: string; blurb: string; page: string; items: [
   { id: "office", label: "School office", page: "overview", blurb: "What needs attention now, then the numbers behind it.", items: [
     ["Owner overview", "Classes without attendance today, recent corrections and learners with no guardian, then trends for 7, 14 or 30 days."],
     ["CSV import", "“Check file” lists every problem by row and column. Nothing is saved until the whole file is clean."],
-    ["Fees and receipts", "Invoices, cash or UPI QR payments confirmed by the office, numbered PDF receipts and refunds that need owner approval."],
+    ["Fees and receipts", "Invoices, cash, check or ACH payments recorded by the office, numbered PDF receipts and refunds that need owner approval."],
     ["Exam registration", "Registration windows, eligibility, subject choices, fees and hall tickets."],
   ] },
   { id: "records", label: "Records and safety", page: "records", blurb: "Your server, your database, a record nobody can quietly edit.", items: [

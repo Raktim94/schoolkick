@@ -338,7 +338,9 @@ function Auth({ onAuthed }: { onAuthed: () => void }) {
   const [needCode, setNeedCode] = useState(false);
   // Only a fresh install (or an open demo) may create an institution; everywhere else the tab is not offered.
   const [canCreate, setCanCreate] = useState(false);
-  useEffect(() => { api<{ open: boolean }>('GET', '/auth/signup').then((r) => setCanCreate(!!r.open)).catch(() => setCanCreate(false)); }, []);
+  const [demo, setDemo] = useState<{ title: string; note: string; password: string; accounts: { role: string; email: string; name: string }[] } | null>(null);
+  useEffect(() => { api<{ open: boolean; demo?: { title: string; note: string; password: string; accounts: { role: string; email: string; name: string }[] } }>('GET', '/auth/signup').then((r) => { setCanCreate(!!r.open); setDemo(r.demo ?? null); }).catch(() => setCanCreate(false)); }, []);
+  const fillDemo = (email: string, password: string) => { setMode('signin'); setTimeout(() => { for (const [n, v] of [['email', email], ['password', password]] as const) { const el = document.querySelector<HTMLInputElement>(`form.auth-card input[name=${n}]`); if (el) el.value = v; } }, 0); };
   const [choices, setChoices] = useState<{ id: string; name: string }[] | null>(null);
   const act = useAction();
   const submit = (e: FormEvent) => {
@@ -379,6 +381,7 @@ function Auth({ onAuthed }: { onAuthed: () => void }) {
         {mode === 'signin' && <button type="button" className="link" onClick={() => { setMode('forgot'); act.clear(); }}>{t('Forgot your password?')}</button>}
         {(mode === 'forgot' || mode === 'reset') && <button type="button" className="link" onClick={() => { setMode('signin'); act.clear(); }}>{t('Back to sign in')}</button>}
       </form>
+      {demo && <section className="auth-card demo-login" aria-labelledby="demo-h"><h2 id="demo-h">{demo.title}</h2><p className="muted small-print">{demo.note}</p><ul className="plain">{demo.accounts.map((a) => <li key={a.email}><button type="button" className="link" onClick={() => fillDemo(a.email, demo.password)}>{a.role}</button> <span className="muted small-print">{a.email}</span></li>)}</ul></section>}
       <p className="muted"><a href="/">{t('About SchoolKick')}</a> · <a href="/docs">{t('Documentation')}</a> · <a href="/license">{t('AGPL-3.0')}</a></p>
       <p className="muted"><label className="lang-pick">{t('Language')} <select value={lang} onChange={(e) => setLocale(e.target.value as Locale)}>{LOCALES.map((l) => <option key={l.id} value={l.id} lang={l.id}>{l.label}</option>)}</select></label></p>
       <p className="muted">{t('Early release: review the security notes and your local privacy rules before using real learner data.')}</p>

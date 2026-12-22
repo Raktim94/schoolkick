@@ -16,7 +16,7 @@ CSV imports are checked before writing data. Invalid rows are reported and a fai
 
 ## Fee management
 
-The fee module supports numbered invoices, cash or UPI QR payments confirmed by the school office, receipts, refund approval and payment history. It does not process card or bank payments through an online provider. Exam registration supports subject selection, attendance eligibility checks, registration windows, fees and hall tickets; marks entry, approval and release, and versioned report cards are also available; board-specific report formats are not provided or certified. Beyond attendance and fees the app also covers a timetable, admissions, events, parent-teacher messages, transport, a library, hostel, staff and payroll records.
+The fee module supports numbered invoices, cash, check or ACH payments recorded by the school office, receipts, refund approval and payment history. It does not process card or bank payments through an online provider. Exam registration supports subject selection, attendance eligibility checks, registration windows, fees and hall tickets; marks entry, approval and release, and versioned report cards are also available; board-specific report formats are not provided or certified. Beyond attendance and fees the app also covers a timetable, admissions, events, parent-teacher messages, transport, a library, hostel, staff and payroll records.
 
 ## Installation and operation
 

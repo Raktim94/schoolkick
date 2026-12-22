@@ -284,9 +284,9 @@ function InvoiceRow({ i, canEdit, onDone }: { i: SInvoice; canEdit: boolean; onD
         <tr><td colSpan={7}>
           <form className="grid-form" onSubmit={submit}>
             {open === 'pay' ? (<>
-              <label>{t('Method')}<select name="method" value={method} onChange={(e) => setMethod(e.target.value)}><option value="cash">{t('Cash')}</option><option value="upi">{t('UPI (show QR)')}</option><option value="bank_transfer">{t('Bank transfer')}</option><option value="cheque">{t('Cheque')}</option><option value="other">{t('Other')}</option></select></label>
+              <label>{t('Method')}<select name="method" value={method} onChange={(e) => setMethod(e.target.value)}><option value="cash">{t('Cash')}</option>{i.currency === 'INR' && <option value="upi">{t('UPI (show QR)')}</option>}<option value="bank_transfer">{t(i.currency === 'USD' ? 'Bank transfer (ACH or wire)' : 'Bank transfer')}</option><option value="cheque">{t(i.currency === 'USD' ? 'Check' : 'Cheque')}</option><option value="other">{t('Other')}</option></select></label>
               <label>{t('Amount received ({currency})', { currency: i.currency })}<input name="amount" type="number" step={1 / 10 ** digits(i.currency)} min="0.01" required defaultValue={left / 10 ** digits(i.currency)} /></label>
-              <label>{method === 'upi' ? t('UPI transaction ID (UTR) from your bank app') : t('Reference (slip, UTR, cheque no.)')}<input name="ref" required minLength={2} maxLength={80} /></label>
+              <label>{method === 'upi' ? t('UPI transaction ID (UTR) from your bank app') : t(i.currency === 'USD' ? 'Reference (deposit slip, check number, ACH trace)' : 'Reference (slip, UTR, cheque no.)')}<input name="ref" required minLength={2} maxLength={80} /></label>
               {method === 'upi' && (
                 <div className="stack">
                   {counter.error && <Status kind="error">{counter.error}</Status>}
@@ -373,13 +373,13 @@ export function FeeSettings({ currency }: { currency: string }) {
   return (
     <details className="import">
       <summary>{t('Payment methods')}</summary>
-      <p className="muted small-print">{t('Cash at the office is always on and issues a receipt.')}{' '}{s.data.gateway ? t('An online payment provider is connected.') : t('No online payment provider is connected, which is fine.')}{' '}{t('Add your school’s UPI ID to let families and the office show a payment QR.')}{currency !== 'INR' && t(' UPI works for INR invoices only.')}</p>
-      <form className="grid-form" onSubmit={save}>
+      <p className="muted small-print">{t('Cash at the office is always on and issues a receipt.')}{' '}{s.data.gateway ? t('An online payment provider is connected.') : t('No online payment provider is connected, which is fine.')}{' '}{currency === 'INR' && t('Add your school’s UPI ID to let families and the office show a payment QR.')}</p>
+      {currency === 'INR' && <form className="grid-form" onSubmit={save}>
         <label>{t('UPI ID')}<input name="upi" defaultValue={s.data.upiId ?? ''} placeholder={t('school@bank')} maxLength={100} autoComplete="off" /></label>
         <label>{t('Name shown in the UPI app')}<input name="name" defaultValue={s.data.upiName ?? ''} maxLength={60} /></label>
         <button className="btn" disabled={act.busy}>{t('Save')}</button>
         {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      </form>
+      </form>}
     </details>
   );
 }

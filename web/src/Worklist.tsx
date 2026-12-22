@@ -8,7 +8,7 @@ type Item = { id: string; kind: string; urgency: 1 | 2 | 3; to: string; name?: s
 
 /** The words for one row. The server says what is waiting; the wording lives here so it is translated. `go` is the single action. */
 function describe(i: Item): { text: string; go: string; qn?: number } {
-  const n = i.count ?? 0, name = i.name ?? '', cur = i.currency ?? 'INR';
+  const n = i.count ?? 0, name = i.name ?? '', cur = i.currency ?? 'USD';
   switch (i.kind) {
     case 'attendance': return { text: t('Take attendance for {name}: {n} not marked', { name, n }), go: t('Take attendance') };
     case 'marks': return { text: t('Enter marks for {name} ({detail}): {n} to go', { name, detail: i.detail ?? '', n }), go: t('Enter marks') };

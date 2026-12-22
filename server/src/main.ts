@@ -18,7 +18,7 @@ const port = Number(process.env.PORT ?? 3847);
 const db = connect(process.env.DATABASE_URL ?? 'postgres://postgres@127.0.0.1:5432/campus');
 log({ msg: 'migrations', applied: await migrate(db) });
 
-const app = buildApp(db, { signup: process.env.ALLOW_SIGNUP === 'open' ? 'open' : process.env.ALLOW_SIGNUP === '0' ? 'closed' : 'first', log: true, hstsMaxAge: Number(process.env.HSTS_MAX_AGE) || 0,
+const app = buildApp(db, { demo: process.env.DEMO_MODE === '1', signup: process.env.ALLOW_SIGNUP === 'open' ? 'open' : process.env.ALLOW_SIGNUP === '0' ? 'closed' : 'first', log: true, hstsMaxAge: Number(process.env.HSTS_MAX_AGE) || 0,
   trustProxy: process.env.TRUST_PROXY !== '0', requireStaffMfa: process.env.REQUIRE_STAFF_MFA === '1', siteUrl: process.env.SITE_URL ?? `http://localhost:${port}`,
   // Online payment stays off unless a webhook secret is set. PAYMENTS_SANDBOX=1 enables the fake test provider (no real money).
   payments: { webhookSecret: process.env.PAYMENT_WEBHOOK_SECRET, sandbox: process.env.PAYMENTS_SANDBOX === '1', siteUrl: process.env.SITE_URL ?? `http://localhost:${port}` } });
@@ -49,6 +49,12 @@ const consentMail = setInterval(() => notifyConsentParents(db, app.mailer, siteU
 consentMail.unref();
 const hooks = setInterval(() => deliverWebhooks(db).catch((e) => console.error(JSON.stringify({ level: 'error', msg: 'webhook worker', err: String(e.message).slice(0, 200) }))), 30_000);
 hooks.unref();
+// Public demo: DEMO_SEED=1 fills an empty database with one fictional US school before the server starts listening.
+if (process.env.DEMO_SEED === '1') {
+  const { seedDemo } = await import('./demoseed.ts');
+  const seeded = await seedDemo(app, async () => !!(await db.query('select 1 from tenants limit 1')).rowCount);
+  log({ msg: 'demo seed', seeded });
+}
 // Marketing-site mode: SITE_ONLY=1 with DEMO_URL set makes this host a pure website. /app goes to the demo host, the API is closed.
 const siteOnly = process.env.SITE_ONLY === '1' && !!process.env.DEMO_URL;
 const demoUrl = (process.env.DEMO_URL ?? '').replace(/\/$/, '');

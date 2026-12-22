@@ -33,8 +33,8 @@ export const faqs: [string, string][] = [
   "No. Guardians use a normal web browser on a phone or computer and see only the learners linked to them. There is no native mobile app yet."
  ],
  [
-  "Does it handle fees and UPI payments?",
-  "It issues fee invoices, records cash and UPI QR payments, and produces receipts with a verification page and PDF. A member of the school office confirms each payment against bank evidence; SchoolKick does not move money. Hosted checkout currently supports a test provider only, with no real card or bank adapter."
+  "Does it handle tuition and fee payments?",
+  "It issues fee invoices, records cash, check and ACH payments, and produces receipts with a verification page and PDF. Amounts are shown in dollars by default (any ISO currency works). A member of the school office records each check, ACH transfer or cash payment against the invoice; SchoolKick does not move money. Hosted checkout currently supports a test provider only, with no real card or bank adapter."
  ],
  [
   "How do I move from a spreadsheet?",

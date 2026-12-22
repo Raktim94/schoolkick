@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased: two editors, Back button, help videos
+## 0.6.0 — 2026-12-22
+
+- **Security fix: strangers could create schools from the public sign-in page.** `POST /api/v1/tenants` and the Create institution tab were open to anyone unless the operator remembered to set `ALLOW_SIGNUP=0`, and every installer and Compose file shipped with it on. Sign-up is now limited to **the first school on an install** (`ALLOW_SIGNUP=first`, the new default). `0` never allows it; `open` allows anyone and is meant only for a throw-away public demo. Existing installs that still say `ALLOW_SIGNUP=1` get the safe behaviour after updating (only `open` opens it). The sign-in page hides the Create institution tab when it is closed (`GET /api/v1/auth/signup`), two simultaneous first sign-ups still create one school, and `server/test/signup_mode.test.ts` covers all three modes. People join an existing school only by invitation.
+- **US dollars by default.** A new institution is created in USD (any ISO currency still works). For USD schools the fee screens offer cash, check, bank transfer (ACH or wire) and other, and the UPI form and UPI option appear only for INR schools. Dashboard and worklist fall back to dollars.
+- **Public demo is now a read-it-yourself school.** With `DEMO_SEED=1` an empty database is filled with one fictional US school (Maple Grove Academy, dollar fees, check and ACH payments, marks, bus routes, library, events) and `DEMO_MODE=1` shows its four sign-ins on the sign-in page. Nobody can create another school there. Retake the screenshots with `scripts/us-shots.mjs`.
+- Website and README now describe US dollar invoices with check, ACH and cash payments recorded by the office; all screenshots were retaken from the demo school; the UPI screenshot and clip were removed.
+
+### Two editors, Back button, help videos
 
 - Saving a student profile, staff record, PEN/APAAR ID or mark on top of someone else's newer change is refused with a message, not silently overwritten.
 - The unsaved-typing warning also covers the Back and Forward buttons, tabs inside a screen and buttons that move to another screen.

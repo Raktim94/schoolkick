@@ -10,6 +10,15 @@ before(async () => { env = await freshApp(); });
 after(async () => { await env.close(); });
 
 describe('who may create a school', () => {
+  it('a new school is in US dollars unless it says otherwise', async () => {
+    const db2 = await freshApp();
+    try {
+      const app = buildApp(db2.db, { signup: 'first' });
+      assert.equal((await client(app).post('/api/v1/tenants', body('usd'))).status, 201);
+      assert.equal((await db2.db.query('select currency from tenants')).rows[0].currency, 'USD');
+    } finally { await db2.close(); }
+  });
+
   it('first (the default for installs): only the very first school, then strangers are refused', async () => {
     const app = buildApp(env.db, { signup: 'first' });
     const stranger = client(app);

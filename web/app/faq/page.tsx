@@ -3,7 +3,7 @@ import { faqs } from '../faq-data';
 
 export const metadata: Metadata = {
   title: 'Frequently asked questions',
-  description: 'Twelve plain answers about SchoolKick: cost, where data lives, installing, ports, signup, attendance corrections, UPI fees, security and what is not built yet.',
+  description: 'Twelve plain answers about SchoolKick: cost, where data lives, installing, ports, signup, attendance corrections, tuition and fee payments, security and what is not built yet.',
   alternates: { canonical: '/faq/' },
 };
 

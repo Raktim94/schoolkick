@@ -8,9 +8,10 @@ import { enterTenant, tx } from '../db.ts';
 import type { Db } from '../db.ts';
 import { ApiError, SESSION_COOKIE } from '../kernel.ts';
 import type { Kernel } from '../kernel.ts';
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../demo.ts';
 import { bad, currency, email, password, str } from '../validate.ts';
 
-export function authModule(k: Kernel, db: Db, opts: { signup: 'open' | 'first' | 'closed'; mailer: Mailer; siteUrl: string; requireStaffMfa: boolean }) {
+export function authModule(k: Kernel, db: Db, opts: { signup: 'open' | 'first' | 'closed'; mailer: Mailer; siteUrl: string; requireStaffMfa: boolean; demo?: boolean }) {
   const loginLimit = limiter(db, 'login', 10, 15 * 60_000);
   const signupLimit = limiter(db, 'signup', 5, 60 * 60_000);
   const forgotIpLimit = limiter(db, 'forgot-ip', 10, 60 * 60_000), forgotMailLimit = limiter(db, 'forgot-mail', 3, 60 * 60_000), resetLimit = limiter(db, 'reset', 10, 15 * 60_000);
@@ -21,9 +22,10 @@ export function authModule(k: Kernel, db: Db, opts: { signup: 'open' | 'first' |
   };
 
   k.pub('get', '/auth/signup', 'Whether a new institution can be created from the sign-in page', async ({ c }) => {
-    if (opts.signup === 'closed') return c.json({ open: false });
-    if (opts.signup === 'open') return c.json({ open: true });
-    return c.json({ open: !(await db.query('select 1 from tenants limit 1')).rowCount });
+    const demo = opts.demo ? { title: 'Try the demo', note: `A fictional school with made-up people and dollar fees. Choose a role to fill in the sign-in; everyone shares the password ${DEMO_PASSWORD}. It resets every few hours, so never enter real information.`, password: DEMO_PASSWORD, accounts: DEMO_ACCOUNTS } : undefined;
+    if (opts.signup === 'closed') return c.json({ open: false, demo });
+    if (opts.signup === 'open') return c.json({ open: true, demo });
+    return c.json({ open: !(await db.query('select 1 from tenants limit 1')).rowCount, demo });
   });
 
   k.pub('post', '/tenants', 'Create an institution and its first administrator', async ({ c, ip, body }) => {
@@ -32,7 +34,7 @@ export function authModule(k: Kernel, db: Db, opts: { signup: 'open' | 'first' |
     const b = await body();
     const tz = typeof b.timezone === 'string' ? b.timezone : 'UTC';
     try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch { throw bad('timezone is not a valid IANA zone'); }
-    const cur = b.currency === undefined ? 'INR' : currency(b.currency);
+    const cur = b.currency === undefined ? 'USD' : currency(b.currency);
     const name = str(b.institution, 'institution', 2, 120), ownerName = str(b.name, 'name', 2, 120);
     const mail = email(b.email), hash = await hashPassword(password(b.password));
     const out = await tx(db, async (q) => {
