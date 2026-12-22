@@ -1,4 +1,4 @@
-import { ApiError } from '../kernel.ts';
+import { ApiError, mustExist } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { uuid } from '../validate.ts';
 import { APAAR_PURPOSE } from './india.ts';
@@ -30,6 +30,7 @@ export function historyModule(k: Kernel) {
     const base = kind === 'learner' ? '/learners' : '/staff', p = PROFILES[kind];
     k.secure('get', `${base}/:id/profile/history`, [...p.access], `Earlier values of a ${kind} profile`, async (x) => {
       const id = uuid(x.param('id'), 'id');
+      await mustExist(x, kind === 'learner' ? 'learners' : 'users', id, kind === 'learner' ? 'Learner' : 'Staff member');
       const entries = (await x.q.query(
         `select h.id::int as id, h.previous, h.changed_at as "changedAt", u.name as "changedBy" from profile_history h join users u on u.id = h.changed_by
           where h.tenant_id = $1 and h.subject_kind = $2 and h.subject_id = $3 order by h.id desc limit 100`, [x.p.tenantId, kind, id])).rows;

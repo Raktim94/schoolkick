@@ -79,6 +79,6 @@ describe('placements', () => {
     assert.equal((await o.post(`${A}/placements/scholarships/${sch}/disburse`, { invoiceId: inv })).status, 409);
     const other = client(env.app);
     await other.post(`${A}/tenants`, { institution: 'plc2', name: 'Owner', email: 'o@plc2.test', password: PW, timezone: 'Asia/Kolkata' });
-    assert.equal((await other.get(`${A}/placements/drives/${drive}/candidates`)).data.candidates.length, 0);
+    assert.equal((await other.get(`${A}/placements/drives/${drive}/candidates`)).status, 404);
   });
 });

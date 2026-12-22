@@ -1,4 +1,4 @@
-import { ApiError } from '../kernel.ts';
+import { ApiError, mustExist } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, currency, isoDay, minor, str, todayIn, uuid } from '../validate.ts';
 import { nextNumber } from '../numbering.ts';
@@ -101,6 +101,7 @@ export function examsModule(k: Kernel) {
   });
 
   k.secure('get', '/exams/:id/registrations', [...staffRoles], 'Registrations for an exam with payment and review status', async (x) => {
+    await mustExist(x, 'exams', uuid(x.param('id'), 'id'), 'Exam');
     const rows = (await x.q.query(
       `select r.id, l.name as learner, l.external_id as "studentId", r.subjects, r.accommodations, r.late, r.override_reason as "overrideReason", i.number as invoice, i.amount_minor::float8 as "amountMinor", i.currency,
               ${STATUS_SQL} as status, d.note as "decisionNote", d.hall_ticket as "hallTicket"

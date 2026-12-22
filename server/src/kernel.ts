@@ -36,6 +36,11 @@ export type Ctx = Omit<PublicCtx, 'db'> & {
   after: (fn: () => Promise<unknown>) => void;
 };
 type Out = Response | object | void;
+
+/** 404 unless this school has that record, so an id from elsewhere never reads as an empty list. The table name is fixed by the type, never taken from a request. */
+export async function mustExist(x: Ctx, table: 'exams' | 'learners' | 'users' | 'drives' | 'payroll_runs' | 'api_keys' | 'classes', id: string, what: string) {
+  if (!(await x.q.query(`select 1 from ${table} where id::text = $1 and tenant_id = $2`, [id, x.p.tenantId])).rowCount) throw new ApiError(404, 'not_found', `${what} not found`);
+}
 export type RouteMeta = { method: string; path: string; summary: string; access: 'public' | Role[] };
 
 /**

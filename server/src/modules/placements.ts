@@ -1,4 +1,4 @@
-import { ApiError } from '../kernel.ts';
+import { ApiError, mustExist } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, isoDay, str, uuid } from '../validate.ts';
 import { postManualPayment } from '../fees/payments.ts';
@@ -65,6 +65,7 @@ export function placementsModule(k: Kernel) {
   });
   // What a company may see: only learners who consented and are shortlisted or beyond. Names and grades, no contact or family data.
   k.secure('get', '/placements/drives/:id/candidates', [...STAFF], 'The shortlist as it would be shared with the company (consented learners only)', async (x) => {
+    await mustExist(x, 'drives', x.param('id'), 'Drive');
     await x.audit('placement.share', 'drive', x.param('id'));
     return { candidates: (await x.q.query(`select l.name, ac.cgpa, a.status from drive_applications a join learners l on l.id = a.learner_id join (${ACADEMICS}) ac on ac.learner_id = l.id
       where a.drive_id::text = $2 and a.tenant_id = $1 and a.status <> 'rejected' and coalesce((select granted from placement_consents c where c.learner_id = a.learner_id order by c.id desc limit 1), false) order by ac.cgpa desc`, [x.p.tenantId, x.param('id')])).rows };

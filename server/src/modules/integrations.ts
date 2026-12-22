@@ -4,7 +4,7 @@ import { isIP } from 'node:net';
 import { limiter } from '../auth.ts';
 import { scoped } from '../db.ts';
 import type { Db, Tx } from '../db.ts';
-import { ApiError } from '../kernel.ts';
+import { ApiError, mustExist } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, str, uuid } from '../validate.ts';
 
@@ -126,7 +126,7 @@ export function integrationsModule(k: Kernel, db: Db) {
   });
   k.secure('get', '/api-keys', [...OWNER], 'Keys (never their secrets)', async ({ q, p }) => ({
     keys: (await q.query(`select id, name, prefix, scopes, created_at as "createdAt", last_used_at as "lastUsedAt", use_count::int as uses, revoked_at is not null as revoked from api_keys where tenant_id = $1 order by created_at desc`, [p.tenantId])).rows }));
-  k.secure('get', '/api-keys/:id/log', [...OWNER], 'The last 100 calls made with one key', async (x) => ({
+  k.secure('get', '/api-keys/:id/log', [...OWNER], 'The last 100 calls made with one key', async (x) => (await mustExist(x, 'api_keys', uuid(x.param('id'), 'id'), 'Key'), {
     calls: (await x.q.query(`select method, path, status, at from api_key_log where key_id::text = $1 and tenant_id = $2 order by id desc limit 100`, [uuid(x.param('id'), 'id'), x.p.tenantId])).rows }));
 
   const withKey = makeKeyGuard(db);

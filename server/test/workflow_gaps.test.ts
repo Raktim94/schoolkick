@@ -35,7 +35,7 @@ describe('profile history', () => {
     assert.equal(list[0].previous.address, 'First street');
     assert.equal((await owner.post(`${url}/history/${list[0].id}/restore`)).status, 200);
     assert.equal((await owner.get(`/api/v1/learners/${learner}/360`)).data.profile.address, 'First street');
-    assert.equal((await other.get(`${url}/history`)).data.entries.length, 0, 'another school sees nothing');
+    assert.equal((await other.get(`${url}/history`)).status, 404, 'another school sees nothing');
     assert.equal((await other.post(`${url}/history/${list[0].id}/restore`)).status, 404);
     assert.equal((await parent.get(`${url}/history`)).status, 403);
   });

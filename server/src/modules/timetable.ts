@@ -1,4 +1,4 @@
-import { ApiError } from '../kernel.ts';
+import { ApiError, mustExist } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { enqueueForUsers } from '../notify.ts';
 import { bad, isoDay, shiftDay, str, todayIn, uuid } from '../validate.ts';
@@ -115,7 +115,7 @@ export function timetableModule(k: Kernel) {
     const mine = (l: any) => l.teacherId === x.p.userId || l.substituteId === x.p.userId;
     return { ...w, days: w.days.map((d) => ({ ...d, lessons: d.lessons.filter((l: any) => (l.status === 'substituted' ? l.substituteId === x.p.userId || l.teacherId === x.p.userId : mine(l))) })) };
   });
-  k.secure('get', '/timetable/class/:id', ['owner', 'registrar', 'teacher'], 'A class’s week', async (x) => week(x, 's.class_id::text = $4', [x.param('id')], x.qs('week')));
+  k.secure('get', '/timetable/class/:id', ['owner', 'registrar', 'teacher'], 'A class’s week', async (x) => (await mustExist(x, 'classes', x.param('id'), 'Class'), week(x, 's.class_id::text = $4', [x.param('id')], x.qs('week'))));
   k.secure('get', '/timetable/child/:learnerId', ['guardian'], 'The week for a linked child', async (x) => {
     if (!(await x.q.query('select 1 from guardianships where user_id = $1 and learner_id::text = $2', [x.p.userId, x.param('learnerId')])).rowCount) throw new ApiError(404, 'not_found', 'Not found');
     return week(x, 's.class_id in (select class_id from enrollments where learner_id::text = $4)', [x.param('learnerId')], x.qs('week'));

@@ -1,6 +1,6 @@
 import PDFDocument from 'pdfkit';
 import { toCsv } from '../csv.ts';
-import { ApiError } from '../kernel.ts';
+import { ApiError, mustExist } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { bad, isoDay, str, uuid } from '../validate.ts';
 
@@ -99,9 +99,10 @@ export function payrollModule(k: Kernel) {
   });
   k.secure('get', '/payroll/runs', [...MONEY], 'Runs with totals', async ({ q, p }) => ({
     runs: (await q.query(`select r.id, r.month, r.status, r.working_days::float8 as "workingDays", count(s.id)::int as people, coalesce(sum(s.net_minor),0)::float8 as "netMinor" from payroll_runs r left join payslips s on s.run_id = r.id where r.tenant_id = $1 group by r.id order by r.month desc`, [p.tenantId])).rows }));
-  k.secure('get', '/payroll/runs/:id/payslips', [...MONEY], 'Every payslip in a run', async (x) => ({
+  k.secure('get', '/payroll/runs/:id/payslips', [...MONEY], 'Every payslip in a run', async (x) => (await mustExist(x, 'payroll_runs', uuid(x.param('id'), 'id'), 'Payroll run'), {
     payslips: (await x.q.query(`select s.id, u.name, s.rule_version as "ruleVersion", s.lop_days::float8 as "lopDays", s.gross_minor::float8 as "grossMinor", s.deductions_minor::float8 as "deductionsMinor", s.net_minor::float8 as "netMinor" from payslips s join users u on u.id = s.user_id where s.run_id::text = $1 and s.tenant_id = $2 order by u.name`, [uuid(x.param('id'), 'id'), x.p.tenantId])).rows }));
   k.secure('get', '/payroll/runs/:id/bank.csv', ['owner'], 'Bank-transfer file for a locked run', async (x) => {
+    await mustExist(x, 'payroll_runs', uuid(x.param('id'), 'id'), 'Payroll run');
     const run = (await x.q.query(`select id, month from payroll_runs where id::text = $1 and tenant_id = $2 and status = 'locked'`, [uuid(x.param('id'), 'id'), x.p.tenantId])).rows[0];
     if (!run) throw new ApiError(409, 'not_locked', 'Lock the run before exporting the bank file');
     const rows = (await x.q.query(`select u.name, s.bank_account, s.net_minor::float8 as net from payslips s join users u on u.id = s.user_id where s.run_id = $1 and s.net_minor > 0 order by u.name`, [run.id])).rows;

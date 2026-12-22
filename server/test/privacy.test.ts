@@ -51,3 +51,17 @@ describe('erasure and export coverage', () => {
     assert.ok(!text.includes(key.data.key ?? key.data.secret));
   });
 });
+
+describe('another school’s ids', () => {
+  it('are "not found" on every by-id GET, never an empty list', async () => {
+    const s = await school('foreign');
+    const doc = (await s.o.get('/api/v1/openapi.json')).data;
+    const odd: string[] = [];
+    for (const [path, ops] of Object.entries<any>(doc.paths)) {
+      if (!ops.get || !path.includes('{') || path.includes('/public/') || path.includes('{kind}')) continue;
+      const r = await s.o.get(path.replace(/\{\w+\}/g, '11111111-1111-4111-8111-111111111111'));
+      if (r.status !== 404 && r.status !== 403) odd.push(`${r.status} ${path}`);
+    }
+    assert.deepEqual(odd, []);
+  });
+});
