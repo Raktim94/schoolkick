@@ -24,9 +24,9 @@ POSTGRES_PASSWORD=$database_password
 SITE_URL=http://localhost:$install_port
 HTTP_PORT=$install_port
 BIND_ADDRESS=127.0.0.1
-ALLOW_SIGNUP=1
+ALLOW_SIGNUP=first
 ENV
 unset database_password
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build --wait --wait-timeout 180
 curl -fsS "http://127.0.0.1:$install_port/readyz" >/dev/null || fail 'The app did not pass its readiness check. Inspect docker compose logs.'
-printf '\nSchoolKick is ready: http://localhost:%s/app/\nSettings: %s/deploy/.env\nCreate your school owner, then set ALLOW_SIGNUP=0 and run Compose again.\nFor remote access, configure HTTPS and SITE_URL before inviting users.\n' "$install_port" "$install_dir"
+printf '\nSchoolKick is ready: http://localhost:%s/app/\nSettings: %s/deploy/.env\nCreate your school owner; nobody else can create a school without an invitation.\nFor remote access, configure HTTPS and SITE_URL before inviting users.\n' "$install_port" "$install_dir"

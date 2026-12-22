@@ -62,12 +62,12 @@ import type { Messenger } from './messenger.ts';
 import { learnerConsentModule } from './modules/learnerconsent.ts';
 
 /** Compose the API. Each module registers its own routes on the kernel. */
-export function buildApp(db: Db, opts: { allowSignup?: boolean; log?: boolean; hstsMaxAge?: number; trustProxy?: boolean; requireStaffMfa?: boolean; mailer?: Mailer; pusher?: Pusher; messenger?: Messenger; siteUrl?: string; payments?: PaymentsConfig } = {}) {
+export function buildApp(db: Db, opts: { allowSignup?: boolean; signup?: 'open' | 'first' | 'closed'; log?: boolean; hstsMaxAge?: number; trustProxy?: boolean; requireStaffMfa?: boolean; mailer?: Mailer; pusher?: Pusher; messenger?: Messenger; siteUrl?: string; payments?: PaymentsConfig } = {}) {
   const mailer = opts.mailer ?? mailerFromEnv();
   const pusher = opts.pusher ?? pusherFromEnv();
   const messenger = opts.messenger ?? messengerFromEnv();
   const k = createKernel(db, { log: opts.log, hstsMaxAge: opts.hstsMaxAge, trustProxy: opts.trustProxy, requireStaffMfa: opts.requireStaffMfa });
-  authModule(k, db, { allowSignup: opts.allowSignup !== false, mailer, siteUrl: opts.siteUrl ?? 'http://localhost:3847', requireStaffMfa: !!opts.requireStaffMfa });
+  authModule(k, db, { signup: opts.signup ?? (opts.allowSignup === false ? 'closed' : 'open'), mailer, siteUrl: opts.siteUrl ?? 'http://localhost:3847', requireStaffMfa: !!opts.requireStaffMfa });
   peopleModule(k);
   classesModule(k);
   attendanceModule(k);

@@ -22,7 +22,7 @@ export const faqs: [string, string][] = [
  ],
  [
   "Can anyone sign up and create a school on my server?",
-  "On a fresh install, yes: the first visit creates your institution and owner account. After that, set ALLOW_SIGNUP to 0 and restart so strangers cannot create institutions. Staff and guardians are invited from inside the school."
+  "On a fresh install, yes: the first visit creates your institution and owner account. After that the sign-in page no longer offers it and the server refuses it, so strangers cannot create institutions on your server. Staff and guardians are invited from inside the school."
  ],
  [
   "What happens when a teacher corrects attendance?",

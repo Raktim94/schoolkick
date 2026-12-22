@@ -30,7 +30,7 @@ const routes: Route[] = [
       { title: 'Import the app', text: 'In CasaOS open App Store, choose Custom Install, then Import, and paste the contents of this file (or download it first).', command: 'curl -fsSL https://raw.githubusercontent.com/Raktim94/schoolkick/main/deploy/docker-compose.casaos.yml' },
       { title: 'Set a database password', text: 'Before you click Install, replace change-this-password in both places with a long random value.', command: 'openssl rand -hex 24' },
     ],
-    next: 'Open the SchoolKick tile, or http://YOUR-BOX:3847/app/, and choose Create institution. Set ALLOW_SIGNUP to 0 afterwards.',
+    next: 'Open the SchoolKick tile, or http://YOUR-BOX:3847/app/, and choose Create institution. Only the first institution can be created; everyone else joins by invitation.',
   },
   {
     id: 'quick', n: '03', name: 'One-command installation',
@@ -50,11 +50,11 @@ const routes: Route[] = [
     before: { needs: ['Git and Docker with Compose v2 (Docker Desktop on Windows and macOS)', 'A text editor to set a database password in deploy/.env'], does: ['Builds the app image from the source you cloned and starts the app and PostgreSQL', 'Waits until both are healthy; /readyz then returns {"ok":true}'], changes: ['Creates containers, images and the schoolkick-db Docker volume (your data)', 'Publishes the port set by HTTP_PORT on the address in BIND_ADDRESS (127.0.0.1 in the example)', 'Removing containers keeps the volume; deleting the volume deletes the data'] },
     steps: [
       { title: 'Download the project', text: 'These commands also work in PowerShell, where cp is an alias for Copy-Item.', command: 'git clone https://github.com/Raktim94/schoolkick.git\ncd schoolkick\ncp deploy/.env.example deploy/.env' },
-      { title: 'Configure your installation', text: 'Open deploy/.env in your text editor. Replace the password below with a long random value containing letters and numbers. Keep localhost for local use, or set SITE_URL to your HTTPS domain.', command: 'POSTGRES_PASSWORD=replace-with-a-long-random-password\nSITE_URL=http://localhost:3847\nHTTP_PORT=3847\nBIND_ADDRESS=127.0.0.1\nALLOW_SIGNUP=1' },
+      { title: 'Configure your installation', text: 'Open deploy/.env in your text editor. Replace the password below with a long random value containing letters and numbers. Keep localhost for local use, or set SITE_URL to your HTTPS domain.', command: 'POSTGRES_PASSWORD=replace-with-a-long-random-password\nSITE_URL=http://localhost:3847\nHTTP_PORT=3847\nBIND_ADDRESS=127.0.0.1' },
       { title: 'Build and start', text: 'The first build takes a few minutes. Wait for both the database and app to become healthy.', command: `${compose} up -d --build --wait` },
       { title: 'Check the app', text: 'The readiness check should return {"ok":true}. In Windows PowerShell, use curl.exe instead of curl.', command: `curl http://localhost:3847/readyz\n${compose} ps` },
     ],
-    next: 'Open http://localhost:3847/app/ and choose Create institution. After creating your owner account, set ALLOW_SIGNUP=0 in deploy/.env and run the start command again.',
+    next: 'Open http://localhost:3847/app/ and choose Create institution. Only the first institution can be created; after that, public sign-up is refused and people join by invitation.',
   },
   {
     id: 'source', n: '05', name: 'Run from source',
@@ -104,6 +104,6 @@ export default function Install() {
       </table></div>
     </article></section>
     <section className="install-next"><div className="wrap"><p className="eyebrow">After the first sign-in</p><h2>Make the first register useful.</h2><ol><li>Create your school and owner account.</li><li>Create classes, teacher accounts and guardian accounts.</li><li>Add learners, enrol them and link their guardians.</li><li>Take attendance and check the family view.</li></ol><a className="btn" href="/docs/">Open the documentation</a></div></section>
-    <section className="wrap install-safety"><p className="eyebrow">Before inviting your school</p><h2>Set up HTTPS and backups.</h2><p>Set SITE_URL to your public HTTPS address. Keep the local binding when a reverse proxy or tunnel runs on the same host. Set ALLOW_SIGNUP=0 once your school exists and restart the app.</p><div><a href="/security/">Security notes</a><a href="/privacy/">Privacy notice</a><a href="/self-hosting/">Hosting and backups</a></div></section>
+    <section className="wrap install-safety"><p className="eyebrow">Before inviting your school</p><h2>Set up HTTPS and backups.</h2><p>Set SITE_URL to your public HTTPS address. Keep the local binding when a reverse proxy or tunnel runs on the same host. Public sign-up is already limited to the first school; set ALLOW_SIGNUP=0 to close even that.</p><div><a href="/security/">Security notes</a><a href="/privacy/">Privacy notice</a><a href="/self-hosting/">Hosting and backups</a></div></section>
   </main>;
 }

@@ -336,6 +336,9 @@ function Auth({ onAuthed }: { onAuthed: () => void }) {
   const resetToken = new URLSearchParams(location.search).get('reset') ?? '';
   const [mode, setMode] = useState<'signin' | 'create' | 'forgot' | 'reset'>(resetToken ? 'reset' : 'signin');
   const [needCode, setNeedCode] = useState(false);
+  // Only a fresh install (or an open demo) may create an institution; everywhere else the tab is not offered.
+  const [canCreate, setCanCreate] = useState(false);
+  useEffect(() => { api<{ open: boolean }>('GET', '/auth/signup').then((r) => setCanCreate(!!r.open)).catch(() => setCanCreate(false)); }, []);
   const [choices, setChoices] = useState<{ id: string; name: string }[] | null>(null);
   const act = useAction();
   const submit = (e: FormEvent) => {
@@ -363,7 +366,7 @@ function Auth({ onAuthed }: { onAuthed: () => void }) {
       <form className="auth-card" onSubmit={submit} aria-labelledby="auth-h">
         <div className="tabs" role="tablist">
           <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'on' : ''} onClick={() => { setMode('signin'); act.clear(); }}>{t('Sign in')}</button>
-          <button type="button" role="tab" aria-selected={mode === 'create'} className={mode === 'create' ? 'on' : ''} onClick={() => { setMode('create'); act.clear(); }}>{t('Create institution')}</button>
+          {canCreate && <button type="button" role="tab" aria-selected={mode === 'create'} className={mode === 'create' ? 'on' : ''} onClick={() => { setMode('create'); act.clear(); }}>{t('Create institution')}</button>}
         </div>
         <h1 id="auth-h">{heading_t}</h1>
         {mode === 'create' && <><label>{t('Institution name')}<input name="institution" required minLength={2} maxLength={120} autoComplete="organization" /></label><label>{t('Your name')}<input name="name" required minLength={2} autoComplete="name" /></label></>}

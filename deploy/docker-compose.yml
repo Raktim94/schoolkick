@@ -13,7 +13,7 @@ services:
       PORT: "3847"
       DATABASE_URL: postgres://schoolkick:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/schoolkick
       SITE_URL: ${SITE_URL:-http://localhost:3847}
-      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-1}
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-first}
       HSTS_MAX_AGE: ${HSTS_MAX_AGE:-0}
       # Public marketing host: SITE_ONLY=1 + DEMO_URL sends /app to the demo address and closes the API. DEMO_MODE=1 marks a public demo noindex.
       SITE_ONLY: ${SITE_ONLY:-0}

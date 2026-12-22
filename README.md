@@ -76,7 +76,7 @@ Your data lives in a PostgreSQL database you administer. There is no subscriptio
 ## How to use SchoolKick
 
 1. **Install it** with one of the [install routes](#install) and open `http://<server>:3847/app/`.
-2. **Create your institution.** The first sign-in creates the school and the owner account. Set `ALLOW_SIGNUP=0` afterwards.
+2. **Create your institution.** The first sign-in creates the school and the owner account. After that, nobody can create another school without an invitation (`ALLOW_SIGNUP`: `first` default, `0` never, `open` anyone, for public demos only).
 3. **Add classes and people.** Create classes and teacher accounts; add learners one by one or import a CSV (`name`, `external_id`, `guardian_email`) and fix any row the preview flags.
 4. **Link guardians.** Each learner is linked to a guardian account, who then sees only that learner.
 5. **Take attendance.** A teacher opens a class on a phone, marks the exceptions and saves. To change a saved mark they enter a reason; the original stays in the history.

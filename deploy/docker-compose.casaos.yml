@@ -11,7 +11,7 @@ services:
       PORT: "3847"
       DATABASE_URL: postgres://schoolkick:change-this-password@db:5432/schoolkick
       SITE_URL: http://localhost:3847
-      ALLOW_SIGNUP: "1"
+      ALLOW_SIGNUP: "first"
       # Optional SMS / WhatsApp notices: the address your provider or relay receives messages on, and its token. Leave empty to send none.
       MESSAGE_WEBHOOK_URL: ""
       MESSAGE_WEBHOOK_TOKEN: ""
@@ -23,7 +23,7 @@ services:
     x-casaos:
       ports: [{ container: "3847", description: { en_us: "Web port" } }]
       envs:
-        - { container: ALLOW_SIGNUP, description: { en_us: "1 lets anyone create an institution; set 0 after you have created yours" } }
+        - { container: ALLOW_SIGNUP, description: { en_us: "first (default) lets only the very first institution be created; 0 never; open lets anyone (public demos only)" } }
         - { container: SITE_URL, description: { en_us: "Public address of this app, for example https://school.example.com" } }
         - { container: MESSAGE_WEBHOOK_URL, description: { en_us: "Optional: HTTPS address that receives SMS or WhatsApp notices" } }
         - { container: MESSAGE_WEBHOOK_TOKEN, description: { en_us: "Optional: token sent with each of those messages" } }
@@ -54,4 +54,4 @@ x-casaos:
   thumbnail: https://raw.githubusercontent.com/Raktim94/schoolkick/main/docs/screenshots/dashboard-desktop.png
   tips:
     before_install:
-      en_us: "Replace change-this-password (in both the app and database sections) with a long random value, and set SITE_URL to this box's address, before the first start. After creating your institution, set ALLOW_SIGNUP to 0."
+      en_us: "Replace change-this-password (in both the app and database sections) with a long random value, and set SITE_URL to this box's address, before the first start. Only the first institution can be created; other people join by invitation."

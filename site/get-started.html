@@ -15,7 +15,7 @@ nano deploy/.env</code></pre></div></li>
     <li><h3 id="step-3">Start it</h3><p>The first start builds the image and runs the database migrations.</p><div class="codewrap"><button class="copy" type="button" aria-label="Copy the commands">Copy</button><pre><code>docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build</code></pre></div></li>
     <li><h3 id="step-4">Check it is healthy</h3><div class="codewrap"><button class="copy" type="button" aria-label="Copy the commands">Copy</button><pre><code>curl http://localhost:3847/readyz
 # {"ok":true}</code></pre></div></li>
-    <li><h3 id="step-5">Create your institution</h3><p>Open <a href="http://localhost:3847/app/">http://localhost:3847/app/</a>, choose <b>Create institution</b>, and enter the school name, your name, email and a password of at least 10 characters. You become the owner. Afterwards set <code>ALLOW_SIGNUP=0</code> in <code>deploy/.env</code> and run the compose command again so nobody else can create an institution.</p></li>
+    <li><h3 id="step-5">Create your institution</h3><p>Open <a href="http://localhost:3847/app/">http://localhost:3847/app/</a>, choose <b>Create institution</b>, and enter the school name, your name, email and a password of at least 10 characters. You become the owner. Only the first institution can be created; after that public sign-up is refused and people join by invitation so nobody else can create an institution.</p></li>
   </ol>
 
   <h2>Option B: Node.js and PostgreSQL</h2>

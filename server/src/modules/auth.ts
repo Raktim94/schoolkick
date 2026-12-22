@@ -10,7 +10,7 @@ import { ApiError, SESSION_COOKIE } from '../kernel.ts';
 import type { Kernel } from '../kernel.ts';
 import { bad, currency, email, password, str } from '../validate.ts';
 
-export function authModule(k: Kernel, db: Db, opts: { allowSignup: boolean; mailer: Mailer; siteUrl: string; requireStaffMfa: boolean }) {
+export function authModule(k: Kernel, db: Db, opts: { signup: 'open' | 'first' | 'closed'; mailer: Mailer; siteUrl: string; requireStaffMfa: boolean }) {
   const loginLimit = limiter(db, 'login', 10, 15 * 60_000);
   const signupLimit = limiter(db, 'signup', 5, 60 * 60_000);
   const forgotIpLimit = limiter(db, 'forgot-ip', 10, 60 * 60_000), forgotMailLimit = limiter(db, 'forgot-mail', 3, 60 * 60_000), resetLimit = limiter(db, 'reset', 10, 15 * 60_000);
@@ -20,8 +20,14 @@ export function authModule(k: Kernel, db: Db, opts: { allowSignup: boolean; mail
     setCookie(c, SESSION_COOKIE, await createSession(db, userId, tenantId, { ip, userAgent: c.req.header('user-agent') }), { httpOnly: true, sameSite: 'Lax', path: '/', secure, maxAge: SESSION_DAYS * 86400 });
   };
 
+  k.pub('get', '/auth/signup', 'Whether a new institution can be created from the sign-in page', async ({ c }) => {
+    if (opts.signup === 'closed') return c.json({ open: false });
+    if (opts.signup === 'open') return c.json({ open: true });
+    return c.json({ open: !(await db.query('select 1 from tenants limit 1')).rowCount });
+  });
+
   k.pub('post', '/tenants', 'Create an institution and its first administrator', async ({ c, ip, body }) => {
-    if (!opts.allowSignup) throw new ApiError(403, 'signup_disabled', 'Institution sign-up is disabled');
+    if (opts.signup === 'closed') throw new ApiError(403, 'signup_disabled', 'Institution sign-up is disabled');
     if (!(await signupLimit(ip))) throw new ApiError(429, 'rate_limited', 'Too many sign-ups from this address');
     const b = await body();
     const tz = typeof b.timezone === 'string' ? b.timezone : 'UTC';
@@ -30,6 +36,11 @@ export function authModule(k: Kernel, db: Db, opts: { allowSignup: boolean; mail
     const name = str(b.institution, 'institution', 2, 120), ownerName = str(b.name, 'name', 2, 120);
     const mail = email(b.email), hash = await hashPassword(password(b.password));
     const out = await tx(db, async (q) => {
+      // 'first' (the default): only the very first school on a fresh install may be created without an invitation. The lock makes two simultaneous first sign-ups safe.
+      if (opts.signup === 'first') {
+        await q.query('select pg_advisory_xact_lock(727275)');
+        if ((await q.query('select 1 from tenants limit 1')).rowCount) throw new ApiError(403, 'signup_disabled', 'This installation already has a school. Ask its administrator to invite you.');
+      }
       const t = (await q.query('insert into tenants (name, timezone, currency) values ($1,$2,$3) returning id', [name, tz, cur])).rows[0];
       const u = (await q.query(`insert into users (tenant_id, email, name, pw_hash, roles) values ($1,$2,$3,$4,'{owner}') returning id`, [t.id, mail, ownerName, hash])).rows[0];
       await enterTenant(q, t.id);
