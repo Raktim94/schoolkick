@@ -30,6 +30,7 @@ const go = async (to) => { await page.evaluate((h) => document.querySelector(`a[
 
 // Back button over typed text.
 await page.goto(BASE + '/app/', { waitUntil: 'networkidle0' });
+await go('/app/teaching');
 await go('/app/classes');
 await page.waitForSelector('main form input:not([type=hidden]):not([type=search])', { visible: true });
 await page.type('main form input:not([type=hidden]):not([type=search])', 'Half typed');
@@ -38,7 +39,7 @@ assert.equal(await path(), '/app/classes', 'Back is held while asking');
 await press('Cancel'); await wait(300);
 assert.equal(await page.$eval('main form input:not([type=hidden]):not([type=search])', (i) => i.value), 'Half typed');
 await page.evaluate(() => history.back()); await dialog(); await press('Leave'); await wait(700);
-assert.equal(await path(), '/app', 'Leave goes back');
+assert.equal(await path(), '/app/teaching', 'Leave goes back');
 
 // A tab inside a screen.
 await page.goto(BASE + '/app/welfare', { waitUntil: 'networkidle0' });
