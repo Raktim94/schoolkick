@@ -2,7 +2,13 @@ import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
 import { str, todayIn } from '../validate.ts';
 
-const num = async (x: Ctx, sql: string, args: unknown[] = []) => Number((await x.q.query(sql, [x.p.tenantId, ...args])).rows[0]?.n ?? 0);
+// One request has one database connection, which runs one statement at a time: queue the counts instead of sending them at once.
+const queued = new WeakMap<object, Promise<unknown>>();
+const num = (x: Ctx, sql: string, args: unknown[] = []): Promise<number> => {
+  const run = (queued.get(x.q) ?? Promise.resolve()).then(() => x.q.query(sql, [x.p.tenantId, ...args]));
+  queued.set(x.q, run.catch(() => {}));
+  return run.then((r) => Number(r.rows[0]?.n ?? 0));
+};
 const has = (x: Ctx, ...roles: string[]) => roles.some((r) => (x.p.roles as string[]).includes(r));
 
 /** An unpaid invoice: not voided and not fully covered by settled payments. */

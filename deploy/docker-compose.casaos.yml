@@ -12,6 +12,9 @@ services:
       DATABASE_URL: postgres://schoolkick:change-this-password@db:5432/schoolkick
       SITE_URL: http://localhost:3847
       ALLOW_SIGNUP: "1"
+      # Optional SMS / WhatsApp notices: the address your provider or relay receives messages on, and its token. Leave empty to send none.
+      MESSAGE_WEBHOOK_URL: ""
+      MESSAGE_WEBHOOK_TOKEN: ""
     ports: ["3847:3847"]
     read_only: true
     security_opt: ["no-new-privileges:true"]
@@ -22,6 +25,8 @@ services:
       envs:
         - { container: ALLOW_SIGNUP, description: { en_us: "1 lets anyone create an institution; set 0 after you have created yours" } }
         - { container: SITE_URL, description: { en_us: "Public address of this app, for example https://school.example.com" } }
+        - { container: MESSAGE_WEBHOOK_URL, description: { en_us: "Optional: HTTPS address that receives SMS or WhatsApp notices" } }
+        - { container: MESSAGE_WEBHOOK_TOKEN, description: { en_us: "Optional: token sent with each of those messages" } }
   db:
     image: postgres:16-alpine
     restart: unless-stopped
