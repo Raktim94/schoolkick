@@ -21,6 +21,6 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-const cell = (v: unknown) => { const s = String(v ?? ''); return /^[=+\-@]/.test(s) ? `'${s}` : s; }; // spreadsheet formula injection guard
+const cell = (v: unknown) => { const s = String(v ?? ''); return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s; }; // spreadsheet formula injection guard
 /** Quote every cell, neutralise formulas, CRLF line ends. */
 export const toCsv = (rows: unknown[][]) => rows.map((r) => r.map((v) => `"${cell(v).replace(/"/g, '""')}"`).join(',')).join('\r\n') + '\r\n';

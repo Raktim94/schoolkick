@@ -1,10 +1,10 @@
 # 2. What works today
 
-Table updated **2026-12-06** from the current `main` and the browser checks in `e2e/` (the verification notes below date from 2026-11-04; the test count is now higher, see CI). Traceability: [`traceability.md`](../traceability.md).
+Updated **2026-12-22** from `main`. Per-feature evidence: [`traceability.md`](../traceability.md).
 
-**Verification:** `npm run typecheck` and `npm run build` pass locally. The PostgreSQL-backed suite (`server/test/*.test.ts`, 34 test cases) passes locally against PostgreSQL (2026-11-04) and **in CI** (GitHub Actions run 41798013140, 2026-11-04). CI had been failing on every earlier `main` run since 0.3.0 because the three test files ran concurrently and raced creating the cluster-wide `campusos_app` role; fixed by running test files serially (commit "Run API test files serially"). So "working" in the ledger had no green CI behind it until that fix.
+**Verification:** CI on every push builds, typechecks, checks translations, runs the PostgreSQL-backed suite (`server/test/`) and the browser checks in `e2e/`.
 
-**Release note:** the version in source is 0.3.0 but the only published GitHub release/tag is `v0.1.0`. A tagged 0.3.0 release is a maintainer decision.
+**Release note:** work listed under "Unreleased" in the changelog is in `main` but not in a tagged release or published image yet.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -20,11 +20,17 @@ Table updated **2026-12-06** from the current `main` and the browser checks in `
 | Exam registration, schedule, hall tickets | Working | Hall ticket shows room, seat and time |
 | Marks, approval and release, report cards, mark sheet PDF | Working | No board-specific formats |
 | Academic years, timetable, homework, notices | Working | Timetable is scheduled by hand |
+| Competency progress card | Working | A school's own card in the PARAKH shape; not a certified document |
+| India records (UDISE code, PEN, APAAR ID, consent) | Working | Working list only, not an official upload format; no Aadhaar numbers |
+| Imports from other systems (column mapping, dry run, undo) | Working | No real Tally or ERP export tested |
+| SMS / WhatsApp notices | Partial | One provider-neutral webhook; no real provider tested |
+| Data export, deletion requests, profile history, recycle bin | Working | Owner export covers every table of the school, without secrets |
+| Record search, Playbooks, next-step cards, in-app help | Working | |
 | Admissions, staff, leave, payroll, faculty, placements, college programmes | Working | See [20](20-school-and-college-operations.md) |
 | Transport, library, hostel, welfare, inventory, certificates | Working | Screens plus API |
-| Interface languages | Partial | English plus ten drafts (headings, navigation, sign-in); no native review; screen bodies, emails and PDFs English |
+| Interface languages | Partial | English plus ten drafts; no native review. Newer screens and help are covered; many older screen bodies, emails and PDFs are English |
 | Dark theme, responsive layout | Working | Screenshots in `docs/screenshots/`, retaken 2026-12-06 |
-| Automated accessibility checks | Partial | axe-core on every staff screen at 375 and 1280 px, keyboard-only pass, Lighthouse 100/100/100 on sign-in; no manual screen-reader pass or specialist audit |
-| Live payment gateway, regulator templates, learner photos, QR check-in, native apps | Not built | See [catalog](15-feature-catalog.md) |
+| Automated accessibility checks | Partial | axe-core on every role's screens at 375 and 1440 px, light and dark; keyboard-only checks; no manual screen-reader pass or specialist audit |
+| Live payment gateway, regulator templates, learner photos, native apps | Not built | See [catalog](15-feature-catalog.md) |
 
 Not claimed anywhere in this project: that it is complete, certified, fully compliant, audited or secure beyond the controls listed in [security](10-security-privacy-operations.md).

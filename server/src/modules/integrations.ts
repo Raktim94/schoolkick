@@ -1,3 +1,4 @@
+import { bodyLimit } from 'hono/body-limit';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
@@ -6,6 +7,7 @@ import { scoped } from '../db.ts';
 import type { Db, Tx } from '../db.ts';
 import { ApiError, mustExist } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
+import { isPrivateAddress, publicPost } from '../publicnet.ts';
 import { bad, str, uuid } from '../validate.ts';
 
 export const SCOPES = ['enquiries:write', 'learners:read', 'admissions:read', 'invoices:read', 'people:read', 'people:write', 'imports:write', 'attendance:read', 'auth:login', 'sso:issue', 'learner-accounts:write', 'admin'] as const;
@@ -35,20 +37,19 @@ export async function emitEvent(q: Tx, tenantId: string, event: (typeof EVENTS)[
   await q.query(`insert into webhook_deliveries (tenant_id, endpoint_id, event, payload) select $1, id, $2, $3 from webhook_endpoints where tenant_id = $1 and active and $2 = any(events)`, [tenantId, event, JSON.stringify(payload)]);
 }
 
-const privateHost = (ip: string) => /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.|::1$|fc|fd|fe80)/i.test(ip);
 /** Webhook targets must be public HTTPS hosts, so a school cannot aim the server at its own network. */
 async function checkTarget(url: string) {
   let u: URL; try { u = new URL(url); } catch { throw bad('url is not valid'); }
   if (u.protocol !== 'https:') throw bad('Webhook URLs must start with https://');
   const host = u.hostname.replace(/^\[|\]$/g, '');
   if (host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) throw bad('That address is not allowed');
-  if (isIP(host)) { if (privateHost(host)) throw bad('That address is not allowed'); return; }
+  if (isIP(host)) { if (isPrivateAddress(host)) throw bad('That address is not allowed'); return; }
   const ips = await lookup(host, { all: true }).catch(() => { throw bad('That host name does not resolve'); });
-  if (ips.some((a) => privateHost(a.address))) throw bad('That address is not allowed');
+  if (ips.some((a) => isPrivateAddress(a.address))) throw bad('That address is not allowed');
 }
 
 /** Deliver due webhooks with exponential backoff; after the last attempt a delivery is parked as dead for a human. */
-export async function deliverWebhooks(db: Db, fetcher: typeof fetch = fetch, now = new Date()): Promise<{ delivered: number; retried: number; dead: number }> {
+export async function deliverWebhooks(db: Db, fetcher?: typeof fetch, now = new Date()): Promise<{ delivered: number; retried: number; dead: number }> {
   const out = { delivered: 0, retried: 0, dead: 0 };
   const c = await db.connect();
   try {
@@ -61,7 +62,8 @@ export async function deliverWebhooks(db: Db, fetcher: typeof fetch = fetch, now
       let err: string | null = null;
       try {
         await checkTarget(d.url);
-        const res = await fetcher(d.url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-schoolkick-signature': `t=${ts},v1=${sig}`, 'x-schoolkick-event': d.event }, body, redirect: 'manual', signal: AbortSignal.timeout(5000) });
+        const headers = { 'content-type': 'application/json', 'x-schoolkick-signature': `t=${ts},v1=${sig}`, 'x-schoolkick-event': d.event };
+        const res = fetcher ? await fetcher(d.url, { method: 'POST', headers, body, redirect: 'manual', signal: AbortSignal.timeout(5000) }) : await publicPost(d.url, headers, body);
         if (!res.ok) err = `HTTP ${res.status}`;
       } catch (e: any) { err = String(e.message ?? e).slice(0, 200); }
       const n = d.attempts + 1;
@@ -162,8 +164,9 @@ export function integrationsModule(k: Kernel, db: Db) {
     return { token: tok, html: `<form method="post" action="${base}/embed/enquiry/${tok}">\n  <input name="name" required placeholder="Your name">\n  <input name="email" type="email" placeholder="Email">\n  <input name="phone" placeholder="Phone">\n  <input name="learnerName" placeholder="Child's name">\n  <textarea name="message" placeholder="How can we help?"></textarea>\n  <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">\n  <button>Send enquiry</button>\n</form>` };
   });
   k.secure('post', '/enquiry-form/disable', [...OWNER], 'Turn the website enquiry form off', async (x) => { await x.q.query('update enquiry_form_settings set enabled = false where tenant_id = $1', [x.p.tenantId]); return { ok: true }; });
+  k.app.use('/embed/*', bodyLimit({ maxSize: 64 * 1024, onError: (c) => c.text('Too large', 413) }));
   k.app.post('/embed/enquiry/:token', async (c) => {
-    const ip = c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+    const ip = k.clientIp(c);
     const page = (t: string, m: string, s = 200) => c.html(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(t)}</title></head><body><main><h1>${esc(t)}</h1><p>${esc(m)}</p></main></body></html>`, s as 200, { 'X-Robots-Tag': 'noindex, nofollow' });
     if (!(await formLimit(ip))) return page('Please wait', 'Too many enquiries from this connection. Try again in a few minutes.', 429);
     const form = await c.req.parseBody().catch(() => ({} as Record<string, unknown>)) as Record<string, string>;

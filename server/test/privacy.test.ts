@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
+import { toCsv } from '../src/csv.ts';
+import { publicPost } from '../src/publicnet.ts';
 import { client, freshApp } from './helpers.ts';
 
 const PW = 'correct horse battery';
@@ -63,5 +65,23 @@ describe('another school’s ids', () => {
       if (r.status !== 404 && r.status !== 403) odd.push(`${r.status} ${path}`);
     }
     assert.deepEqual(odd, []);
+  });
+});
+
+describe('webhook targets', () => {
+  it('never include this server’s own network, however the address is written', async () => {
+    const s = await school('hooks');
+    for (const url of ['https://127.0.0.1/x', 'https://[::1]/x', 'https://[::ffff:127.0.0.1]/x', 'https://[::]/hook', 'https://100.64.0.9/x', 'https://2130706433/x', 'https://[fd00::1]/x', 'https://localhost./x']) {
+      const r = await s.o.post('/api/v1/webhooks', { url, events: ['enquiry.created'] });
+      assert.equal(r.status, 400, `${url} -> ${r.status}`);
+    }
+    // A name is checked again when the connection is made, not only when it is saved.
+    await assert.rejects(publicPost('https://localhost:1/x', {}, '{}'), /not allowed/);
+  });
+});
+
+describe('spreadsheet exports', () => {
+  it('never hand a spreadsheet a formula, even behind a tab or a line break', () => {
+    for (const v of ['=1+1', '+1', '-1', '@x', '\t=1+1', '\r=1+1']) assert.equal(toCsv([[v]]), `"'${v}"\r\n`);
   });
 });

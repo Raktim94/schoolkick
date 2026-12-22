@@ -697,3 +697,175 @@
 697|Kode UDISE, PEN, dan APAAR ID tiap siswa, dengan persetujuan orang tua.
 698|Kartu perkembangan
 699|Berbasis kompetensi, mengikuti bentuk Holistic Progress Card PARAKH.
+700|Koreksi tetap menyimpan data asli dan alasan Anda.
+701|Kegiatan
+702|Tambahkan pertanyaan atau pendaftaran.
+703|Tambah bidang
+704|Tambahkan pelajaran; jadwal bentrok ditolak.
+705|Tambah orang membuat akun staf atau orang tua.
+706|Semua tentang saya
+707|Semua kelas
+708|Kirim pemberitahuan juga lewat
+709|Pendaftar yang diterima menjadi siswa.
+710|Persetujuan APAAR:
+711|ID APAAR (12 digit)
+712|Bidang
+713|Kartu buatan sekolah sendiri, bukan dokumen bersertifikat NCERT atau dewan pendidikan. Periksa format yang diwajibkan dewan Anda.
+714|Tugaskan guru dan tambahkan siswa.
+715|Kembali
+716|Sebelum diubah oleh {name}, {when}
+717|Kartu
+718|Ganti kata sandi atau aktifkan masuk dua langkah.
+719|Pilih cara Anda diberi tahu.
+720|Pilih berkas lalu tekan Periksa. Tentukan isi tiap kolom jika diminta.
+721|Kelas
+722|Kompetensi
+723|Lengkap
+724|Persetujuan
+725|Persetujuan dicatat.
+726|Buat kelas.
+727|Buat penilaian.
+728|Buat tagihan untuk satu siswa atau satu kelas.
+729|Bidang kurikulum {n}
+730|Tujuan kurikulum
+731|Unduh daftar dan kerjakan di portal UDISE+.
+732|draf
+733|Draf
+734|Jatuh tempo
+735|Profil kosong
+736|Hapus
+737|Keluarga mendaftar dan membayar.
+738|Slip biaya mencetak yang belum dibayar.
+739|Temukan yang telah dihapus.
+740|Untuk
+741|Untuk kartu kompetensi, buka seorang siswa lalu pilih Kartu perkembangan.
+742|Untuk banyak siswa sekaligus, gunakan Pusat impor.
+743|Fondasi (Balvatika sampai Kelas 2)
+744|Memberi persetujuan
+745|Bagaimana mereka menyetujui?
+746|Impor. Bisa dibatalkan selama data belum dipakai.
+747|Tagihan
+748|Item dihapus permanen setelah 30 hari.
+749|Tautkan orang tua menghubungkannya dengan siswa.
+750|Catat dan putuskan permintaan penghapusan.
+751|Tandai semua hadir, lalu ubah pengecualiannya.
+752|Matematika
+753|Menengah (Kelas 6 sampai 8)
+754|Belum ada
+755|Belum ada: {list}
+756|Majukan prosesnya sesuai keputusan Anda.
+757|Cita-cita saya
+758|Kartu baru
+759|Berikutnya
+760|Belum ada versi sebelumnya.
+761|{n} dari {total} data siswa sudah lengkap.
+762|Belum ada penyedia pesan di server ini, jadi tidak ada yang dikirim ke telepon.
+763|Tanpa pesan ke telepon
+764|Belum dinilai
+765|Belum ada guru yang ditugaskan ke kelas anak Anda.
+766|Tidak ditemukan.
+767|Pemberitahuan tidak ditemukan.
+768|Belum dimuat.
+769|Buka sebuah nama untuk melihat semua datanya.
+770|Buka seorang siswa untuk menambah PEN, persetujuan orang tua, lalu ID APAAR.
+771|Buka satu, selesaikan, lalu kembali.
+772|Buka pendaftaran dengan biaya dan aturan.
+773|Buka layar ini
+774|Nama orang tua atau wali
+775|Jawaban orang tua
+776|Catatan orang tua
+777|Catatan orang tua (dari pertemuan dengan guru)
+778|PEN dan ID APAAR (India)
+779|Periode
+780|Pesan ke telepon dimatikan.
+781|Pesan telepon mencatat nomor SMS atau WhatsApp sebuah keluarga.
+782|Telepon dengan kode negara
+783|Pilih kelas atau guru.
+784|Silakan bayar di kantor sekolah dan simpan kuitansinya.
+785|Persiapan (Kelas 3 sampai 5)
+786|Tekan Ctrl K untuk mencari orang, tagihan, atau halaman.
+787|Pratinjau, lalu terbitkan untuk satu siswa atau satu kelas.
+788|Cetak memberi salinan kertas bagi keluarga tanpa telepon.
+789|Cetak atau simpan sebagai PDF
+790|Riwayat profil
+791|Kartu perkembangan
+792|terbit
+793|Diterbitkan untuk keluarga.
+794|Terbit {when}. Buka kembali untuk mengubahnya.
+795|Terbitkan untuk keluarga
+796|Terbitkan untuk memberi tahu keluarga.
+797|Kembalikan nilai lama ini?
+798|Catat jawaban
+799|Catat pembayaran tunai atau konfirmasi pembayaran UPI.
+800|Catat jawaban persetujuan.
+801|Catat kode UDISE sekolah.
+802|Menolak atau menarik
+803|Rilis nilai terlebih dahulu.
+804|Hapus bidang ini
+805|Buka kembali
+806|Dibuka kembali. Keluarga tidak lagi melihatnya.
+807|Pulihkan
+808|Dipulihkan.
+809|Pulihkan mengembalikannya persis seperti semula.
+810|Periksa pendaftaran yang sudah dibayar dan cetak kartu ujian.
+811|Pemeriksaan rutin
+812|Simpan kartu
+813|Tersimpan. Keluarga baru melihatnya setelah diterbitkan.
+814|Simpan ID
+815|Simpan. Bisa tanpa internet dan dikirim nanti.
+816|Simpan lembar kerja Anda sebagai CSV.
+817|SchoolKick menyimpan data ini; tidak membuat ID atau mengunggah ke UDISE+, dan CSV ini daftar kerja, bukan format unggah resmi. Nomor Aadhaar tidak disimpan.
+818|Kode UDISE sekolah
+819|Cari siswa, atau gunakan Tambah siswa.
+820|Menengah atas (Kelas 9 sampai 12)
+821|Atur berapa lama tiap jenis data disimpan.
+822|Formulir pendaftaran bertanda tangan
+823|Keluarkan perangkat yang tidak Anda pakai lagi.
+824|Jenjang
+825|Mulai dari kartu di atas: itulah yang perlu Anda kerjakan hari ini.
+826|Refleksi siswa sendiri
+827|Ajukan persetujuan, lalu rilis ke keluarga.
+828|Matikan
+829|Matikan akses masuk siswa ini?
+830|Ambil absensi membuka daftar hadir.
+831|Semester 1, 2026-27
+832|Perlu dikerjakan
+833|Ketik nilai: Enter turun; A, E, dan M berarti absen, dibebaskan, belum ada.
+834|Kode UDISE disimpan.
+835|Belum dibayar
+836|Gunakan pengganti atau batalkan untuk satu hari.
+837|Lihat dan cetak
+838|Mengapa Anda menyetujui ini? Data pribadi akan dihapus; tagihan dan pembayaran tetap disimpan.
+839|Mengapa Anda menolak?
+840|Mengapa izin ini ditarik?
+841|Mengapa kartu ini ditarik?
+842|Tarik
+843|Tulis pemberitahuan dan simpan sebagai draf.
+844|Masukan teman
+845|Bidang kekuatan
+846|Hambatan untuk berhasil
+847|Cara saya bisa membantu
+848|Tanggal lahir
+849|Jenis kelamin
+850|Alamat
+851|Sekolah sebelumnya
+852|Peringatan medis
+853|PEN
+854|ID APAAR
+855|No. pegawai
+856|Jabatan
+857|Bagian
+858|Tanggal bergabung
+859|Kesadaran
+860|Kepekaan
+861|Kreativitas
+862|Pemula
+863|Cakap
+864|Mahir
+865|diberikan
+866|ditolak
+867|belum ditanya
+868|tanggal lahir
+869|jenis kelamin
+870|kelas
+871|persetujuan APAAR

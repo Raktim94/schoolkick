@@ -12,18 +12,29 @@ for (const f of readdirSync(dir).filter((n) => n.endsWith('.tsx'))) {
     for (const s of [m[1] ?? m[2], m[3] ?? m[4]]) if (s) for (const [l, d] of dicts) if (!has(d, s)) missing.push(`${l} ${f}: ${s}`);
   }
 }
-// The setup, import and connect screens translate their whole body, so every literal passed to t() or pl() must exist too.
+// Every file: each literal passed to t(), pl(), confirmDialog() or promptDialog() must exist too, so a new file is covered without being listed here.
 const lit = String.raw`'((?:[^'\\]|\\.)*)'`;
-for (const f of ['Setup.tsx', 'ImportBox.tsx', 'Connect.tsx', 'ImportCentre.tsx', 'LearnerConsents.tsx', 'Worklist.tsx', 'Modules.tsx', 'NextStep.tsx', 'Guardian.tsx', 'Marks.tsx', 'Attendance.tsx', 'App.tsx', 'Recycle.tsx', 'toast.tsx', 'DataRights.tsx']) {
+const need = (f, raw) => { if (!raw) return; const s = raw.replace(/\\'/g, "'"); for (const [l, d] of dicts) if (!has(d, s)) missing.push(`${l} ${f}: ${s}`); };
+const all = readdirSync(dir).filter((n) => /\.tsx?$/.test(n));
+for (const f of all) {
   const src = readFileSync(new URL(f, dir), 'utf8');
-  for (const m of src.matchAll(new RegExp(String.raw`\b(?:t|pl)\(\s*${lit}(?:\s*,\s*${lit})?`, 'g')))
-    for (const raw of [m[1], m[2]]) { if (!raw) continue; const s = raw.replace(/\\'/g, "'"); for (const [l, d] of dicts) if (!has(d, s)) missing.push(`${l} ${f}: ${s}`); }
+  for (const m of src.matchAll(new RegExp(String.raw`(?<![.\w])(?:t|pl)\(\s*${lit}(?:\s*,\s*${lit})?`, 'g'))) { need(f, m[1]); need(f, m[2]); }
+  // The app's own dialogs translate what they are given.
+  for (const m of src.matchAll(new RegExp(String.raw`\bconfirmDialog\(\s*${lit}(?:\s*,\s*${lit})?`, 'g'))) { need(f, m[1]); need(f, m[2]); }
+  for (const m of src.matchAll(new RegExp(String.raw`\bpromptDialog\(\s*${lit}\s*,\s*${lit}(?:\s*,\s*${lit})?`, 'g'))) { need(f, m[1]); need(f, m[2]); need(f, m[3]); }
 }
+// Words kept in tables and translated where they are shown: help steps, progress card headings and profile field names.
+const table = (f, from, to) => { const src = readFileSync(new URL(f, dir), 'utf8'); const i = src.indexOf(from), j = src.indexOf(to, i); if (i < 0 || j < 0) { missing.push(`${f}: table "${from}" not found`); return ''; } return src.slice(i, j); };
+for (const m of table('help.ts', 'const HELP', '\n};').matchAll(new RegExp(lit, 'g'))) if (/ /.test(m[1]) && !m[1].endsWith('.md')) need('help.ts', m[1]);
+for (const m of table('ProgressCard.tsx', 'const STAGES', 'const ABILITIES').matchAll(new RegExp(String.raw`, ${lit}\]`, 'g'))) need('ProgressCard.tsx', m[1]);
+for (const m of table('ProgressCard.tsx', 'const TEXT', 'const cap').matchAll(new RegExp(String.raw`, ${lit}\]`, 'g'))) need('ProgressCard.tsx', m[1]);
+for (const m of table('ProfileHistory.tsx', 'const LABEL', '\n').matchAll(new RegExp(String.raw`: ${lit}`, 'g'))) need('ProfileHistory.tsx', m[1]);
+for (const w of ['Awareness', 'Sensitivity', 'Creativity', 'Beginner', 'Proficient', 'Advanced', 'given', 'refused', 'not asked', 'date of birth', 'gender', 'class', 'APAAR consent']) need('server values', w);
 // Screens whose words live in data tables (menu, modules, playbook steps, next-step cards): every label, line, hint and button must exist too.
 const prop = new RegExp(String.raw`\b(?:label|sub|title|when|hint|count|happened|next|go):\s*${lit}`, 'g');
 for (const f of ['nav.ts', 'Playbooks.tsx', 'NextStep.tsx']) {
   const src = readFileSync(new URL(f, dir), 'utf8');
   for (const m of src.matchAll(prop)) { const s = m[1].replace(/\\'/g, "'"); for (const [l, d] of dicts) if (!has(d, s)) missing.push(`${l} ${f}: ${s}`); }
 }
-if (missing.length) { console.error(`Missing translations (${missing.length}):\n${missing.join('\n')}`); process.exit(1); }
-console.log('i18n ok: every literal page title, subtitle and setup/import/connect string has an entry in all 10 languages');
+if (missing.length) { const u = [...new Set(missing)]; console.error(`Missing translations (${u.length}):\n${u.join('\n')}`); process.exit(1); }
+console.log('i18n ok: every literal page title, subtitle, translated string, dialog and help step has an entry in all 10 languages');

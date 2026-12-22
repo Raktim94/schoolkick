@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { FormEvent } from 'react';
 import { api } from './api';
 import { Link } from './router';
@@ -15,17 +16,17 @@ export function IndiaScreen({ owner }: { owner: boolean }) {
   return (
     <>
       <PageHead title="India records" sub="UDISE code, PEN and APAAR ID for each student, with parental consent.">
-        <a className="btn secondary" href="/api/v1/compliance/india/export">Download CSV</a>
+        <a className="btn secondary" href="/api/v1/compliance/india/export">{t('Download CSV')}</a>
       </PageHead>
-      <p className="muted">SchoolKick keeps these records; it does not create IDs or upload to UDISE+, and the CSV is a working list, not an official upload format. Aadhaar numbers are not stored.</p>
+      <p className="muted">{t('SchoolKick keeps these records; it does not create IDs or upload to UDISE+, and the CSV is a working list, not an official upload format. Aadhaar numbers are not stored.')}</p>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      {!r ? <Status kind="error">{d.error ?? 'Not loaded.'}</Status> : <>
-        {owner && <form className="row" key={r.udiseCode ?? ''} onSubmit={(e) => { e.preventDefault(); const udiseCode = val(e, 'udise'); act.run(async () => { const x = await api<{ warnings: string[] }>('PUT', '/compliance/india/school', { udiseCode }); d.reload(); return ['UDISE code saved.', ...x.warnings].join(' '); }); }}>
-          <label>School UDISE code<input name="udise" inputMode="numeric" defaultValue={r.udiseCode ?? ''} /></label><button className="btn secondary" disabled={act.busy}>Save</button></form>}
-        <p><b>{r.complete} of {r.total}</b> student records are complete.{Object.keys(r.missing).length > 0 && ` Missing: ${Object.entries(r.missing).map(([k, n]) => `${k} (${n})`).join(', ')}.`}</p>
+      {!r ? <Status kind="error">{d.error ?? t('Not loaded.')}</Status> : <>
+        {owner && <form className="row" key={r.udiseCode ?? ''} onSubmit={(e) => { e.preventDefault(); const udiseCode = val(e, 'udise'); act.run(async () => { const x = await api<{ warnings: string[] }>('PUT', '/compliance/india/school', { udiseCode }); d.reload(); return [t('UDISE code saved.'), ...x.warnings].join(' '); }); }}>
+          <label>{t('School UDISE code')}<input name="udise" inputMode="numeric" defaultValue={r.udiseCode ?? ''} /></label><button className="btn secondary" disabled={act.busy}>{t('Save')}</button></form>}
+        <p><b>{t('{n} of {total} student records are complete.', { n: r.complete, total: r.total })}</b>{Object.keys(r.missing).length > 0 && ` ${t('Missing: {list}', { list: Object.entries(r.missing).map(([k, n]) => `${t(k)} (${n})`).join(', ') })}`}</p>
         {!r.learners.length ? <Empty title="No learners yet" /> : (
-          <div className="scroll" tabIndex={0}><table className="table nowrap"><thead><tr><th>Student</th><th>Class</th><th>PEN</th><th>APAAR ID</th><th>Consent</th><th>Missing</th></tr></thead>
-            <tbody>{r.learners.map((l) => <tr key={l.id}><td><Link to={`/learners/${l.id}`}>{l.name}</Link></td><td>{l.class || '—'}</td><td>{l.pen ?? '—'}</td><td>{l.apaarId ?? '—'}</td><td>{l.consent}</td><td>{l.missing.join(', ') || 'Complete'}</td></tr>)}</tbody></table></div>)}
+          <div className="scroll" tabIndex={0}><table className="table nowrap"><thead><tr><th>{t('Student')}</th><th>{t('Class')}</th><th>PEN</th><th>APAAR ID</th><th>{t('Consent')}</th><th>{t('Missing')}</th></tr></thead>
+            <tbody>{r.learners.map((l) => <tr key={l.id}><td><Link to={`/learners/${l.id}`}>{l.name}</Link></td><td>{l.class || '—'}</td><td>{l.pen ?? '—'}</td><td>{l.apaarId ?? '—'}</td><td>{t(l.consent)}</td><td>{l.missing.map((m) => t(m)).join(', ') || t('Complete')}</td></tr>)}</tbody></table></div>)}
       </>}
     </>
   );
@@ -37,16 +38,16 @@ export function IndiaDetails({ id }: { id: string }) {
   const act = useAction();
   const v = d.data;
   return (
-    <details className="import"><summary>PEN and APAAR ID (India)</summary>
+    <details className="import"><summary>{t('PEN and APAAR ID (India)')}</summary>
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {!v ? <Loading /> : <>
-        <p>APAAR consent: <b>{v.consent}</b>{v.consentBy ? `, by ${v.consentBy}` : ''}.</p>
-        <form className="row" onSubmit={(e) => { e.preventDefault(); const granted = val(e, 'granted') === 'yes', givenBy = val(e, 'by'), f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', `/learners/${id}/apaar-consent`, { granted, givenBy }); f.reset(); d.reload(); return 'Consent recorded.'; }); }}>
-          <label>Parent’s answer<select name="granted"><option value="yes">Gave consent</option><option value="no">Refused or withdrew</option></select></label>
-          <label>Parent or guardian name<input name="by" required minLength={2} maxLength={120} /></label><button className="btn secondary" disabled={act.busy}>Record answer</button></form>
-        <form className="row" key={`${v.pen}${v.apaarId}`} onSubmit={(e) => { e.preventDefault(); const pen = val(e, 'pen'), apaarId = val(e, 'apaar'); act.run(async () => { const x = await api<{ warnings: string[] }>('PUT', `/learners/${id}/india`, { pen, apaarId }); d.reload(); return ['Saved.', ...x.warnings].join(' '); }); }}>
+        <p>{t('APAAR consent:')} <b>{t(v.consent)}</b>{v.consentBy ? `, ${v.consentBy}` : ''}</p>
+        <form className="row" onSubmit={(e) => { e.preventDefault(); const granted = val(e, 'granted') === 'yes', givenBy = val(e, 'by'), f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', `/learners/${id}/apaar-consent`, { granted, givenBy }); f.reset(); d.reload(); return t('Consent recorded.'); }); }}>
+          <label>{t('Parent’s answer')}<select name="granted"><option value="yes">{t('Gave consent')}</option><option value="no">{t('Refused or withdrew')}</option></select></label>
+          <label>{t('Parent or guardian name')}<input name="by" required minLength={2} maxLength={120} /></label><button className="btn secondary" disabled={act.busy}>{t('Record answer')}</button></form>
+        <form className="row" key={`${v.pen}${v.apaarId}`} onSubmit={(e) => { e.preventDefault(); const pen = val(e, 'pen'), apaarId = val(e, 'apaar'); act.run(async () => { const x = await api<{ warnings: string[] }>('PUT', `/learners/${id}/india`, { pen, apaarId }); d.reload(); return [t('Saved.'), ...x.warnings].join(' '); }); }}>
           <label>PEN<input name="pen" inputMode="numeric" defaultValue={v.pen ?? ''} /></label>
-          <label>APAAR ID (12 digits)<input name="apaar" inputMode="numeric" defaultValue={v.apaarId ?? ''} /></label><button className="btn secondary" disabled={act.busy}>Save IDs</button></form>
+          <label>{t('APAAR ID (12 digits)')}<input name="apaar" inputMode="numeric" defaultValue={v.apaarId ?? ''} /></label><button className="btn secondary" disabled={act.busy}>{t('Save IDs')}</button></form>
       </>}
     </details>
   );

@@ -227,17 +227,5 @@ main{padding:1.5rem;max-width:72rem;width:100%;min-width:0} main:focus{outline:n
 .slip{margin-bottom:1rem}
 .compact{font-size:93.75%} .compact .table th,.compact .table td{padding:.25rem .5rem} .compact .card{padding:.65rem;gap:.3rem} .compact main{padding:1rem}
 @media (pointer:fine){.compact input,.compact select,.compact textarea,.compact .btn{min-height:34px;padding-block:.25rem}}
-@media print{.help-row,.next-step,.offline-bar,label.page-actions{display:none!important}.slip{break-inside:avoid}}
-
-/* dialogs, help drawer, density and paper */
-.dlg-back{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgb(0 0 0 / .55)}
-.dlg{width:100%;max-width:28rem;max-height:100%;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
-.dlg-body{padding:1.25rem;outline:none} .dlg-body h2{margin:0 0 .75rem} .dlg-body ol{padding-inline-start:1.25rem;display:grid;gap:.5rem}
-.dlg-actions{display:flex;justify-content:flex-end;gap:.5rem;margin:1rem 0 0;flex-wrap:wrap}
-.dlg-back.drawer{justify-content:flex-end;align-items:stretch;padding:0} .drawer .dlg{max-width:22rem;border-radius:0}
+@media print{.help-row,.help-btn,.next-step,.offline-bar,label.page-actions{display:none!important}.slip{break-inside:avoid}}
 .help-btn{float:inline-end;margin-inline-start:.75rem}
-.wide-form{max-width:48rem} fieldset.card{min-width:0} .pre{white-space:pre-wrap}
-.slip{margin-bottom:1rem}
-.compact{font-size:93.75%} .compact .table th,.compact .table td{padding:.25rem .5rem} .compact .card{padding:.65rem;gap:.3rem} .compact main{padding:1rem}
-@media (pointer:fine){.compact input,.compact select,.compact textarea,.compact .btn{min-height:34px;padding-block:.25rem}}
-@media print{.help-btn,.next-step,.offline-bar,label.page-actions{display:none!important}.slip{break-inside:avoid}}

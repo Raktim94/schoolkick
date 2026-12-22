@@ -1,13 +1,12 @@
 import { ApiError } from '../kernel.ts';
 import type { Ctx, Kernel } from '../kernel.ts';
+import { toCsv } from '../csv.ts';
 import { concessionShares } from '../feeplan.ts';
 import type { Instalment } from '../feeplan.ts';
 import { nextNumber } from '../numbering.ts';
 import { bad, currency, isoDay, minor, str, uuid } from '../validate.ts';
 
 const MONEY = ['owner', 'finance'] as const;
-const csvCell = (v: unknown) => { const s = String(v ?? ''); return /^[=+\-@]/.test(s) ? `'${s}` : s; };   // spreadsheet formula injection guard
-const csv = (rows: unknown[][]) => rows.map((r) => r.map((v) => `"${csvCell(v).replace(/"/g, '""')}"`).join(',')).join('\r\n') + '\r\n';
 
 export function feePlansModule(k: Kernel) {
   k.secure('post', '/fees/structures', [...MONEY], 'Create a fee structure with instalments (editing makes a new version)', async ({ q, p, body, audit, c }) => {
@@ -113,7 +112,7 @@ export function feePlansModule(k: Kernel) {
       from refunds f join payments p on p.id = f.payment_id join invoices i on i.id = p.invoice_id join learners l on l.id = i.learner_id where f.tenant_id = $1 and f.created_at::date between $2 and $3 order by f.created_at`, [x.p.tenantId, from, to])).rows;
     for (const r of ref) rows.push(['refund', r.d, '', r.reason, r.external_id, r.name, r.currency, '-' + r.a, 'refund', r.inv]);
     await x.audit('fees.export', 'tenant', x.p.tenantId, { from, to, rows: rows.length - 1 });
-    return new Response(csv(rows), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="schoolkick-accounts-${from}-to-${to}.csv"`, 'cache-control': 'no-store' } });
+    return new Response(toCsv(rows), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="schoolkick-accounts-${from}-to-${to}.csv"`, 'cache-control': 'no-store' } });
   });
 
   // ---- guardian statement: due, paid, refunded and pending-confirmation kept apart ----

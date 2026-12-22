@@ -697,3 +697,175 @@
 697|Código UDISE, PEN y APAAR ID de cada alumno, con consentimiento de los padres.
 698|Boletín de progreso
 699|Basado en competencias, con la estructura de la Holistic Progress Card de PARAKH.
+700|Una corrección conserva el original y tu motivo.
+701|Actividad
+702|Añade una consulta o una solicitud.
+703|Añadir área
+704|Añade clases; los solapamientos se rechazan.
+705|Añadir persona crea una cuenta de personal o de padres.
+706|Todo sobre mí
+707|Todas las clases
+708|Enviar también los avisos por
+709|Un solicitante aceptado pasa a ser estudiante.
+710|Consentimiento APAAR:
+711|ID APAAR (12 dígitos)
+712|Área
+713|Ficha propia de la escuela, no es un documento certificado por NCERT ni por un consejo escolar. Comprueba el formato que exige tu consejo.
+714|Asigna un docente y añade estudiantes.
+715|Atrás
+716|Antes del cambio de {name}, {when}
+717|Ficha
+718|Cambia tu contraseña o activa la verificación en dos pasos.
+719|Elige cómo quieres recibir los avisos.
+720|Elige el archivo y pulsa Comprobar. Indica qué columna es cuál si te lo piden.
+721|Clase
+722|Competencias
+723|Completo
+724|Consentimiento
+725|Consentimiento registrado.
+726|Crea una clase.
+727|Crea una evaluación.
+728|Crea una factura para un estudiante o una clase.
+729|Área curricular {n}
+730|Objetivos curriculares
+731|Descarga la lista y trabaja con ella en el portal UDISE+.
+732|borrador
+733|Borrador
+734|Vence
+735|Perfil vacío
+736|Borrar
+737|Las familias se inscriben y pagan.
+738|Volantes de pago imprime lo que aún está sin pagar.
+739|Encuentra lo que se eliminó.
+740|Concepto
+741|Para una ficha de competencias, abre un estudiante y elige Ficha de progreso.
+742|Para muchos estudiantes a la vez, usa el Centro de importación.
+743|Inicial (Balvatika a 2.º)
+744|Dio su consentimiento
+745|¿Cómo dieron su consentimiento?
+746|Importar. Se puede deshacer mientras nada haya usado los registros.
+747|Factura
+748|Los elementos se eliminan definitivamente a los 30 días.
+749|Vincular padre lo conecta con un estudiante.
+750|Registra y resuelve las solicitudes de eliminación.
+751|Marca a todos presentes y después cambia las excepciones.
+752|Matemáticas
+753|Media (6.º a 8.º)
+754|Falta
+755|Falta: {list}
+756|Avanza la solicitud según decidas.
+757|Mi ambición
+758|Ficha nueva
+759|Siguiente
+760|No hay versiones anteriores.
+761|{n} de {total} expedientes de estudiantes están completos.
+762|En este servidor no hay proveedor de mensajes configurado, así que no se envía nada por teléfono.
+763|Sin mensajes al teléfono
+764|Sin evaluar
+765|Todavía no hay ningún docente asignado a la clase de tu hijo.
+766|No encontrado.
+767|Aviso no encontrado.
+768|No se ha cargado.
+769|Abre un nombre para ver todo sobre esa persona.
+770|Abre un estudiante para añadir PEN, el consentimiento de los padres y luego el ID APAAR.
+771|Abre una, termínala y vuelve.
+772|Abre la inscripción con una cuota y una condición.
+773|Abrir esta pantalla
+774|Nombre del padre, madre o tutor
+775|Respuesta de los padres
+776|Nota de los padres
+777|Nota de los padres (de la reunión con el docente)
+778|PEN e ID APAAR (India)
+779|Periodo
+780|Los mensajes al teléfono están desactivados.
+781|Mensajes al teléfono guarda el número de SMS o WhatsApp de una familia.
+782|Teléfono con prefijo del país
+783|Elige una clase o un docente.
+784|Paga en la secretaría de la escuela y conserva el recibo.
+785|Preparatoria (3.º a 5.º)
+786|Pulsa Ctrl K para buscar una persona, factura o página.
+787|Previsualiza y emite para un estudiante o toda una clase.
+788|Imprimir da una copia en papel a las familias sin teléfono.
+789|Imprimir o guardar como PDF
+790|Historial del perfil
+791|Fichas de progreso
+792|publicada
+793|Publicada para la familia.
+794|Publicada {when}. Vuelve a abrirla para hacer cambios.
+795|Publicar para la familia
+796|Publica para avisar a las familias.
+797|¿Recuperar estos valores anteriores?
+798|Registrar respuesta
+799|Registra efectivo o confirma un pago UPI.
+800|Registra las respuestas de consentimiento.
+801|Registra el código UDISE de la escuela.
+802|Rechazó o retiró
+803|Primero publica las calificaciones.
+804|Quitar esta área
+805|Reabrir
+806|Reabierta. La familia ya no la ve.
+807|Restaurar
+808|Restaurado.
+809|Restaurar lo devuelve exactamente como estaba.
+810|Revisa las inscripciones pagadas e imprime las papeletas de examen.
+811|Revisión rutinaria
+812|Guardar ficha
+813|Guardado. Las familias solo la ven después de publicarla.
+814|Guardar identificadores
+815|Guarda. Funciona sin conexión y envía más tarde.
+816|Guarda tu hoja de cálculo como CSV.
+817|SchoolKick guarda estos registros; no crea identificadores ni los sube a UDISE+, y el CSV es una lista de trabajo, no un formato oficial de carga. No se almacenan números Aadhaar.
+818|Código UDISE de la escuela
+819|Busca un estudiante o usa Añadir estudiante.
+820|Secundaria (9.º a 12.º)
+821|Define cuánto tiempo se conserva cada tipo de dato.
+822|Formulario de admisión firmado
+823|Cierra sesión en los dispositivos que ya no uses.
+824|Etapa
+825|Empieza por las tarjetas de arriba: es lo que te necesita hoy.
+826|Reflexión del estudiante
+827|Envía para aprobación y después publica a las familias.
+828|Desactivar
+829|¿Desactivar el acceso de este estudiante?
+830|Pasar lista abre el registro.
+831|Trimestre 1, 2026-27
+832|Por hacer
+833|Escribe las notas: Intro baja; A, E y M significan ausente, exento, sin entregar.
+834|Código UDISE guardado.
+835|Pendiente
+836|Usa sustituto o cancelar para un solo día.
+837|Ver e imprimir
+838|¿Por qué apruebas esto? Se borrarán los datos personales; se conservan facturas y pagos.
+839|¿Por qué lo rechazas?
+840|¿Por qué se retira esta autorización?
+841|¿Por qué se retira esta ficha?
+842|Retirar
+843|Escribe el aviso y guárdalo como borrador.
+844|Comentarios de compañeros
+845|Puntos fuertes
+846|Obstáculos para lograrlo
+847|Cómo puedo ayudar
+848|Fecha de nacimiento
+849|Género
+850|Dirección
+851|Escuela anterior
+852|Alerta médica
+853|PEN
+854|ID APAAR
+855|N.º de empleado
+856|Cargo
+857|Departamento
+858|Fecha de ingreso
+859|Conciencia
+860|Sensibilidad
+861|Creatividad
+862|Inicial
+863|Competente
+864|Avanzado
+865|dado
+866|rechazado
+867|sin preguntar
+868|fecha de nacimiento
+869|género
+870|clase
+871|consentimiento APAAR

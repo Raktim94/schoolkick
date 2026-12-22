@@ -175,6 +175,6 @@ export function createKernel(db: Db, opts: { log?: boolean; hstsMaxAge?: number;
   };
   pub('get', '/openapi.json', 'OpenAPI description of this API', async ({ c }) => c.json(openapi()));
 
-  return { app, routes, pub, secure, describe, document };
+  return { app, routes, pub, secure, describe, document, clientIp: ip };
 }
 export type Kernel = ReturnType<typeof createKernel>;

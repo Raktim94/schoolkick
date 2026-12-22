@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { FormEvent } from 'react';
 import { api } from './api';
 import { money } from './money';
@@ -58,7 +59,7 @@ export function Learner360({ id, staff }: { id: string; staff: boolean }) {
           <label>Consenting guardian<select name="consent" defaultValue=""><option value="">Not needed (13 or over)</option>{d.data.guardians.map((g) => <option key={g.userId} value={g.userId}>{g.name}</option>)}</select></label><button className="btn secondary" disabled={act.busy}>Create sign-in</button></form>
         <button className="link" onClick={async () => { if (await confirmDialog('Switch off this learner’s sign-in?', 'Switch off', true)) act.run(async () => { await api('POST', `/learners/${id}/portal-revoke`); return 'Switched off.'; }); }}>Switch off sign-in</button></details>}
       {staff && <><ProfileHistory base={`/learners/${id}`} onRestored={d.reload} /><IndiaDetails id={id} /></>}
-      <p><Link className="btn secondary" to={`/learners/${id}/progress`}>Progress card</Link></p>
+      <p><Link className="btn secondary" to={`/learners/${id}/progress`}>{t('Progress card')}</Link></p>
       <h2>Staff notes</h2>
       <form className="row" onSubmit={addNote}>
         <label>Category<select name="category"><option value="academic">Academic</option><option value="pastoral">Pastoral</option><option value="attendance">Attendance</option><option value="family">Family</option><option value="other">Other</option></select></label>

@@ -419,7 +419,7 @@ export function feesModule(k: Kernel, db: Db, cfg: PaymentsConfig = {}) {
   });
   const esc = (v: string) => v.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
   k.app.get('/verify/:id/:sig', async (c) => {
-    const r = await verify(c.req.param('id'), c.req.param('sig'), c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local');
+    const r = await verify(c.req.param('id'), c.req.param('sig'), k.clientIp(c));
     const body = r
       ? `<h1>This receipt is genuine</h1><p>Issued by <b>${esc(r.institution)}</b>.</p><dl><dt>Receipt</dt><dd>${esc(r.number)}</dd><dt>Amount</dt><dd>${esc(r.currency)} ${(r.amountMinor / 100).toFixed(2)}</dd><dt>Date</dt><dd>${esc(new Date(r.issuedAt).toISOString().slice(0, 10))}</dd>${r.refundedMinor ? `<dt>Refunded since</dt><dd>${esc(r.currency)} ${(r.refundedMinor / 100).toFixed(2)}</dd>` : ''}</dl><p>Names are not shown here. Compare with the paper or PDF receipt.</p>`
       : '<h1>We could not verify this receipt</h1><p>The link is damaged or the receipt does not exist. Ask the school office.</p>';
