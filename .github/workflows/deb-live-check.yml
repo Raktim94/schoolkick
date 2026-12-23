@@ -40,6 +40,8 @@ jobs:
           latest=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/Raktim94/schoolkick/releases/latest | sed -n 's|.*/releases/tag/v\{0,1\}||p')
           have=$(dpkg-query -W -f='${Version}' schoolkick)
           echo "latest=$latest installed=$have"; [ "$latest" = "$have" ]
+      - name: Website download link resolves
+        run: curl -fsSLI -o /dev/null "https://schoolkick.nodedr.com/downloads/schoolkick-${{ matrix.arch }}.deb"
       - name: Remove and purge
         run: |
           sudo apt-get remove -y schoolkick

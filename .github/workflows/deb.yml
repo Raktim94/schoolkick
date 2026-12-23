@@ -33,7 +33,7 @@ jobs:
       - name: Build both architectures
         run: |
           VERSION="${{ github.event.inputs.version }}"; VERSION="${VERSION#v}"
-          [ -n "$VERSION" ] || VERSION="0.6.0"
+          [ -n "$VERSION" ] || VERSION="$(node -p 'require("./package.json").version')"
           packaging/deb/build.sh "$VERSION"
           for f in dist/*.deb; do dpkg-deb -I "$f" | head -12; done
       - name: Scripts parse
@@ -57,6 +57,13 @@ jobs:
         with: { name: debs, path: dist }
       - name: Verify checksum
         run: cd dist && sha256sum -c ./*_${{ matrix.arch }}.deb.sha256
+      # A new version's image does not exist in the registry until it is published, so ordinary pushes test the package
+      # against an image built from this commit. A publishing run pulls the real published image instead.
+      - name: Build the app image from this commit
+        if: github.event.inputs.version == ''
+        run: |
+          v=$(dpkg-deb -f "$(ls dist/*_${{ matrix.arch }}.deb)" Version)
+          docker build -t "ghcr.io/raktim94/schoolkick:$v" .
       - name: Install, answer, reinstall, remove, purge
         run: sudo DEB="$PWD/$(ls dist/*_${{ matrix.arch }}.deb)" packaging/deb/test.sh
 
