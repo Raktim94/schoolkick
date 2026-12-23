@@ -16,7 +16,7 @@
 - Dashboard figures, the next setup step and "No parent linked" are translated; form fields no longer overlap on tablets.
 - Optional direct WhatsApp sending through Meta's Cloud API (not yet tried with a real account).
 
-## Unreleased
+### Languages, tables and everyday corrections
 
 - Languages, tables and erasure (2026-12-22):
   - The older screens (learner, fees, staff, people, exams, gate, care and the rest) are translated into the ten other languages. Drafts, no native-speaker review. `npm run lint:i18n` now fails on hard-coded text.
