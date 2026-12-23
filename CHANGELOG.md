@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Teachers, finance staff and parents: the section headings on the Modules page no longer lead to "This page does not exist".
+- Phones: table cells keep words, amounts and IDs whole instead of breaking them after a few letters. A table that is still too wide scrolls inside its own box.
+- Checkboxes sit beside their words instead of in a tall empty box above them.
+- The learner and people search boxes no longer push the page sideways on narrow phones.
+- Screen readers: action columns have a header, and the attendance register and weekly timetable use valid roles.
+- Help: the remaining 31 screens now have a short "what to do" in the Help panel, in all 10 languages (translations are drafts without native-speaker review).
+
 ## 0.6.0 — 2026-12-22
 
 - **Security fix: strangers could create schools from the public sign-in page.** `POST /api/v1/tenants` and the Create institution tab were open to anyone unless the operator remembered to set `ALLOW_SIGNUP=0`, and every installer and Compose file shipped with it on. Sign-up is now limited to **the first school on an install** (`ALLOW_SIGNUP=first`, the new default). `0` never allows it; `open` allows anyone and is meant only for a throw-away public demo. Existing installs that still say `ALLOW_SIGNUP=1` get the safe behaviour after updating (only `open` opens it). The sign-in page hides the Create institution tab when it is closed (`GET /api/v1/auth/signup`), two simultaneous first sign-ups still create one school, and `server/test/signup_mode.test.ts` covers all three modes. People join an existing school only by invitation.

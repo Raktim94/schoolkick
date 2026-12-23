@@ -71,7 +71,7 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
   .quick-add { padding: var(--space-4) var(--space-5); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; margin: 0 0 var(--space-4); align-items: end; }
   .btn.sm { min-height: 40px; padding: var(--space-1) var(--space-4); font-size: var(--text-md); white-space: nowrap; }
   .list-tools { display: flex; align-items: center; gap: var(--space-4); margin: 0 0 var(--space-3); }
-  .list-tools input { flex: 1; max-width: 26rem; } .list-tools .muted { white-space: nowrap; font-size: var(--text-md); }
+  .list-tools input { flex: 1; min-width: 0; max-width: 26rem; } .list-tools .muted { white-space: nowrap; font-size: var(--text-md); }
   .people-list { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
   .people-list li + li { border-top: 1px solid var(--line); }
   .people-list a { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); min-height: 56px; text-decoration: none; color: var(--ink); }
@@ -121,6 +121,9 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
   /* Money and dates never break in the middle; the table scrolls instead. */
   .table .num, .table .nw { white-space: nowrap; }
   @media (max-width: 860px) { .btn, input, select, textarea { min-height: 44px; } }
+  /* A checkbox or radio is a small mark beside its words; the whole label is the 44px target. */
+  input[type=checkbox], input[type=radio] { width: 1.1rem; height: 1.1rem; min-height: 0; padding: 0; margin: 0; flex: none; box-shadow: none; }
+  label:has(> input[type=checkbox], > input[type=radio]) { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; }
 
   /* segmented controls and filter chips: BoardUI pill style */
   .seg-ctl { background: var(--muted-bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
@@ -190,8 +193,12 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
 .sticky-actions { position: sticky; bottom: 0; padding: var(--space-3) 0; background: var(--bg, Canvas); z-index: 2; }
 .steps { padding-left: var(--space-5); color: var(--muted, inherit); }
 
-/* Long emails and names must wrap rather than push the page wider than a phone. */
-.table td, .table th { overflow-wrap: anywhere; }
+/* Words, amounts and IDs stay whole in tables. `anywhere` (inherited from cards too) let columns shrink to two or three letters on a phone. */
+.table td, .table th { overflow-wrap: normal; }
+/* A table with no scroll box of its own scrolls itself on a phone, so it never pushes the page sideways. Not on paper. */
+@media screen and (max-width: 560px) { :not(.scroll) > table.table:not(.marks-grid):not(.results) { display: block; max-width: 100%; overflow-x: auto; } }
+/* The unpaid amount must be visible on a phone slip without scrolling. */
+@media screen and (max-width: 420px) { .slip.card { padding: var(--space-3); } .slip .table td, .slip .table th { padding-inline: var(--space-1); font-size: var(--text-sm); } }
 
 /* Weekly timetable and admissions board: stack on phones, columns from tablet up. */
 .week, .board { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }

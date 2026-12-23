@@ -47,13 +47,13 @@ export function TimetableScreen({ staff }: { staff: boolean }) {
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
       {tt.loading && !tt.data ? <Loading /> : tt.error && !tt.data ? <Status kind="error">{tt.error}</Status> : tt.data && (
         <div className="week" role="list">{tt.data.days.filter((d) => d.lessons.length > 0 || d.weekday <= 5).map((d) => (
-          <section key={d.day} role="listitem" className={`card static day${d.day === todayIso ? ' today' : ''}${d.lessons.length ? '' : ' empty-day'}`} aria-label={`${DAYS[d.weekday - 1]} ${d.day}`}>
+          <div key={d.day} role="listitem" className={`card static day${d.day === todayIso ? ' today' : ''}${d.lessons.length ? '' : ' empty-day'}`} aria-label={`${DAYS[d.weekday - 1]} ${d.day}`}>
             <b>{DAYS[d.weekday - 1]} <span className="muted">{fmtDay(d.day)}</span>{d.day === todayIso && <span className="tag">{t('Today')}</span>}</b>
             {d.lessons.length === 0 ? <span className="muted">{t('No lessons')}</span> : <ul className="plain">{d.lessons.map((l) => (
               <li key={l.id + l.day}><b>{l.period}</b> {l.subject ?? t('Lesson')} · {l.class} · {l.room ?? t('no room')}<br />
                 <span className="muted">{l.status === 'substituted' ? t('Substitute: {substitute} (was {teacher})', { substitute: l.substitute, teacher: l.teacher }) : l.status === 'cancelled' ? t('Cancelled') : l.status === 'holiday' ? t('Holiday: {holiday}', { holiday: l.holiday }) : l.teacher}{l.reason ? `. ${l.reason}` : ''}</span>
                 {staff && l.status !== 'holiday' && <> <button className="link" onClick={() => setSubFor(l)}>{t('Substitute or cancel')}</button></>}</li>))}</ul>}
-          </section>))}</div>
+          </div>))}</div>
       )}
       {staff && setup.data && <>
         <details className="import"><summary>{t('Periods and rooms ({n} periods, {n2} rooms)', { n: setup.data.periods.length, n2: setup.data.rooms.length })}</summary>

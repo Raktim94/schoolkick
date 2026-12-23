@@ -122,7 +122,7 @@ export function Register({ days, rows, today, onOpen }: { days: string[]; rows: 
               <div className="reg-h" role="row"><span role="columnheader" className="reg-corner">{t('Class')}</span>{days.map((d) => <span key={d} role="columnheader" className={d === today ? 'now' : ''}><small>{fmtDay(d, { weekday: 'narrow' })}</small>{fmtDay(d, { day: 'numeric' })}</span>)}</div>
               {rows.map((r) => (
                 <div className="reg-r" role="row" key={r.classId}>
-                  <button className="reg-name" role="rowheader" onClick={() => onOpen(r.classId)} title={t('Open {name}', { name: r.name })}>{r.name}</button>
+                  <span role="rowheader" className="reg-head"><button className="reg-name" onClick={() => onOpen(r.classId)} title={t('Open {name}', { name: r.name })}>{r.name}</button></span>
                   {r.cells.map((c, i) => {
                     const rate = c ? pct(c.attended, c.marked)! : null;
                     const label = c ? `${r.name}, ${fmtDay(days[i])}: ${rate}% present or late, ${c.attended} of ${c.marked}` : `${r.name}, ${fmtDay(days[i])}: no attendance recorded`;

@@ -72,7 +72,7 @@ for (const role of ROLES) for (const theme of THEMES) for (const w of WIDTHS) {
   // The menu is short on purpose; every other screen is reached through the hubs and the Modules page, so those are walked too.
   const hubs = menu.filter((h) => ['/app/teaching', '/app/money', '/app/communicate', '/app/admin'].includes(h));
   await page.goto(BASE + '/app/modules', { waitUntil: 'networkidle2' }); await page.waitForSelector('main h1');
-  const mods = await hrefs('main ul.modules a');
+  const mods = await hrefs('main ul.modules a, main .modules-group h2 a');
   const routes = [...new Set(['/app/', ...menu, '/app/modules', ...hubs, ...mods, '/app/security', ...EXTRA[role].map((r) => '/app' + r)])];
   for (route of routes) {
     await page.goto(BASE + route, { waitUntil: 'networkidle2' }).catch((e) => add('navigation', e.message.slice(0, 80)));

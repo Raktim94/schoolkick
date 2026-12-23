@@ -268,7 +268,7 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
   else if (staff && path === '/years') { page = <AcademicYears canDecide={active === 'owner'} />; title = 'Academic years'; }
   else if (active === 'owner' && path === '/recycle') { page = <RecycleScreen />; title = 'Recycle bin'; }
   else if (active === 'owner' && path === '/audit') { page = <Audit />; title = 'Audit log'; }
-  else if (staff && (Object.keys(HUBS) as Hub[]).some((h) => HUBS[h].to === path)) { const h = (Object.keys(HUBS) as Hub[]).find((x) => HUBS[x].to === path)!; page = <Modules role={active} hub={h} />; title = HUBS[h].title; }
+  else if (active !== 'learner' && (Object.keys(HUBS) as Hub[]).some((h) => HUBS[h].to === path)) { const h = (Object.keys(HUBS) as Hub[]).find((x) => HUBS[x].to === path)!; page = <Modules role={active} hub={h} />; title = HUBS[h].title; }
   else if (path === '/modules') { page = <Modules role={active} />; title = 'Modules'; }
   else page = <Empty title={t('This page does not exist')} hint={t('Use the menu to find what you need.')}><p><Link className="btn" to="/">{t('Go to the start')}</Link></p></Empty>;
   useEffect(() => { document.title = `${title} | ${me.institution}`; }, [title, me.institution]);
