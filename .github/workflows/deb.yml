@@ -7,10 +7,10 @@ name: Debian package
 
 on:
   pull_request:
-    paths: ["packaging/deb/**", ".github/workflows/deb.yml"]
+    paths: ["packaging/deb/**", ".github/workflows/deb.yml", "Dockerfile", "package-lock.json"]
   push:
     branches: [main]
-    paths: ["packaging/deb/**", ".github/workflows/deb.yml"]
+    paths: ["packaging/deb/**", ".github/workflows/deb.yml", "Dockerfile", "package-lock.json"]
   workflow_dispatch:
     inputs:
       version:
