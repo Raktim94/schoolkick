@@ -197,6 +197,8 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
 .table td, .table th { overflow-wrap: normal; }
 /* A table with no scroll box of its own scrolls itself on a phone, so it never pushes the page sideways. Not on paper. */
 @media screen and (max-width: 560px) { :not(.scroll) > table.table:not(.marks-grid):not(.results) { display: block; max-width: 100%; overflow-x: auto; } }
+/* A dropdown in a table cell takes its longest option's width, which pushed the year rollover past a phone screen. */
+@media screen and (max-width: 420px) { .table td > select { width: 9rem; } }
 /* The unpaid amount must be visible on a phone slip without scrolling. */
 @media screen and (max-width: 420px) { .slip.card { padding: var(--space-3); } .slip .table td, .slip .table th { padding-inline: var(--space-1); font-size: var(--text-sm); } }
 
