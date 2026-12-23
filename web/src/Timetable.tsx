@@ -2,6 +2,7 @@ import { t } from './i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
+import { DataTable } from './DataTable';
 import { Empty, Loading, PageHead, Status, useAction, useApi } from './ui';
 
 type Lesson = { id: string; classId: string; class: string; subject: string | null; teacher: string; teacherId: string; room: string | null; period: string; day: string; status: 'scheduled' | 'substituted' | 'cancelled' | 'holiday'; substitute: string | null; holiday: string | null; reason: string | null };
@@ -57,7 +58,7 @@ export function TimetableScreen({ staff }: { staff: boolean }) {
       )}
       {staff && setup.data && <>
         <details className="import"><summary>{t('Periods and rooms ({n} periods, {n2} rooms)', { n: setup.data.periods.length, n2: setup.data.rooms.length })}</summary>
-          {setup.data.periods.length > 0 && <table className="table"><thead><tr><th>#</th><th>{t('Period')}</th><th>{t('Time')}</th></tr></thead><tbody>{setup.data.periods.map((p) => <tr key={p.id}><td>{p.ordinal}</td><td>{p.name}</td><td>{t('{startsAt} to {endsAt}', { startsAt: p.startsAt, endsAt: p.endsAt })}</td></tr>)}</tbody></table>}
+          {setup.data.periods.length > 0 && <DataTable label={t('Period')} head={['#', 'Period', 'Time']} rows={setup.data.periods.map((p) => ({ id: p.id, cells: [p.ordinal, p.name, t('{startsAt} to {endsAt}', { startsAt: p.startsAt, endsAt: p.endsAt })] }))} />}
           <form className="row" onSubmit={post('/timetable/periods', ['name', 'ordinal', 'startsAt', 'endsAt'], 'Period added.', ['ordinal'])}>
             <label>{t('Name')}<input name="name" required maxLength={40} placeholder={t('Period 1')} /></label><label>{t('Number')}<input name="ordinal" type="number" min="1" max="20" required /></label>
             <label>{t('Starts')}<input name="startsAt" type="time" required /></label><label>{t('Ends')}<input name="endsAt" type="time" required /></label><button className="btn secondary">{t('Add period')}</button></form>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from './api';
+import { DataTable } from './DataTable';
 import { pl, t } from './i18n';
 import { Status, useAction } from './ui';
 
@@ -63,11 +64,11 @@ export function ImportBox({ kind, help, header, mailConfigured, onDone, lines }:
         <section aria-live="polite" className="ibox-result">
           {prev.issues.length ? (
             <><Status kind="error">{t('{problems} in {rows}. Nothing has been created. Fix the file and check again.', { problems: pl('{n} problem', '{n} problems', prev.issues.length), rows: pl('{n} row', '{n} rows', prev.rows) })}</Status>
-              <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>{t('Row')}</th><th>{t('Column')}</th><th>{t('Problem')}</th></tr></thead><tbody>{prev.issues.slice(0, 100).map((i, n) => <tr key={n}><td>{i.row}</td><td>{i.field}</td><td>{i.message}</td></tr>)}</tbody></table></div></>
+              <DataTable label={t('Problem')} head={['Row', 'Column', 'Problem']} rows={prev.issues.slice(0, 100).map((i, n) => ({ id: String(n), cells: [i.row, i.field, i.message] }))} /></>
           ) : (
             <><Status kind="ok">{pl('{n} row looks good.', '{n} rows look good.', prev.rows)}{will ? ` ${t('This will add {what}.', { what: will })}` : ''}</Status>
               {!!prev.waiting?.length && <><h3>{t('Waiting for a parent')}</h3><p className="muted">{t('These students do not get a sign-in yet. A linked parent is asked to consent on their own screen.')}</p>
-                <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>{t('Row')}</th><th>{t('Student ID')}</th><th>{t('Email')}</th><th>{t('Why')}</th></tr></thead><tbody>{prev.waiting.map((w) => <tr key={w.row}><td>{w.row}</td><td>{w.studentId}</td><td>{w.email}</td><td>{t(w.reason)}</td></tr>)}</tbody></table></div></>}
+                <DataTable label={t('Waiting for a parent')} head={['Row', 'Student ID', 'Email', 'Why']} rows={prev.waiting.map((w) => ({ id: String(w.row), cells: [w.row, w.studentId, w.email, t(w.reason)] }))} /></>}
               {mailConfigured && !!(s?.newGuardians || s?.newLearnerAccounts) && <label className="check"><input type="checkbox" checked={invite} onChange={(e) => setInvite(e.target.checked)} /> {t('Email new people a link to choose their password')}</label>}
               <p><button className="btn" disabled={act.busy} onClick={apply}>{pl('Import {n} row', 'Import {n} rows', prev.rows)}</button></p></>)}
         </section>)}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from './api';
+import { DataTable } from './DataTable';
 import { confirmDialog } from './dialogs';
 import { ImportBox } from './ImportBox';
 import { WaitingForParents } from './LearnerConsents';
@@ -27,9 +28,11 @@ export function ImportCentreScreen({ owner = true }: { owner?: boolean }) {
       {kind === 'learner_accounts' && <WaitingForParents key={tick} />}
       <h2>{t('Past imports')}</h2>
       {hist.loading && !hist.data ? <Loading /> : !hist.data?.batches.length ? <Empty title={t('No imports yet')} /> : (
-        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>{t('When')}</th><th>{t('Kind')}</th><th>{t('Rows')}</th><th>{t('Status')}</th><th>{t('By')}</th><th><span className="sr">{t('Actions')}</span></th></tr></thead>
-          <tbody>{hist.data.batches.map((b) => <tr key={b.id}><td>{fmtTime(b.createdAt)}</td><td>{t(LABEL[b.kind] ?? b.kind)}</td><td>{b.rows}</td><td>{t(b.status === 'applied' ? 'Imported' : b.status === 'rolled_back' ? 'Undone' : b.status === 'previewed' ? 'Checked only' : b.status.replace('_', ' '))}</td><td>{b.by}</td>
-            <td>{b.status === 'applied' && <button className="btn secondary" disabled={act.busy} onClick={async () => { if (await confirmDialog('Undo this import? This only works while none of its records have been used.', 'Undo', true)) rollback(b.id); }}>{t('Undo')}</button>}</td></tr>)}</tbody></table></div>)}
+        <DataTable label={t('Past imports')} head={['When', 'Kind', 'Rows', 'Status', 'By']} actions rows={hist.data.batches.map((b) => ({
+          id: b.id,
+          cells: [fmtTime(b.createdAt), t(LABEL[b.kind] ?? b.kind), b.rows, t(b.status === 'applied' ? 'Imported' : b.status === 'rolled_back' ? 'Undone' : b.status === 'previewed' ? 'Checked only' : b.status.replace('_', ' ')), b.by],
+          action: b.status === 'applied' && <button className="btn secondary" disabled={act.busy} onClick={async () => { if (await confirmDialog('Undo this import? This only works while none of its records have been used.', 'Undo', true)) rollback(b.id); }}>{t('Undo')}</button>,
+        }))} />)}
     </>
   );
 }

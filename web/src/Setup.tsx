@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
+import { DataTable } from './DataTable';
 import { ImportBox } from './ImportBox';
 import { pl, t } from './i18n';
 import { Qr } from './Qr';
@@ -35,11 +36,12 @@ function Invitations({ owner, mailConfigured, onChange }: { owner: boolean; mail
   return (
     <div className="invitations">
       {act.msg && <Status kind={act.msg.kind}>{act.msg.text}</Status>}
-      <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>{t('Person')}</th><th>{t('Invitation')}</th><th><span className="sr">{t('Actions')}</span></th></tr></thead>
-        <tbody>{people.map((p) => (
-          <tr key={p.id}><td><b>{p.name}</b><br /><span className="muted small">{p.email}</span></td>
-            <td><span className={`pill ${p.status === 'sent' ? 'ok' : p.status === 'failed' ? 'bad' : ''}`}>{p.status === 'sent' ? t('Sent') : p.status === 'not_sent' ? t('Not sent') : p.status === 'expired' ? t('Expired') : t('Failed')}</span> <span className="muted small">{state(p)}</span></td>
-            <td>{owner && mailConfigured && <button className="btn secondary" disabled={act.busy} onClick={() => resend(p)}>{p.status === 'not_sent' ? t('Send') : t('Resend')}</button>}</td></tr>))}</tbody></table></div>
+      <DataTable label={t('Invitation')} head={['Person', 'Invitation']} actions rows={people.map((p) => ({
+        id: p.id,
+        cells: [<><b>{p.name}</b><br /><span className="muted small">{p.email}</span></>,
+          <><span className={`pill ${p.status === 'sent' ? 'ok' : p.status === 'failed' ? 'bad' : ''}`}>{p.status === 'sent' ? t('Sent') : p.status === 'not_sent' ? t('Not sent') : p.status === 'expired' ? t('Expired') : t('Failed')}</span> <span className="muted small">{state(p)}</span></>],
+        action: owner && mailConfigured && <button className="btn secondary" disabled={act.busy} onClick={() => resend(p)}>{p.status === 'not_sent' ? t('Send') : t('Resend')}</button>,
+      }))} />
       {owner && <p><button className="btn secondary" disabled={act.busy} onClick={() => print()}>{t('Print a QR sign-in sheet for everyone')}</button> <span className="muted small">{t('For schools without email, or people who did not get theirs.')}</span></p>}
     </div>);
 }
