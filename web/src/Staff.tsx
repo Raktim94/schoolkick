@@ -3,6 +3,7 @@ import { ProfileHistory } from './ProfileHistory';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
+import { DataTable } from './DataTable';
 import { Empty, Loading, PageHead, Status, useAction, useApi } from './ui';
 
 const val = (f: FormEvent, n: string) => ((f.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement).value;
@@ -29,10 +30,12 @@ export function LeaveScreen({ hr }: { hr: boolean }) {
           <label>{t('From')}<input name="from" type="date" required /></label><label>{t('To')}<input name="to" type="date" required /></label>
           <label className="check"><input name="half" type="checkbox" />{' '}{t('Half day')}</label><label>{t('Reason')}<input name="reason" required minLength={3} maxLength={300} /></label><button className="btn" disabled={act.busy}>{t('Request leave')}</button></form></>}
       {hr && <form className="row" onSubmit={addType}><label>{t('New leave type')}<input name="name" required maxLength={60} placeholder={t('Casual')} /></label><label>{t('Days a year')}<input name="days" type="number" min="0" max="366" required /></label><button className="btn secondary">{t('Add type')}</button></form>}
-      {reqs.data?.requests.length ? <table className="table"><thead><tr><th>{t('Who')}</th><th>{t('Type')}</th><th>{t('Dates')}</th><th>{t('Days')}</th><th>{t('Reason')}</th><th>{t('State')}</th><th><span className="sr">{t('Actions')}</span></th></tr></thead><tbody>{reqs.data.requests.map((r) => (
-        <tr key={r.id}><td>{r.person}</td><td>{r.type}</td><td>{t('{fromDay} to {toDay}', { fromDay: r.fromDay, toDay: r.toDay })}</td><td>{r.days}</td><td>{r.reason}</td><td>{STATE[r.state]}{r.decidedBy ? t(' by {decidedBy}', { decidedBy: r.decidedBy }) : ''}</td>
-          <td>{r.state === 'requested' && hr && <><button className="btn secondary" disabled={act.busy} onClick={() => decide(r, 'approved')}>{t('Approve')}</button> <button className="btn secondary" disabled={act.busy} onClick={() => decide(r, 'rejected')}>{t('Reject')}</button></>}
-            {['requested', 'approved'].includes(r.state) && <button className="link" onClick={() => act.run(async () => { await api('POST', `/leave/requests/${r.id}/cancel`); reload(); return t('Cancelled.'); }).then(() => undefined)}>{t('Cancel mine')}</button>}</td></tr>))}</tbody></table> : <Empty title={t('No leave requests')} />}
+      {reqs.data?.requests.length ? <DataTable label={t('Request leave')} head={['Who', 'Type', 'Dates', 'Days', 'Reason', 'State']} actions rows={reqs.data.requests.map((r) => ({
+        id: r.id,
+        cells: [r.person, r.type, t('{fromDay} to {toDay}', { fromDay: r.fromDay, toDay: r.toDay }), r.days, r.reason, <>{STATE[r.state]}{r.decidedBy ? t(' by {decidedBy}', { decidedBy: r.decidedBy }) : ''}</>],
+        action: <>{r.state === 'requested' && hr && <><button className="btn secondary" disabled={act.busy} onClick={() => decide(r, 'approved')}>{t('Approve')}</button> <button className="btn secondary" disabled={act.busy} onClick={() => decide(r, 'rejected')}>{t('Reject')}</button></>}
+          {['requested', 'approved'].includes(r.state) && <button className="link" onClick={() => act.run(async () => { await api('POST', `/leave/requests/${r.id}/cancel`); reload(); return t('Cancelled.'); }).then(() => undefined)}>{t('Cancel mine')}</button>}</>,
+      }))} /> : <Empty title={t('No leave requests')} />}
     </>
   );
 }

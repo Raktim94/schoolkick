@@ -1,6 +1,7 @@
 import { t } from './i18n';
 import type { FormEvent } from 'react';
 import { api } from './api';
+import { DataTable } from './DataTable';
 import { money } from './money';
 import { Empty, Loading, PageHead, Status, useAction, useApi } from './ui';
 
@@ -55,9 +56,11 @@ export function FeePlansScreen({ currency, canApprove, canEdit }: { currency: st
         <label>{t('Percent off')}<input name="percent" type="number" min="0.01" max="100" step="any" /></label><label>{t('or amount ({currency})', { currency })}<input name="amount" type="number" min="0.01" step="any" /></label>
         <label>{t('From')}<input name="from" type="date" required /></label><label>{t('Reason')}<input name="reason" required minLength={3} maxLength={200} /></label><button className="btn secondary">{t('Request')}</button>
       </form>
-      {!cons.data?.concessions.length ? <Empty title={t('No concessions')} /> : <table className="table"><thead><tr><th>{t('Learner')}</th><th>{t('Type')}</th><th>{t('Amount')}</th><th>{t('From')}</th><th>{t('Reason')}</th><th>{t('State')}</th></tr></thead><tbody>{cons.data.concessions.map((c) => (
-        <tr key={c.id}><td>{c.learner}</td><td>{c.kind}</td><td>{c.percentBp ? `${c.percentBp / 100}%` : money(c.amountMinor ?? 0, currency)}</td><td>{c.effectiveFrom}</td><td>{c.reason}</td>
-          <td>{c.approved ? t('Approved') : canApprove ? <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { await api('POST', `/fees/concessions/${c.id}/approve`); cons.reload(); return t('Approved.'); })}>{t('Approve')}</button> : t('Waiting for approval')}</td></tr>))}</tbody></table>}</>}
+      {!cons.data?.concessions.length ? <Empty title={t('No concessions')} /> : <DataTable label={t('Type')} head={['Learner', 'Type', 'Amount', 'From', 'Reason', 'State']} rows={cons.data.concessions.map((c) => ({
+        id: c.id,
+        cells: [c.learner, c.kind, c.percentBp ? `${c.percentBp / 100}%` : money(c.amountMinor ?? 0, currency), c.effectiveFrom, c.reason,
+          c.approved ? t('Approved') : canApprove ? <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { await api('POST', `/fees/concessions/${c.id}/approve`); cons.reload(); return t('Approved.'); })}>{t('Approve')}</button> : t('Waiting for approval')],
+      }))} />}</>}
     </>
   );
 }

@@ -4,6 +4,7 @@ import { FamilyProgressCards } from './ProgressCard';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ClipboardEvent, FormEvent, KeyboardEvent } from 'react';
 import { api } from './api';
+import { DataTable } from './DataTable';
 import { Link } from './router';
 import { t } from './i18n';
 import { cellText, parseCell, planPaste } from './marksGrid';
@@ -75,8 +76,7 @@ function MarkHistory({ id }: { id: string }) {
   if (!data) return <Loading />;
   if (!data.entries.length) return <p className="muted">{t('Nothing has been entered yet.')}</p>;
   return (
-    <table className="table"><thead><tr><th scope="col">{t('When')}</th><th scope="col">{t('Learner')}</th><th scope="col">{t('Entry')}</th><th scope="col">{t('By')}</th><th scope="col">{t('Reason')}</th></tr></thead>
-      <tbody>{data.entries.map((e) => <tr key={e.id}><td>{fmtTime(e.at)}</td><td>{e.learner}</td><td>{e.status === 'scored' ? e.score : t(STATUS_LABEL[e.status] ?? e.status)}</td><td>{e.by}</td><td>{e.reason ?? '—'}</td></tr>)}</tbody></table>
+    <DataTable label={t('Entry')} head={['When', 'Learner', 'Entry', 'By', 'Reason']} rows={data.entries.map((e) => ({ id: String(e.id), cells: [fmtTime(e.at), e.learner, e.status === 'scored' ? e.score : t(STATUS_LABEL[e.status] ?? e.status), e.by, e.reason ?? '—'] }))} />
   );
 }
 

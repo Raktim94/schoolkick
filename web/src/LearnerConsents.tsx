@@ -1,4 +1,5 @@
 import { api } from './api';
+import { DataTable } from './DataTable';
 import { pl, t } from './i18n';
 import { Empty, fmtTime, Status, useAction, useApi } from './ui';
 
@@ -43,9 +44,11 @@ export function WaitingForParents() {
       {!rows.length ? <Empty title={t('No student sign-in requests')} /> : (
         <>
           <p className="muted">{pl('{n} student is waiting for a parent to consent.', '{n} students are waiting for a parent to consent.', rows.filter((r) => r.status === 'pending').length)}</p>
-          <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>{t('Student')}</th><th>{t('Email')}</th><th>{t('Status')}</th><th>{t('Asked on')}</th><th>{t('Parent email')}</th><th><span className="sr">{t('Actions')}</span></th></tr></thead>
-            <tbody>{rows.map((r) => <tr key={r.id}><td>{r.learner}{r.studentId ? ` (${r.studentId})` : ''}</td><td>{r.email}</td><td>{label(r.status)}</td><td>{fmtTime(r.requestedAt)}</td><td>{mailed(r)}</td>
-              <td>{r.status === 'pending' && <button className="btn secondary" disabled={act.busy} onClick={() => cancel(r)}>{t('Cancel request')}</button>}</td></tr>)}</tbody></table></div>
+          <DataTable label={t('Waiting for a parent')} head={['Student', 'Email', 'Status', 'Asked on', 'Parent email']} actions rows={rows.map((r) => ({
+            id: r.id,
+            cells: [`${r.learner}${r.studentId ? ` (${r.studentId})` : ''}`, r.email, label(r.status), fmtTime(r.requestedAt), mailed(r)],
+            action: r.status === 'pending' && <button className="btn secondary" disabled={act.busy} onClick={() => cancel(r)}>{t('Cancel request')}</button>,
+          }))} />
         </>)}
     </section>
   );
