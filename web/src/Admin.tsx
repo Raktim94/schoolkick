@@ -2,6 +2,7 @@ import { MessagingForm } from './Messaging';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
+import { DataTable } from './DataTable';
 import type { Me } from './api';
 import { Link } from './router';
 import { ClassMembers, LearnerSelect, LeftLearners, PersonEditor } from './Corrections';
@@ -195,8 +196,7 @@ export function Audit() {
     <>
       <PageHead title="Audit log" sub="The latest 200 events. Entries cannot be edited or deleted." />
       {loading ? <Loading /> : (
-        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>{t('When')}</th><th>{t('Who')}</th><th>{t('Action')}</th><th>{t('Details')}</th></tr></thead>
-          <tbody>{data?.events.map((e) => <tr key={e.id}><td>{fmtTime(e.at)}</td><td>{e.actor ?? t('System')}</td><td>{e.action}</td><td>{Object.keys(e.meta).length ? JSON.stringify(e.meta) : '—'}</td></tr>)}</tbody></table></div>
+        <DataTable label={t('Audit log')} head={['When', 'Who', 'Action', 'Details']} rows={(data?.events ?? []).map((e) => ({ id: String(e.id), cells: [fmtTime(e.at), e.actor ?? t('System'), e.action, Object.keys(e.meta).length ? JSON.stringify(e.meta) : '—'] }))} />
       )}
     </>
   );

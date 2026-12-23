@@ -3,6 +3,7 @@ import { confirmDialog, promptDialog } from './dialogs';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
+import { DataTable } from './DataTable';
 import { Qr } from './Qr';
 import { Scanner, canScan } from './Scanner';
 import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
@@ -91,9 +92,11 @@ export function GateScreen() {
         <p><b>{card.name}</b></p><p className="muted">{card.class ?? t('No class')}{card.studentId ? t(' · ID {studentId}', { studentId: card.studentId }) : ''}{' '}{t('· Card {serial}', { serial: card.serial })}</p>
         <Qr value={card.token} label={t('ID card code for {name}', { name: card.name })} size={160} /><button className="btn secondary" onClick={() => window.print()}>{t('Print')}</button></article>)}
       <h2>{t('Early leave requests')}</h2>
-      {!early.data?.requests.length ? <Empty title={t('No requests')} /> : <table className="table"><thead><tr><th>{t('Learner')}</th><th>{t('When')}</th><th>{t('Reason')}</th><th>{t('From')}</th><th>{t('State')}</th><th><span className="sr">{t('Actions')}</span></th></tr></thead><tbody>{early.data.requests.map((r) => (
-        <tr key={r.id}><td>{r.learner}</td><td>{r.leaveOn} {r.leaveAt}</td><td>{r.reason}</td><td>{r.requestedBy}</td><td>{r.state}</td>
-          <td>{r.state === 'requested' && <><button className="btn secondary" onClick={() => post(`/gate/early-leave/${r.id}/decide`, { decision: 'approved' }, 'Approved.', early.reload)}>{t('Approve')}</button> <button className="btn secondary" onClick={() => post(`/gate/early-leave/${r.id}/decide`, { decision: 'rejected' }, 'Rejected.', early.reload)}>{t('Reject')}</button></>}</td></tr>))}</tbody></table>}
+      {!early.data?.requests.length ? <Empty title={t('No requests')} /> : <DataTable label={t('Early leave requests')} head={['Learner', 'When', 'Reason', 'From', 'State']} actions rows={early.data.requests.map((r) => ({
+        id: r.id,
+        cells: [r.learner, `${r.leaveOn} ${r.leaveAt}`, r.reason, r.requestedBy, r.state],
+        action: r.state === 'requested' && <><button className="btn secondary" onClick={() => post(`/gate/early-leave/${r.id}/decide`, { decision: 'approved' }, 'Approved.', early.reload)}>{t('Approve')}</button> <button className="btn secondary" onClick={() => post(`/gate/early-leave/${r.id}/decide`, { decision: 'rejected' }, 'Rejected.', early.reload)}>{t('Reject')}</button></>,
+      }))} />}
     </>
   );
 }

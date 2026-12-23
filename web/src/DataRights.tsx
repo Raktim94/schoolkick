@@ -2,6 +2,7 @@ import { promptDialog } from './dialogs';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
+import { DataTable } from './DataTable';
 import { t } from './i18n';
 import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
 
@@ -56,8 +57,7 @@ export function DataRightsScreen({ owner }: { owner: boolean }) {
         <label>{t('By')}<input name="givenBy" required maxLength={120} placeholder={t('Parent name')} /></label>
         <button className="btn secondary">{t('Record')}</button></form>
       {consents.loading && !consents.data ? <Loading /> : !consents.data?.consents.length ? <Empty title={t('No consent recorded')} /> : (
-        <div className="scroll" tabIndex={0}><table className="table"><thead><tr><th>{t('Learner')}</th><th>{t('For')}</th><th>{t('Answer')}</th><th>{t('By')}</th><th>{t('When')}</th></tr></thead>
-          <tbody>{consents.data.consents.map((c) => <tr key={c.learnerId + c.purpose}><td>{c.learner}</td><td>{c.purpose}</td><td>{c.granted ? t('Given') : t('Withdrawn')}</td><td>{c.givenBy}</td><td>{fmtTime(c.recordedAt)}</td></tr>)}</tbody></table></div>)}
+        <DataTable label={t('Answer')} head={['Learner', 'For', 'Answer', 'By', 'When']} rows={consents.data.consents.map((c) => ({ id: c.learnerId + c.purpose, cells: [c.learner, c.purpose, c.granted ? t('Given') : t('Withdrawn'), c.givenBy, fmtTime(c.recordedAt)] }))} />)}
 
       <h2>{t('Requests from families')}</h2>
       <form className="row" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; act.run(async () => { await api('POST', '/data-rights/deletion-requests', { learnerId: val(e, 'learnerId'), requestedBy: val(e, 'requestedBy'), reason: val(e, 'reason') || undefined }); f.reset(); reqs.reload(); return t('Request logged.'); }); }}>

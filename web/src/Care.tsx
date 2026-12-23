@@ -3,6 +3,7 @@ import { confirmDialog, promptDialog } from './dialogs';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from './api';
+import { DataTable } from './DataTable';
 import { Empty, fmtTime, Loading, PageHead, Status, useAction, useApi } from './ui';
 
 const val = (f: FormEvent, n: string) => ((f.currentTarget as HTMLFormElement).elements.namedItem(n) as HTMLInputElement).value;
@@ -55,10 +56,12 @@ export function NotificationsScreen() {
       <p>{Object.entries(n.data?.counts ?? {}).map(([k2, v]) => `${v} ${k2}`).join(' · ') || t('Nothing sent yet.')}</p>
       <label>{t('Show')}<select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">{t('All')}</option><option value="pending">{t('Waiting to send')}</option><option value="sent">{t('Sent')}</option><option value="dead">{t('Failed for good')}</option><option value="skipped">{t('Skipped')}</option></select></label>
       {n.loading && !n.data ? <Loading /> : !n.data?.notifications.length ? <Empty title={t('No messages')} /> : (
-        <table className="table"><thead><tr><th>{t('When')}</th><th>{t('To')}</th><th>{t('Message')}</th><th>{t('Status')}</th><th><span className="sr">{t('Actions')}</span></th></tr></thead><tbody>{n.data.notifications.map((m) => (
-          <tr key={m.id}><td>{fmtTime(m.createdAt)}</td><td>{m.recipient}{m.learner ? <><br /><span className="muted">{t('about {learner}', { learner: m.learner })}</span></> : null}</td><td>{tpl.data?.templates.find((x) => x.template === m.template)?.subject ?? m.template.replace(/_/g, ' ')}</td>
-            <td>{m.status}{m.attempts > 1 ? t(', {attempts} tries', { attempts: m.attempts }) : ''}{m.skippedReason ? `: ${m.skippedReason}` : ''}{m.lastError ? `: ${m.lastError}` : ''}</td>
-            <td>{m.status === 'dead' && <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { await api('POST', `/notifications/${m.id}/retry`); n.reload(); return t('Queued again.'); })}>{t('Retry')}</button>}</td></tr>))}</tbody></table>
+        <DataTable label={t('Messages')} head={['When', 'To', 'Message', 'Status']} actions rows={n.data.notifications.map((m) => ({
+          id: String(m.id),
+          cells: [fmtTime(m.createdAt), <>{m.recipient}{m.learner ? <><br /><span className="muted">{t('about {learner}', { learner: m.learner })}</span></> : null}</>, tpl.data?.templates.find((x) => x.template === m.template)?.subject ?? m.template.replace(/_/g, ' '),
+            <>{m.status}{m.attempts > 1 ? t(', {attempts} tries', { attempts: m.attempts }) : ''}{m.skippedReason ? `: ${m.skippedReason}` : ''}{m.lastError ? `: ${m.lastError}` : ''}</>],
+          action: m.status === 'dead' && <button className="btn secondary" disabled={act.busy} onClick={() => act.run(async () => { await api('POST', `/notifications/${m.id}/retry`); n.reload(); return t('Queued again.'); })}>{t('Retry')}</button>,
+        }))} />
       )}
       <details className="import"><summary>{t('What each message says')}</summary>
         {tpl.data?.templates.map((t) => <div key={t.template}><h3>{t.subject}</h3><pre className="mail">{t.text}</pre></div>)}</details>
@@ -84,7 +87,7 @@ export function DataSafety() {
           <label>{t('What ran')}<select name="kind">{Object.entries(KIND).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           <label>{t('Result')}<select name="outcome"><option value="ok">{t('Worked')}</option><option value="failed">{t('Failed')}</option></select></label>
           <label>{t('Seconds taken')}<input name="dur" type="number" min="0" /></label><label>{t('Note')}<input name="note" maxLength={300} /></label><button className="btn secondary">{t('Record run')}</button></form>
-        {!r.data.runs.length ? <Empty title={t('Nothing recorded')} hint={t('Run deploy/backup.sh, then record it here.')} /> : <table className="table"><thead><tr><th>{t('When')}</th><th>{t('Run')}</th><th>{t('Result')}</th><th>{t('Took')}</th><th>{t('Note')}</th></tr></thead><tbody>{r.data.runs.map((x) => <tr key={x.id}><td>{fmtTime(x.at)}</td><td>{KIND[x.kind as keyof typeof KIND]}</td><td>{x.outcome === 'ok' ? t('Worked') : t('Failed')}</td><td>{x.durationSeconds ?? '—'}</td><td>{x.note ?? ''}</td></tr>)}</tbody></table>}
+        {!r.data.runs.length ? <Empty title={t('Nothing recorded')} hint={t('Run deploy/backup.sh, then record it here.')} /> : <DataTable label={t('Run')} head={['When', 'Run', 'Result', 'Took', 'Note']} rows={r.data.runs.map((x) => ({ id: String(x.id), cells: [fmtTime(x.at), KIND[x.kind as keyof typeof KIND], x.outcome === 'ok' ? t('Worked') : t('Failed'), x.durationSeconds ?? '—', x.note ?? ''] }))} />}
       </>}
     </>
   );
