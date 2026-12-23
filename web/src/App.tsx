@@ -315,8 +315,8 @@ function Shell({ me, onSignOut, refresh }: { me: Me; onSignOut: () => void; refr
       {(!online || queued > 0) && <p className="offline-bar" role="status">{!online ? t('You are offline. Attendance you save is kept on this device and sent when you reconnect.') : t('{n} saved attendance sheets are waiting to be sent.', { n: queued })}</p>}
       <main id="main" tabIndex={-1}>
         {loadFailed && <p className="status error" role="alert"><b>{t('Problem. ')}</b>{t('Some of this page could not be loaded. Your data is safe.')} <button type="button" className="btn small secondary" onClick={() => setPageKey((k) => k + 1)}>{t('Try again')}</button></p>}
-        <div className="help-row"><HelpButton path={path} title={title} /></div>
         {active !== 'learner' && <NextStepCard path={path} />}
+        <div className="help-row"><HelpButton path={path} title={title} videos={active !== 'guardian' && active !== 'learner'} /></div>
         <Suspense fallback={<Loading />}><Fragment key={pageKey}>{page}</Fragment></Suspense></main>
       <ToastHost />
       <DialogHost />

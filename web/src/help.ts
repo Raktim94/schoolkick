@@ -55,7 +55,7 @@ const HELP: Record<string, HelpEntry> = {
   '/audit': h('10-security-privacy-operations.md', 'The newest events are at the top: who did what, and when.', 'Entries cannot be edited or deleted.'),
   '/data-safety': h('17-backup-and-recovery.md', 'Download all records, and record each backup you run.', 'A warning stays until a recent run has worked.'),
 };
-const VIDEOS: Record<string, string> = { '/learners': '1-add-a-student', '/attendance': '2-take-attendance', '/marks': '3-enter-marks', '/fees': '4-record-a-fee', '/notices': '5-send-a-notice' };
+const VIDEOS: Record<string, string> = { '/learners': '1-add-a-student', '/attendance': '2-take-attendance', '/marks': '3-enter-marks', '/fees': '4-record-a-fee', '/notices': '5-send-a-notice', '/setup': '6-set-up', '/imports': '7-import-centre', '/homework': '8-set-homework', '/timetable': '9-timetable', '/report-cards': '10-report-cards' };
 for (const [path, file] of Object.entries(VIDEOS)) HELP[path]!.video = `/app/help/${file}.mp4`;
 
 /** The entry for a path; detail pages fall back to their section. Undefined where there is nothing useful to say. */

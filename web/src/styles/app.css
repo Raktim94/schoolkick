@@ -91,7 +91,7 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
   @media (max-width: 560px) { .page-actions .btn.secondary { padding: 0 var(--space-3); font-size: var(--text-md); } }
   .week { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
   .week .day.today { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
-  .week .empty-day { padding: var(--space-3) var(--space-4); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); background: transparent; box-shadow: none; }
+  .week .empty-day { padding: var(--space-3) var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); background: transparent; box-shadow: none; }
   .week .tag { margin-inline-start: var(--space-2); }
   .sub-dialog { border: 1px solid var(--line); border-radius: 16px; padding: var(--space-5); max-width: min(28rem, calc(100vw - 2rem)); width: 100%; background: var(--surface); color: var(--ink); }
   .sub-dialog::backdrop { background: rgb(0 0 0 / .4); }
@@ -210,6 +210,8 @@ body { background: var(--canvas); color: var(--ink); font-family: var(--font-int
 /* Header actions wrap instead of widening the page on a phone. */
 .page-head { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); align-items: flex-end; justify-content: space-between; }
 .page-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-end; max-width: 100%; }
+/* Phones: the heading is a plain block so it sits beside the floated Help button; a flex box would drop below it. */
+@media (max-width: 560px) { .page-head { display: block; } .page-head .page-actions { clear: both; margin-top: var(--space-3); } }
 .scroll { overflow-x: auto; max-width: 100%; }
 
 /* Sidebar groups. */

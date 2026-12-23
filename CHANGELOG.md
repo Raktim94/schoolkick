@@ -8,6 +8,10 @@
 - The learner and people search boxes no longer push the page sideways on narrow phones.
 - Screen readers: action columns have a header, and the attendance register and weekly timetable use valid roles.
 - Help: the remaining 31 screens now have a short "what to do" in the Help panel, in all 10 languages (translations are drafts without native-speaker review).
+- Help: short action-only videos for Set up, the Import centre, Homework, Timetable and Report cards. Videos record staff screens, so parents and students now get the written steps only.
+- Help: on screens with a "next step" card, the Help button now sits beside the page heading instead of above the card; on phones the heading no longer drops below it.
+- Tables in the Import centre, import checks, invitations and timetable periods are react-aria tables: arrow keys move between rows and cells.
+- Timetable: "No lessons" no longer breaks in the middle of a word on a narrow day card.
 
 ## 0.6.0 — 2026-12-22
 

@@ -1,5 +1,6 @@
 // Records short, action-only tutorial videos (issue #80) from a running app: a pointer, the clicks, a one-line title, nothing else.
 // Needs the app on BASE (use an empty database: it signs up its own synthetic school), Chrome and ffmpeg.
+// ONLY=6,7 records just those numbers.
 // Run: BASE=http://localhost:3851 OUT=~/Videos/SchoolKick/tutorials node scripts/tutorials.mjs
 import puppeteer from 'puppeteer-core';
 import { execFileSync } from 'node:child_process';
@@ -30,11 +31,21 @@ await api('POST', '/assessments', { classId: cls, subjectId, schemeId, name: 'Un
 const st = await api('POST', '/fees/structures', { name: 'Tuition', kind: 'tuition', instalments: [{ label: 'Term 1', amountMinor: 500000, dueDate: '2027-01-15' }] });
 await api('POST', `/fees/structures/${st.id}/issue`, { classId: cls });
 
+// A year and one set of released marks, so report cards have something to show.
+const year = await api('POST', '/academic/years', { name: '2026-27', startsOn: '2026-04-01', endsOn: '2027-03-31' });
+await api('POST', `/academic/years/${year.id}/status`, { status: 'active' });
+const done = (await api('POST', '/assessments', { classId: cls, subjectId, schemeId, name: 'Term 1 exam', maxMarks: 100, weight: 100 })).id;
+const roster = (await api('GET', `/assessments/${done}/marks`)).roster;
+await api('PUT', `/assessments/${done}/marks`, { entries: roster.map((r, i) => ({ learnerId: r.learnerId, status: 'scored', score: 55 + i * 9 })) });
+for (const step of ['submit', 'approve', 'release']) await api('POST', `/assessments/${done}/${step}`);
+
 mkdirSync(OUT, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const ONLY = process.env.ONLY?.split(',');
 async function video(file, title, role, start, steps) {
+  if (ONLY && !ONLY.includes(file.split('-')[0])) return;
   const ctx = await browser.createBrowserContext(), page = await ctx.newPage();
   await page.setBypassCSP(true);
   await page.setViewport({ width: 1280, height: 720 });
@@ -102,5 +113,47 @@ await video('5-send-a-notice', 'Send a notice to families', 'office', '/notices'
   await type('textarea[name=body]', 'Friday, 9 am. Please bring a water bottle.');
   await tap('main button', '^Save draft$');
   await tap('main button', '^Publish');
+});
+await video('6-set-up', 'Set up: add classes', 'office', '/setup', async ({ tap, type, find }) => {
+  await tap('.step-head', 'Add your classes');
+  await type('.step-body textarea', 'Class 6A\nClass 6B');
+  await tap('.step-body button', '^Check$');
+  await tap('.step-body button', '^Import 2 rows$');
+  await find('.step-head', '3 classes ready');
+});
+await video('7-import-centre', 'Import students from a spreadsheet', 'office', '/imports', async ({ tap, type, find }) => {
+  await type('.ibox textarea', 'name,external_id,class\nIrfan Ali,S-11,Class 5A\nJaya Das,S-12,Class 5A');
+  await tap('.ibox button', '^Check$');
+  await tap('.ibox button', '^Import 2 rows$');
+  await find('main td', '^Imported$');
+});
+await video('8-set-homework', 'Set homework', 'teacher', '/homework', async ({ tap, type, find, page }) => {
+  const form = 'main form.row:first-of-type';
+  await tap(`${form} select[name=classId]`); await page.select(`${form} select[name=classId]`, cls); await page.keyboard.press('Escape'); await wait(500);
+  await type(`${form} input[name=title]`, 'Fractions: page 24');
+  await find(`${form} input[name=dueOn]`); await page.$eval(`${form} input[name=dueOn]`, (e) => { e.value = '2027-01-08'; }); await wait(700);
+  await tap(`${form} button`, '^Set homework$');
+  await find('main li b', '^Fractions');
+});
+await video('9-timetable', 'Build the timetable', 'office', '/timetable', async ({ tap, type, find, page }) => {
+  const pick = async (name, value) => { const s = `form select[name=${name}]`; await tap(s); await page.select(s, value ?? await page.$eval(s, (e) => e.options[1].value)); await page.keyboard.press('Escape'); await wait(500); };
+  const time = async (name, value) => { await find(`input[name=${name}]`); await page.$eval(`input[name=${name}]`, (e, v) => { e.value = v; }, value); await wait(600); };
+  await tap('details summary', '^Periods and rooms');
+  await type('input[name=name]', 'Period 1');
+  await type('input[name=ordinal]', '1');
+  await time('startsAt', '09:00'); await time('endsAt', '09:45');
+  await tap('details button', '^Add period$');
+  await tap('details summary', '^Schedule a lesson');
+  await pick('classId', cls); await pick('teacherId', tid); await pick('periodId'); await pick('weekday', '5');
+  await tap('details button', '^Schedule$');
+  await tap('main select'); await page.select('main select', cls); await page.keyboard.press('Escape'); await wait(700);
+  await find('.week li b', '^Period 1$');
+});
+await video('10-report-cards', 'Issue report cards', 'office', '/report-cards', async ({ tap, find, page }) => {
+  await tap('details summary', '^Issue for a whole class');
+  const pick = async (name, value) => { const s = `details select[name=${name}]`; await tap(s); await page.select(s, value); await page.keyboard.press('Escape'); await wait(500); };
+  await pick('classId', cls); await pick('yearId', year.id);
+  await tap('details button', '^Issue for the class$');
+  await find('main li a', '^Report card PDF$');
 });
 await browser.close();
