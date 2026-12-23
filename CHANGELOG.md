@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.1 — 2026-12-24
 
 - Teachers, finance staff and parents: the section headings on the Modules page no longer lead to "This page does not exist".
 - Phones: table cells keep words, amounts and IDs whole instead of breaking them after a few letters. A table that is still too wide scrolls inside its own box.
@@ -12,6 +12,7 @@
 - Help: on screens with a "next step" card, the Help button now sits beside the page heading instead of above the card; on phones the heading no longer drops below it.
 - Tables in the Import centre, import checks, invitations and timetable periods are react-aria tables: arrow keys move between rows and cells.
 - Phones: the year rollover table fits the screen; its class dropdowns no longer push it sideways.
+- The same react-aria tables are used for the audit log, messages, backup runs, consent answers, early leave, leave requests, concessions, waiting consents and mark history.
 - Timetable: "No lessons" no longer breaks in the middle of a word on a narrow day card.
 
 ## 0.6.0 — 2026-12-22
